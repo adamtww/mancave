@@ -12,7 +12,13 @@ function setExplore(on){if(EX.on===on)return;gClear();EX.on=on;document.body.cla
  // desktop: grab the mouse straight away (this click is what allows it); Esc then leaves Explore
  if(!TOUCH&&host.requestPointerLock){EX.locked=false;try{var pr=host.requestPointerLock();if(pr&&pr.catch)pr.catch(function(){})}catch(_){}}
  exLoad().then(function(){exStart()}).catch(function(e){host.innerHTML='<div class="exload">Couldn\'t load the 3D view. Check your connection and try again.</div>'})}
-function exStop(){cancelAnimationFrame(EX.raf);EX.raf=0;if(document.pointerLockElement)document.exitPointerLock();if(EX.r){EX.r.dispose();EX.r=null}EX.S=null;$('#explore').innerHTML=''}
+// come back where you left off: the last spot and view, nudged to the nearest open spot if something now stands there
+function exKey(){return 'sp-expos-'+(P.id||'cur')}
+function exSave(){if(!EX.pos)return;try{localStorage.setItem(exKey(),JSON.stringify({x:EX.pos.x,z:EX.pos.z,yaw:EX.yaw,pitch:EX.pitch,W:P.room.w,D:P.room.d}))}catch(_){}}
+function exNear(x,z){if(!exHit(x,z))return {x:x,z:z};for(var r=.25;r<=12;r+=.25){var n=Math.max(8,Math.round(2*Math.PI*r/.25));for(var i=0;i<n;i++){var a=i/n*2*Math.PI,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(!exHit(px,pz))return {x:px,z:pz}}}return null}
+window.addEventListener('pagehide',function(){if(EX.on)exSave()});
+function exResume(){var v=null;try{v=JSON.parse(localStorage.getItem(exKey())||'null')}catch(_){}if(!v||typeof v.x!=='number')return;var q=exNear(v.x,v.z);if(!q)return;EX.pos={x:q.x,z:q.z};EX.yaw=v.yaw||0;EX.pitch=typeof v.pitch==='number'?v.pitch:-.05}
+function exStop(){exSave();cancelAnimationFrame(EX.raf);EX.raf=0;if(document.pointerLockElement)document.exitPointerLock();if(EX.r){EX.r.dispose();EX.r=null}EX.S=null;$('#explore').innerHTML=''}
 
 /* ---------- materials & helpers ---------- */
 function exMat(T,col,o){o=o||{};return new T.MeshStandardMaterial({color:col,roughness:o.r!=null?o.r:.75,metalness:o.m||0,emissive:o.e||0,emissiveIntensity:o.ei||1,map:o.map||null,transparent:!!o.op,opacity:o.op||1,side:o.side||T.FrontSide})}
@@ -1393,7 +1399,7 @@ function exStart(){var T=EX.T,host=$('#explore');host.innerHTML='<canvas id="exc
  var cv=$('#excv'),r=EX.r=new T.WebGLRenderer({canvas:cv,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio||1,TOUCH?1.5:2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.outputColorSpace=T.SRGBColorSpace;
  EX.S=exBuild();
  // nothing in the scene moves while you walk around, so work the shadows out once on entry and reuse them every frame
- r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true;EX.cam=new T.PerspectiveCamera(70,1,.1,600);var sp=exSpawn(),es=eSpawn();if(es&&!exHit(es.x,es.y))sp=es;EX.pos={x:sp.x,z:sp.y};EX.yaw=sp.yaw||0;EX.pitch=-.05;
+ r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true;EX.cam=new T.PerspectiveCamera(70,1,.1,600);var sp=exSpawn(),es=eSpawn();if(es&&!exHit(es.x,es.y))sp=es;EX.pos={x:sp.x,z:sp.y};EX.yaw=sp.yaw||0;EX.pitch=-.05;exResume();
  var size=function(){var b=host.getBoundingClientRect();r.setSize(b.width,b.height,false);EX.cam.aspect=b.width/Math.max(1,b.height);EX.cam.updateProjectionMatrix()};size();EX.size=size;
  // desktop: pointer lock look; touch: joystick + drag look
  cv.onclick=function(){if(!TOUCH&&host.requestPointerLock&&document.pointerLockElement!==host){try{var pr=host.requestPointerLock();if(pr&&pr.catch)pr.catch(function(){})}catch(_){}}};
