@@ -50,7 +50,7 @@ function gApply(ms,pos){ms.forEach(function(m){var q=pos[m.u];m.x=q.x;m.y=q.y;m.
 function gCommit(before,msg){if(!relayout({nogrow:true})){P=JSON.parse(before);lastFail=null;toast(msg||'No room for the whole group there, so it went back');render();return false}hist.push(before);if(hist.length>60)hist.shift();fut=[];persist();render();return true}
 
 /* ---- on the plan: dashed outline, grip tag, ✥ handle when it's in play ---- */
-function gShown(){return !SUM&&!BLD&&VW.md!=='p'&&VW.lv!=='f'}
+function gShown(){return !SUM&&!BLD&&VW.md!=='p'&&VW.lv!=='f'&&!GE}
 function drawGroups(k){gDim();if(!gShown()||!P.groups||!P.groups.length)return '';var lv=cv(),selIt=byU(sel),h='';
  GR().forEach(function(g){var ms=gMem(g.id).filter(function(m){return isC(m)===lv});if(!ms.length)return;var bb=gBox(ms),mg=Math.max(.6,10*k),x0=bb.x-mg,y0=bb.y-mg,x1=bb.x+bb.w+mg,y1=bb.y+bb.d+mg,col=g.col,
    act=selG===g.id||(selIt&&selIt.g===g.id)||gAdd===g.id,on=selG===g.id||gAdd===g.id,mem='';
@@ -144,7 +144,7 @@ function groupCard(){var g=gBy(selG);if(!g)return '';var ms=gMem(g.id),adding=gA
   '<div class="sbtns"><span class="sgrp"><button class="sb" id="g-rl">'+SV('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>')+'Turn left</button><button class="sb" id="g-rr">'+SV('<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>')+'Turn right</button></span></div>'+
   '<div class="sbtns"><button class="sb" id="g-dup">'+SV('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/>')+'Duplicate</button><button class="sb red" id="g-del">'+SV('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>')+'Delete group</button></div>'+
   '<button class="gaddb'+(adding?' on':'')+'" id="g-addm" style="--gc:'+g.col+';--gt:'+gTint(g.col)+'">'+(adding?SV('<path d="m5 12 5 5 9-10"/>',18)+'Done adding':SV('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',18)+'Add objects')+'</button>'+
-  '<div class="ghint">'+(adding?'Tap objects on the plan to add them to '+esc(g.n)+'. Tap one again to take it out.':'Drag any of them to move the whole group. Tap one again to pick just that object.')+'</div>'+
+  '<button type="button" class="lnk gsvs" id="g-tolib">Save as a ready-made group…</button><div class="ghint">'+(adding?'Tap objects on the plan to add them to '+esc(g.n)+'. Tap one again to take it out.':'Drag any of them to move the whole group. Tap one again to pick just that object.')+'</div>'+
   '<div class="gsep"><span class="lab">In this group</span></div><div class="gml">'+ms.map(function(m){var n=defOf(m).n;return '<div class="row"><button class="nm" data-u="'+m.u+'" title="Select just this one">'+esc(n)+'</button><button class="x" data-u="'+m.u+'" title="Take it out of the group (it stays on the plan)" aria-label="Take '+esc(n)+' out of the group">'+X+'</button></div>'}).join('')+'</div></div>'}
 function gDelete(id){var g=gBy(id),ms=gMem(id);if(!g)return;var d=$('#d-gdel');if(!d){d=document.createElement('dialog');d.id='d-gdel';d.className='cfm';document.body.appendChild(d)}
  var by={},order=[];ms.forEach(function(m){var n=defOf(m).n.replace(/\s*\(.*\)$/,'');if(!by[n]){by[n]=0;order.push(n)}by[n]++});
@@ -152,7 +152,7 @@ function gDelete(id){var g=gBy(id),ms=gMem(id);if(!g)return;var d=$('#d-gdel');i
  $('#gd-no').onclick=function(){d.close()};$('#gd-yes').onclick=function(){d.close();var before=snapP(),set={};ms.forEach(function(m){set[m.u]=1});P.items=P.items.filter(function(i){return !set[i.u]});P.groups=GR().filter(function(x){return x.id!==id});selG=null;gAdd=null;gRen=false;if(sel&&set[sel])sel=null;relayout({nogrow:true});hist.push(before);if(hist.length>60)hist.shift();fut=[];persist();render();toast('Deleted '+g.n+' and its '+gCount(ms.length))};
  d.showModal()}
 function groupCardWire(){var g=gBy(selG);if(!g)return;var id=g.id,on=function(s,f){var e=$(s);if(e)e.onclick=f};
- on('#g-rl',function(){gTurn(id,-1)});on('#g-rr',function(){gTurn(id,1)});on('#g-dup',function(){gDup(id)});on('#g-del',function(){gDelete(id)});
+ on('#g-rl',function(){gTurn(id,-1)});on('#g-tolib',function(){var ms=gMem(id),x0=1e9,y0=1e9,defs={};ms.forEach(function(m){x0=Math.min(x0,m.x);y0=Math.min(y0,m.y);defs[m.r]=defOf(m)});geOpen({from:'plan',n:g.n,col:g.col,no:'',defs:defs,p:ms.map(function(m){return [m.r,m.x-x0,m.y-y0,m.rot||0]})})});on('#g-rr',function(){gTurn(id,1)});on('#g-dup',function(){gDup(id)});on('#g-del',function(){gDelete(id)});
  on('#g-ren',function(){gRen=true;render();var i=$('#g-name');if(i){i.focus();i.select()}});on('#g-addm',function(){gAdd=gAdd===id?null:id;render()});
  document.querySelectorAll('#side .gml .nm').forEach(function(b){b.onclick=function(){sel=b.dataset.u;selG=null;gAdd=null;render()}});
  document.querySelectorAll('#side .gml .x').forEach(function(b){b.onclick=function(){var it=byU(b.dataset.u);if(!it)return;push();delete it.g;persist();render();toast('Took '+defOf(it).n+' out of '+g.n)}});

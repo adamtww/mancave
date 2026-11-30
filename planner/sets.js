@@ -14,40 +14,102 @@ var SETS=[
  {id:'music',n:'Music room',col:'#db2777',no:'Drum kit, guitar and bass rig, keyboard station and a mixing desk, spaced so players are not on top of each other.',p:[['mu-drums',0,0,0],['mu-guitar',10,0,0],['mu-keys',18,0,0],['mu-desk',8,10,2]]},
  {id:'maker',n:'Maker corner',col:'#9333ea',no:'3D print farm, an enclosed multi-colour printer, a desktop CNC, an electronics bench and filament storage. Laser cutters go on an outside wall for their exhaust, so add one separately.',p:[['m-print3',0,0,0],['m-print2',10,3,0],['m-mill',16,3,0],['m-bench',0,9,2],['m-filament',9,13,2]]}];
 var LIBT='o';try{LIBT=localStorage.getItem('sp-libt')==='s'?'s':'o'}catch(_){}
-var sl=null;
-function setsOn(){return LIBT==='s'&&VW.lv==='g'&&VW.md!=='p'&&!BLD}
-function setDims(S){var W=0,D=0;S.p.forEach(function(q){var c=LIB[q[0]];if(!c)return;var sw=q[3]%2;W=Math.max(W,q[1]+(sw?c.d:c.w));D=Math.max(D,q[2]+(sw?c.w:c.d))});return {W:W,D:D}}
-function setCost(S){var lo=0,hi=0;S.p.forEach(function(q){var c=LIB[q[0]];if(c&&c.cost){lo+=c.cost[0];hi+=c.cost[1]}});return lo?'$'+(Math.round(lo/100)*100).toLocaleString()+'–'+(Math.round(hi/100)*100).toLocaleString():''}
-function setPrev(S,h){var dm=setDims(S),s='';S.p.forEach(function(q){var c=LIB[q[0]];if(!c)return;var sw=q[3]%2,w=sw?c.d:c.w,d=sw?c.w:c.d;
+var sl=null,USETS=[],GE=null;
+/* ---- the pool: the ready-made sets (built in, nobody can change them) plus the shared ones people saved ---- */
+function loadSets(){if(!tok)return Promise.resolve();return api('GET','/api/sets').then(function(j){USETS=(j.sets||[]).map(function(r){var d=r.data||{};
+  return {id:'s'+r.id,sid:r.id,n:r.name,col:d.col||'#2f9e6a',no:d.no||'',p:d.p||[],defs:d.defs||{},by:r.by||'',mine:!!r.mine,user:true}})}).catch(function(){})}
+function allSets(){return USETS.concat(SETS)}
+function setBy(id){return allSets().filter(function(x){return x.id===id})[0]||null}
+function sdef(S,r){return LIB[r]||(S.defs&&S.defs[r])||(P.defs&&P.defs[r])||null}
+function setsOn(){return LIBT==='s'&&VW.lv==='g'&&VW.md!=='p'&&!BLD&&!GE}
+function setDims(S){var W=0,D=0;S.p.forEach(function(q){var c=sdef(S,q[0]);if(!c)return;var sw=q[3]%2;W=Math.max(W,q[1]+(sw?c.d:c.w));D=Math.max(D,q[2]+(sw?c.w:c.d))});return {W:W,D:D}}
+function setCostN(S){var lo=0,hi=0;S.p.forEach(function(q){var c=sdef(S,q[0]);if(c&&c.cost){lo+=c.cost[0];hi+=c.cost[1]}});return [lo,hi]}
+function setCost(S){var c=setCostN(S);return c[0]||c[1]?money(c[0])+'–'+money(c[1]):''}
+function setPow(S){var W=0,v={};S.p.forEach(function(q){var c=sdef(S,q[0]);if(c&&c.p){W+=c.p[1];v[c.p[0]]=1}});return W?Object.keys(v).sort().join(' / ')+'V · '+fmtW(W):'None'}
+function setPrev(S,h){var dm=setDims(S),s='';S.p.forEach(function(q){var c=sdef(S,q[0]);if(!c)return;var sw=q[3]%2,w=sw?c.d:c.w,d=sw?c.w:c.d;
   s+='<g transform="translate('+(q[1]+w/2)+' '+(q[2]+d/2)+') rotate('+(q[3]*90)+')">'+(ICONS[q[0]]?ICONS[q[0]](c.w,c.d):'<rect x="'+(-c.w/2)+'" y="'+(-c.d/2)+'" width="'+c.w+'" height="'+c.d+'" rx=".3" fill="'+S.col+'33" stroke="'+S.col+'" stroke-width=".15"/>')+'</g>'});
  return '<svg viewBox="-1 -1 '+(dm.W+2)+' '+(dm.D+2)+'" height="'+h+'" width="'+Math.min(230,h*(dm.W+2)/(dm.D+2))+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true" pointer-events="none">'+s+'</svg>'}
 // the Objects | Groups switch under "Add objects" (ground level only)
-function libTabs(){var hd=$('#libhd');if(!hd)return;var t=$('#libtabs'),show=VW.lv==='g'&&VW.md!=='p'&&!BLD;
+function libTabs(){var hd=$('#libhd');if(!hd)return;var t=$('#libtabs'),show=VW.lv==='g'&&VW.md!=='p'&&!BLD&&!GE;
  if(!t){t=document.createElement('div');t.id='libtabs';t.className='ktabs';t.setAttribute('role','group');t.setAttribute('aria-label','Library');hd.insertBefore(t,$('#q'))}
- t.hidden=!show;t.innerHTML='<button type="button" data-t="o" class="'+(LIBT!=='s'?'on':'')+'">Objects</button><button type="button" data-t="s" class="'+(LIBT==='s'?'on':'')+'">Groups <em>'+SETS.length+'</em></button>';
+ t.hidden=!show;t.innerHTML='<button type="button" data-t="o" class="'+(LIBT!=='s'?'on':'')+'">Objects</button><button type="button" data-t="s" class="'+(LIBT==='s'?'on':'')+'">Groups <em>'+allSets().length+'</em></button>';
  t.querySelectorAll('button').forEach(function(b){b.onclick=function(){if(LIBT===b.dataset.t)return;LIBT=b.dataset.t;try{localStorage.setItem('sp-libt',LIBT)}catch(_){}renderLib()}});
- var so=show&&LIBT==='s';$('#q').placeholder=so?'Search groups…':'Search objects…';var lt=$('#libtip');if(lt)lt.textContent=so?(TOUCH?'Hold and drag':'Drag')+' a group onto the plan. It arrives as one group you can move together.':(TOUCH?'Tap an object to see its details. Drag it onto the plan to place it.':'Click an object to see its details. Drag it onto the plan to place it.')}
-function setsLib(s){var list=SETS.filter(function(S){if(!s)return true;var t=(S.n+' '+S.no+' '+S.p.map(function(q){return (LIB[q[0]]||{}).n||''}).join(' ')).toLowerCase();return t.indexOf(s)>=0});
- if(!list.length)return '<p class="muted">No groups match.</p>';
- return '<div class="lgrp2">Ready-made groups</div><div class="ksets">'+list.map(function(S){var dm=setDims(S);return '<div class="kcard" data-s="'+S.id+'" role="button" tabindex="0" style="--c:'+S.col+'" title="'+esc(S.n)+': '+esc(S.no)+'"><i class="kdot"></i>'+
-  '<div class="kpv">'+setPrev(S,56)+'</div><div class="kov"><b>'+esc(S.n)+'</b><span>'+S.p.length+' pcs · '+Math.ceil(dm.W)+'×'+Math.ceil(dm.D)+' ft</span></div></div>'}).join('')+'</div>'}
-function setsLibWire(){document.querySelectorAll('#lib .kcard[data-s]').forEach(function(c){var S=SETS.filter(function(x){return x.id===c.dataset.s})[0];if(!S)return;var dm=setDims(S);
+ var so=show&&LIBT==='s';$('#q').placeholder=so?'Search groups…':'Search objects…';var lt=$('#libtip');if(lt)lt.textContent=so?(TOUCH?'Tap a group for details, or hold and drag it':'Click a group for details, or drag it')+' onto the plan.':GE?(TOUCH?'Hold and drag':'Drag')+' objects onto the plan to add them to the group.':(TOUCH?'Tap an object to see its details. Drag it onto the plan to place it.':'Click an object to see its details. Drag it onto the plan to place it.')}
+function setTile(S){var dm=setDims(S);return '<div class="kcard" data-s="'+S.id+'" role="button" tabindex="0" style="--c:'+S.col+'" title="'+esc(S.n)+(S.no?': '+esc(S.no):'')+'"><i class="kdot"></i>'+(S.mine?'<i class="kmine">Mine</i>':'')+
+  '<div class="kpv">'+setPrev(S,56)+'</div><div class="kov"><b>'+esc(S.n)+'</b><span>'+(S.user&&S.by?esc(S.by)+' · ':'')+S.p.length+' pcs · '+Math.ceil(dm.W)+'×'+Math.ceil(dm.D)+' ft</span></div></div>'}
+function setsLib(s){var f=function(S){if(!s)return true;var t=(S.n+' '+S.no+' '+(S.by||'')+' '+S.p.map(function(q){return (sdef(S,q[0])||{}).n||''}).join(' ')).toLowerCase();return t.indexOf(s)>=0},us=USETS.filter(f),bs=SETS.filter(f);
+ if(!us.length&&!bs.length)return '<p class="muted">No groups match.</p>';
+ return (us.length?'<div class="lgrp2">Shared groups</div><div class="ksets">'+us.map(setTile).join('')+'</div><div style="height:12px"></div>':(!s&&!tok?'<p class="muted" style="margin:0 2px 12px">Sign in to see and share the groups other people have made.</p>':''))+
+  (bs.length?'<div class="lgrp2">Ready-made groups</div><div class="ksets">'+bs.map(setTile).join('')+'</div>':'')}
+function setsLibWire(){document.querySelectorAll('#lib .kcard[data-s]').forEach(function(c){var S=setBy(c.dataset.s);if(!S)return;var dm=setDims(S);c.classList.toggle('pick',!!(libV&&libV.set===S.id));
  var tip=function(on,x,y){var t=document.getElementById('fltip');if(!on){if(t)t.remove();return}if(!t){t=document.createElement('div');t.id='fltip';t.className='fltip';document.body.appendChild(t)}t.textContent='Let go to place '+S.n;t.style.transform='translate('+(x-90)+'px,'+(y-58)+'px)'};
  c.onpointerdown=function(e){if(e.button>0)return;sl={sx:e.clientX,sy:e.clientY,on:false};c.setPointerCapture&&c.setPointerCapture(e.pointerId)};
  c.onpointermove=function(e){if(!sl)return;if(!sl.on){if(Math.hypot(e.clientX-sl.sx,e.clientY-sl.sy)<6)return;sl.on=true;c.classList.add('lifted');document.body.classList.add('ldragging');var ch=document.createElement('div');ch.className='ldchip';ch.innerHTML='<div class="lart">'+setPrev(S,40)+'</div><span>'+esc(S.n)+'</span>';document.body.appendChild(ch);sl.chip=ch}
   sl.chip.style.transform='translate('+(e.clientX+14)+'px,'+(e.clientY+14)+'px)';var r=sv.getBoundingClientRect(),over=e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom,k=1/scale();sl.chip.classList.toggle('over',over);
   if(!over){G.ghost.innerHTML='';sl.p=null;tip(false);return}var p=toFt(e),o=setOrigin(dm,p.x,p.y);sl.p=p;tip(true,e.clientX,e.clientY);var h='';
-  S.p.forEach(function(q){var c2=LIB[q[0]];if(!c2)return;var sw=q[3]%2,w=sw?c2.d:c2.w,d=sw?c2.w:c2.d;h+='<rect x="'+(o.x+q[1])+'" y="'+(o.y+q[2])+'" width="'+w+'" height="'+d+'" rx=".25" fill="'+S.col+'33" stroke="'+S.col+'" stroke-width="'+(1.6*k)+'"/>'});
+  S.p.forEach(function(q){var c2=sdef(S,q[0]);if(!c2)return;var sw=q[3]%2,w=sw?c2.d:c2.w,d=sw?c2.w:c2.d;h+='<rect x="'+(o.x+q[1])+'" y="'+(o.y+q[2])+'" width="'+w+'" height="'+d+'" rx=".25" fill="'+S.col+'33" stroke="'+S.col+'" stroke-width="'+(1.6*k)+'"/>'});
   G.ghost.innerHTML='<g pointer-events="none"><rect x="'+(o.x-.6)+'" y="'+(o.y-.6)+'" width="'+(dm.W+1.2)+'" height="'+(dm.D+1.2)+'" rx=".8" fill="none" stroke="'+S.col+'" stroke-width="'+(1.6*k)+'" stroke-dasharray="'+(6*k)+' '+(4*k)+'"/>'+h+'</g>'};
  c.onpointerup=c.onpointercancel=function(e){var s=sl;sl=null;if(!s)return;G.ghost.innerHTML='';tip(false);c.classList.remove('lifted');document.body.classList.remove('ldragging');if(s.chip)s.chip.remove();
-  if(!s.on){toast((TOUCH?'Hold and drag ':'Drag ')+S.n+' onto the plan to add it');return}if(e.type==='pointerup'&&s.p)setPlace(S,s.p.x,s.p.y)};
- c.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();setPlace(S,P.room.w/2,P.room.d/2)}}})}
+  if(!s.on){if(e.type==='pointerup')viewLib({set:S.id});return}if(e.type==='pointerup'&&s.p)setPlace(S,s.p.x,s.p.y)};
+ c.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();viewLib({set:S.id})}}})}
 function setOrigin(dm,cx,cy){var W=P.room.w,D=P.room.d,h=function(v){return Math.round(v*2)/2};return {x:Math.max(0,Math.min(Math.max(0,W-dm.W),h(cx-dm.W/2))),y:Math.max(0,Math.min(Math.max(0,D-dm.D),h(cy-dm.D/2)))}}
 // drop a set: every piece goes in as a new object in a new group, at the nearest spot (to where it was let go) where the whole set fits
 function setPlace(S,cx,cy){var dm=setDims(S),o=setOrigin(dm,cx,cy),before=snapP(),uid0=P.uid;
- S.p.forEach(function(q){if(LIB[q[0]]&&!P.defs[q[0]])P.defs[q[0]]=JSON.parse(JSON.stringify(LIB[q[0]]))});
- var cps=S.p.filter(function(q){return LIB[q[0]]}).map(function(q){return {u:newU(),r:q[0],x:o.x+q[1],y:o.y+q[2],rot:q[3],n:P.uid,placed:1}}),base=gHere(cps),pos=gFits(cps,base)?base:gNear(cps,base,0,0,8);
+ S.p.forEach(function(q){var c=sdef(S,q[0]);if(c&&!P.defs[q[0]])P.defs[q[0]]=JSON.parse(JSON.stringify(c))});
+ var cps=S.p.filter(function(q){return sdef(S,q[0])}).map(function(q){return {u:newU(),r:q[0],x:o.x+q[1],y:o.y+q[2],rot:q[3],n:P.uid,placed:1}}),base=gHere(cps),pos=gFits(cps,base)?base:gNear(cps,base,0,0,8);
  if(!pos){var W=P.room.w,D=P.room.d,best=null,bd=1e9;for(var y=0;y+dm.D<=D+1e-6;y+=1)for(var x=0;x+dm.W<=W+1e-6;x+=1){var dd=Math.hypot(x-o.x,y-o.y);if(dd>=bd)continue;var t=gShift(cps,base,x-o.x,y-o.y);if(gFits(cps,t)){bd=dd;best=t}}pos=best}
  if(!pos){P=JSON.parse(before);P.uid=uid0;toast('No room for '+S.n+' here. It needs about '+fmt(Math.ceil(dm.W))+' × '+fmt(Math.ceil(dm.D))+' ft of open floor.');render();return}
- var used={};GR().forEach(function(g){used[g.col]=1});var g=gMake(S.n);if(!used[S.col])g.col=S.col;
+ var used={};GR().forEach(function(g){used[g.col]=1});var g=gMake(S.n);if(!used[S.col])g.col=S.col;libV=null;
  cps.forEach(function(c){c.g=g.id;P.items.push(c)});gApply(cps,pos);gSel(g.id);if(gCommit(before,'No room for '+S.n+' there'))toast('Added '+g.n+' · '+gCount(cps.length))}
+// add from the details pane: as near the middle of what's on screen as it fits
+function setAddMid(S){var r=sv.getBoundingClientRect(),p=toFt({clientX:r.left+r.width/2,clientY:r.top+r.height/2});setPlace(S,Math.max(0,Math.min(P.room.w,p.x)),Math.max(0,Math.min(P.room.d,p.y)))}
+
+/* ---- the details pane for a group picked in the library ---- */
+function setCard(S){var dm=setDims(S),cnt={},ord=[],SV=function(p,w){return '<svg width="'+(w||16)+'" height="'+(w||16)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'},
+  row=function(k,v){return '<div class="srw"><span>'+k+'</span><b>'+v+'</b></div>'};
+ S.p.forEach(function(q){if(!cnt[q[0]]){cnt[q[0]]=0;ord.push(q[0])}cnt[q[0]]++});
+ return '<div class="card sel lv sdet" style="--c:'+S.col+'"><span class="lab">'+(S.user?'Shared group'+(S.by?' · by '+esc(S.by):''):'Ready-made group')+'</span><div class="hero">'+setPrev(S,110)+'</div><b class="snm">'+esc(S.n)+'</b>'+(S.no?'<p class="sdesc">'+esc(S.no)+'</p>':'')+
+  '<div class="srows">'+row('Pieces',S.p.length)+row('Needs','about '+fmt(Math.ceil(dm.W))+' × '+fmt(Math.ceil(dm.D))+' ft of floor')+(setCost(S)?row('Cost',setCost(S)):'')+row('Power',setPow(S))+'</div>'+
+  '<div class="ssub">What\'s in it</div><div class="spl">'+ord.map(function(r){var c=sdef(S,r)||{n:r,w:1,d:1,c:''},col=((CATS.filter(function(x){return x[0]===c.c})[0])||[])[1]||'#8a867c';return '<div class="r"><span class="th">'+libArt(c,col)+'</span><span class="nm">'+esc(c.n)+(cnt[r]>1?' ×'+cnt[r]:'')+'</span><em>'+fmt(c.w)+'×'+fmt(c.d)+' ft</em></div>'}).join('')+'</div>'+
+  '<button class="saddb" id="st-add">'+SV('<path d="M12 5v14M5 12h14"/>')+'Add to the plan</button><p class="sor">or drag the tile onto the spot you want</p>'+
+  '<div class="sbtns"><button class="sb" id="st-edit">'+SV('<path d="M4 20h4L19 9l-4-4L4 16z"/>')+(S.mine?'Edit this group':'Edit a copy')+'</button>'+(S.mine?'<button class="sb red" id="st-del">'+SV('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>')+'Delete</button>':'')+'</div>'+
+  (S.mine?'':'<p class="sor" style="text-align:left">'+(S.user?'Only '+esc(S.by||'the person who made it')+' can change this group.':'Ready-made groups can\'t be changed.')+' Editing makes your own copy.</p>')+'</div>'}
+function setCardWire(S){var on=function(s,f){var e=$(s);if(e)e.onclick=f};on('#st-add',function(){setAddMid(S)});on('#st-edit',function(){geOpen({src:S,edit:S.mine?S.sid:null,n:S.mine?S.n:S.n+' (my version)',col:S.col,no:S.no,p:S.p,defs:S.defs||{}})});
+ on('#st-del',function(){if(!confirm('Delete the shared group "'+S.n+'"? Nobody will be able to add it any more. Copies already on plans stay.'))return;api('DELETE','/api/sets/'+S.sid).then(function(){libV=null;return loadSets()}).then(function(){toast('Deleted '+S.n);renderLib();render()}).catch(function(e){toast(e.message)})})}
+
+/* ---- the group editor: a scratch room just big enough for the group, where you add and arrange, then save to the pool ---- */
+function geOpen(m){var pad=6,src={n:m.n,col:m.col,p:m.p,defs:m.defs},dm=setDims(src);
+ GE={back:snapP(),hist:hist,fut:fut,V:JSON.parse(JSON.stringify(V)),lv:VW.lv,libt:LIBT,edit:m.edit||null,based:m.src?m.src.id:(m.based||null),from:m.from||'set',n:m.n,col:m.col,no:m.no||'',dirty:false};
+ var h=P.room.h||15;P=blank();P.room={w:Math.max(16,Math.ceil(dm.W)+2*pad),d:Math.max(16,Math.ceil(dm.D)+2*pad),h:h};P.dyn=false;P.ge=1;hist=[];fut=[];
+ m.p.forEach(function(q){var c=sdef(src,q[0]);if(c)P.defs[q[0]]=JSON.parse(JSON.stringify(c))});var g=gMake(m.n);g.col=m.col;GE.gid=g.id;
+ m.p.forEach(function(q){if(!P.defs[q[0]])return;P.items.push({u:newU(),r:q[0],x:pad+q[1],y:pad+q[2],rot:q[3],n:P.uid,placed:1,g:g.id})});
+ sel=null;selG=null;selF=null;selZ=null;libV=null;gAdd=null;VW.lv='g';LIBT='o';document.body.classList.add('gedit');fitView(true);V.z=.8;V.cx=P.room.w/2;V.cy=P.room.d*.42;renderLib();render()}
+function geClose(){if(!GE)return;var b=GE;P=JSON.parse(b.back);hist=b.hist;fut=b.fut;V=b.V;VW.lv=b.lv;LIBT=b.libt;GE=null;sel=null;selG=null;libV=null;gAdd=null;document.body.classList.remove('gedit');var bar=$('#gebar');if(bar)bar.remove();renderLib();render()}
+function geItems(){return GE?P.items.filter(function(it){return it.g===GE.gid}):[]}
+// anything dropped in while editing joins the group
+function geAdopt(){if(!GE)return;if(!gBy(GE.gid)){P.groups=GR();P.groups.push({id:GE.gid,n:GE.n,col:GE.col})}P.items.forEach(function(it){if(!it.g&&canGroup(it))it.g=GE.gid})}
+function geData(){var ms=geItems(),x0=1e9,y0=1e9,defs={};ms.forEach(function(m){x0=Math.min(x0,m.x);y0=Math.min(y0,m.y)});
+ var p=ms.slice().sort(function(a,b){return a.y-b.y||a.x-b.x}).map(function(m){var c=defOf(m);if(c&&(!BY[m.r]||MINE[m.r]||EDITED[m.r]||!LIB[m.r]))defs[m.r]=c;return [m.r,Math.round((m.x-x0)*100)/100,Math.round((m.y-y0)*100)/100,m.rot||0]});
+ return {col:GE.col,no:GE.no,p:p,defs:defs}}
+function geSave(asNew){if(!GE)return;if(!tok){toast('Sign in to save groups to the shared pool');return}var d=geData();if(!d.p.length){toast('Add at least one object first');return}
+ var nm=(GE.n||'').trim()||'My group',edit=!asNew&&GE.edit,req=edit?api('PUT','/api/sets/'+GE.edit,{name:nm,data:d}):api('POST','/api/sets',{name:nm,data:d,based_on:GE.based});
+ var bt=document.querySelectorAll('#gebar button, .gecard .gesave');bt.forEach(function(b){b.disabled=true});
+ req.then(function(j){var id=edit?GE.edit:j.id;geClose();LIBT='s';try{localStorage.setItem('sp-libt','s')}catch(_){}return loadSets().then(function(){libV={set:'s'+id};renderLib();render();toast((edit?'Saved changes to ':'Saved ')+nm+(edit?'':'. It\'s in the Groups tab for everyone.'))})})
+  .catch(function(e){bt.forEach(function(b){b.disabled=false});toast(e.message)})}
+function geBar(){var st=document.querySelector('.stage'),b=$('#gebar');if(!GE||!st){if(b)b.remove();return}
+ if(!b){b=document.createElement('div');b.id='gebar';b.className='gebar';st.appendChild(b)}var k=GE.n+'|'+GE.col+'|'+!!GE.edit+'|'+!!tok;if(b.dataset.k===k)return;b.dataset.k=k;b.style.setProperty('--c',GE.col);
+ b.innerHTML='<i class="d"></i><div class="gt"><b>'+(GE.edit?'Editing ':'New group: ')+esc(GE.n)+'</b><span>Drag objects in from the left, move them where they go, then save.</span></div><i class="sp"></i><button type="button" id="ge-cancel">Cancel</button>'+
+  '<button type="button" class="sv" id="ge-save"'+(tok?'':' disabled title="Sign in to save"')+'>'+(GE.edit?'Save changes':'Save group')+'</button>';
+ $('#ge-cancel').onclick=function(){if(geItems().length&&(GE.dirty||hist.length)&&!confirm('Leave without saving this group?'))return;geClose()};$('#ge-save').onclick=function(){geSave(false)}}
+function geCard(){var ms=geItems(),d=geData(),S={n:GE.n,col:GE.col,p:d.p,defs:d.defs},dm=setDims(S),row=function(k,v){return '<div class="srw"><span>'+k+'</span><b>'+v+'</b></div>'};
+ return '<div class="card sel gecard" style="--c:'+GE.col+'"><span class="lab">'+(GE.edit?'Your shared group':'New shared group')+'</span><label class="gfl">Name<input id="ge-n" maxlength="80" value="'+esc(GE.n)+'"></label>'+
+  '<div class="gfl">Colour<div class="gcols">'+GCOL.concat(['#0f766e','#475569','#db2777','#9333ea','#dc2626']).map(function(c){return '<button type="button" class="'+(c===GE.col?'on':'')+'" data-c="'+c+'" style="background:'+c+'" aria-label="Colour '+c+'"></button>'}).join('')+'</div></div>'+
+  '<label class="gfl">Note <span class="muted" style="font-weight:500">(optional)</span><textarea id="ge-no" rows="2" maxlength="400" placeholder="What it\'s for, anything to add separately">'+esc(GE.no)+'</textarea></label>'+
+  '<div class="srows">'+row('Needs',ms.length?'about '+fmt(Math.ceil(dm.W))+' × '+fmt(Math.ceil(dm.D))+' ft':'—')+(setCost(S)?row('Cost',setCost(S)):'')+row('Power',setPow(S))+'</div>'+
+  '<div class="ssub">In this group · '+ms.length+'</div><div class="spl">'+(ms.length?ms.map(function(m){var c=defOf(m),col=((CATS.filter(function(x){return x[0]===c.c})[0])||[])[1]||'#8a867c';return '<div class="r"><span class="th">'+libArt(c,col)+'</span><button class="nm" data-u="'+m.u+'">'+esc(c.n)+'</button><button class="x" data-u="'+m.u+'" title="Remove from the group" aria-label="Remove '+esc(c.n)+'">✕</button></div>'}).join(''):'<p class="muted">Nothing in it yet. Drag objects in from the left.</p>')+'</div>'+
+  (tok?(GE.edit?'<div class="sbtns"><button class="sb gesave" id="ge-s2">Save as a new group</button></div>':''):'<p class="sor" style="text-align:left">Sign in to save groups to the shared pool.</p>')+
+  '<p class="sor" style="text-align:left">'+(GE.edit?'Saving updates it for everyone.':'Saving adds it to the Groups tab for everyone. '+(GE.from==='plan'?'Your building isn\'t changed.':'The group you started from stays as it is.'))+'</p></div>'}
+function geCardWire(){var n=$('#ge-n');if(n){n.oninput=function(){GE.n=n.value;GE.dirty=true;geBar()}}var no=$('#ge-no');if(no)no.oninput=function(){GE.no=no.value;GE.dirty=true};
+ document.querySelectorAll('.gecard .gcols button').forEach(function(b){b.onclick=function(){GE.col=b.dataset.c;var g=gBy(GE.gid);if(g)g.col=GE.col;GE.dirty=true;render()}});
+ document.querySelectorAll('.gecard .spl .x').forEach(function(b){b.onclick=function(){push();P.items=P.items.filter(function(i){return i.u!==b.dataset.u});GE.dirty=true;relayout({nogrow:true});render()}});
+ document.querySelectorAll('.gecard .spl .nm').forEach(function(b){b.onclick=function(){sel=b.dataset.u;render()}});var s2=$('#ge-s2');if(s2)s2.onclick=function(){geSave(true)}}

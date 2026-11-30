@@ -58,6 +58,19 @@ CREATE TABLE IF NOT EXISTS spaces (
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- Space Planner: object groups people made and shared. One pool everyone signed in sees;
+-- only the person who made a group can change or delete it. (The ready-made ones live in the app, not here.)
+CREATE TABLE IF NOT EXISTS sets (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  owner_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name       TEXT NOT NULL,
+  data       TEXT NOT NULL,              -- JSON: colour, note, pieces [object, x, y, turn], definitions of non-catalog objects
+  based_on   TEXT,                       -- the group it started from, if any
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_sets_owner      ON sets(owner_id);
 CREATE INDEX IF NOT EXISTS idx_layouts_owner   ON layouts(owner_id);
 CREATE INDEX IF NOT EXISTS idx_objects_owner   ON objects(owner_id);
 CREATE INDEX IF NOT EXISTS idx_spaces_owner    ON spaces(owner_id);

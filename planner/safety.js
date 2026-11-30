@@ -217,7 +217,7 @@ function placeSafe(q){var it={u:newU(),r:q.r,x:0,y:0,rot:0,n:1,auto:'s',placed:1
 // on the nearest wall that still covers what it's there for, or flags a warning if there's nowhere left
 function yieldAuto(){var W=P.room.w,D=P.room.d,gone={};P.items.forEach(function(it){if(!isAutoS(it))return;var c=defOf(it);if(!c)return;var b=ibox(it),obs=P.items.filter(function(o){return o!==it&&!isAutoS(o)&&!gone[o.u]&&isC(o)===isC(it)}).map(function(o){var bo=ibox(o);return {b:bo,c:clr(defOf(o),bo,o.rot),d:defOf(o)}});
   if(!ok(b,clr(c,b,it.rot),obs,W,D))gone[it.u]=1});if(Object.keys(gone).length)P.items=P.items.filter(function(it){return !gone[it.u]});return Object.keys(gone).length}
-function syncSafety(){var N=safeNeeds(),used={},claimed={},open=[];
+function syncSafety(){if(P.ge)return;var N=safeNeeds(),used={},claimed={},open=[];
  N.forEach(function(q){var hit=P.items.filter(function(it){return provides(it,q,claimed)});
   // prefer something already placed by hand, then the closest auto one
   hit.sort(function(a,b){return (isAutoS(a)?1:0)-(isAutoS(b)?1:0)});if(hit.length){var h=hit[0];if(q.one)claimed[h.u]=1;if(isAutoS(h))used[h.u]=1}else open.push(q)});

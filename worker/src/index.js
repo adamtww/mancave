@@ -193,6 +193,32 @@ async function route(req, env) {
     }
     if (M === 'DELETE') { await env.DB.prepare('DELETE FROM spaces WHERE id = ?').bind(row.id).run(); return json({ ok: true }); }
   }
+  // Space Planner: shared object groups. Everyone signed in sees them all; only the maker can change or delete one.
+  if (p === '/api/sets' && M === 'GET') {
+    const { results } = await env.DB.prepare(
+      `SELECT s.id, s.owner_id, s.name, s.data, s.based_on, s.created_at, s.updated_at, u.username AS by
+         FROM sets s LEFT JOIN users u ON u.id = s.owner_id ORDER BY s.created_at DESC`).all();
+    return json({ sets: results.map((r) => ({ id: r.id, name: r.name, by: r.by, mine: r.owner_id === me.id, based_on: r.based_on,
+      created_at: r.created_at, updated_at: r.updated_at, data: JSON.parse(r.data) })) });
+  }
+  if (p === '/api/sets' && M === 'POST') {
+    const b = await body(req), data = checkSet(b.data);
+    const r = await env.DB.prepare('INSERT INTO sets (owner_id, name, data, based_on) VALUES (?, ?, ?, ?)')
+      .bind(me.id, cleanName(b.name, 'My group'), data, b.based_on ? String(b.based_on).slice(0, 80) : null).run();
+    return json({ id: r.meta.last_row_id });
+  }
+  if ((m = /^\/api\/sets\/(\d+)$/.exec(p))) {
+    const row = await env.DB.prepare('SELECT id, owner_id, name FROM sets WHERE id = ?').bind(+m[1]).first();
+    if (!row) throw new HttpError(404, 'That group no longer exists');
+    if (row.owner_id !== me.id) throw new HttpError(403, 'Only the person who made this group can change or delete it');
+    if (M === 'PUT') {
+      const b = await body(req);
+      await env.DB.prepare(`UPDATE sets SET name = ?, data = ?, updated_at = datetime('now') WHERE id = ?`)
+        .bind(cleanName(b.name ?? row.name, row.name), checkSet(b.data), row.id).run();
+      return json({ ok: true });
+    }
+    if (M === 'DELETE') { await env.DB.prepare('DELETE FROM sets WHERE id = ?').bind(row.id).run(); return json({ ok: true }); }
+  }
   if (p === '/api/logout' && M === 'POST') {
     await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(me.tokenHash).run();
     return json({ ok: true });
@@ -315,6 +341,20 @@ async function route(req, env) {
   throw new HttpError(404, 'Not found');
 }
 
+function checkSet(d) {
+  if (!d || typeof d !== 'object' || !Array.isArray(d.p) || !d.p.length) bad('A group needs at least one object');
+  if (d.p.length > 80) bad('A group can have up to 80 objects');
+  const num = (v) => typeof v === 'number' && isFinite(v) && Math.abs(v) < 1000;
+  const p = d.p.map((q) => {
+    if (!Array.isArray(q) || typeof q[0] !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(q[0]) || !num(q[1]) || !num(q[2])) bad('One of the objects in the group is not valid');
+    return [q[0], Math.round(q[1] * 100) / 100, Math.round(q[2] * 100) / 100, ((q[3] | 0) % 4 + 4) % 4];
+  });
+  const out = { col: /^#[0-9a-fA-F]{6}$/.test(d.col || '') ? d.col : '#2f9e6a', no: String(d.no || '').slice(0, 400), p, defs: {} };
+  if (d.defs && typeof d.defs === 'object') for (const r of Object.keys(d.defs).slice(0, 80)) if (p.some((q) => q[0] === r)) out.defs[r] = d.defs[r];
+  const s = JSON.stringify(out);
+  if (s.length > 200_000) throw new HttpError(413, 'That group is too large to save');
+  return s;
+}
 function checkObj(o) {
   if (!o || typeof o !== 'object') bad('Object data is missing');
   const r = String(o.r || ''), n = String(o.n || '').trim().slice(0, 80), c = String(o.c || '').trim().slice(0, 60);
