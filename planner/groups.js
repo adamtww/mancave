@@ -51,7 +51,7 @@ function gCommit(before,msg){if(!relayout({nogrow:true})){P=JSON.parse(before);l
 
 /* ---- on the plan: dashed outline, grip tag, ✥ handle when it's in play ---- */
 function gShown(){return !SUM&&!BLD&&VW.md!=='p'&&VW.lv!=='f'}
-function drawGroups(k){if(!gShown()||!P.groups||!P.groups.length)return '';var lv=cv(),selIt=byU(sel),h='';
+function drawGroups(k){gDim();if(!gShown()||!P.groups||!P.groups.length)return '';var lv=cv(),selIt=byU(sel),h='';
  GR().forEach(function(g){var ms=gMem(g.id).filter(function(m){return isC(m)===lv});if(!ms.length)return;var bb=gBox(ms),mg=Math.max(.6,10*k),x0=bb.x-mg,y0=bb.y-mg,x1=bb.x+bb.w+mg,y1=bb.y+bb.d+mg,col=g.col,
    act=selG===g.id||(selIt&&selIt.g===g.id)||gAdd===g.id,on=selG===g.id||gAdd===g.id,mem='';
   // the outline and tag only show while the group is in play: one of its objects selected, or the group itself
@@ -65,8 +65,27 @@ function drawGroups(k){if(!gShown()||!P.groups||!P.groups.length)return '';var l
    '<g class="gtag" data-gm="'+g.id+'"><title>Drag to move '+esc(g.n)+'</title><rect x="'+tx+'" y="'+ty+'" width="'+tw+'" height="'+th+'" rx="'+(12*k)+'" fill="'+col+'"/>'+dots+'<text x="'+(tx+24*k)+'" y="'+(ty+16.5*k)+'" font-size="'+(12.5*k)+'" font-weight="700" fill="#fff">'+esc(t)+'</text></g>';
   if(act){var r=16*k,cx=x1,cy=y0;if(tx+tw+r+6*k>x1-r){cx=Math.max(x1,tx+tw+r+6*k);cy=ty+th/2}h+='<g class="gmv" data-gm="'+g.id+'"><title>Drag to move '+esc(g.n)+'</title><circle cx="'+cx+'" cy="'+cy+'" r="'+(r+3*k)+'" fill="#fff"/><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+col+'"/><g transform="translate('+(cx-9*k)+' '+(cy-9*k)+') scale('+(18*k/24)+')" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+GMV+'</g></g>';
    var lab='Drag to move '+g.n,lw=(lab.length*6.6+20)*k;h+='<g class="gtip" pointer-events="none"><rect x="'+(cx-lw/2)+'" y="'+(cy-r-32*k)+'" width="'+lw+'" height="'+(23*k)+'" rx="'+(7*k)+'" fill="#26251f"/><text x="'+cx+'" y="'+(cy-r-16*k)+'" text-anchor="middle" font-size="'+(12*k)+'" font-weight="600" fill="#fff">'+esc(lab)+'</text></g>'}
-  h+='</g>'});return h}
-function gWire(el){el.addEventListener('pointerdown',function(e){var t=e.target.closest('[data-gm]');if(!t)return;e.stopPropagation();gStart(e,t.dataset.gm,null)});
+  h+='</g>'});return h+drawAddMode(k)}
+/* ---- Add objects mode on the plan: a banner with Done, a ✓ / ＋ badge on every object, what can't join faded ---- */
+var gHov=null;
+function gDim(){var on=!!(gAdd&&gShown());if(!G.obj)return;Array.prototype.forEach.call(G.obj.children,function(el){var it=byU(el.dataset.u);el.classList.toggle('gdim',on&&!!it&&!canGroup(it))});var st=document.querySelector('.stage');if(st)st.classList.toggle('gadding',on)}
+function drawAddMode(k){var g=gBy(gAdd);if(!g||!gShown())return '';var lv=cv(),col=g.col,h='';
+ P.items.forEach(function(it){if(isC(it)!==lv||!canGroup(it))return;var b=ibox(it),mem=it.g===g.id,hv=gHov===it.u,r=10*k,cx=b.x+b.w,cy=b.y,pad=.25,ic,bf,ink;
+  if(mem)h+='<rect x="'+(b.x-pad)+'" y="'+(b.y-pad)+'" width="'+(b.w+2*pad)+'" height="'+(b.d+2*pad)+'" rx=".35" fill="'+col+'26" stroke="'+(hv?'#b42336':col)+'" stroke-width="'+(2*k)+'"/>';
+  else h+='<rect x="'+(b.x-pad)+'" y="'+(b.y-pad)+'" width="'+(b.w+2*pad)+'" height="'+(b.d+2*pad)+'" rx=".35" fill="'+(hv?col+'1a':'none')+'" stroke="'+(hv?col:'#8a867c')+'" stroke-width="'+((hv?2:1.4)*k)+'"'+(hv?'':' stroke-dasharray="'+(5*k)+' '+(3.5*k)+'"')+'/>';
+  var tick='M'+(cx-4.5*k)+' '+cy+'l'+(3*k)+' '+(3*k)+'l'+(6*k)+' '+(-6.5*k),plus='M'+(cx-5*k)+' '+cy+'h'+(10*k)+'M'+cx+' '+(cy-5*k)+'v'+(10*k),cross='M'+(cx-4*k)+' '+(cy-4*k)+'l'+(8*k)+' '+(8*k)+'M'+(cx+4*k)+' '+(cy-4*k)+'l'+(-8*k)+' '+(8*k);
+  if(mem){bf=hv?'#b42336':col;ink='#fff';ic=hv?cross:tick}else{bf=hv?col:'#fff';ink=hv?'#fff':col;ic=hv?tick:plus}
+  h+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(r+2*k)+'" fill="rgba(0,0,0,.12)"/><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+bf+'" stroke="'+(bf==='#fff'?col:'#fff')+'" stroke-width="'+(1.8*k)+'"/><path d="'+ic+'" stroke="'+ink+'" stroke-width="'+(2.4*k)+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+  if(hv){var t=mem?'Tap to take out':'Tap to add',tw=(t.length*6.6+18)*k;h+='<rect x="'+(cx-tw/2)+'" y="'+(cy-r-30*k)+'" width="'+tw+'" height="'+(22*k)+'" rx="'+(6*k)+'" fill="#26251f"/><text x="'+cx+'" y="'+(cy-r-15*k)+'" text-anchor="middle" font-size="'+(11.5*k)+'" font-weight="600" fill="#fff">'+t+'</text>'}});
+ return '<g class="gaddl" pointer-events="none">'+h+'</g>'}
+function gBanner(){var st=document.querySelector('.stage');if(!st)return;var b=$('#gbanner'),g=gBy(gAdd),on=!!(g&&gShown()&&!EX.on);
+ if(!b){if(!on)return;b=document.createElement('div');b.id='gbanner';st.appendChild(b)}
+ if(on){var key=g.id+'|'+g.n+'|'+g.col;if(b.dataset.k!==key){b.dataset.k=key;b.style.background=g.col;b.innerHTML='<i class="dot"></i><span>Adding to <b>'+esc(g.n)+'</b><small>Tap objects to add or take them out</small></span><button type="button" style="color:'+g.col+'">Done</button>';b.querySelector('button').onclick=function(){gAdd=null;gHov=null;render()}}
+  var vb=$('#vbar'),r0=st.getBoundingClientRect(),rv=vb?vb.getBoundingClientRect():null;b.style.top=((rv&&rv.height?rv.bottom-r0.top:56)+10)+'px'}
+ if(on&&!b.classList.contains('in'))requestAnimationFrame(function(){b.classList.add('in')});if(!on){b.classList.remove('in');gHov=null}}
+function gWire(el){sv.addEventListener('pointermove',function(e){if(!gAdd||drag||gdrag||pan||e.pointerType==='touch')return;var o=e.target.closest&&e.target.closest('g.obj'),u=o?o.dataset.u:null,it=u&&byU(u);if(it&&(!canGroup(it)||isC(it)!==cv()))u=null;if(u!==gHov){gHov=u;G.grp.innerHTML=drawGroups(1/scale())}});
+ sv.addEventListener('pointerleave',function(){if(gHov){gHov=null;G.grp.innerHTML=drawGroups(1/scale())}});
+el.addEventListener('pointerdown',function(e){var t=e.target.closest('[data-gm]');if(!t)return;e.stopPropagation();gStart(e,t.dataset.gm,null)});
  el.addEventListener('pointerover',function(e){var t=e.target.closest('[data-gm]');if(t&&!gdrag)t.closest('.grp').classList.add('hov')});
  el.addEventListener('pointerout',function(e){var t=e.target.closest('[data-gm]');if(t&&!gdrag)t.closest('.grp').classList.remove('hov')})}
 
