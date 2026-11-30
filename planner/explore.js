@@ -964,7 +964,8 @@ function exBuilt(T,c,w,d,h,M,k,g){var r=c.r;
    [[-w/4,.3],[w/5,-.4]].forEach(function(c){k.box(c[0],h,c[1],.1,.7,.1,mc(T,0xe0701f,{r:.4}));k.box(c[0],h+.65,c[1]+.2,.1,.1,.5,mc(T,0xe0701f,{r:.4}))});k.box(.6,h,.2,1.4,.15,.25,iron2);return true}
   case 'mf-spray':case 'mf-pcbooth':{var pc=r==='mf-pcbooth',wallM=mc(T,pc?0xdfe2e5:0xe8e8e4,{r:.5,m:pc?.25:0}),frm=mc(T,0x8a9096,{m:.5,r:.35}),Hroom=EX.curH||h+2;
    // back: the filter bank (cartridge filters for powder, mat filters for paint)
-   k.box(0,0,-d/2+.15,w,h,.3,frm);
+   // (fits between the side walls: a shared outer face would z-fight and flicker)
+   k.box(0,0,-d/2+.15,w-.2,h-.1,.3,frm);
    if(pc){var cols=Math.max(2,Math.round(w/2.2)),rws=2,fw=(w-.6)/cols;for(var ci=0;ci<cols;ci++)for(var ri=0;ri<rws;ri++){var fx2=-w/2+.3+fw*(ci+.5),fy2=h*.28+ri*h*.34;
      var cf=k.cyl(fx2,fy2,-d/2+.3,fw*.36,fw*.36,.35,mc(T,0xf0ece2,{r:.9}),20);cf.rotation.x=Math.PI/2;cf.position.set(fx2,fy2,-d/2+.45);
      var cr=k.cyl(fx2,fy2,-d/2+.3,fw*.12,fw*.12,.38,mc(T,0x4b5056,{m:.4}),14);cr.rotation.x=Math.PI/2;cr.position.set(fx2,fy2,-d/2+.47)}
@@ -972,8 +973,8 @@ function exBuilt(T,c,w,d,h,M,k,g){var r=c.r;
    else{var fl=[];for(var fx=-w/2+.6;fx<w/2;fx+=1.2)for(var fy=.6;fy<h;fy+=1.2)fl.push([fx,fy,-d/2+.31,1.1,1.1,.02]);inst('box',mc(T,0xd8d4c8,{r:.95}),fl)}
    // side walls as panels with seams and a front frame lip, roof with a plenum at the back
    [-1,1].forEach(function(s2){k.box(s2*(w/2-.05),0,0,.1,h,d,wallM);var np=Math.max(2,Math.round(d/2.5));for(var pi=1;pi<np;pi++)k.box(s2*(w/2-.11),0,-d/2+d*pi/np,.02,h,.04,frm);
-    k.box(s2*(w/2-.05),0,d/2-.08,.16,h,.16,frm);k.box(s2*(w/2+.005),0,0,.02,.3,d,frm)});
-   k.box(0,h-.1,0,w,.1,d,wallM);k.box(0,h-.1,d/2-.08,w,.16,.16,frm);if(pc)k.box(0,h,-d/2+.9,w*.8,.6,1.6,frm);
+    k.box(s2*(w/2-.05),0,d/2-.07,.18,h+.02,.16,frm);k.box(s2*(w/2+.005),0,0,.02,.3,d,frm)});
+   k.box(0,h-.1,0,w-.2,.1,d-.2,wallM);k.box(0,h-.12,d/2-.07,w+.04,.17,.16,frm);if(pc)k.box(0,h,-d/2+.9,w*.8,.6,1.6,frm);
    // light strips in the side walls, and the exhaust duct up to the ceiling (no further)
    [-1,1].forEach(function(s2){k.box(s2*(w/2-.12),h*.25,-d*.1,.05,h*.6,.45,lit(0xffffff,1.4))});
    var stack=Math.max(.2,Hroom-(pc?h+.6:h)-.05),sr=pc?.55:.9;k.cyl(0,pc?h+.6:h,-d/2+1,sr,sr,stack,gryL,18);
