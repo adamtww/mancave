@@ -4241,8 +4241,8 @@ function groupCard(){var g=gBy(selG);if(!g)return '';var ms=gMem(g.id),editing=g
  return '<div class="card sel gcard" style="--c:'+g.col+'"><span class="lab">Selected group</span><div class="gtopc">'+name+'<span class="muted">'+gCount(ms.length)+'</span></div>'+
   '<div class="sbtns"><span class="sgrp"><button class="sb" id="g-rl">'+edSV(EDI.rl)+'Turn left</button><button class="sb" id="g-rr">'+edSV(EDI.rr)+'Turn right</button></span></div>'+
   '<div class="sbtns"><button class="sb" id="g-dup">'+edSV(EDI.dup)+'Duplicate</button><button class="sb red" id="g-del">'+edSV(EDI.del)+'Delete group</button></div>'+
-  '<button type="button" class="edprim" id="g-addm">'+edSV(EDI.pen,17)+'Edit group</button>'+
-  '<div class="ghint">Drag any of them to move the whole group. Edit group lets you add or take out objects, from the plan or the library, and save it as a custom group.</div>'+
+  '<button type="button" class="edprim" id="g-addm">'+edSV(EDI.pen,17)+'Edit group</button>'+'<button type="button" class="edsec" id="g-save"'+(tok?'':' disabled title="Sign in to save custom groups"')+'>'+edSV(EDI.fd,17)+'Save as custom group</button>'+
+  '<div class="ghint">Drag any of them to move the whole group. Edit group lets you add or take out objects, from the plan or the library.</div>'+
   '<div class="ssub">In this group</div><div class="spl">'+ms.map(function(m){var c=defOf(m),cc=((CATS.filter(function(x){return x[0]===c.c})[0])||[])[1]||'#8a867c';return '<div class="r"><span class="th">'+libArt(c,cc)+'</span><button class="nm" data-u="'+m.u+'" title="Select just this one">'+esc(c.n)+'</button><button class="x" data-u="'+m.u+'" title="Take it out of the group (it stays on the plan)" aria-label="Take '+esc(c.n)+' out of the group">'+edSV(EDI.x,14)+'</button></div>'}).join('')+'</div></div>'}
 function gDelete(id){var g=gBy(id),ms=gMem(id);if(!g)return;var d=$('#d-gdel');if(!d){d=document.createElement('dialog');d.id='d-gdel';d.className='cfm';document.body.appendChild(d)}
  var by={},order=[];ms.forEach(function(m){var n=defOf(m).n.replace(/\s*\(.*\)$/,'');if(!by[n]){by[n]=0;order.push(n)}by[n]++});
@@ -4254,7 +4254,7 @@ function groupCardWire(){var g=gBy(selG);if(!g)return;var id=g.id,on=function(s,
  if(gAdd===id){edWire({turn:function(d){gTurn(id,d)},dup:function(){gDup(id)},del:function(){gDelete(id)},prim:function(){gAdd=null;gHov=null;gNoteOpen=false;render()},sec:function(){gSaveDlg(id)},
    col:function(c){push();g.col=c;persist();render()},renOn:function(){gRen=true;render()},renOff:function(){gRen=false;render()},name:function(v){gRename(id,v)},
    note:function(v){g.no=v.slice(0,400);persist()},noteOpen:function(){gNoteOpen=true;render()},x:function(u){gOut(g,u)},pick:function(u){sel=u;selG=null;gAdd=null;render()}});return}
- on('#g-rl',function(){gTurn(id,-1)});on('#g-rr',function(){gTurn(id,1)});on('#g-dup',function(){gDup(id)});on('#g-del',function(){gDelete(id)});
+ on('#g-rl',function(){gTurn(id,-1)});on('#g-rr',function(){gTurn(id,1)});on('#g-save',function(){gSaveDlg(id)});on('#g-dup',function(){gDup(id)});on('#g-del',function(){gDelete(id)});
  on('#g-ren',function(){gRen=true;render();var i=$('#g-name');if(i){i.focus();i.select()}});on('#g-addm',function(){gAdd=id;gNoteOpen=false;if(LIBT==='s'){LIBT='o';try{localStorage.setItem('sp-libt','o')}catch(_){}renderLib()}render()});
  document.querySelectorAll('#side .gcard .spl .nm').forEach(function(b){b.onclick=function(){sel=b.dataset.u;selG=null;gAdd=null;render()}});
  document.querySelectorAll('#side .gcard .spl .x').forEach(function(b){b.onclick=function(){gOut(g,b.dataset.u)}});
