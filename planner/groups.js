@@ -44,6 +44,8 @@ function gShown(){return !SUM&&!BLD&&VW.md!=='p'&&VW.lv!=='f'}
 function drawGroups(k){if(!gShown()||!P.groups||!P.groups.length)return '';var lv=cv(),selIt=byU(sel),h='';
  GR().forEach(function(g){var ms=gMem(g.id).filter(function(m){return isC(m)===lv});if(!ms.length)return;var bb=gBox(ms),mg=Math.max(.6,10*k),x0=bb.x-mg,y0=bb.y-mg,x1=bb.x+bb.w+mg,y1=bb.y+bb.d+mg,col=g.col,
    act=selG===g.id||(selIt&&selIt.g===g.id)||gAdd===g.id,on=selG===g.id||gAdd===g.id,mem='';
+  // the outline and tag only show while the group is in play: one of its objects selected, or the group itself
+  if(!act)return;
   ms.forEach(function(m){var b=ibox(m);mem+='<rect x="'+(b.x-.2)+'" y="'+(b.y-.2)+'" width="'+(b.w+.4)+'" height="'+(b.d+.4)+'" rx=".3" fill="'+gTint(col)+'" stroke="'+col+'" stroke-width="'+(1.6*k)+'"/>'});
   var t=g.n+' · '+gMem(g.id).length,th=24*k,tw=(t.length*7+40)*k,tx=x0,ty=y0-th-4*k,dots='';
   for(var i=0;i<3;i++)for(var j=0;j<2;j++)dots+='<circle cx="'+(tx+(11+j*5)*k)+'" cy="'+(ty+(7+i*5)*k)+'" r="'+(1.3*k)+'" fill="#fff"/>';
