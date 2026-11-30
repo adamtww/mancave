@@ -2,7 +2,7 @@
    P.groups=[{id,n,col}], item.g=group id. One group per object. A group with no members is dropped.
    Dragging an object moves just it. Dragging the group's tag or ✥ handle (or any member while the
    group is selected, or Alt-drag) moves the whole set, rigidly, to the nearest spot where it all fits. */
-var selG=null,gdrag=null,gAdd=null,gMng=false,gRen=false;
+var selG=null,gdrag=null,gAdd=null,gRen=false;
 var GCOL=['#2f9e6a','#7c5cd6','#e0701f','#2f7de1','#c2417a','#a16207'];
 var GMV='<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>';
 // selecting a group drops any other selection (object, floor, zone, outlet, library card)
@@ -78,7 +78,6 @@ function gUp(){var d=gdrag;gdrag=null;var ms=gMem(d.id);ms.forEach(function(m){v
 function gCreate(it){if(!canGroup(it))return;push();var g=gMake();it.g=g.id;gSel(g.id);gAdd=g.id;gRen=true;persist();render();var i=$('#g-name');if(i){i.focus();i.select()}}
 function gJoin(it,id){var g=gBy(id);if(!g||!canGroup(it))return;push();it.g=id;persist();render();toast('Added to '+g.n)}
 function gLeave(it){var g=gOf(it);if(!g)return;push();delete it.g;persist();render();toast('Took it out of '+g.n)}
-function gUngroup(id){var g=gBy(id);if(!g)return;push();gMem(id).forEach(function(m){delete m.g});P.groups=GR().filter(function(x){return x.id!==id});if(selG===id)selG=null;if(gAdd===id)gAdd=null;persist();render();toast('Ungrouped '+g.n+'. The objects stay where they are.')}
 function gRename(id,v){var g=gBy(id);v=(v||'').trim();if(!g||!v||v===g.n)return;push();g.n=v;persist()}
 // tap-to-add mode: tapping an object puts it in (or takes it out of) this group
 function gTap(it){var g=gBy(gAdd);if(!g)return false;if(!canGroup(it)){toast('Safety items stay out of groups so they can stay where safety needs them');return true}
@@ -96,7 +95,6 @@ function gDup(id){var g=gBy(id),ms=gMem(id);if(!g||!ms.length)return;var before=
  gApply(cps,p);cps.forEach(function(c){P.items.push(c)});gSel(ng.id);if(gCommit(before,'No free spot nearby for a copy of the group'))toast('Made '+ng.n)}
 
 /* ---- side panel ---- */
-function gChip(g){return '<span class="gchip" style="background:'+gTint(g.col)+';color:'+g.col+'"><i class="gd" style="background:'+g.col+'"></i>'+esc(g.n)+'</span>'}
 function gMemChips(ms,x){var by={},order=[];ms.forEach(function(m){var n=defOf(m).n;if(!by[n]){by[n]=[];order.push(n)}by[n].push(m)});
  return order.map(function(n){var l=by[n];return x?l.map(function(m){return '<span>'+esc(n)+'<button class="gx" data-u="'+m.u+'" aria-label="Take '+esc(n)+' out">✕</button></span>'}).join(''):'<span>'+esc(n)+(l.length>1?' ×'+l.length:'')+'</span>'}).join('')}
 function groupBox(it){if(!canGroup(it))return '';var g=gOf(it),c=defOf(it);
@@ -107,7 +105,6 @@ function groupBox(it){if(!canGroup(it))return '';var g=gOf(it),c=defOf(it);
   '<div class="ghint">Dragging the '+esc(c.n.toLowerCase())+' moves just it. To move the whole group, drag the round <i class="gmvi" style="background:'+g.col+'"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+GMV+'</svg></i> handle or the '+esc(g.n)+' tag on the plan'+(TOUCH?'':' (or hold Alt while you drag)')+'.</div></div>'}
 function groupBoxWire(it){var s=$('#o-grp');if(s)s.onchange=function(){var v=s.value;if(v==='+')gCreate(it);else if(v)gJoin(it,v)};
  var a=$('#o-gsel');if(a)a.onclick=function(){gSel(it.g);render()};var b=$('#o-gleave');if(b)b.onclick=function(){gLeave(it)}}
-function addBar(g){return gAdd===g.id?'<div class="gadd"><span>Tap objects on the plan to add them to '+esc(g.n)+'. Tap one again to take it out.</span><button class="sb" data-gdone="1">Done</button></div>':''}
 function groupCard(){var g=gBy(selG);if(!g)return '';var ms=gMem(g.id),adding=gAdd===g.id,SV=function(p,w){return '<svg width="'+(w||16)+'" height="'+(w||16)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'},
   pen=SV('<path d="M4 20h4L19 9l-4-4L4 16z"/>',13),X=SV('<path d="M6 6l12 12M18 6 6 18"/>',14),
   name=gRen?'<span class="gname2 ed" style="border-color:'+g.col+';color:'+g.col+'"><i class="gd" style="background:'+g.col+'"></i><input id="g-name" value="'+esc(g.n)+'" maxlength="40" aria-label="Group name"><span class="ok">↵</span></span>'
@@ -123,22 +120,13 @@ function gDelete(id){var g=gBy(id),ms=gMem(id);if(!g)return;var d=$('#d-gdel');i
  d.innerHTML='<h3>Delete the '+esc(g.n)+' group?</h3><p>This removes the group and all '+gCount(ms.length)+' in it from the plan.</p><div class="lst">'+esc(order.map(function(n){return by[n]>1?by[n]+' × '+n:n}).join(', '))+'</div><div class="bt"><button id="gd-no">Cancel</button><button class="dz" id="gd-yes">Delete group and '+gCount(ms.length)+'</button></div>';
  $('#gd-no').onclick=function(){d.close()};$('#gd-yes').onclick=function(){d.close();var before=snapP(),set={};ms.forEach(function(m){set[m.u]=1});P.items=P.items.filter(function(i){return !set[i.u]});P.groups=GR().filter(function(x){return x.id!==id});selG=null;gAdd=null;gRen=false;if(sel&&set[sel])sel=null;relayout({nogrow:true});hist.push(before);if(hist.length>60)hist.shift();fut=[];persist();render();toast('Deleted '+g.n+' and its '+gCount(ms.length))};
  d.showModal()}
-function gDoneWire(){document.querySelectorAll('#side [data-gdone]').forEach(function(b){b.onclick=function(){gAdd=null;render()}})}
 function groupCardWire(){var g=gBy(selG);if(!g)return;var id=g.id,on=function(s,f){var e=$(s);if(e)e.onclick=f};
  on('#g-rl',function(){gTurn(id,-1)});on('#g-rr',function(){gTurn(id,1)});on('#g-dup',function(){gDup(id)});on('#g-del',function(){gDelete(id)});
  on('#g-ren',function(){gRen=true;render();var i=$('#g-name');if(i){i.focus();i.select()}});on('#g-addm',function(){gAdd=gAdd===id?null:id;render()});
  document.querySelectorAll('#side .gml .nm').forEach(function(b){b.onclick=function(){sel=b.dataset.u;selG=null;gAdd=null;render()}});
  document.querySelectorAll('#side .gml .x').forEach(function(b){b.onclick=function(){var it=byU(b.dataset.u);if(!it)return;push();delete it.g;persist();render();toast('Took '+defOf(it).n+' out of '+g.n)}});
- var i=$('#g-name');if(i){var done=function(){if(!gRen)return;gRen=false;gRename(id,i.value);render()};i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();done()}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();gRen=false;render()}};i.onblur=done}gDoneWire()}
+ var i=$('#g-name');if(i){var done=function(){if(!gRen)return;gRen=false;gRename(id,i.value);render()};i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();done()}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();gRen=false;render()}};i.onblur=done}}
 // "What's where": the groups as tiles, or the manage list
-function groupsCard(){var gs=GR();if(!gs.length&&!gMng)return '';
- if(!gMng)return '<div class="card"><div class="wgh"><span class="lab">Groups</span><button class="lnk" id="g-mng2">Manage</button></div>'+gs.map(function(g){var n=gMem(g.id).length;return '<button class="wg" data-g="'+g.id+'"><i class="gd" style="background:'+g.col+'"></i><b>'+esc(g.n)+'</b><span>'+gCount(n)+'</span></button>'}).join('')+'</div>';
- return '<div class="card"><div class="wgh"><span class="lab">Manage groups</span><button class="lnk" id="g-mdone">Done</button></div>'+(gs.length?gs.map(function(g){return '<div class="mg" data-g="'+g.id+'"><div class="r1"><i class="gd" style="background:'+g.col+'"></i><input class="gname" data-g="'+g.id+'" value="'+esc(g.n)+'" maxlength="40" aria-label="Group name"><button class="lnk red gdel" data-g="'+g.id+'">Delete</button></div>'+
-  '<div class="gmem">'+gMemChips(gMem(g.id),true)+(gAdd===g.id?'':'<button class="add" data-gadd="'+g.id+'">＋ Add from plan</button>')+'</div>'+addBar(g)+'</div>'}).join(''):'<p class="muted">No groups yet. Select an object and use Add to a group.</p>')+
-  '<p class="ghint">Deleting a group only ungroups it. The objects stay where they are.</p></div>'}
-function groupsWire(){var S=$('#side');S.querySelectorAll('.wg[data-g]').forEach(function(b){b.onclick=function(){gSel(b.dataset.g);render()}});
- var m=$('#g-mng2');if(m)m.onclick=function(){gMng=true;render()};var d=$('#g-mdone');if(d)d.onclick=function(){gMng=false;gAdd=null;render()};
- S.querySelectorAll('.mg input.gname').forEach(function(i){var done=function(){gRename(i.dataset.g,i.value);render()};i.onchange=done;i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();i.blur()}}});
- S.querySelectorAll('.gdel').forEach(function(b){b.onclick=function(){gUngroup(b.dataset.g)}});
- S.querySelectorAll('.mg .gx').forEach(function(b){b.onclick=function(){var it=byU(b.dataset.u);if(it){push();delete it.g;persist();render()}}});
- S.querySelectorAll('[data-gadd]').forEach(function(b){b.onclick=function(){gAdd=b.dataset.gadd;render()}});gDoneWire()}
+function groupsCard(){var gs=GR();if(!gs.length)return '';
+ return '<div class="card"><span class="lab">Object groups</span>'+gs.map(function(g){var n=gMem(g.id).length;return '<button class="wg" data-g="'+g.id+'"><i class="gd" style="background:'+g.col+'"></i><b>'+esc(g.n)+'</b><span>'+gCount(n)+'</span></button>'}).join('')+'</div>'}
+function groupsWire(){document.querySelectorAll('#side .wg[data-g]').forEach(function(b){b.onclick=function(){gSel(b.dataset.g);render()}})}
