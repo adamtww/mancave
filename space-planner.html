@@ -1459,7 +1459,7 @@ function setExplore(on){if(EX.on===on)return;gClear();EX.on=on;document.body.cla
  var nw=safeIssues().length;if(nw)setTimeout(function(){toast(nw+' safety warning'+(nw>1?'s':'')+' in this layout. See Summary → Safety.')},900);
  var host=$('#explore');host.innerHTML='<div class="exload">Building the room…</div>';
  // desktop: grab the mouse straight away (this click is what allows it); Esc then leaves Explore
- if(!TOUCH&&host.requestPointerLock){EX.locked=false;try{var pr=host.requestPointerLock();if(pr&&pr.catch)pr.catch(function(){})}catch(_){}}
+ if(!TOUCH&&host.requestPointerLock){EX.locked=false;exLock(host,0)}
  exLoad().then(function(){exStart()}).catch(function(e){host.innerHTML='<div class="exload">Couldn\'t load the 3D view. Check your connection and try again.</div>'})}
 // come back where you left off: the last spot and view, nudged to the nearest open spot if something now stands there
 function exKey(){return 'sp-expos-'+(P.id||'cur')}
@@ -1467,6 +1467,11 @@ function exSave(){if(!EX.pos)return;try{localStorage.setItem(exKey(),JSON.string
 function exNear(x,z){if(!exHit(x,z))return {x:x,z:z};for(var r=.25;r<=12;r+=.25){var n=Math.max(8,Math.round(2*Math.PI*r/.25));for(var i=0;i<n;i++){var a=i/n*2*Math.PI,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(!exHit(px,pz))return {x:px,z:pz}}}return null}
 window.addEventListener('pagehide',function(){if(EX.on)exSave()});
 function exResume(){var v=null;try{v=JSON.parse(localStorage.getItem(exKey())||'null')}catch(_){}if(!v||typeof v.x!=='number')return;var q=exNear(v.x,v.z);if(!q)return;EX.pos={x:q.x,z:q.z};EX.yaw=v.yaw||0;EX.pitch=typeof v.pitch==='number'?v.pitch:-.05}
+// Chrome refuses a new lock for about a second after Esc released the last one; the click that opened Explore still counts
+// as permission for a few seconds, so try again just after that window instead of making you click the view
+function exLock(host,n){var tried=false,again=function(){if(tried)return;tried=true;if(n<3&&EX.on&&document.pointerLockElement!==host)setTimeout(function(){if(EX.on&&document.pointerLockElement!==host)exLock(host,n+1)},n?600:1100)};
+ var fail=function(){document.removeEventListener('pointerlockerror',fail);again()};document.addEventListener('pointerlockerror',fail);setTimeout(function(){document.removeEventListener('pointerlockerror',fail)},1500);
+ try{var pr=host.requestPointerLock();if(pr&&pr.catch)pr.catch(function(){document.removeEventListener('pointerlockerror',fail);again()})}catch(_){again()}}
 function exStop(){exSave();cancelAnimationFrame(EX.raf);EX.raf=0;if(document.pointerLockElement)document.exitPointerLock();if(EX.r){EX.r.dispose();EX.r=null}EX.S=null;$('#explore').innerHTML=''}
 
 /* ---------- materials & helpers ---------- */
