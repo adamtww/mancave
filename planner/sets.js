@@ -79,13 +79,18 @@ function setCardWire(S){var on=function(s,f){var e=$(s);if(e)e.onclick=f};on('#s
 
 /* ---- the group editor: a scratch room just big enough for the group, where you add and arrange, then save to the pool ---- */
 function geFree(base){var k=function(x){return String(x||'').replace(/\s+/g,' ').trim().toLowerCase()},used={};allSets().forEach(function(S){used[k(S.n)]=1});if(!used[k(base)])return base;for(var i=2;;i++)if(!used[k(base+' '+i)])return base+' '+i}
-function geOpen(m){var pad=6,src={n:m.n,col:m.col,p:m.p,defs:m.defs},dm=setDims(src);
+function geOpen(m){var pad=GEPAD,src={n:m.n,col:m.col,p:m.p,defs:m.defs},dm=setDims(src);
  GE={back:snapP(),hist:hist,fut:fut,V:JSON.parse(JSON.stringify(V)),lv:VW.lv,libt:LIBT,edit:m.edit||null,based:m.src?m.src.id:(m.based||null),from:m.from||'set',sg:selG,n:m.n,col:m.col,no:m.no||'',dirty:false};
  var h=P.room.h||15;P=blank();P.room={w:Math.max(16,Math.ceil(dm.W)+2*pad),d:Math.max(16,Math.ceil(dm.D)+2*pad),h:h};P.dyn=false;P.ge=1;hist=[];fut=[];
  m.p.forEach(function(q){var c=sdef(src,q[0]);if(c)P.defs[q[0]]=JSON.parse(JSON.stringify(c))});var g=gMake(m.n);g.col=m.col;GE.gid=g.id;
  m.p.forEach(function(q){if(!P.defs[q[0]])return;P.items.push({u:newU(),r:q[0],x:pad+q[1],y:pad+q[2],rot:q[3],n:P.uid,placed:1,g:g.id})});
  sel=null;selG=null;selF=null;selZ=null;libV=null;gAdd=null;VW.lv='g';LIBT='o';document.body.classList.add('gedit');fitView(true);V.z=.8;V.cx=P.room.w/2;V.cy=P.room.d*.42;renderLib();render()}
 function geClose(){if(!GE)return;var b=GE;P=JSON.parse(b.back);hist=b.hist;fut=b.fut;V=b.V;VW.lv=b.lv;LIBT=b.libt;GE=null;sel=null;selG=b.from==='plan'&&gBy(b.sg)?b.sg:null;libV=null;gAdd=null;document.body.classList.remove('gedit');var bar=$('#gebar');if(bar)bar.remove();renderLib();render()}
+// the editor's workspace grows with what's in it: there's always room around the group to drop and arrange more
+var GEPAD=8;
+function geFit(){if(!GE||!P.items.length)return;var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;P.items.forEach(function(it){var c=defOf(it);if(!c)return;var b=ibox(it),cc=c.ceiling?null:clr(c,b,it.rot)||b;[b,cc].forEach(function(q){if(!q)return;x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x+q.w);y1=Math.max(y1,q.y+q.d)})});
+ var dx=x0<GEPAD?Math.ceil(GEPAD-x0):0,dy=y0<GEPAD?Math.ceil(GEPAD-y0):0;if(dx||dy){P.items.forEach(function(it){it.x+=dx;it.y+=dy});if(V.cx!=null){V.cx+=dx;V.cy+=dy}}
+ var W=Math.max(P.room.w+dx,Math.ceil(x1+dx+GEPAD)),D=Math.max(P.room.d+dy,Math.ceil(y1+dy+GEPAD));if(W!==P.room.w||D!==P.room.d){P.room.w=W;P.room.d=D}}
 function geItems(){return GE?P.items.filter(function(it){return it.g===GE.gid}):[]}
 // anything dropped in while editing joins the group
 function geAdopt(){if(!GE)return;if(!gBy(GE.gid)){P.groups=GR();P.groups.push({id:GE.gid,n:GE.n,col:GE.col})}P.items.forEach(function(it){if(!it.g&&canGroup(it))it.g=GE.gid})}
