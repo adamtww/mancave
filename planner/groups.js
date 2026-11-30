@@ -127,6 +127,7 @@ function groupCardWire(){var g=gBy(selG);if(!g)return;var id=g.id,on=function(s,
  document.querySelectorAll('#side .gml .x').forEach(function(b){b.onclick=function(){var it=byU(b.dataset.u);if(!it)return;push();delete it.g;persist();render();toast('Took '+defOf(it).n+' out of '+g.n)}});
  var i=$('#g-name');if(i){var done=function(){if(!gRen)return;gRen=false;gRename(id,i.value);render()};i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();done()}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();gRen=false;render()}};i.onblur=done}}
 // "What's where": the groups as tiles, or the manage list
-function groupsCard(){var gs=GR();if(!gs.length)return '';
+// only the groups with something on the level being shown (a ground group doesn't list on Ceiling or Lights)
+function groupsCard(){var lv=cv(),gs=GR().filter(function(g){return gMem(g.id).some(function(m){return isC(m)===lv})});if(!gs.length)return '';
  return '<div class="card"><span class="lab">Object groups</span>'+gs.map(function(g){var n=gMem(g.id).length;return '<button class="wg" data-g="'+g.id+'"><i class="gd" style="background:'+g.col+'"></i><b>'+esc(g.n)+'</b><span>'+gCount(n)+'</span></button>'}).join('')+'</div>'}
 function groupsWire(){document.querySelectorAll('#side .wg[data-g]').forEach(function(b){b.onclick=function(){gSel(b.dataset.g);render()}})}
