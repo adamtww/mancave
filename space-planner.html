@@ -2608,7 +2608,8 @@ function lightPattern(T,g,cx,cz,y,ang){if(!g.fx||!g.fx.length||typeof document==
  k=Math.min(k,16);for(i=0;i<N*N;i++){var v=Math.min(1,M[i]/k),c=Math.round(Math.pow(v,1/2.2)*255),q=i*4;im.data[q]=im.data[q+1]=im.data[q+2]=c;im.data[q+3]=255}
  ctx.putImageData(im,0,0);var tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true;return {tex:tex,k:k}}
 // light fixtures are the light source: the room light sits right above them, so a lamp casting a shadow throws a huge silhouette on the floor
-function noLampShadow(c,g){if(c&&/^cl-/.test(c.r))g.traverse(function(o){o.castShadow=false})}
+// nothing on the ceiling casts shadows: the room lights sit up there with it, so fans, lamps, heaters and speakers throw huge silhouettes across the floor
+function noLampShadow(c,g){if(c&&(c.ceiling||/^cl-/.test(c.r)))g.traverse(function(o){o.castShadow=false})}
 function exCeilShape(T,c,w,d,M){var g=new T.Group(),k=Kit(T,g),r=c.r,lamp=/^cl-/.test(r),drop=c.drop||0,
   blk=mc(T,0x1c1c1f,{r:.5}),dk=mc(T,0x2d3036,{m:.4,r:.45}),wht=mc(T,0xeeece6,{r:.5}),chr=mc(T,0xcfd3d6,{m:.85,r:.25}),alu=mc(T,0xb8bcc0,{m:.6,r:.35}),
   lc=r==='cl-growb'||r==='cl-growp'?0xd28cff:r==='cl-black'?0x9a5cff:r==='cl-stage'?0x8fe0ff:0xfff1cf,glow=mc(T,0xffffff,{e:lc,ei:2.2,r:.3}),
