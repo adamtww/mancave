@@ -101,7 +101,7 @@ var PLACET=['duct','dustc','hotfloor'];
 var BADFLOOR={wood:1,carpet:1,rubber:1,sport:1,turf:1,rink:1};
 // near an outside wall: the object's clear zone (or body) reaches the building's edge
 function onExt(b,cc){var z=cc||b,W=P.room.w,D=P.room.d,T=.75;return z.x<=T||z.y<=T||z.x+z.w>=W-T||z.y+z.d>=D-T}
-function onBadFloor(b){var a=P.floors||[];for(var i=0;i<a.length;i++)if(BADFLOOR[a[i].m]&&hit(b,a[i]))return a[i];return null}
+function onBadFloor(b){var a=P.floors||[];for(var i=0;i<a.length;i++)if(BADFLOOR[a[i].m]&&fHit(a[i],b))return a[i];return null}
 // the first placement rule this spot breaks, or null
 function placeRule(c,b,cc){if(!c||c.ceiling)return null;var R=tagsOf(c).filter(function(t){return PLACET.indexOf(t)>=0});if(!R.length)return null;for(var i=0;i<R.length;i++){var r=R[i];
   if((r==='duct'||r==='dustc')&&!onExt(b,cc))return SAFE[r];if(r==='hotfloor'&&onBadFloor(b))return SAFE[r]}return null}

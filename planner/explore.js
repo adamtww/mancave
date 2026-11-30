@@ -1303,8 +1303,10 @@ function exBuild(){var T=EX.T,W=P.room.w,D=P.room.d,H=P.room.h||10,S=new T.Scene
     rink:[3,.22,function(g,s){var h=s/12;for(var r=0;r<12;r++){g.fillStyle=['#e2c391','#d9b885','#e8cc9c'][r%3];g.fillRect(0,r*h,s,h);g.fillStyle='rgba(120,80,30,.07)';for(var q=0;q<20;q++)g.fillRect(rnd(s),r*h+rnd(h),rnd(s/3),1);g.fillStyle='#b8955f';g.fillRect(0,r*h,s,1);var j=((r*0.41)%1)*s;g.fillRect(j,r*h,1.5,h)}}],
     park:[4,.85,function(g,s){g.fillStyle='#bdbab2';g.fillRect(0,0,s,s);speck(g,s,5000,['#b0ada5','#c8c5bd','#a9a69e'],2)}],
     tile:[2,.3,function(g,s){g.fillStyle='#e6e7e2';g.fillRect(0,0,s,s);speck(g,s,500,['#dcddd8','#efefea'],2);g.fillStyle='#c4c6c0';g.fillRect(0,0,s,3);g.fillRect(0,0,3,s);g.fillRect(0,s/2,s,3);g.fillRect(s/2,0,3,s)}]};
-  P.floors.forEach(function(f){var spec=FT[f.m]||FT.wood;EXFT[f.m]=EXFT[f.m]||exTex(T,spec[2],256,[1,1]);var tx=EXFT[f.m].clone();tx.needsUpdate=true;tx.repeat.set(f.w/spec[0],f.d/spec[0]);
-   var mesh=new T.Mesh(new T.BoxGeometry(f.w,.015,f.d),exMat(T,0xb4b4b4,{r:spec[1],map:tx}));mesh.position.set(f.x+f.w/2,.0075,f.y+f.d/2);mesh.receiveShadow=true;S.add(mesh);
+  P.floors.forEach(function(f){var spec=FT[f.m]||FT.wood;EXFT[f.m]=EXFT[f.m]||exTex(T,spec[2],256,[1,1]);
+   // a shaped floor is several rectangles; each gets the same texture, offset so the pattern runs on across the seams
+   fParts(f).forEach(function(q){var tx=EXFT[f.m].clone();tx.needsUpdate=true;tx.repeat.set(q.w/spec[0],q.d/spec[0]);tx.offset.set(((q.x-f.x)/spec[0])%1,-((q.y-f.y)/spec[0])%1);
+    var mesh=new T.Mesh(new T.BoxGeometry(q.w,.015,q.d),exMat(T,0xb4b4b4,{r:spec[1],map:tx}));mesh.position.set(q.x+q.w/2,.0075,q.y+q.d/2);mesh.receiveShadow=true;S.add(mesh)});
    var line=function(x,z,w,d,hex){var m=new T.Mesh(new T.BoxGeometry(w,.004,d),exMat(T,hex,{r:.6}));m.position.set(x,.017,z);m.receiveShadow=true;S.add(m)},cx=f.x+f.w/2,cz=f.y+f.d/2,lo=f.w>=f.d;
    if(f.m==='park'){if(lo){line(cx,f.y+.4,f.w,.25,0xf2c230);line(cx,f.y+f.d-.4,f.w,.25,0xf2c230)}else{line(f.x+.4,cz,.25,f.d,0xf2c230);line(f.x+f.w-.4,cz,.25,f.d,0xf2c230)}}
    if(f.m==='rink'){var ins=Math.min(2,Math.min(f.w,f.d)*.12),ow=f.w-2*ins,od=f.d-2*ins,rrS=function(w,d,r){var sh=new T.Shape(),x=-w/2,y=-d/2;r=Math.max(.01,Math.min(r,w/2,d/2));sh.moveTo(x+r,y);sh.lineTo(x+w-r,y);sh.absarc(x+w-r,y+r,r,-Math.PI/2,0);sh.lineTo(x+w,y+d-r);sh.absarc(x+w-r,y+d-r,r,0,Math.PI/2);sh.lineTo(x+r,y+d);sh.absarc(x+r,y+d-r,r,Math.PI/2,Math.PI);sh.lineTo(x,y+r);sh.absarc(x+r,y+r,r,Math.PI,Math.PI*1.5);return sh},
