@@ -202,9 +202,10 @@ async function route(req, env) {
       created_at: r.created_at, updated_at: r.updated_at, data: JSON.parse(r.data) })) });
   }
   if (p === '/api/sets' && M === 'POST') {
-    const b = await body(req), data = checkSet(b.data);
+    const b = await body(req), data = checkSet(b.data), name = cleanName(b.name, 'My group');
+    await uniqueSetName(env, name, 0);
     const r = await env.DB.prepare('INSERT INTO sets (owner_id, name, data, based_on) VALUES (?, ?, ?, ?)')
-      .bind(me.id, cleanName(b.name, 'My group'), data, b.based_on ? String(b.based_on).slice(0, 80) : null).run();
+      .bind(me.id, name, data, b.based_on ? String(b.based_on).slice(0, 80) : null).run();
     return json({ id: r.meta.last_row_id });
   }
   if ((m = /^\/api\/sets\/(\d+)$/.exec(p))) {
@@ -212,9 +213,10 @@ async function route(req, env) {
     if (!row) throw new HttpError(404, 'That group no longer exists');
     if (row.owner_id !== me.id) throw new HttpError(403, 'Only the person who made this group can change or delete it');
     if (M === 'PUT') {
-      const b = await body(req);
+      const b = await body(req), name = cleanName(b.name ?? row.name, row.name);
+      await uniqueSetName(env, name, row.id);
       await env.DB.prepare(`UPDATE sets SET name = ?, data = ?, updated_at = datetime('now') WHERE id = ?`)
-        .bind(cleanName(b.name ?? row.name, row.name), checkSet(b.data), row.id).run();
+        .bind(name, checkSet(b.data), row.id).run();
       return json({ ok: true });
     }
     if (M === 'DELETE') { await env.DB.prepare('DELETE FROM sets WHERE id = ?').bind(row.id).run(); return json({ ok: true }); }
@@ -341,6 +343,11 @@ async function route(req, env) {
   throw new HttpError(404, 'Not found');
 }
 
+// custom group names are unique (ignoring case and extra spaces); the app also keeps them clear of the ready-made names
+async function uniqueSetName(env, name, exceptId) {
+  const hit = await env.DB.prepare('SELECT id FROM sets WHERE name = ? COLLATE NOCASE AND id != ?').bind(name, exceptId).first();
+  if (hit) throw new HttpError(409, 'There is already a group called "' + name + '". Pick a different name.');
+}
 function checkSet(d) {
   if (!d || typeof d !== 'object' || !Array.isArray(d.p) || !d.p.length) bad('A group needs at least one object');
   if (d.p.length > 80) bad('A group can have up to 80 objects');
