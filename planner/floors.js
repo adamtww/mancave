@@ -81,7 +81,7 @@ function drawFloors(k){var on=fOnLv(),lo='',hi='',used={};FL().forEach(function(
  if(!on)lo='<g opacity="'+(BLD?.55:.4)+'" pointer-events="none">'+lo+'</g>';return {lo:lo,hi:hi}}
 // default floor where it was dropped: up to 10 ft square, shrunk until it fits
 function fFit(cx,cy){var W=P.room.w,D=P.room.d;for(var s=10;s>=2;s--){var w=Math.min(s,W),d=Math.min(s,D),x=Math.round(Math.max(0,Math.min(W-w,cx-w/2))),y=Math.round(Math.max(0,Math.min(D-d,cy-d/2))),b={x:x,y:y,w:w,d:d};if(!fOverlap(b))return b}return null}
-function fAdd(b){var before=snapP();P.fid=(P.fid||0)+1;var f={id:'f'+P.fid,x:b.x,y:b.y,w:b.w,d:b.d,m:'wood'};FL().push(f);hist.push(before);fut=[];selF=f.id;sel=null;selO=null;selZ=null;libV=null;persist();render()}
+function fAdd(b){var before=snapP();P.fid=(P.fid||0)+1;var f={id:'f'+P.fid,x:b.x,y:b.y,w:b.w,d:b.d,m:'wood'};FL().push(f);hist.push(before);fut=[];selF=f.id;selG=null;gAdd=null;sel=null;selO=null;selZ=null;libV=null;persist();render()}
 // pointer: only a selected floor moves or resizes; a tap on an unselected floor selects it (see the pan tap)
 function fDown(e){if(!fOnLv()||e.button>0)return;var h=e.target.closest('.fh'),g=e.target.closest('.floor');var f=fBy((h||g||{dataset:{}}).dataset.f);if(!f||(!h&&selF!==f.id))return;
  e.stopPropagation();e.preventDefault();fd={id:f.id,mode:h?'size':'move',h:h&&h.dataset.h,p0:toFt(e),b0:{x:f.x,y:f.y,w:f.w,d:f.d},ex0:f.ex?JSON.parse(JSON.stringify(f.ex)):null,sx:e.clientX,sy:e.clientY,moved:false,before:snapP()};
@@ -103,7 +103,7 @@ function fEdge(f,p){var q=fd.run,hor=fd.h[0]==="h",pos=Math.round((hor?p.y:p.x)*
  for(i=lo;i<hi;i++)for(j=q[1];j<q[2];j++){var X=hor?j:i,Y=hor?i:j,kk=X+','+Y;if(grow){if(!set[kk]&&fCellFree(f,X,Y,fd.rm))set[kk]=1}else delete set[kk]}
  if(!grow&&!Object.keys(set).length)return;fSetCells(f,set)}
 function fUp(){window.removeEventListener('pointermove',fMove);window.removeEventListener('pointerup',fUp);window.removeEventListener('pointercancel',fUp);var d=fd;fd=null;if(!d)return;
- if(d.moved&&d.before!==snapP()){hist.push(d.before);if(hist.length>60)hist.shift();fut=[];persist()}selF=d.id;sel=null;selO=null;selZ=null;libV=null;render()}
+ if(d.moved&&d.before!==snapP()){hist.push(d.before);if(hist.length>60)hist.shift();fut=[];persist()}selF=d.id;selG=null;gAdd=null;sel=null;selO=null;selZ=null;libV=null;render()}
 function fRedraw(){if(!G.floor)return;var d=drawFloors(1/scale());G.floor.innerHTML=d.lo;G.floorh.innerHTML=d.hi}
 function fDel(id){var before=snapP();P.floors=FL().filter(function(f){return f.id!==id});if(selF===id)selF=null;hist.push(before);fut=[];persist();render()}
 // right panel

@@ -193,7 +193,7 @@ function buildSideWire(){if(selW&&wList(selW.h)[selW.i]){wCardWire();return}if(s
   document.querySelectorAll('input[name=dsw]').forEach(function(x){x.onchange=function(){var v=+x.value;upd(function(){d.sw=v})}});
   $('#d-flip').onclick=function(){upd(function(){d.hg=d.hg?0:1})};
   $('#d-del').onclick=function(){upd(function(){r.doors.splice(selD,1);selD=null})};$('#d-dup').onclick=dupRoomDoor}}
-function setBuild(on){if(on&&EX.on)setExplore(false);if(!on&&EX.on)return;BLD=on;document.body.classList.toggle('building',on);selR=null;selD=null;selE=null;selW=null;if(on){sel=null;selO=null;selZ=null;selF=null;libV=null}renderLib();render()}
+function setBuild(on){gClear();if(on&&EX.on)setExplore(false);if(!on&&EX.on)return;BLD=on;document.body.classList.toggle('building',on);selR=null;selD=null;selE=null;selW=null;if(on){sel=null;selO=null;selZ=null;selF=null;libV=null}renderLib();render()}
 /* ---- per-room summary ---- */
 var openRm={};
 function roomItems(r){return P.items.filter(function(it){var b=ibox(it),id=rid(b);return r?id===r.id:id==='o'||id===null})}

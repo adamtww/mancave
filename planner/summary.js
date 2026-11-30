@@ -3,7 +3,7 @@
    (tap one to see where it runs). Plumbing, Ventilation, Space and Costs come later. */
 var SUM=false,SUMC=null,SUMP='power',sumVW=null,SSEL=null;
 var SVC=[100,125,150,200,225,300,400,600,800,1000,1200,1600,2000];
-function setSummary(on,quiet){if(SUM===on)return;if(on){if(EX.on)setExplore(false);if(BLD){BLD=false;document.body.classList.remove('building');selR=null;selD=null;selE=null;selW=null}
+function setSummary(on,quiet){if(SUM===on)return;gClear();if(on){if(EX.on)setExplore(false);if(BLD){BLD=false;document.body.classList.remove('building');selR=null;selD=null;selE=null;selW=null}
   sumVW={lv:VW.lv,md:VW.md};VW.lv='g';VW.md=SUMP==='power'?'p':'o';SSEL=null;sel=null;selO=null;selZ=null;selF=null;libV=null;SUMC=null}
  else{if(sumVW){VW.lv=sumVW.lv;VW.md='o'}else VW.md='o';SUMC=null;selO=null}
  SUM=on;document.body.classList.toggle('summary',on);sumTabs();if(!quiet){renderLib();render()}

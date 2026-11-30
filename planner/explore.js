@@ -5,7 +5,7 @@ var EX={on:false,T:null,r:null,S:null,cam:null,raf:0,keys:{},yaw:0,pitch:0,pos:n
 var EYE=5.4,RAD=0.8,WALK=9,RUN=16;
 var NOWALK=/^(c-half|c-pickle|g-vr|f-turf|g-putt|f-free|c-bowl|c-bowlmini|g-cornhole|g-axe|g-darts|x-tennis|c-net|b-stage|ht-riser)$/;
 function exLoad(){if(EX.T)return Promise.resolve(EX.T);return import('./vendor/three-0.170.0.module.min.js').then(function(m){EX.T=m;return m})}
-function setExplore(on){if(EX.on===on)return;EX.on=on;document.body.classList.toggle('exploring',on);strip();
+function setExplore(on){if(EX.on===on)return;gClear();EX.on=on;document.body.classList.toggle('exploring',on);strip();
  if(!on){exStop();setTimeout(function(){var a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur()},0);return}
  var nw=safeIssues().length;if(nw)setTimeout(function(){toast(nw+' safety warning'+(nw>1?'s':'')+' in this layout. See Summary → Safety.')},900);
  var host=$('#explore');host.innerHTML='<div class="exload">Building the room…</div>';
