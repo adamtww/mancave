@@ -116,7 +116,7 @@ function hzPick(on){var g={};STAG.forEach(function(q){(g[q[1]]=g[q[1]]||[]).push
 
 /* ---------- separation and ventilation (phase 3): warnings, each with a way to fix it ---------- */
 var HOTR=35;
-function rdist(a,b){var dx=Math.max(0,a.x-(b.x+b.w),b.x-(a.x+a.w)),dy=Math.max(0,a.y-(b.y+b.d),b.y-(a.y+a.d));return Math.hypot(dx,dy)}
+function boxDist(a,b){var dx=Math.max(0,a.x-(b.x+b.w),b.x-(a.x+a.w)),dy=Math.max(0,a.y-(b.y+b.d),b.y-(a.y+a.d));return Math.hypot(dx,dy)}
 function spaceOf(b){return rid({x:b.x+b.w/2-.01,y:b.y+b.d/2-.01,w:.02,d:.02})}
 // does the line from (x0,y0) to (x1,y1) pass through box b?
 function segBox(x0,y0,x1,y1,b){var t0=0,t1=1,dx=x1-x0,dy=y1-y0,p=[-dx,dx,-dy,dy],q=[x0-b.x,b.x+b.w-x0,y0-b.y,b.y+b.d-y0];
@@ -132,8 +132,8 @@ function safeIssues(){var k=JSON.stringify([P.items.map(function(it){return [it.
   if(t.indexOf('weld')>=0)(weld[o.sp]=weld[o.sp]||[]).push(it.u)});
  // a welder with a fume extractor right beside it has local exhaust, which meets the rule
  var fx=P.items.filter(function(it){var c=defOf(it);return c&&hasTag(c,'fumex')}).map(ibox);
- Object.keys(weld).forEach(function(sp){var all=weld[sp].length;weld[sp]=weld[sp].filter(function(u){var b=ibox(byU(u));return !fx.some(function(f){return rdist(b,f)<=8&&spaceOf(f)===sp})});weld[sp].tot=all;if(!weld[sp].length)delete weld[sp]});
- hot.forEach(function(h){sens.forEach(function(o){if(o.it===h.it||o.sp!==h.sp)return;var d=rdist(h.b,o.b);if(d>=HOTR||shielded(h.b,o.b,bars))return;
+ Object.keys(weld).forEach(function(sp){var all=weld[sp].length;weld[sp]=weld[sp].filter(function(u){var b=ibox(byU(u));return !fx.some(function(f){return boxDist(b,f)<=8&&spaceOf(f)===sp})});weld[sp].tot=all;if(!weld[sp].length)delete weld[sp]});
+ hot.forEach(function(h){sens.forEach(function(o){if(o.it===h.it||o.sp!==h.sp)return;var d=boxDist(h.b,o.b);if(d>=HOTR||shielded(h.b,o.b,bars))return;
   out.push({k:'hotwork',a:h.it.u,b:o.it.u,d:d,sp:h.sp,t:o.c.n+' is '+fmt(Math.round(d*2)/2)+' ft from '+h.c.n+'. Welding and cutting sparks travel up to 35 ft.'})})});
  var vf=ventFail();Object.keys(weld).forEach(function(sp){if(!vf[sp])return;var n=weld[sp].length,r=sp==='o'?null:rBy(sp),H=r?Math.min(r.h||P.room.h,P.room.h):P.room.h,
    A=r?r.w*r.d:Math.max(1,P.room.w*P.room.d-RM().reduce(function(a,q){return a+q.w*q.d},0)),vol=A*H,per=vol/n;
@@ -156,7 +156,7 @@ function safeIssues(){var k=JSON.stringify([P.items.map(function(it){return [it.
 function warnsFor(u){return safeIssues().filter(function(q){return q.a===u||q.b===u||(q.us&&q.us.indexOf(u)>=0)})}
 function warnsIn(sp){return safeIssues().filter(function(q){return q.sp===sp})}
 // warnings for the details panel, with the fixes
-function warnHtml(u){var w=warnsFor(u),au=byU(u),pre=isAutoS(au)?'<div class="snote">'+SHIELD+'<span>'+esc(autoWhy(au))+' You can move it; it comes back if nothing covers that spot.</span></div>':'';if(!w.length)return pre;return pre+w.map(function(q,i){
+function warnHtml(u){var w=warnsFor(u),au=byU(u),pre=isAutoS(au)?'<div class="sanote">'+SHIELD+'<span>'+esc(autoWhy(au))+' You can move it; it comes back if nothing covers that spot.</span></div>':'';if(!w.length)return pre;return pre+w.map(function(q,i){
   return '<div class="swarn">'+SHIELD+'<div><span>'+esc(q.t)+'</span>'+(q.k==='hotwork'?'<small>'+esc(SAFE.hotwork.src)+'</small><div class="sfix"><button class="btn sm" data-fix="curtain" data-a="'+q.a+'" data-b="'+q.b+'">Add a fire curtain</button><button class="lnk" data-fix="show" data-a="'+q.a+'">Show the 35 ft zone</button></div>':'<small>'+esc(q.src?q.src:q.k==='near'?(SAFE[(P.safe.miss.filter(function(m){return m.u===q.a})[0]||{}).rule]||{}).src||'':'OSHA 1910.252(c)(2)')+'</small>')+'</div></div>'}).join('')}
 // put a fire curtain across the line between a hot item and what it threatens, as close to the middle as there's room
 function addCurtain(ua,ub){var A=byU(ua),B=byU(ub);if(!A||!B)return;var a=ibox(A),b=ibox(B),ax=a.x+a.w/2,ay=a.y+a.d/2,bx=b.x+b.w/2,by=b.y+b.d/2,before=snapP(),
@@ -200,14 +200,14 @@ function safeNeeds(){var N=[],vf=ventFail(),pow=false;
   if(t.indexOf('weld')>=0&&vf[sp])N.push({p:'fumex',r:'sf-fume',R:8,rule:'fumex',it:it,b:b,sp:sp,pri:0,one:true})});
  if(pow)N.push({p:'panelx',r:'sf-panel',R:1e9,rule:null,panel:true,pri:-1});
  return N.sort(function(a,b){return a.pri-b.pri})}
-function provides(it,q,claimed){var c=defOf(it);if(!c||provOf(c).indexOf(q.p)<0)return false;if(q.panel)return true;if(q.one&&claimed[it.u])return false;var b=ibox(it);return spaceOf(b)===q.sp&&rdist(b,q.b)<=q.R+1e-6}
+function provides(it,q,claimed){var c=defOf(it);if(!c||provOf(c).indexOf(q.p)<0)return false;if(q.panel)return true;if(q.one&&claimed[it.u])return false;var b=ibox(it);return spaceOf(b)===q.sp&&boxDist(b,q.b)<=q.R+1e-6}
 // a new safety item near what needs it: wall-hung ones against the nearest wall of that room, floor ones beside it
 function placeSafe(q){var it={u:'o'+(++P.uid),r:q.r,x:0,y:0,rot:0,n:1,auto:'s',placed:1};P.items.push(it);var c=defOf(it);if(!c){P.items.pop();return null}
  var obs=others(it),best=null,bd=1e9,S,W=P.room.w,D=P.room.d,cx,cy,wall=kind(c)==='wall';
  if(q.panel){var L=P.items.filter(function(o){var d=defOf(o);return d&&d.p&&!d.ceiling&&o!==it}),sw=0;cx=0;cy=0;L.forEach(function(o){var b=ibox(o),w=+(defOf(o).p[1])||1;cx+=(b.x+b.w/2)*w;cy+=(b.y+b.d/2)*w;sw+=w});cx/=sw||1;cy/=sw||1;S={x:0,y:0,w:W,d:D}}
  else{cx=q.b.x+q.b.w/2;cy=q.b.y+q.b.d/2;var r=q.sp&&q.sp!=='o'?rBy(q.sp):null;S=r||{x:0,y:0,w:W,d:D}}
  var tryAt=function(tx,ty,rot,lim){var sp=nearestFree(it,tx,ty,obs,rot,lim);if(!sp)return;var m=dims(it,rot),b={x:sp.x,y:sp.y,w:m.w,d:m.d};
-  if(!q.panel&&(spaceOf(b)!==q.sp||rdist(b,q.b)>q.R))return;if(q.panel&&!onExt(b,clr(c,b,rot)))return;var d=Math.hypot(b.x+b.w/2-cx,b.y+b.d/2-cy);if(d<bd){bd=d;best={x:sp.x,y:sp.y,rot:rot}}};
+  if(!q.panel&&(spaceOf(b)!==q.sp||boxDist(b,q.b)>q.R))return;if(q.panel&&!onExt(b,clr(c,b,rot)))return;var d=Math.hypot(b.x+b.w/2-cx,b.y+b.d/2-cy);if(d<bd){bd=d;best={x:sp.x,y:sp.y,rot:rot}}};
  if(wall){for(var s=0;s<4;s++){var rot=wallTurn(it,s),m=dims(it,rot),cl=function(v,a,b){return Math.max(a,Math.min(b,v))},tx,ty;
    if(s===0){tx=cl(cx-m.w/2,S.x,S.x+S.w-m.w);ty=S.y}else if(s===2){tx=cl(cx-m.w/2,S.x,S.x+S.w-m.w);ty=S.y+S.d-m.d}else if(s===3){tx=S.x;ty=cl(cy-m.d/2,S.y,S.y+S.d-m.d)}else{tx=S.x+S.w-m.w;ty=cl(cy-m.d/2,S.y,S.y+S.d-m.d)}
    tryAt(Math.round(tx*2)/2,Math.round(ty*2)/2,rot,q.panel?40:Math.min(q.R,25))}}

@@ -7,6 +7,7 @@ var NOWALK=/^(c-half|c-pickle|g-vr|f-turf|g-putt|f-free|c-bowl|c-bowlmini|g-corn
 function exLoad(){if(EX.T)return Promise.resolve(EX.T);return import('./vendor/three-0.170.0.module.min.js').then(function(m){EX.T=m;return m})}
 function setExplore(on){if(EX.on===on)return;EX.on=on;document.body.classList.toggle('exploring',on);strip();
  if(!on){exStop();setTimeout(function(){var a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur()},0);return}
+ var nw=safeIssues().length;if(nw)setTimeout(function(){toast(nw+' safety warning'+(nw>1?'s':'')+' in this layout. See Summary → Safety.')},900);
  var host=$('#explore');host.innerHTML='<div class="exload">Building the room…</div>';
  // desktop: grab the mouse straight away (this click is what allows it); Esc then leaves Explore
  if(!TOUCH&&host.requestPointerLock){EX.locked=false;try{var pr=host.requestPointerLock();if(pr&&pr.catch)pr.catch(function(){})}catch(_){}}
