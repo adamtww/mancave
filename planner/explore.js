@@ -1031,6 +1031,21 @@ function exShape(T,c,w,d,h,M){var g=new T.Group(),k=Kit(T,g),col=CATCOLOR[c.c]||
  // fallback: a tidy block with a plinth and a lighter top
  k.box(0,0,0,w,.25,d,dark);k.box(0,.25,0,w-.06,h-.35,d-.06,body);k.box(0,h-.1,0,w,.1,d,bodyL);return g}
 
+// A light pattern projected through a zone's single light (like a gobo), built once on entry. It cancels the
+// cone's natural fall-off (brightest straight down, dim at the far corners) and replaces it with what the zone's
+// real fixtures would put on the floor: soft pools under each one. Outside the zone it's black, so nothing spills.
+// The shadow camera looks straight down with up = -z, so the image's columns run along +x and its rows along +z.
+function lightPattern(T,g,cx,cz,y,ang){if(!g.fx||!g.fx.length||typeof document==='undefined')return null;
+ var N=128,e=y*Math.tan(ang),b=g.b,cv=document.createElement('canvas');cv.width=cv.height=N;var ctx=cv.getContext('2d'),im=ctx.createImageData(N,N),
+  M=new Float32Array(N*N),inR=new Uint8Array(N*N),sum=0,cnt=0,i,j,f;
+ for(j=0;j<N;j++)for(i=0;i<N;i++){var px=cx-e+(i+.5)*2*e/N,pz=cz-e+(j+.5)*2*e/N;if(px<b.x||px>b.x+b.w||pz<b.y||pz>b.y+b.d)continue;
+  var t=0;for(f=0;f<g.fx.length;f++){var F=g.fx[f],h=Math.max(1,(F.y||y)),dx=px-F.x,dz=pz-F.z,c2=h*h/(h*h+dx*dx+dz*dz);t+=F.lm*c2*c2/(h*h)}
+  var o=j*N+i;M[o]=t;inR[o]=1;sum+=t;cnt++}
+ if(!cnt||!sum)return null;var mean=sum/cnt,k=0;
+ for(i=0;i<N*N;i++)if(inR[i]){var j2=Math.floor(i/N),i2=i%N,px2=-e+(i2+.5)*2*e/N,pz2=-e+(j2+.5)*2*e/N,cs2=y*y/(y*y+px2*px2+pz2*pz2);M[i]=M[i]/mean/cs2;if(M[i]>k)k=M[i]}
+ // keep it a gentle correction: past ~16x the dark corners just stay a bit dim
+ k=Math.min(k,16);for(i=0;i<N*N;i++){var v=inR[i]?Math.min(1,M[i]/k):0,c=Math.round(Math.pow(v,1/2.2)*255),q=i*4;im.data[q]=im.data[q+1]=im.data[q+2]=c;im.data[q+3]=255}
+ ctx.putImageData(im,0,0);var tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true;return {tex:tex,k:k}}
 // light fixtures are the light source: the room light sits right above them, so a lamp casting a shadow throws a huge silhouette on the floor
 function noLampShadow(c,g){if(c&&/^cl-/.test(c.r))g.traverse(function(o){o.castShadow=false})}
 function exCeilShape(T,c,w,d,M){var g=new T.Group(),k=Kit(T,g),r=c.r,lamp=/^cl-/.test(r),drop=c.drop||0,
@@ -1226,7 +1241,7 @@ function exBuild(){var T=EX.T,W=P.room.w,D=P.room.d,H=P.room.h||10,S=new T.Scene
  // with a shadow so the walls hold it in. Fixtures out on their own (a pool-table light, a bar pendant) keep their own beam.
  var grp={},solo=[];on.forEach(function(L){var rm=roomAt(L.x,L.z),key=rm?'r'+rm.id:L.zone?'z'+L.zone.id:null;if(!key){solo.push(L);return}
   var g=grp[key]||(grp[key]={lm:0,col:{r:0,g:0,b:0},n:0,b:rm?{x:rm.x,y:rm.y,w:rm.w,d:rm.d}:{x:L.zone.x,y:L.zone.y,w:L.zone.w,d:L.zone.d}});
-  var lm=lmOf(L),cc=new T.Color(L.col);g.lm+=lm;g.col.r+=cc.r*lm;g.col.g+=cc.g*lm;g.col.b+=cc.b*lm;g.n++});
+  var lm=lmOf(L),cc=new T.Color(L.col);(g.fx||(g.fx=[])).push({x:L.x,z:L.z,y:L.y,lm:lm});g.lm+=lm;g.col.r+=cc.r*lm;g.col.g+=cc.g*lm;g.col.b+=cc.b*lm;g.n++});
  Object.keys(grp).forEach(function(k){grp[k].room=k.charAt(0)==='r'});
  var groups=Object.keys(grp).map(function(k){return grp[k]}).sort(function(a,b){return b.lm-a.lm}),nSh=0,MAXSH=12,
   roomA=(P.rooms||[]).reduce(function(a,r){return a+r.w*r.d},0),openA=Math.max(50,W*D-roomA),openLm=groups.filter(function(g){return !g.room}).reduce(function(a,g){return a+g.lm},0)+solo.reduce(function(a,L){return a+lmOf(L)},0);
@@ -1237,7 +1252,8 @@ function exBuild(){var T=EX.T,W=P.room.w,D=P.room.d,H=P.room.h||10,S=new T.Scene
    // aim for the average floor brightness the fixtures would give (lumens x utilisation / area), decay 1 keeps it even edge to edge
    I=g.lm*.6/(A*.0929)*y*.014;
   var sp=new T.SpotLight(col,I,0,ang,.5,1);sp.position.set(cx,y,cz);sp.target.position.set(cx,0,cz);
-  if(nSh<MAXSH){sp.castShadow=true;var ms=nSh<4?2048:1024;sp.shadow.mapSize.set(ms,ms);sp.shadow.bias=-.0004;sp.shadow.normalBias=.02;sp.shadow.radius=6;sp.shadow.camera.near=.5;sp.shadow.camera.far=y+2;nSh++}
+  if(nSh<MAXSH){sp.castShadow=true;var ms=nSh<4?2048:1024;sp.shadow.mapSize.set(ms,ms);sp.shadow.bias=-.0004;sp.shadow.normalBias=.02;sp.shadow.radius=6;sp.shadow.camera.near=.5;sp.shadow.camera.far=y+2;nSh++;
+   var pat=lightPattern(T,g,cx,cz,y,ang);if(pat){sp.map=pat.tex;sp.intensity=I*pat.k;sp.penumbra=0;sp.shadow.camera.up.set(0,0,-1)}}
   S.add(sp);S.add(sp.target);if(g.room)bounce.push({cx:cx,cz:cz,y:y,ang:ang,col:col,I:I,hd:hd})});
  // bounce: light coming back off a room's floor and walls. Only the walls and ceiling block it (shadow layer 2), so furniture doesn't cast odd shadows, and it stays in the room
  bounce.forEach(function(q){if(nSh>=MAXSH)return;var up=new T.PointLight(q.col,q.I*.4,q.hd*1.3,1);up.position.set(q.cx,q.y*.55,q.cz);
