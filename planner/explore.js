@@ -969,9 +969,38 @@ function exBuilt(T,c,w,d,h,M,k,g){var r=c.r;
  }
  return false}
 /* ---------- shapes: local space, centered, width along x, depth along z, front = +z ---------- */
+// a wall-hung fire extinguisher: on a bracket with its handle around 3.8 ft (OSHA: top no higher than 5 ft), hose and
+// nozzle down the side, gauge, pull pin, label wrap, and the red sign above. Back of the object = the wall (local -z).
+function exExting(T,g,k,d,K){var red=exMat(T,K?0xc9ccd1:0xc8161d,{r:K?.25:.35,m:K?.85:.15}),blk=exMat(T,0x16171a,{r:.5}),chr=exMat(T,0xd4d7db,{m:.9,r:.2}),
+  wall=-d/2,R=.2,zc=wall+.06+R,y0=2.05,bh=1.35,add=function(geo,mat,x,y,z){var m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};
+ // bracket on the wall and the strap around the cylinder
+ k.box(0,y0+.35,wall+.015,.14,1.05,.03,blk);add(new T.CylinderGeometry(R+.012,R+.012,.07,28,1,true),blk,0,y0+bh*.62,zc);
+ k.box(0,y0+bh*.62-.035,wall+.04,.05,.07,zc-wall-R,blk);
+ // body, base ring, shoulder dome
+ k.cyl(0,y0,zc,R,R,bh,red,28);k.cyl(0,y0-.03,zc,R*.96,R*.96,.04,blk,28);var dome=add(new T.SphereGeometry(R,28,12,0,Math.PI*2,0,Math.PI/2),red,0,y0+bh,zc);dome.scale.y=.55;
+ // label wrapped round the front
+ var lab=add(new T.CylinderGeometry(R+.004,R+.004,.5,28,1,true,-.75,1.5),exMat(T,0xf4f1ea,{r:.6}),0,y0+.62,zc);
+ var lt=add(new T.CylinderGeometry(R+.006,R+.006,.06,28,1,true,-.75,1.5),exMat(T,K?0x2b2b2b:0x1d4f91,{r:.5}),0,y0+.95,zc);
+ // neck, valve, carry handle and squeeze lever, gauge, pull pin
+ var vy=y0+bh+R*.55;k.cyl(0,vy-.02,zc,.06,.07,.09,chr,16);k.box(0,vy+.06,zc,.12,.12,.11,chr);
+ var hd=add(new T.BoxGeometry(.36,.035,.08),blk,-.08,vy+.2,zc);hd.rotation.z=.12;var lv=add(new T.BoxGeometry(.32,.03,.07),blk,-.07,vy+.27,zc);lv.rotation.z=.32;
+ var gz=zc+.065;add(new T.CylinderGeometry(.045,.045,.025,20),chr,0,vy+.12,gz).rotation.x=Math.PI/2;var gf=add(new T.CylinderGeometry(.036,.036,.006,20),exMat(T,0xf2f2ec,{r:.4}),0,vy+.12,gz+.014);gf.rotation.x=Math.PI/2;
+ add(new T.BoxGeometry(.03,.012,.012),exMat(T,0x2fa84f,{r:.4}),.008,vy+.13,gz+.019);
+ var pin=add(new T.TorusGeometry(.035,.008,8,16),exMat(T,0xf2c21b,{r:.4}),.09,vy+.16,zc+.02);pin.rotation.y=Math.PI/2;
+ // hose from the valve down the right side to a nozzle held in a clip
+ var cv=new T.CatmullRomCurve3([new T.Vector3(.06,vy+.06,zc),new T.Vector3(.2,vy-.05,zc+.02),new T.Vector3(R+.035,y0+bh*.7,zc+.03),new T.Vector3(R+.035,y0+.45,zc+.04)]);
+ add(new T.TubeGeometry(cv,24,.022,8,false),blk,0,0,0);var nz=add(new T.CylinderGeometry(.03,.045,.14,12),blk,R+.035,y0+.38,zc+.04);
+ k.box(R+.01,y0+.5,zc,.03,.05,.08,blk);
+ // the sign above it
+ var cvs=document.createElement('canvas');cvs.width=256;cvs.height=200;var x=cvs.getContext('2d');x.fillStyle=K?'#1f2937':'#c8161d';x.fillRect(0,0,256,200);x.fillStyle='#fff';x.textAlign='center';
+ if(K){x.font='bold 96px sans-serif';x.fillText('K',128,100);x.font='bold 30px sans-serif';x.fillText('KITCHEN',128,150);x.fillText('FIRE EXT.',128,184)}
+ else{x.font='bold 34px sans-serif';x.fillText('FIRE',128,62);x.fillText('EXTINGUISHER',128,104);x.beginPath();x.moveTo(98,128);x.lineTo(158,128);x.lineTo(158,150);x.lineTo(176,150);x.lineTo(128,190);x.lineTo(80,150);x.lineTo(98,150);x.closePath();x.fill()}
+ var tx=new T.CanvasTexture(cvs);tx.colorSpace=T.SRGBColorSpace;var sg=add(new T.PlaneGeometry(.78,.61),exMat(T,0xffffff,{r:.6}),0,vy+.95,wall+.012);sg.material=sg.material.clone();sg.material.map=tx;sg.material.needsUpdate=true;sg.castShadow=false;
+ return g}
 function exShape(T,c,w,d,h,M){var g=new T.Group(),k=Kit(T,g),col=CATCOLOR[c.c]||'#9a958b',n=c.n,r=c.r;
  var body=exMat(T,shade(col,.55),{r:.6}),bodyL=exMat(T,shade(col,1.35),{r:.7}),dark=M.dark,wood=M.wood,steel=M.steel,white=M.white;
  if(exArcade(T,c,w,d,h,M,k,g)||exBuilt(T,c,w,d,h,M,k,g))return g;
+ if(r==='sf-ext'||r==='sf-extk')return exExting(T,g,k,d,r==='sf-extk');
  var scr=function(x,y,z,sw,sh,hex){var m=exMat(T,0x111111,{e:hex,ei:1.4,r:.3});k.box(x,y,z,sw,sh,.06,m)};
  var top=function(th,mat){k.box(0,h-th,0,w,th,d,mat)};
  if(r==='g-pool'||r==='g-airh'||r==='g-shuffle'||r==='g-bubble'||r==='c-pp'||r==='g-beerpong'||r==='g-foos'){
