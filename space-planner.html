@@ -308,7 +308,7 @@ dialog.cfm{max-width:min(400px,92vw);padding:20px 20px 16px}.cfm h3{margin:0 0 6
 .saddb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:42px;border:0;border-radius:10px;background:var(--c);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.saddb:hover{filter:brightness(.95)}
 .sor{font-size:11.5px;color:#8a867c;text-align:center;margin:-2px 0 0;line-height:1.45}
 .sdel{flex:1;height:42px}
-.gsvs{align-self:flex-start;font-size:12.5px}
+.gsvb{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:42px;border-radius:10px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;background:#fff;border:1.5px solid var(--gc);color:var(--gc)}.gsvb:hover{background:color-mix(in srgb,var(--gc) 8%,#fff)}
 .gebar{position:absolute;left:12px;right:12px;top:62px;z-index:7;display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--c);border-radius:12px;padding:8px 8px 8px 12px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
 .gebar .d{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}.gebar .gt{min-width:0}.gebar b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gebar span{font-size:12px;color:#8a867c}
 .gebar .sp{flex:1}.gebar button{height:34px;border-radius:9px;padding:0 14px;font:inherit;font-size:13px;font-weight:700;border:1px solid #d9d6ce;background:#fff;color:#3a3936;cursor:pointer;flex:none}.gebar .sv{background:var(--c);border-color:var(--c);color:#fff}.gebar button:disabled{opacity:.5;cursor:default}
@@ -4193,7 +4193,7 @@ function groupCard(){var g=gBy(selG);if(!g)return '';var ms=gMem(g.id),adding=gA
   '<div class="sbtns"><span class="sgrp"><button class="sb" id="g-rl">'+SV('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>')+'Turn left</button><button class="sb" id="g-rr">'+SV('<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>')+'Turn right</button></span></div>'+
   '<div class="sbtns"><button class="sb" id="g-dup">'+SV('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/>')+'Duplicate</button><button class="sb red" id="g-del">'+SV('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>')+'Delete group</button></div>'+
   '<button class="gaddb'+(adding?' on':'')+'" id="g-addm" style="--gc:'+g.col+';--gt:'+gTint(g.col)+'">'+(adding?SV('<path d="m5 12 5 5 9-10"/>',18)+'Done adding':SV('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',18)+'Add objects')+'</button>'+
-  '<button type="button" class="lnk gsvs" id="g-tolib">Save as a ready-made group…</button><div class="ghint">'+(adding?'Tap objects on the plan to add them to '+esc(g.n)+'. Tap one again to take it out.':'Drag any of them to move the whole group. Tap one again to pick just that object.')+'</div>'+
+  '<button type="button" class="gsvb" id="g-tolib" style="--gc:'+g.col+'"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3"/><rect x="7" y="13" width="10" height="8" rx="1"/></svg>Save as custom group</button><div class="ghint">'+(adding?'Tap objects on the plan to add them to '+esc(g.n)+'. Tap one again to take it out.':'Drag any of them to move the whole group. Tap one again to pick just that object.')+'</div>'+
   '<div class="gsep"><span class="lab">In this group</span></div><div class="gml">'+ms.map(function(m){var n=defOf(m).n;return '<div class="row"><button class="nm" data-u="'+m.u+'" title="Select just this one">'+esc(n)+'</button><button class="x" data-u="'+m.u+'" title="Take it out of the group (it stays on the plan)" aria-label="Take '+esc(n)+' out of the group">'+X+'</button></div>'}).join('')+'</div></div>'}
 function gDelete(id){var g=gBy(id),ms=gMem(id);if(!g)return;var d=$('#d-gdel');if(!d){d=document.createElement('dialog');d.id='d-gdel';d.className='cfm';document.body.appendChild(d)}
  var by={},order=[];ms.forEach(function(m){var n=defOf(m).n.replace(/\s*\(.*\)$/,'');if(!by[n]){by[n]=0;order.push(n)}by[n]++});
@@ -4293,12 +4293,12 @@ function setCardWire(S){var on=function(s,f){var e=$(s);if(e)e.onclick=f};on('#s
 
 /* ---- the group editor: a scratch room just big enough for the group, where you add and arrange, then save to the pool ---- */
 function geOpen(m){var pad=6,src={n:m.n,col:m.col,p:m.p,defs:m.defs},dm=setDims(src);
- GE={back:snapP(),hist:hist,fut:fut,V:JSON.parse(JSON.stringify(V)),lv:VW.lv,libt:LIBT,edit:m.edit||null,based:m.src?m.src.id:(m.based||null),from:m.from||'set',n:m.n,col:m.col,no:m.no||'',dirty:false};
+ GE={back:snapP(),hist:hist,fut:fut,V:JSON.parse(JSON.stringify(V)),lv:VW.lv,libt:LIBT,edit:m.edit||null,based:m.src?m.src.id:(m.based||null),from:m.from||'set',sg:selG,n:m.n,col:m.col,no:m.no||'',dirty:false};
  var h=P.room.h||15;P=blank();P.room={w:Math.max(16,Math.ceil(dm.W)+2*pad),d:Math.max(16,Math.ceil(dm.D)+2*pad),h:h};P.dyn=false;P.ge=1;hist=[];fut=[];
  m.p.forEach(function(q){var c=sdef(src,q[0]);if(c)P.defs[q[0]]=JSON.parse(JSON.stringify(c))});var g=gMake(m.n);g.col=m.col;GE.gid=g.id;
  m.p.forEach(function(q){if(!P.defs[q[0]])return;P.items.push({u:newU(),r:q[0],x:pad+q[1],y:pad+q[2],rot:q[3],n:P.uid,placed:1,g:g.id})});
  sel=null;selG=null;selF=null;selZ=null;libV=null;gAdd=null;VW.lv='g';LIBT='o';document.body.classList.add('gedit');fitView(true);V.z=.8;V.cx=P.room.w/2;V.cy=P.room.d*.42;renderLib();render()}
-function geClose(){if(!GE)return;var b=GE;P=JSON.parse(b.back);hist=b.hist;fut=b.fut;V=b.V;VW.lv=b.lv;LIBT=b.libt;GE=null;sel=null;selG=null;libV=null;gAdd=null;document.body.classList.remove('gedit');var bar=$('#gebar');if(bar)bar.remove();renderLib();render()}
+function geClose(){if(!GE)return;var b=GE;P=JSON.parse(b.back);hist=b.hist;fut=b.fut;V=b.V;VW.lv=b.lv;LIBT=b.libt;GE=null;sel=null;selG=b.from==='plan'&&gBy(b.sg)?b.sg:null;libV=null;gAdd=null;document.body.classList.remove('gedit');var bar=$('#gebar');if(bar)bar.remove();renderLib();render()}
 function geItems(){return GE?P.items.filter(function(it){return it.g===GE.gid}):[]}
 // anything dropped in while editing joins the group
 function geAdopt(){if(!GE)return;if(!gBy(GE.gid)){P.groups=GR();P.groups.push({id:GE.gid,n:GE.n,col:GE.col})}P.items.forEach(function(it){if(!it.g&&canGroup(it))it.g=GE.gid})}

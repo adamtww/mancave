@@ -79,12 +79,12 @@ function setCardWire(S){var on=function(s,f){var e=$(s);if(e)e.onclick=f};on('#s
 
 /* ---- the group editor: a scratch room just big enough for the group, where you add and arrange, then save to the pool ---- */
 function geOpen(m){var pad=6,src={n:m.n,col:m.col,p:m.p,defs:m.defs},dm=setDims(src);
- GE={back:snapP(),hist:hist,fut:fut,V:JSON.parse(JSON.stringify(V)),lv:VW.lv,libt:LIBT,edit:m.edit||null,based:m.src?m.src.id:(m.based||null),from:m.from||'set',n:m.n,col:m.col,no:m.no||'',dirty:false};
+ GE={back:snapP(),hist:hist,fut:fut,V:JSON.parse(JSON.stringify(V)),lv:VW.lv,libt:LIBT,edit:m.edit||null,based:m.src?m.src.id:(m.based||null),from:m.from||'set',sg:selG,n:m.n,col:m.col,no:m.no||'',dirty:false};
  var h=P.room.h||15;P=blank();P.room={w:Math.max(16,Math.ceil(dm.W)+2*pad),d:Math.max(16,Math.ceil(dm.D)+2*pad),h:h};P.dyn=false;P.ge=1;hist=[];fut=[];
  m.p.forEach(function(q){var c=sdef(src,q[0]);if(c)P.defs[q[0]]=JSON.parse(JSON.stringify(c))});var g=gMake(m.n);g.col=m.col;GE.gid=g.id;
  m.p.forEach(function(q){if(!P.defs[q[0]])return;P.items.push({u:newU(),r:q[0],x:pad+q[1],y:pad+q[2],rot:q[3],n:P.uid,placed:1,g:g.id})});
  sel=null;selG=null;selF=null;selZ=null;libV=null;gAdd=null;VW.lv='g';LIBT='o';document.body.classList.add('gedit');fitView(true);V.z=.8;V.cx=P.room.w/2;V.cy=P.room.d*.42;renderLib();render()}
-function geClose(){if(!GE)return;var b=GE;P=JSON.parse(b.back);hist=b.hist;fut=b.fut;V=b.V;VW.lv=b.lv;LIBT=b.libt;GE=null;sel=null;selG=null;libV=null;gAdd=null;document.body.classList.remove('gedit');var bar=$('#gebar');if(bar)bar.remove();renderLib();render()}
+function geClose(){if(!GE)return;var b=GE;P=JSON.parse(b.back);hist=b.hist;fut=b.fut;V=b.V;VW.lv=b.lv;LIBT=b.libt;GE=null;sel=null;selG=b.from==='plan'&&gBy(b.sg)?b.sg:null;libV=null;gAdd=null;document.body.classList.remove('gedit');var bar=$('#gebar');if(bar)bar.remove();renderLib();render()}
 function geItems(){return GE?P.items.filter(function(it){return it.g===GE.gid}):[]}
 // anything dropped in while editing joins the group
 function geAdopt(){if(!GE)return;if(!gBy(GE.gid)){P.groups=GR();P.groups.push({id:GE.gid,n:GE.n,col:GE.col})}P.items.forEach(function(it){if(!it.g&&canGroup(it))it.g=GE.gid})}
