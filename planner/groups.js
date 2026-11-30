@@ -29,6 +29,16 @@ function gObs(set,ceil){return P.items.filter(function(o){return !set[o.u]&&isC(
 function gFits(ms,pos){var W=P.room.w,D=P.room.d,set={};ms.forEach(function(m){set[m.u]=1});var obs={g:gObs(set,false),c:gObs(set,true)};
  for(var i=0;i<ms.length;i++){var m=ms[i],c=defOf(m),q=pos[m.u],md=dims(m,q.rot),b={x:q.x,y:q.y,w:md.w,d:md.d},cl=c.ceiling,o=cl?obs.c:obs.g;
   if(cl?!okC(c,b,o,W,D):!ok(b,clr(c,b,q.rot),o,W,D,c))return false;o.push({b:b,c:cl?null:clr(c,b,q.rot),d:c})}return true}
+// why the set can't go at these spots: the first member that breaks a rule, said the same way as for a single object
+function gWhy(ms,pos){var W=P.room.w,D=P.room.d,set={};ms.forEach(function(m){set[m.u]=1});var obs={g:gObs(set,false),c:gObs(set,true)};
+ for(var i=0;i<ms.length;i++){var m=ms[i],c=defOf(m),q=pos[m.u],md=dims(m,q.rot),b={x:q.x,y:q.y,w:md.w,d:md.d},cl=c.ceiling,cc=cl?null:clr(c,b,q.rot),o=cl?obs.c:obs.g;
+  if(!inside(b,W,D)||(cc&&!inside(cc,W,D)))return c.n+' would end up outside the building'+(cc&&inside(b,W,D)?' (its clearance would)':'');
+  if(!cl){var pr=placeRule(c,b,cc);if(pr)return placeMsg(c,pr)}
+  if(!wallOK(b,cc,!!cl))return c.n+(cl?' would cross a wall':' (or its clearance) would cross a wall or block a doorway');
+  for(var j=0;j<o.length;j++){var p=o[j];if(cl){if(hit(b,p.b)&&!stackOK(c,b,p.d,p.b))return c.n+' would overlap the '+p.d.n.toLowerCase()}
+   else if(hit(b,p.b)||(p.c&&hit(b,p.c))||(cc&&hit(cc,p.b)))return c.n+' would '+(hit(b,p.b)?'overlap':'crowd')+' the '+p.d.n.toLowerCase()+(hit(b,p.b)?'':' (clearance)')}
+  o.push({b:b,c:cc,d:c})}return ''}
+function gFail(id,pos,verb){var g=gBy(id),ms=gMem(id),w=pos?gWhy(ms,pos):'';if(w&&!/[.!]$/.test(w))w+='.';toast((verb||'Couldn\'t move')+' '+(g?g.n:'the group')+(w?'. '+w:'. There isn\'t room for all of it there.'))}
 function gShift(ms,base,dx,dy){var o={};ms.forEach(function(m){var q=base[m.u];o[m.u]={x:q.x+dx,y:q.y+dy,rot:q.rot}});return o}
 function gHere(ms){var o={};ms.forEach(function(m){o[m.u]={x:m.x,y:m.y,rot:m.rot}});return o}
 // nearest offset (from dx,dy, in half-foot steps, within lim ft) where everything fits
@@ -74,7 +84,7 @@ function gUp(){var d=gdrag;gdrag=null;var ms=gMem(d.id);ms.forEach(function(m){v
  if(!sel||!byU(sel)||byU(sel).g!==d.id)gSel(d.id);
  if(!d.dx&&!d.dy){render();return}
  var before=snapP(),pos=gShift(ms,d.base,d.dx,d.dy);if(!gFits(ms,pos))pos=gNear(ms,d.base,d.dx,d.dy,8);
- if(!pos){toast('No room for the whole group there, so it went back');render();return}gApply(ms,pos);gCommit(before)}
+ if(!pos){gFail(d.id,gShift(ms,d.base,d.dx,d.dy));render();return}gApply(ms,pos);gCommit(before)}
 
 /* ---- group actions ---- */
 function gCreate(it){if(!canGroup(it))return;push();var g=gMake();it.g=g.id;gSel(g.id);gAdd=g.id;gRen=true;persist();render();var i=$('#g-name');if(i){i.focus();i.select()}}
@@ -88,7 +98,7 @@ function gTap(it){var g=gBy(gAdd);if(!g)return false;if(!canGroup(it)){toast('Sa
 function gTurn(id,dir){var ms=gMem(id);if(!ms.length)return;var bb=gBox(ms),cx=bb.x+bb.w/2,cy=bb.y+bb.d/2,pos={};
  ms.forEach(function(m){var m0=dims(m,m.rot),mx=m.x+m0.w/2,my=m.y+m0.d/2,nx=dir>0?cx-(my-cy):cx+(my-cy),ny=dir>0?cy+(mx-cx):cy-(mx-cx),nr=(m.rot+dir+4)%4,m1=dims(m,nr);
   pos[m.u]={x:Math.round((nx-m1.w/2)*2)/2,y:Math.round((ny-m1.d/2)*2)/2,rot:nr}});
- var before=snapP(),p=gFits(ms,pos)?pos:gNear(ms,pos,0,0,10);if(!p){toast('There isn\'t room to turn the whole group here');return}gApply(ms,p);gCommit(before,'There isn\'t room to turn the whole group here')}
+ var before=snapP(),p=gFits(ms,pos)?pos:gNear(ms,pos,0,0,10);if(!p){gFail(id,pos,'Couldn\'t turn');return}gApply(ms,p);gCommit(before,'There isn\'t room to turn the whole group here')}
 // a copy of the whole set beside it, as a new group
 function gDup(id){var g=gBy(id),ms=gMem(id);if(!g||!ms.length)return;var before=snapP(),uid0=P.uid,gid0=P.gid,ng=gMake(g.n),cps=ms.map(function(m){var n=JSON.parse(JSON.stringify(m));n.u='o'+(P.uid++);n.n=P.uid;delete n.pin;n.placed=1;n.g=ng.id;return n}),
   base=gHere(cps),bb=gBox(ms),p=null,tries=[[bb.w+1,0],[0,bb.d+1],[-(bb.w+1),0],[0,-(bb.d+1)]];

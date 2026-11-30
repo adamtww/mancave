@@ -30,7 +30,7 @@ function clrTxt(c){var k=kOf(c);if(!(k[0]||k[1]||k[2]||k[3]))return 'none';if(k[
 function money(v){return v>=1000?'$'+(v>=10000?Math.round(v/1000):Math.round(v/100)/10)+'k':'$'+Math.round(v)}
 function costTxt(c){if(!c||!c.cost)return '';var a=c.cost[0],b=c.cost[1];if(!a&&!b)return '';return a===b?money(a):money(a)+'–'+money(b)}
 function fmtW(w){return w>=1000?(Math.round(w/100)/10).toLocaleString('en-US')+' kW':Math.round(w)+' W'}
-var tt=null;function toast(m){var t=$('#toast');t.classList.remove('act');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},2600)}
+var tt=null;function toast(m){var t=$('#toast');t.classList.remove('act');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},Math.max(2600,Math.min(9000,String(m).length*55)))}
 // a toast with one action button, shown a little longer so there's time to press it
 function toastAct(m,lab,fn){var t=$('#toast');t.innerHTML='';t.appendChild(document.createTextNode(m+' '));var b=document.createElement('button');b.className='tact';b.textContent=lab;
  b.onclick=function(){t.classList.remove('on','act');clearTimeout(tt);fn()};t.appendChild(b);t.classList.add('on','act');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on','act')},6000)}
