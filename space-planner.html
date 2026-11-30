@@ -4148,7 +4148,7 @@ function gLibJoin(){var hd=$('#libhd'),j=$('#libjoin'),g=gBy(gAdd),on=!!(g&&gSho
  if(!j){j=document.createElement('div');j.id='libjoin';j.className='libjoin';hd.appendChild(j)}j.style.background=g.col;j.innerHTML=edSV(EDI.pen,15)+'<span>Anything you drag in joins <b>'+esc(g.n)+'</b></span>'}
 function gBanner(){gLibJoin();var st=document.querySelector('.stage');if(!st)return;var b=$('#gbanner'),g=gBy(gAdd),on=!!(g&&gShown()&&!EX.on);
  if(!b){if(!on)return;b=document.createElement('div');b.id='gbanner';st.appendChild(b)}
- if(on){var key=g.id+'|'+g.n+'|'+g.col;if(b.dataset.k!==key){b.dataset.k=key;b.style.background=g.col;b.innerHTML='<i class="dot"></i><span>Editing <b>'+esc(g.n)+'</b><small title="Tap objects on the plan to add or take them out, or drag new ones in from the left">Tap or drag objects in</small></span><button type="button" class="b2"'+(tok?'':' disabled title="Sign in to save custom groups"')+'>'+edSV(EDI.fd)+'<em>Save as custom group</em></button><button type="button" class="bd" style="color:'+g.col+'">Done</button>';b.querySelector('.bd').onclick=function(){gAdd=null;gHov=null;gNoteOpen=false;render()};b.querySelector('.b2').onclick=function(){gSaveDlg(g.id)}}
+ if(on){var key=g.id+'|'+g.n+'|'+g.col;if(b.dataset.k!==key){b.dataset.k=key;b.style.background=g.col;b.innerHTML='<i class="dot"></i><span>Editing <b>'+esc(g.n)+'</b><small title="Tap objects on the plan to add or take them out, or drag new ones in from the left">Tap or drag objects in</small></span><button type="button" class="bd" style="color:'+g.col+'">Done</button>';b.querySelector('.bd').onclick=function(){gAdd=null;gHov=null;gNoteOpen=false;render()}}
   var vb=$('#vbar'),r0=st.getBoundingClientRect(),rv=vb?vb.getBoundingClientRect():null;b.style.top=((rv&&rv.height?rv.bottom-r0.top:56)+10)+'px'}
  if(on&&!b.classList.contains('in'))requestAnimationFrame(function(){b.classList.add('in')});if(!on){b.classList.remove('in');gHov=null}}
 function gWire(el){sv.addEventListener('pointermove',function(e){if(!gAdd||drag||gdrag||pan||e.pointerType==='touch')return;var o=e.target.closest&&e.target.closest('g.obj'),u=o?o.dataset.u:null,it=u&&byU(u);if(it&&(!canGroup(it)||isC(it)!==cv()))u=null;if(u!==gHov){gHov=u;G.grp.innerHTML=drawGroups(1/scale())}});
@@ -4234,7 +4234,7 @@ function edWire(h){var on=function(s,f){var e=$(s);if(e&&f)e.onclick=f};on('#ed-
 
 var gNoteOpen=false;
 function groupCard(){var g=gBy(selG);if(!g)return '';var ms=gMem(g.id),editing=gAdd===g.id;
- if(editing)return edPanel({lab:'Editing group',name:g.n,col:g.col,ms:ms,ren:gRen,dup:true,prim:['Done editing',EDI.ck],sec:['Save as custom group',EDI.fd],secOff:tok?'':'Sign in to save custom groups',
+ if(editing)return edPanel({lab:'Editing group',name:g.n,col:g.col,ms:ms,ren:gRen,dup:true,prim:['Done editing',EDI.ck],
   hint:'Tap objects on the plan to add or take them out, or drag new ones in from the left.',note:g.no,noteOpen:gNoteOpen,xTip:'Take it out of the group (it stays on the plan)'});
  var pen=edSV(EDI.pen,13),name=gRen?'<span class="gname2 ed" style="border-color:'+g.col+';color:'+g.col+'"><i class="gd" style="background:'+g.col+'"></i><input id="g-name" value="'+esc(g.n)+'" maxlength="40" aria-label="Group name"><span class="ok">↵</span></span>'
    :'<button class="gname2" id="g-ren" style="background:'+gTint(g.col)+';color:'+g.col+'" title="Rename"><i class="gd" style="background:'+g.col+'"></i><span class="gnt">'+esc(g.n)+'</span><span class="pen">'+pen+'</span></button>';
