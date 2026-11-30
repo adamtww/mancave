@@ -59,7 +59,7 @@ function drawGroups(k){gDim();if(!gShown()||!P.groups||!P.groups.length)return '
   ms.forEach(function(m){var b=ibox(m);mem+='<rect x="'+(b.x-.2)+'" y="'+(b.y-.2)+'" width="'+(b.w+.4)+'" height="'+(b.d+.4)+'" rx=".3" fill="'+gTint(col)+'" stroke="'+col+'" stroke-width="'+(1.6*k)+'"/>'});
   var t=g.n,th=24*k,tw=(t.length*7+40)*k,tx=x0,ty=y0-th-4*k,dots='';
   for(var i=0;i<3;i++)for(var j=0;j<2;j++)dots+='<circle cx="'+(tx+(11+j*5)*k)+'" cy="'+(ty+(7+i*5)*k)+'" r="'+(1.3*k)+'" fill="#fff"/>';
-  h+='<g class="grp'+(on?' on':'')+'" data-g="'+g.id+'">'+
+  h+='<g class="grp'+(on?' on':'')+(gAdd===g.id?' ants':'')+'" data-g="'+g.id+'" style="--ak:'+(11*k)+'px">'+
    '<rect class="gol" x="'+x0+'" y="'+y0+'" width="'+(x1-x0)+'" height="'+(y1-y0)+'" rx="'+Math.min(1.2,mg*1.5)+'" fill="none" stroke="'+col+'" stroke-width="'+((act?2.2:1.4)*k)+'" stroke-dasharray="'+(7*k)+' '+(4*k)+'" pointer-events="none"/>'+
    '<g class="gmem2" pointer-events="none">'+mem+'</g>'+
    '<g class="gtag" data-gm="'+g.id+'"><title>Drag to move '+esc(g.n)+'</title><rect x="'+tx+'" y="'+ty+'" width="'+tw+'" height="'+th+'" rx="'+(12*k)+'" fill="'+col+'"/>'+dots+'<text x="'+(tx+24*k)+'" y="'+(ty+16.5*k)+'" font-size="'+(12.5*k)+'" font-weight="700" fill="#fff">'+esc(t)+'</text></g>';
@@ -68,7 +68,10 @@ function drawGroups(k){gDim();if(!gShown()||!P.groups||!P.groups.length)return '
   h+='</g>'});return h+drawAddMode(k)}
 /* ---- Add objects mode on the plan: a banner with Done, a ✓ / ＋ badge on every object, what can't join faded ---- */
 var gHov=null;
-function gDim(){var on=!!(gAdd&&gShown());if(!G.obj)return;Array.prototype.forEach.call(G.obj.children,function(el){var it=byU(el.dataset.u);el.classList.toggle('gdim',on&&!!it&&!canGroup(it))});var st=document.querySelector('.stage');if(st)st.classList.toggle('gadding',on)}
+function gDim(){var on=!!(gAdd&&gShown());if(!G.obj)return;Array.prototype.forEach.call(G.obj.children,function(el){var it=byU(el.dataset.u);el.classList.toggle('gdim',on&&!!it&&!canGroup(it));el.classList.toggle('gout',on&&!!it&&canGroup(it)&&it.g!==gAdd)});var st=document.querySelector('.stage');if(st)st.classList.toggle('gadding',on)}
+// editing a group: wash out the floor outside its outline (the hole follows the group as it changes)
+function drawGMask(k){var g=gBy(gAdd);if(!g||!gShown())return '';var lv=cv(),ms=gMem(g.id).filter(function(m){return isC(m)===lv});if(!ms.length)return '';var bb=gBox(ms),m=Math.max(.6,10*k),W=P.room.w,D=P.room.d,x0=bb.x-m,y0=bb.y-m,x1=bb.x+bb.w+m,y1=bb.y+bb.d+m,r=Math.min(1.2,m*1.5),E=0;
+ return '<path class="gmask" fill-rule="evenodd" fill="rgba(240,238,232,.55)" pointer-events="none" d="M'+(-E)+' '+(-E)+'H'+(W+E)+'V'+(D+E)+'H'+(-E)+'Z M'+(x0+r)+' '+y0+'H'+(x1-r)+'Q'+x1+' '+y0+' '+x1+' '+(y0+r)+'V'+(y1-r)+'Q'+x1+' '+y1+' '+(x1-r)+' '+y1+'H'+(x0+r)+'Q'+x0+' '+y1+' '+x0+' '+(y1-r)+'V'+(y0+r)+'Q'+x0+' '+y0+' '+(x0+r)+' '+y0+'Z"/>'}
 function drawAddMode(k){var g=gBy(gAdd);if(!g||!gShown())return '';var lv=cv(),col=g.col,h='';
  P.items.forEach(function(it){if(isC(it)!==lv||!canGroup(it))return;var b=ibox(it),mem=it.g===g.id,hv=gHov===it.u,r=10*k,cx=b.x+b.w/2,cy=b.y+b.d/2,pad=.25,ic,bf,ink;
   if(mem)h+='<rect x="'+(b.x-pad)+'" y="'+(b.y-pad)+'" width="'+(b.w+2*pad)+'" height="'+(b.d+2*pad)+'" rx=".35" fill="'+col+'26" stroke="'+(hv?'#b42336':col)+'" stroke-width="'+(2*k)+'"/>';
