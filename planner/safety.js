@@ -160,7 +160,7 @@ function warnHtml(u){var w=warnsFor(u),au=byU(u),pre=isAutoS(au)?'<div class="sa
   return '<div class="swarn">'+SHIELD+'<div><span>'+esc(q.t)+'</span>'+(q.k==='hotwork'?'<small>'+esc(SAFE.hotwork.src)+'</small><div class="sfix"><button class="btn sm" data-fix="curtain" data-a="'+q.a+'" data-b="'+q.b+'">Add a fire curtain</button><button class="lnk" data-fix="show" data-a="'+q.a+'">Show the 35 ft zone</button></div>':'<small>'+esc(q.src?q.src:q.k==='near'?(SAFE[(P.safe.miss.filter(function(m){return m.u===q.a})[0]||{}).rule]||{}).src||'':'OSHA 1910.252(c)(2)')+'</small>')+'</div></div>'}).join('')}
 // put a fire curtain across the line between a hot item and what it threatens, as close to the middle as there's room
 function addCurtain(ua,ub){var A=byU(ua),B=byU(ub);if(!A||!B)return;var a=ibox(A),b=ibox(B),ax=a.x+a.w/2,ay=a.y+a.d/2,bx=b.x+b.w/2,by=b.y+b.d/2,before=snapP(),
-  vert=Math.abs(bx-ax)>=Math.abs(by-ay),u='o'+(++P.uid),it={u:u,r:'mf-curtain',x:0,y:0,rot:vert?1:0,n:1};
+  vert=Math.abs(bx-ax)>=Math.abs(by-ay),u=newU(),it={u:u,r:'mf-curtain',x:0,y:0,rot:vert?1:0,n:1};
  var c=defOf0(it)||LIB['mf-curtain'];if(!c){toast('The fire curtain isn\'t in the library');return}P.items.push(it);var m=dims(it,it.rot),obs=others(it),bars=[];
  var tries=[.5,.4,.6,.3,.7,.2,.8],done=false;
  for(var i=0;i<tries.length&&!done;i++){var mx=ax+(bx-ax)*tries[i],my=ay+(by-ay)*tries[i],sp=nearestFree(it,Math.round((mx-m.w/2)*2)/2,Math.round((my-m.d/2)*2)/2,obs,it.rot,3);
@@ -202,7 +202,7 @@ function safeNeeds(){var N=[],vf=ventFail(),pow=false;
  return N.sort(function(a,b){return a.pri-b.pri})}
 function provides(it,q,claimed){var c=defOf(it);if(!c||provOf(c).indexOf(q.p)<0)return false;if(q.panel)return true;if(q.one&&claimed[it.u])return false;var b=ibox(it);return spaceOf(b)===q.sp&&boxDist(b,q.b)<=q.R+1e-6}
 // a new safety item near what needs it: wall-hung ones against the nearest wall of that room, floor ones beside it
-function placeSafe(q){var it={u:'o'+(++P.uid),r:q.r,x:0,y:0,rot:0,n:1,auto:'s',placed:1};P.items.push(it);var c=defOf(it);if(!c){P.items.pop();return null}
+function placeSafe(q){var it={u:newU(),r:q.r,x:0,y:0,rot:0,n:1,auto:'s',placed:1};P.items.push(it);var c=defOf(it);if(!c){P.items.pop();return null}
  var obs=others(it),best=null,bd=1e9,S,W=P.room.w,D=P.room.d,cx,cy,wall=kind(c)==='wall';
  if(q.panel){var L=P.items.filter(function(o){var d=defOf(o);return d&&d.p&&!d.ceiling&&o!==it}),sw=0;cx=0;cy=0;L.forEach(function(o){var b=ibox(o),w=+(defOf(o).p[1])||1;cx+=(b.x+b.w/2)*w;cy+=(b.y+b.d/2)*w;sw+=w});cx/=sw||1;cy/=sw||1;S={x:0,y:0,w:W,d:D}}
  else{cx=q.b.x+q.b.w/2;cy=q.b.y+q.b.d/2;var r=q.sp&&q.sp!=='o'?rBy(q.sp):null;S=r||{x:0,y:0,w:W,d:D}}

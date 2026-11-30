@@ -119,7 +119,7 @@ function gTurn(id,dir){var ms=gMem(id);if(!ms.length)return;var bb=gBox(ms),cx=b
   pos[m.u]={x:Math.round((nx-m1.w/2)*2)/2,y:Math.round((ny-m1.d/2)*2)/2,rot:nr}});
  var before=snapP(),p=gFits(ms,pos)?pos:gNear(ms,pos,0,0,10);if(!p){gFail(id,pos,'Couldn\'t turn');return}gApply(ms,p);gCommit(before,'There isn\'t room to turn the whole group here')}
 // a copy of the whole set beside it, as a new group
-function gDup(id){var g=gBy(id),ms=gMem(id);if(!g||!ms.length)return;var before=snapP(),uid0=P.uid,gid0=P.gid,ng=gMake(g.n),cps=ms.map(function(m){var n=JSON.parse(JSON.stringify(m));n.u='o'+(P.uid++);n.n=P.uid;delete n.pin;n.placed=1;n.g=ng.id;return n}),
+function gDup(id){var g=gBy(id),ms=gMem(id);if(!g||!ms.length)return;var before=snapP(),uid0=P.uid,gid0=P.gid,ng=gMake(g.n),cps=ms.map(function(m){var n=JSON.parse(JSON.stringify(m));n.u=newU();n.n=P.uid;delete n.pin;n.placed=1;n.g=ng.id;return n}),
   base=gHere(cps),bb=gBox(ms),p=null,tries=[[bb.w+1,0],[0,bb.d+1],[-(bb.w+1),0],[0,-(bb.d+1)]];
  for(var i=0;i<tries.length&&!p;i++)p=gNear(cps,base,tries[i][0],tries[i][1],4);if(!p)p=gNear(cps,base,0,0,Math.max(P.room.w,P.room.d));
  if(!p){P.groups=GR().filter(function(x){return x!==ng});P.uid=uid0;P.gid=gid0;toast('No free spot nearby for a copy of the group');return}

@@ -8,6 +8,7 @@
 /*SUMMARY*/
 /*SAFETY*/
 /*GROUPS*/
+/*SETS*/
 /* ================= Space Planner =================
    Rooms start at 7 x 7 ft. Objects are added from the library and the room lays itself out:
    anchors (all-round clearance) in the middle, wall pieces (front clearance) along the walls,
@@ -52,7 +53,7 @@ function loadLib(){if(!tok)return Promise.resolve();return api('GET','/api/objec
   j.objects.forEach(function(o){var b=o.mine&&o.data&&o.data.base;if(!b||!LIB[b]||MINE[b])return;var d=Object.assign({},o.data,{r:b,uv:o.updated_at||1});delete d.base;LIB[b]=normObj(d);EDITED[b]=o.r});
  }).catch(function(e){if(e.status===401){tok=null;showWho()}})}
 // rooms saved before an object was retired: move them onto its generic replacement
-function migrate(x){(x.items||[]).forEach(function(it){var n=ALIAS[it.r];if(n&&BY[n]){if(x.defs){delete x.defs[it.r];x.defs[n]=JSON.parse(JSON.stringify(BY[n]))}it.r=n}});if(x.defs)Object.keys(x.defs).forEach(function(r){if(ALIAS[r])delete x.defs[r]});return x}
+function migrate(x){var seenU={},mx=0;(x.items||[]).forEach(function(it){var m=/^o(\d+)$/.exec(it.u||'');if(m)mx=Math.max(mx,+m[1])});x.uid=Math.max(x.uid||1,mx+1);(x.items||[]).forEach(function(it){if(seenU[it.u])it.u='o'+(x.uid++);seenU[it.u]=1});(x.items||[]).forEach(function(it){var n=ALIAS[it.r];if(n&&BY[n]){if(x.defs){delete x.defs[it.r];x.defs[n]=JSON.parse(JSON.stringify(BY[n]))}it.r=n}});if(x.defs)Object.keys(x.defs).forEach(function(r){if(ALIAS[r])delete x.defs[r]});return x}
 // Rooms keep a copy of each object they use. When you edit (or revert) a library object, every copy of it on the
 // floor plan switches to the new version: right away in the open room, and when you open any other saved room.
 // Only your own objects and your edited versions are synced, so built-in objects in old rooms are left as they were.
@@ -73,6 +74,8 @@ function needs(c){var a=c.a||[],q=c.req||{},o={};
 
 /* ---------------- the room ---------------- */
 var P,hist=[],fut=[],sel=null,selO=null,lastFail=null;
+// a fresh object id; skips any already in use (auto safety items and older saves could hand out the same one twice)
+function newU(){P.uid=P.uid||1;while(byU('o'+P.uid))P.uid++;return 'o'+(P.uid++)}
 function blank(){return {id:null,name:'Untitled room',room:{w:10,d:10,h:15},dyn:true,items:[],defs:{},uid:1,pw:null,pwo:{gp:true}}}
 P=blank();try{var sv0=JSON.parse(localStorage.getItem('space-planner-cur')||'null');if(sv0&&sv0.room&&Array.isArray(sv0.items))P=migrate(Object.assign(blank(),sv0))}catch(_){}
 function snapP(){return JSON.stringify(P)}
@@ -166,10 +169,10 @@ function relayout(opts){opts=opts||{};yieldAuto();var r=layout(P.items,P.room.w,
 
 /* ---------------- actions ---------------- */
 // a copy of a placed object, with its edits and rotation, in the nearest free spot beside it
-function dupItem(u){var it=byU(u);if(!it)return;var before=snapP(),n=JSON.parse(JSON.stringify(it)),m=dims(it,it.rot);n.u='o'+(P.uid++);n.n=P.uid;delete n.pin;delete n.g;n.placed=1;
+function dupItem(u){var it=byU(u);if(!it)return;var before=snapP(),n=JSON.parse(JSON.stringify(it)),m=dims(it,it.rot);n.u=newU();n.n=P.uid;delete n.pin;delete n.g;n.placed=1;
  var obs=others(n),sp=nearestFree(n,it.x+m.w+.5,it.y,obs,it.rot)||nearestFree(n,it.x,it.y+m.d+.5,obs,it.rot);if(!sp){P.uid--;toast('No free spot nearby for a copy');return}
  n.x=sp.x;n.y=sp.y;P.items.push(n);hist.push(before);if(hist.length>60)hist.shift();fut=[];sel=n.u;persist();render()}
-function add(r){var c=LIB[r];if(!c)return;var before=snapP(),it={u:'o'+(P.uid++),r:r,x:0,y:0,rot:0,n:P.uid};P.defs[r]=JSON.parse(JSON.stringify(c));P.items.push(it);
+function add(r){var c=LIB[r];if(!c)return;var before=snapP(),it={u:newU(),r:r,x:0,y:0,rot:0,n:P.uid};P.defs[r]=JSON.parse(JSON.stringify(c));P.items.push(it);
  if(!relayout()){var msg=lastFail;P=JSON.parse(before);lastFail={msg:msg,r:r};render();return}
  hist.push(before);fut=[];sel=it.u;lastFail=null;persist();render();pop(it.u)}
 function remove(u){var au=byU(u);if(isAutoS(au)){toast('That one is placed automatically for safety. Move it instead; it comes back while something needs it.');return}push();P.items=P.items.filter(function(i){return i.u!==u});if(sel===u)sel=null;relayout();persist();render()}
@@ -659,7 +662,7 @@ function libArt(i,col){var W=i.w,D=i.d,m=Math.max(W,D)*1.22,g=ICONS[i.r]?ICONS[i
 function card(i,col){var n=needs(i);return '<div class="lcard'+(MINE[i.r]?' mine':'')+(EDITED[i.r]?' edited':'')+'" data-r="'+esc(i.r)+'" style="--c:'+col+'" title="'+esc(i.n)+'" role="button" tabindex="0">'+(EDITED[i.r]?'<span class="led" title="Edited: your version of this object" aria-label="Edited"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Edited</span>':'')+'<div class="lart">'+libArt(i,col)+'</div><div class="lnm">'+esc(i.n)+'</div><div class="lft"><div class="lbdg"><span class="lmeta">'+fmt(i.w)+'×'+fmt(i.d)+(i.p?'<i>⚡'+(pspec(i).ph===3?'3φ':i.p[0]+'<b>V</b>')+'</i>':'')+'</span></div><button class="ledit" aria-label="Edit '+esc(i.n)+'" title="Edit"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14 6 4 4"/></svg></button></div></div>'}
 function cats(){var by={},order=[],up=cv(),lt=VW.lv==='l',inLv=function(cat,i){if(HIDECATS.indexOf(cat)>=0)return false;if(!up)return true;if(q.trim())return true;return lt?cat==='Lighting – General'||(i&&isLt(i)):cat!=='Lighting – General'&&!(i&&isLt(i))};CATS.forEach(function(c){if(c[0]!=='Rooms & Zones'&&(CEILCATS.indexOf(c[0])>=0)===up&&inLv(c[0])){order.push(c[0]);by[c[0]]={col:c[1],list:[]}}});by['My objects']={col:'#2f7de1',list:[]};order.unshift('My objects');
  Object.keys(LIB).forEach(function(r){var i=LIB[r];if(!!i.ceiling!==up||!inLv(i.c,i))return;var cat=MINE[r]?'My objects':i.c;if(!by[cat]){by[cat]={col:'#888',list:[]};order.push(cat)}by[cat].list.push(i)});return {by:by,order:order}}
-function renderLib(){if(BLD){$('#libhd').hidden=true;$('#pwhd').hidden=true;$('#lib').innerHTML=buildLib();buildLibWire();return}var pm=VW.md==='p';$('#libhd').hidden=pm||VW.lv==='f'||VW.lv==='l';$('#pwhd').hidden=!pm;if(pm)return renderPwLib();var c=cats(),s=q.toLowerCase().trim(),h='';
+function renderLib(){if(BLD){$('#libhd').hidden=true;$('#pwhd').hidden=true;$('#lib').innerHTML=buildLib();buildLibWire();return}var pm=VW.md==='p';$('#libhd').hidden=pm||VW.lv==='f'||VW.lv==='l';$('#pwhd').hidden=!pm;if(pm)return renderPwLib();libTabs();if(setsOn()){$('#lib').innerHTML=setsLib(q.toLowerCase().trim());setsLibWire();return}var c=cats(),s=q.toLowerCase().trim(),h='';
  var lastGrp='';c.order.forEach(function(name){var g=c.by[name],list=g.list.filter(function(i){return !s||i.n.toLowerCase().indexOf(s)>=0});if(!list.length)return;if(VW.lv==='c'){var grp=/^Lighting/.test(name)?'Lighting':name==='My objects'?'':'Sound & comfort';if(grp&&grp!==lastGrp){h+='<div class="lgrp'+(grp==='Lighting'?' hot':'')+'">'+grp+'</div>';lastGrp=grp}}var open=s?true:!!openCats[name];
   h+='<div class="lsec'+(open?' open':'')+'"><button class="lsh" data-c="'+esc(name)+'"><i style="background:'+g.col+'"></i><span class="lsn">'+esc(name)+'</span><span class="lct">'+list.length+'</span><svg class="lchev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>';
   if(open)h+='<div class="lgrid">'+list.map(function(i){return card(i,g.col)}).join('')+'</div>';h+='</div>'});
@@ -702,7 +705,7 @@ function ldMove(e){var d=ldrag;if(d.pk)return pkMove(e);d.chip.style.transform='
 function ldDrop(e){var d=ldrag;if(d.pk)return pkDrop(e);ldCancel();ldClick=Date.now();ldCard=d.card;if(!ldOver(e))return;
  var lc=LIB[d.r],lrl=null;if(lc&&d.raw){var lm=dims(d.it,d.rot),lb={x:d.raw.x,y:d.raw.y,w:lm.w,d:lm.d};lrl=placeRule(lc,lb,clr(lc,lb,d.rot))}
  if(!d.spot){toast(dims(d.it,0).w>P.room.w||dims(d.it,0).d>P.room.d?'It\'s bigger than the room. Make the room bigger first.':lrl?placeMsg(lc,lrl):'No free spot for it there');return}
- var before=snapP(),it={u:'o'+(P.uid++),r:d.r,x:d.spot.x,y:d.spot.y,rot:d.rot,n:P.uid,placed:1};P.defs[d.r]=JSON.parse(JSON.stringify(LIB[d.r]));P.items.push(it);
+ var before=snapP(),it={u:newU(),r:d.r,x:d.spot.x,y:d.spot.y,rot:d.rot,n:P.uid,placed:1};P.defs[d.r]=JSON.parse(JSON.stringify(LIB[d.r]));P.items.push(it);
  if(!relayout({nogrow:true})){P=JSON.parse(before);toast('No free spot for it there');render();return}
  var po=autoPlug(it.u);hist.push(before);fut=[];lastFail=null;persist();render();pop(it.u);if(lrl)toast(placeMsg(lc,lrl));else if(d.turned)turnedToast(it,0);else plugToast(po)}
 $('#lib').addEventListener('pointerdown',function(e){var b=e.target.closest('.lcard');if(!b||e.button>0)return;if(ldrag)ldCancel();
@@ -773,7 +776,7 @@ function side(){if(SUM){var S1=$('#side');if(SUMP==='safety'){S1.innerHTML=sumSa
  if(VW.md==='p')h+=powerCard();var gC=VW.md!=='p'&&!byU(sel)&&!selO&&gBy(selG);if(gC)h+=groupCard();if(VW.md!=='p'&&!byU(sel)&&!libV&&!selZ&&!(selF&&fOnLv())&&!gC){var wc=whereCard(),gk=groupsCard(),wi=wc.indexOf('<button class="sumlink"');h+=wi>=0?wc.slice(0,wi)+gk+wc.slice(wi):wc+gk}
 
  var S=$('#side');S.innerHTML=h;strip();pwHead();
- var gb=$('#r-grow');if(gb)gb.onclick=function(){var r=lastFail.r,c=LIB[r],before=snapP(),nit={u:'o'+(P.uid++),r:r,x:0,y:0,rot:0,n:P.uid};P.defs[r]=JSON.parse(JSON.stringify(c));P.items.push(nit);if(!relayout({force:true})){P=JSON.parse(before);toast('Even a much bigger room can\'t fit that');render();return}hist.push(before);fut=[];sel=nit.u;lastFail=null;persist();render()};
+ var gb=$('#r-grow');if(gb)gb.onclick=function(){var r=lastFail.r,c=LIB[r],before=snapP(),nit={u:newU(),r:r,x:0,y:0,rot:0,n:P.uid};P.defs[r]=JSON.parse(JSON.stringify(c));P.items.push(nit);if(!relayout({force:true})){P=JSON.parse(before);toast('Even a much bigger room can\'t fit that');render();return}hist.push(before);fut=[];sel=nit.u;lastFail=null;persist();render()};
  var pb=$('#pw-build');if(pb)pb.onclick=function(){push();buildPower();selO=null;persist();render();toast('Power built out: '+P.pw.circ.length+' circuits')};
  var pg=$('#pw-gp');if(pg)pg.onchange=function(){push();P.pwo=Object.assign({},P.pwo,{gp:this.checked});if(P.pw)buildPower();persist();render()};
  var od=$('#o-odel');if(od)od.onclick=function(){pkDel(selO)};
