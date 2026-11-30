@@ -159,7 +159,7 @@ function grow(items,W,D,maxTries){var body=0,need=items.map(function(it){var c=d
  for(var i=0;i<C.length&&i<(maxTries||4000)&&Date.now()-t0<2500;i++){var sh=shifted(items,W,D,C[i].w,C[i].d),r=layout(sh,C[i].w,C[i].d,true);if(!r.pos)r=layout(items,C[i].w,C[i].d);if(r.pos)return {w:C[i].w,d:C[i].d,res:r}}return null}
 function why(f){var c=defOf(f.fail);return f.pinned?c.n+' is pinned where nothing else can fit around it':'No room for '+c.n+' with its clearance'}
 // re-lay out after a change; with Dynamic Expansion the room grows when it has to
-function relayout(opts){opts=opts||{};var r=layout(P.items,P.room.w,P.room.d,true);if(!r.pos&&!opts.nogrow){var r2=layout(P.items,P.room.w,P.room.d);if(r2.pos)r=r2}
+function relayout(opts){opts=opts||{};yieldAuto();var r=layout(P.items,P.room.w,P.room.d,true);if(!r.pos&&!opts.nogrow){var r2=layout(P.items,P.room.w,P.room.d);if(r2.pos)r=r2}
  if(r.pos){apply(r);lastFail=null;return true}
  if((P.dyn&&!opts.nogrow)||opts.force){var g=grow(P.items,P.room.w,P.room.d);if(g){var gw=g.w-P.room.w,gd=g.d-P.room.d;P.room.w=g.w;P.room.d=g.d;apply(g.res);lastFail=null;toast('Room grew to '+fmt(g.w)+' × '+fmt(g.d)+' ft to fit it');return true}}
  lastFail=why(r);return false}
@@ -607,7 +607,8 @@ function stackOK(c1,b1,c2,b2){var f1=isFan(c1);if(f1===isFan(c2))return false;va
  if(hit(rodBox(fb),ob))return false;return hAt(fb.x+fb.w/2,fb.y+fb.d/2)-(cBot(oc)+1)-(fc.th||1)>=fanMin(fc)-1e-6}
 function fanDrop(it){var c=defOf(it),d=c&&c.drop||0;if(!isFan(c))return d;var b=ibox(it);if(P.zones&&P.zones.length)zFixAll().forEach(function(f){if(hit(b,{x:f.x-f.w/2,y:f.y-f.d/2,w:f.w,d:f.d}))d=Math.max(d,cBot(f.c)+1)});P.items.forEach(function(o){if(o===it||!isC(o)||isFan(defOf(o)))return;if(hit(b,ibox(o)))d=Math.max(d,cBot(defOf(o))+1)});return d}
 function okC(c,b,obs,W,D){if(!inside(b,W,D))return false;if((P.rooms&&P.rooms.length||PREF)&&!wallOK(b,null,true))return false;for(var i=0;i<obs.length;i++){var p=obs[i];if(hit(b,p.b)&&!stackOK(c,b,p.d,p.b))return false}return true}
-function others(it){var lv=isC(it);return P.items.filter(function(o){return o!==it&&isC(o)===lv}).map(function(o){var mo=dims(o,o.rot),bo={x:o.x,y:o.y,w:mo.w,d:mo.d};return {b:bo,c:clr(defOf(o),bo,o.rot),d:defOf(o)}})}
+// auto-placed safety items give way: they don't block what you move (they get re-placed after), but they do see each other
+function others(it){var lv=isC(it),au=isAutoS(it);return P.items.filter(function(o){return o!==it&&isC(o)===lv&&(au||!isAutoS(o))}).map(function(o){var mo=dims(o,o.rot),bo={x:o.x,y:o.y,w:mo.w,d:mo.d};return {b:bo,c:clr(defOf(o),bo,o.rot),d:defOf(o)}})}
 function nearestFree(it,x,y,obs,rot,lim){var c=defOf(it),m=dims(it,rot),W=P.room.w,D=P.room.d,best=null,bd=lim!=null?lim+1e-6:1e9;
  var gx=[],gy=[];for(var g0=0;g0+m.w<=W+1e-6;g0+=.5)gx.push(g0);for(var g1=0;g1+m.d<=D+1e-6;g1+=.5)gy.push(g1);
  if(!c.ceiling&&RM().length){gx=gx.concat(faceStops(m.w,0).filter(function(v){return v>=-1e-6&&v+m.w<=W+1e-6}));gy=gy.concat(faceStops(m.d,1).filter(function(v){return v>=-1e-6&&v+m.d<=D+1e-6}))}

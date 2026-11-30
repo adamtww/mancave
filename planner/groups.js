@@ -25,7 +25,7 @@ function gColor(){var used={};GR().forEach(function(g){used[g.col]=1});for(var i
 function gMake(name){P.gid=(P.gid||0)+1;var g={id:'g'+P.gid,n:gName(name),col:gColor()};GR().push(g);return g}
 
 /* ---- does the whole set fit at these spots? (against everything outside it, and each other) ---- */
-function gObs(set,ceil){return P.items.filter(function(o){return !set[o.u]&&isC(o)===ceil}).map(function(o){var mo=dims(o,o.rot),bo={x:o.x,y:o.y,w:mo.w,d:mo.d};return {b:bo,c:clr(defOf(o),bo,o.rot),d:defOf(o)}})}
+function gObs(set,ceil){return P.items.filter(function(o){return !set[o.u]&&isC(o)===ceil&&!isAutoS(o)}).map(function(o){var mo=dims(o,o.rot),bo={x:o.x,y:o.y,w:mo.w,d:mo.d};return {b:bo,c:clr(defOf(o),bo,o.rot),d:defOf(o)}})}
 function gFits(ms,pos){var W=P.room.w,D=P.room.d,set={};ms.forEach(function(m){set[m.u]=1});var obs={g:gObs(set,false),c:gObs(set,true)};
  for(var i=0;i<ms.length;i++){var m=ms[i],c=defOf(m),q=pos[m.u],md=dims(m,q.rot),b={x:q.x,y:q.y,w:md.w,d:md.d},cl=c.ceiling,o=cl?obs.c:obs.g;
   if(cl?!okC(c,b,o,W,D):!ok(b,clr(c,b,q.rot),o,W,D,c))return false;o.push({b:b,c:cl?null:clr(c,b,q.rot),d:c})}return true}

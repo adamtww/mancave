@@ -213,6 +213,10 @@ function placeSafe(q){var it={u:'o'+(++P.uid),r:q.r,x:0,y:0,rot:0,n:1,auto:'s',p
    tryAt(Math.round(tx*2)/2,Math.round(ty*2)/2,rot,q.panel?40:Math.min(q.R,25))}}
  if(!best){var m0=dims(it,0);[[q.b?q.b.w/2+m0.w/2+.5:0,0],[q.b?-(q.b.w/2+m0.w/2+.5):0,0],[0,q.b?q.b.d/2+m0.d/2+.5:0],[0,q.b?-(q.b.d/2+m0.d/2+.5):0]].forEach(function(o){tryAt(Math.round((cx+o[0]-m0.w/2)*2)/2,Math.round((cy+o[1]-m0.d/2)*2)/2,0,Math.min(q.R,12))})}
  if(!best){P.items=P.items.filter(function(o){return o!==it});P.uid--;return null}it.x=best.x;it.y=best.y;it.rot=best.rot;return it}
+// an auto safety item that something you placed now sits on (or blocks the clearance of) is taken out; syncSafety puts it back
+// on the nearest wall that still covers what it's there for, or flags a warning if there's nowhere left
+function yieldAuto(){var W=P.room.w,D=P.room.d,gone={};P.items.forEach(function(it){if(!isAutoS(it))return;var c=defOf(it);if(!c)return;var b=ibox(it),obs=P.items.filter(function(o){return o!==it&&!isAutoS(o)&&!gone[o.u]&&isC(o)===isC(it)}).map(function(o){var bo=ibox(o);return {b:bo,c:clr(defOf(o),bo,o.rot),d:defOf(o)}});
+  if(!ok(b,clr(c,b,it.rot),obs,W,D))gone[it.u]=1});if(Object.keys(gone).length)P.items=P.items.filter(function(it){return !gone[it.u]});return Object.keys(gone).length}
 function syncSafety(){var N=safeNeeds(),used={},claimed={},open=[];
  N.forEach(function(q){var hit=P.items.filter(function(it){return provides(it,q,claimed)});
   // prefer something already placed by hand, then the closest auto one
