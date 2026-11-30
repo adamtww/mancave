@@ -322,6 +322,7 @@ body.gedit #strip,body.gedit #b-new,body.gedit #b-open,body.gedit #b-save,body.g
 .edsec{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:42px;border-radius:10px;background:#fff;border:1.5px solid var(--c);color:var(--c);font:inherit;font-size:14px;font-weight:700;cursor:pointer}.edsec:hover{background:color-mix(in srgb,var(--c) 7%,#fff)}.edsec:disabled{opacity:.45;cursor:default}
 .edcols{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.edcols span{font-size:12px;color:#8a867c;margin-right:2px}.edcols button{width:18px;height:18px;border-radius:50%;border:0;padding:0;cursor:pointer}.edcols button.on{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #26251f}
 .spl .x svg{width:14px!important;height:14px!important;flex:none}.spl .x{display:inline-flex;align-items:center;justify-content:center}
+.libjoin{display:flex;align-items:center;gap:8px;margin:8px 0 2px;padding:7px 10px;border-radius:9px;font-size:12.5px;font-weight:600;color:#fff}.libjoin b{font-weight:800}
 .ednote{align-self:flex-start;font-size:12.5px}
 #gbanner{width:min(620px,calc(100% - 24px))}#gbanner>span{flex:1}
 #gbanner .b2{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.55);display:flex;align-items:center;gap:6px}#gbanner .b2 em{font-style:normal}#gbanner .b2:disabled{opacity:.6;cursor:default}
@@ -4136,7 +4137,10 @@ function drawAddMode(k){var g=gBy(gAdd);if(!g||!gShown())return '';var lv=cv(),c
   h+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(r+2*k)+'" fill="rgba(0,0,0,.12)"/><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+bf+'" stroke="'+(bf==='#fff'?col:'#fff')+'" stroke-width="'+(1.8*k)+'"/><path d="'+ic+'" stroke="'+ink+'" stroke-width="'+(2.4*k)+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
   if(hv){var t=mem?'Tap to take out':'Tap to add',tw=(t.length*6.6+18)*k;h+='<rect x="'+(cx-tw/2)+'" y="'+(cy-r-30*k)+'" width="'+tw+'" height="'+(22*k)+'" rx="'+(6*k)+'" fill="#26251f"/><text x="'+cx+'" y="'+(cy-r-15*k)+'" text-anchor="middle" font-size="'+(11.5*k)+'" font-weight="600" fill="#fff">'+t+'</text>'}});
  return '<g class="gaddl" pointer-events="none">'+h+'</g>'}
-function gBanner(){var st=document.querySelector('.stage');if(!st)return;var b=$('#gbanner'),g=gBy(gAdd),on=!!(g&&gShown()&&!EX.on);
+// while editing a group, a strip in the library says that what you drag in joins it
+function gLibJoin(){var hd=$('#libhd'),j=$('#libjoin'),g=gBy(gAdd),on=!!(g&&gShown()&&!EX.on&&hd&&!hd.hidden);if(!on){if(j)j.remove();return}
+ if(!j){j=document.createElement('div');j.id='libjoin';j.className='libjoin';hd.appendChild(j)}j.style.background=g.col;j.innerHTML=edSV(EDI.pen,15)+'<span>Anything you drag in joins <b>'+esc(g.n)+'</b></span>'}
+function gBanner(){gLibJoin();var st=document.querySelector('.stage');if(!st)return;var b=$('#gbanner'),g=gBy(gAdd),on=!!(g&&gShown()&&!EX.on);
  if(!b){if(!on)return;b=document.createElement('div');b.id='gbanner';st.appendChild(b)}
  if(on){var key=g.id+'|'+g.n+'|'+g.col;if(b.dataset.k!==key){b.dataset.k=key;b.style.background=g.col;b.innerHTML='<i class="dot"></i><span>Editing <b>'+esc(g.n)+'</b><small title="Tap objects on the plan to add or take them out, or drag new ones in from the left">Tap or drag objects in</small></span><button type="button" class="b2"'+(tok?'':' disabled title="Sign in to save custom groups"')+'>'+edSV(EDI.fd)+'<em>Save as custom group</em></button><button type="button" class="bd" style="color:'+g.col+'">Done</button>';b.querySelector('.bd').onclick=function(){gAdd=null;gHov=null;gNoteOpen=false;render()};b.querySelector('.b2').onclick=function(){gSaveDlg(g.id)}}
   var vb=$('#vbar'),r0=st.getBoundingClientRect(),rv=vb?vb.getBoundingClientRect():null;b.style.top=((rv&&rv.height?rv.bottom-r0.top:56)+10)+'px'}
@@ -4245,7 +4249,7 @@ function groupCardWire(){var g=gBy(selG);if(!g)return;var id=g.id,on=function(s,
    col:function(c){push();g.col=c;persist();render()},renOn:function(){gRen=true;render()},renOff:function(){gRen=false;render()},name:function(v){gRename(id,v)},
    note:function(v){g.no=v.slice(0,400);persist()},noteOpen:function(){gNoteOpen=true;render()},x:function(u){gOut(g,u)},pick:function(u){sel=u;selG=null;gAdd=null;render()}});return}
  on('#g-rl',function(){gTurn(id,-1)});on('#g-rr',function(){gTurn(id,1)});on('#g-dup',function(){gDup(id)});on('#g-del',function(){gDelete(id)});
- on('#g-ren',function(){gRen=true;render();var i=$('#g-name');if(i){i.focus();i.select()}});on('#g-addm',function(){gAdd=id;gNoteOpen=false;render()});
+ on('#g-ren',function(){gRen=true;render();var i=$('#g-name');if(i){i.focus();i.select()}});on('#g-addm',function(){gAdd=id;gNoteOpen=false;if(LIBT==='s'){LIBT='o';try{localStorage.setItem('sp-libt','o')}catch(_){}renderLib()}render()});
  document.querySelectorAll('#side .gcard .spl .nm').forEach(function(b){b.onclick=function(){sel=b.dataset.u;selG=null;gAdd=null;render()}});
  document.querySelectorAll('#side .gcard .spl .x').forEach(function(b){b.onclick=function(){gOut(g,b.dataset.u)}});
  var i=$('#g-name');if(i){var done=function(){if(!gRen)return;gRen=false;gRename(id,i.value);render()};i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();done()}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();gRen=false;render()}};i.onblur=done}}
