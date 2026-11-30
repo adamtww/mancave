@@ -312,6 +312,7 @@ var CATALOG=[
  {r:"mf-hband",h:3.5,c:"Metal & Fabrication",n:"Horizontal metal bandsaw",w:5,d:2,cl:3,p:[120,1100,20,0],est:1,cost:[700,4000],no:"Leave room at both ends for long stock."},
  {r:"mf-grind",h:4,c:"Metal & Fabrication",n:"Pedestal grinder / belt grinder",w:2,d:2,cl:2.5,cf:1,p:[120,1500,20,0],est:1,cost:[300,2500],a:["hotwork"],no:"Sparks: keep it away from sawdust and flammables."},
  {r:"mf-table",h:3,c:"Metal & Fabrication",n:"Welding / fixture table",w:8,d:4,cl:3,cost:[1500,8000],a:["hotwork"],no:"Steel table with fixture holes; doubles as a layout bench."},
+ {r:"mf-curtain",h:6,c:"Metal & Fabrication",n:"Welding / fire curtain screen",w:8,d:0.5,cl:0,p:null,cost:[150,900],no:"Flame-resistant welding curtain on a frame. Stops sparks, spatter and arc light: put it between hot work and anything that can burn. Size it to the opening it has to cover."},
  {r:"mf-spray",h:8,c:"Metal & Fabrication",n:"Paint spray booth (walk-in)",w:10,d:14,cl:3,cf:1,p:[240,3000,30,1],est:1,a:["fumes","spray"],cost:[8000,40000],no:"Ducted exhaust, explosion-proof lights and fire protection. Inspected by the fire marshal."},
  {r:"mf-pcbooth",h:8,c:"Metal & Fabrication",n:"Powder-coat booth + gun",w:5,d:5,cl:3,cf:1,p:[120,1500,20,1],est:1,a:["spray"],cost:[1500,8000],no:"Filtered booth to catch overspray."},
  {r:"mf-pcoven",h:8,c:"Metal & Fabrication",n:"Powder-coat curing oven (walk-in)",w:6,d:5,cl:3,cf:1,p:[240,12000,60,1],est:1,cost:[3000,15000],a:["fumes"],no:"Electric batch oven; plan a 60 A 240V circuit."},
