@@ -258,6 +258,7 @@ dialog.wide{max-width:min(880px,96vw)}
 .oed .cbox input.kbump{animation:kbump .9s}
 @keyframes kbump{0%,40%{background:#fde7c7;border-color:#d97706}100%{background:#fff}}
 .hzpick .hzg{margin-bottom:8px}.hzpick .hzg>b{display:block;font-size:12px;color:#6b675e;margin-bottom:4px;font-weight:600}.hzpick small{display:block;font-size:11.5px}
+.snote{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:8px 10px;border-radius:9px;background:#eef6ff;border:1px solid #c7dcf5;color:#1e3a5f;font-size:12.5px;line-height:1.4}.snote svg{flex:none;margin-top:1px;color:#2f7de1}
 .swarn{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:8px 10px;border-radius:9px;background:#fff4e8;border:1px solid #f6cfa3;color:#7c3a0a;font-size:12.5px;line-height:1.4}.swarn svg{flex:none;margin-top:1px;color:#ea580c}.swarn small{display:block;color:#a0714a;font-size:11px;margin-top:2px}.sfix{display:flex;gap:10px;align-items:center;margin-top:6px}.sfix .btn.sm{padding:4px 9px;font-size:12px}
 .kmnote{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:8px 10px;border-radius:9px;background:#fdf4e7;border:1px solid #f1d6ad;color:#7a4a10}
 .kmnote svg{flex:none;margin-top:1px;color:#b45309}
@@ -406,7 +407,7 @@ body.summary #g-obj{pointer-events:auto}body.summary #g-obj g.obj{cursor:pointer
 var CATS=[
  ["Rooms & Zones","#8a8fa8"],["Arcade & Gaming","#b14bff"],["Bar & Lounge","#ff8a3d"],["Furniture & Seating","#a07a5a"],["Bedroom","#c07fa8"],["Bathroom","#5aa7c9"],
  ["Kitchen – Residential","#ffd166"],["Kitchen – Commercial","#ffb000"],["Fitness","#3ddc97"],["Court & Rink","#34c3ff"],
- ["Creator / Maker","#ff4fa3"],["Woodworking","#c9a26b"],["Home Theater & Music","#6c7cff"],["Auto & Garage","#e5533d"],["Metal & Fabrication","#6f87a6"],["Crafts & Office","#3fb5a8"],["Storage & Utility","#a39e8f"],["Indoor Garden","#7bd389"]];
+ ["Creator / Maker","#ff4fa3"],["Woodworking","#c9a26b"],["Home Theater & Music","#6c7cff"],["Auto & Garage","#e5533d"],["Metal & Fabrication","#6f87a6"],["Crafts & Office","#3fb5a8"],["Storage & Utility","#a39e8f"],["Indoor Garden","#7bd389"],["Safety","#dc2626"]];
 /* ceiling categories (objects with ceiling:true live on the ceiling, not the floor) */
 CATS.push(["Lighting – General","#f2b33d"],["Lighting – Task & Accent","#ef8f35"],["Lighting – Specialty","#9b6ade"],["Sound","#5b6ee1"],["Comfort","#3fa7b5"]);
 var CEILCATS=["Lighting – General","Lighting – Task & Accent","Lighting – Specialty","Sound","Comfort"];
@@ -718,6 +719,11 @@ var CATALOG=[
  {r:"mf-grind",h:4,c:"Metal & Fabrication",n:"Pedestal grinder / belt grinder",w:2,d:2,cl:2.5,cf:1,p:[120,1500,20,0],est:1,cost:[300,2500],a:["hotwork"],no:"Sparks: keep it away from sawdust and flammables."},
  {r:"mf-table",h:3,c:"Metal & Fabrication",n:"Welding / fixture table",w:8,d:4,cl:3,cost:[1500,8000],a:["hotwork"],no:"Steel table with fixture holes; doubles as a layout bench."},
  {r:"mf-curtain",h:6,c:"Metal & Fabrication",n:"Welding / fire curtain screen",w:8,d:0.5,cl:0,p:null,cost:[150,900],no:"Flame-resistant welding curtain on a frame. Stops sparks, spatter and arc light: put it between hot work and anything that can burn. Size it to the opening it has to cover."},
+ {r:"sf-ext",h:3.5,c:"Safety",n:"Fire extinguisher (ABC, wall-mounted)",w:1,d:0.5,cl:1,cf:1,p:null,cost:[60,250],no:"10 lb ABC extinguisher on a wall hook with a sign. Anywhere in the shop should be within 75 ft of one, and within 50 ft near hot work, flammables and dust."},
+ {r:"sf-extk",h:3.5,c:"Safety",n:"Class K extinguisher (kitchen)",w:1,d:0.5,cl:1,cf:1,p:null,cost:[150,400],no:"Wet-chemical extinguisher for cooking oil fires. Needed within 30 ft of a deep fryer."},
+ {r:"sf-eye",h:4,c:"Safety",n:"Eyewash station",w:2,d:1.5,cl:3,cf:1,p:null,cost:[250,1500],no:"Plumbed or self-contained eyewash. Needed within about 10 seconds (around 55 ft) of corrosive chemicals, on the same level with nothing in the way."},
+ {r:"sf-fume",h:4,c:"Safety",n:"Welding fume extractor (mobile, with arm)",w:2.5,d:3,cl:0,p:[120,1500,15,0],cost:[2500,6500],no:"Rolls next to the welder and pulls fumes from the arc through a filter. Local exhaust like this meets the welding ventilation rule in low or small rooms."},
+ {r:"sf-panel",h:6,c:"Safety",n:"Main electrical panel",w:2.5,d:0.5,cl:3,cf:1,p:null,cost:[2500,8000],no:"Where the service comes in. Keep 36 in clear in front (30 in wide, 6.5 ft high) with no storage."},
  {r:"mf-spray",h:8,c:"Metal & Fabrication",n:"Paint spray booth (walk-in)",w:10,d:14,cl:3,cf:1,p:[240,3000,30,1],est:1,a:["fumes","spray"],cost:[8000,40000],no:"Ducted exhaust, explosion-proof lights and fire protection. Inspected by the fire marshal."},
  {r:"mf-pcbooth",h:8,c:"Metal & Fabrication",n:"Powder-coat booth + gun",w:5,d:5,cl:3,cf:1,p:[120,1500,20,1],est:1,a:["spray"],cost:[1500,8000],no:"Filtered booth to catch overspray."},
  {r:"mf-pcoven",h:8,c:"Metal & Fabrication",n:"Powder-coat curing oven (walk-in)",w:6,d:5,cl:3,cf:1,p:[240,12000,60,1],est:1,cost:[3000,15000],a:["fumes"],no:"Electric batch oven; plan a 60 A 240V circuit."},
@@ -1213,6 +1219,11 @@ Object.assign(ICONS,{
  'mf-hband':function(W,D){return bx(-W/2,-D/2+0.2,W,D*0.5,'#e07a3a',{rx:0.08})+bx(-W/2+W*0.2,-D/2,W*0.55,D*0.4,'#c96a30',{rx:0.15})+iL(-W/2+W*0.25,-D/2+0.2,W/2-W*0.3,-D/2+0.2,{stroke:STEEL,'stroke-width':0.05})+bx(-W/2,D*0.1,W,D*0.3,'#5d5a54',{rx:0.04})},
  'mf-grind':function(W,D){return iC(0,0,Math.min(W,D)*0.42,{fill:DARK})+bx(-W*0.35,-D*0.15,W*0.7,D*0.3,'#4f7a5c',{rx:0.1})+iC(-W*0.38,0,D*0.2,{fill:STEEL})+iC(W*0.38,0,D*0.2,{fill:STEEL})+iL(-0.2,D*0.25,0.2,D*0.25,{stroke:ORNG,'stroke-width':0.05})},
  'mf-curtain':function(W,D){var s=bx(-W/2,-D/2,W,D,'#f4c9a0',{'stroke-width':Math.min(0.06,D*0.2),stroke:'#b45309'});var n=Math.max(3,Math.round(W/0.6));for(var i=1;i<n;i++){var x=-W/2+i*W/n;s+='<line x1="'+x+'" y1="'+(-D/2)+'" x2="'+x+'" y2="'+(D/2)+'" stroke="#c2410c" stroke-width="'+Math.min(0.04,D*0.12)+'"/>'}return s},
+ 'sf-ext':function(W,D){return bx(-W/2,-D/2,W,D,'#f3f1ec',{'stroke-width':0.03})+'<circle cx="0" cy="0" r="'+Math.min(W,D)*0.42+'" fill="#dc2626" stroke="#991b1b" stroke-width="0.03"/>'},
+ 'sf-extk':function(W,D){return bx(-W/2,-D/2,W,D,'#f3f1ec',{'stroke-width':0.03})+'<circle cx="0" cy="0" r="'+Math.min(W,D)*0.42+'" fill="#d4d4d8" stroke="#52525b" stroke-width="0.03"/><text x="0" y="'+Math.min(W,D)*0.15+'" font-size="'+Math.min(W,D)*0.45+'" text-anchor="middle" font-weight="700" fill="#18181b">K</text>'},
+ 'sf-eye':function(W,D){return bx(-W/2,-D/2,W,D,'#e7f6ec',{stroke:'#15803d','stroke-width':0.04})+'<circle cx="'+(-W*0.18)+'" cy="0" r="'+D*0.22+'" fill="#16a34a"/><circle cx="'+(W*0.18)+'" cy="0" r="'+D*0.22+'" fill="#16a34a"/>'},
+ 'sf-fume':function(W,D){return bx(-W/2,-D/2,W,D,'#fde68a',{stroke:'#a16207','stroke-width':0.05,rx:0.15})+'<circle cx="0" cy="'+(-D*0.12)+'" r="'+Math.min(W,D)*0.28+'" fill="none" stroke="#a16207" stroke-width="0.06"/><path d="M0 '+(-D*0.12)+' L'+(W*0.42)+' '+(-D*0.48)+'" stroke="#57534e" stroke-width="0.12" stroke-linecap="round"/>'},
+ 'sf-panel':function(W,D){return bx(-W/2,-D/2,W,D,'#9ca3af',{stroke:'#4b5563','stroke-width':0.04})+'<path d="M'+(-W*0.1)+' '+(-D*0.35)+' L'+(W*0.05)+' 0 L'+(-W*0.05)+' 0 L'+(W*0.1)+' '+(D*0.35)+'" stroke="#facc15" stroke-width="0.08" fill="none"/>'},
  'mf-table':function(W,D){var s=bx(-W/2,-D/2,W,D,'#9aa0a6',{rx:0.04});for(var x=0;x<Math.round(W*1.5);x++)for(var y=0;y<Math.round(D*1.5);y++)s+=dot(-W/2+(x+0.5)*W/Math.round(W*1.5),-D/2+(y+0.5)*D/Math.round(D*1.5),0.07,'#5d5a54');return s+bx(-W*0.3,-D*0.2,1.2,0.6,'#cfd3d6',{rx:0.03})},
  'mf-spray':function(W,D){var s=bx(-W/2,-D/2,W,D,'#e3e1dc',{rx:0.06})+bx(-W/2+0.3,-D/2+0.3,W-0.6,1.2,'#c8ccd0')+hatch(-W/2+0.3,-D/2+0.3,W-0.6,1.2,Math.round(W),{stroke:'#9aa0a6','stroke-width':0.05})+bx(-W/2+0.3,-D/2+1.5,W-0.6,D-1.8,'#f4f2ee');return s+bx(-W*0.15,-D*0.05,W*0.3,D*0.2,'rgba(224,122,106,.6)',{rx:0.05})+iL(-W/2+0.4,D/2-0.12,W/2-0.4,D/2-0.12,{stroke:'#c9c4b8','stroke-width':0.2,'stroke-dasharray':'0.5 0.2'})},
  'mf-pcbooth':function(W,D){return bx(-W/2,-D/2,W,D,'#e3e1dc',{rx:0.06})+bx(-W/2+0.2,-D/2+0.2,W-0.4,0.8,'#c8ccd0')+hatch(-W/2+0.2,-D/2+0.2,W-0.4,0.8,6,{stroke:'#9aa0a6','stroke-width':0.04})+bx(-W*0.2,-D*0.05,W*0.4,D*0.25,'rgba(143,182,224,.6)',{rx:0.04})+bx(W/2-1,D/2-0.9,0.7,0.6,'#3f3d38',{rx:0.06})},
@@ -3539,6 +3550,11 @@ var SAFE={
  dustc:{k:'place',t:'Outside wall',why:'A dust collector this size (over 500 CFM) belongs outdoors, or right at an outside wall with the indoor exceptions met.',src:'Cal/OSHA 8 CCR 4324(c) · NFPA 660 (was 664)'},
  hotfloor:{k:'place',t:'Non-combustible floor',why:'Sparks, spatter or heat land on the floor here, so it needs bare or sealed concrete, epoxy or tile, not wood, carpet, rubber, sport tile, turf or rink flooring.',src:'OSHA 1910.252(a)(2)(ii) · 1910.107(b)(3)'},
  door:{k:'place',t:'Doorway',why:'Nothing may stand in front of a door or in its swing.',src:'OSHA 1910.37 · CFC egress'},
+ ext75:{k:'near',n:75,t:'Fire extinguisher',why:'Every part of the shop should be within 75 ft of a fire extinguisher.',src:'OSHA 1910.157(d)(2) · NFPA 10'},
+ ext50:{k:'near',n:50,t:'Fire extinguisher near a hazard',why:'Near hot work, flammable liquids, dust or vehicles, an extinguisher should be within 50 ft.',src:'OSHA 1910.157(d)(4) · NFPA 10'},
+ extk:{k:'near',n:30,t:'Class K extinguisher',why:'A deep fryer needs a wet-chemical (Class K) extinguisher within 30 ft.',src:'NFPA 10'},
+ eye:{k:'near',n:55,t:'Eyewash station',why:'Where corrosive chemicals are used, an eyewash must be reachable in about 10 seconds (around 55 ft), on the same level, with nothing in the way.',src:'OSHA 1910.151(c) · ANSI Z358.1'},
+ fumex:{k:'near',n:8,t:'Fume extractor',why:'In a low or small room, each welder needs local exhaust at the arc (or 2,000 CFM of room exhaust per welder).',src:'OSHA 1910.252(c)(2)'},
  hotwork:{k:'apart',n:35,t:'Hot-work separation',why:'Welding and cutting sparks travel up to 35 ft. Keep anything combustible that far away, or put fire curtains or a wall between.',src:'OSHA 1910.252(a) · NFPA 51B'}
 };
 /* ---------- safety tags ----------
@@ -3549,12 +3565,13 @@ var STAG=[
  ['vapor','e','Flammable vapor',''],['laser','e','Open laser beam',''],['fume','e','Fumes',''],['noise','e','Loud',''],['water','e','Water',''],
  ['comb','s','Combustible','Wood, fabric, dust, stored stock'],['flam','s','Flammable liquid',''],['veh','s','Vehicle with fuel',''],['elec','s','Electronics, screens',''],['quiet','s','Quiet space',''],
  ['weld','n','Welding or cutting','Counts toward welding ventilation'],['duct','n','Exhaust ducted outside','Has to sit at an outside wall'],['dustc','n','Large dust collector','Has to sit at an outside wall'],
- ['hotfloor','n','Non-combustible floor',''],['barrier','n','Stops sparks','Fire curtain or screen'],
- ['booth','k','3 ft all around (booth)',''],['oper','k','3 ft operator space in front',''],['feed','k','3 ft stock space behind',''],['kiln','k','1.5 ft heat clearance',''],
+ ['hotfloor','n','Non-combustible floor',''],['chem','n','Corrosive chemicals','Needs an eyewash within 55 ft'],['oil','n','Deep fryer','Needs a Class K extinguisher within 30 ft'],['barrier','n','Stops sparks','Fire curtain or screen'],
+ ['ext','p','Fire extinguisher',''],['extk','p','Class K extinguisher',''],['eyewash','p','Eyewash',''],['fumex','p','Fume extractor',''],['panelx','p','Electrical panel',''],
+ ['panel','k','3 ft electrical working space in front',''],['booth','k','3 ft all around (booth)',''],['oper','k','3 ft operator space in front',''],['feed','k','3 ft stock space behind',''],['kiln','k','1.5 ft heat clearance',''],
  ['comp','k','1 ft cooling air',''],['appl','k','2.5 ft service space in front',''],['cook','k','3 ft cooking aisle',''],['flamst','k','3 ft access in front',''],['lift','k','2 ft walk-around','']];
-var STAGG={e:'Gives off',s:'Sensitive to',n:'Needs',k:'Safety minimum clearance'};
+var STAGG={e:'Gives off',s:'Sensitive to',n:'Needs',p:'Is a safety item',k:'Safety minimum clearance'};
 // role tag -> fixed minimum clearance [front, back, left, right] and the rule behind it
-var ROLEK={booth:[[3,3,3,3],'spray'],oper:[[3,0,0,0],'oper'],feed:[[0,3,0,0],'feed'],kiln:[[1.5,1.5,1.5,1.5],'kiln'],comp:[[1,1,1,1],'comp'],appl:[[2.5,0,0,0],'appl'],cook:[[3,0,0,0],'cook'],flamst:[[3,0,0,0],'flam'],lift:[[2,2,2,2],'lift']};
+var ROLEK={panel:[[3,0,0,0],'elec'],booth:[[3,3,3,3],'spray'],oper:[[3,0,0,0],'oper'],feed:[[0,3,0,0],'feed'],kiln:[[1.5,1.5,1.5,1.5],'kiln'],comp:[[1,1,1,1],'comp'],appl:[[2.5,0,0,0],'appl'],cook:[[3,0,0,0],'cook'],flamst:[[3,0,0,0],'flam'],lift:[[2,2,2,2],'lift']};
 var TAGS={},TG=function(ids,t){ids.split(' ').forEach(function(id){var a=TAGS[id]=TAGS[id]||[];t.split(',').forEach(function(x){if(a.indexOf(x)<0)a.push(x)})})};
 TG('mf-spray mf-pcbooth','booth');
 TG('mf-water1 mf-water2 mf-plasma1 mf-plasma2 mf-fiber mf-brake mf-shear mf-finger mf-roll mf-lathe mf-mill mf-hband mf-grind mf-table mf-pcoven m-weld2 w-tsawj w-band w-router w-miter w-jointer w-cnc w-lathe w-panel a-press a-tire','oper');
@@ -3574,7 +3591,8 @@ TG('w-lumber s-sheet w-dust w-cyclone mf-spray mf-pcbooth m-filament cr-quilt cr
 TG('s-flam mf-spray a-parts','flam');TG('a-car a-pickup a-evbay a-lift2 a-lift4 a-moto r-truck','veh,flam');TG('r-office ht-row3 mu-booth mu-desk','quiet');
 TG('m-laser1 m-laser2 m-laser3 mf-fiber mf-plasma1 mf-plasma2 mf-spray mf-pcbooth mf-pcoven cr-kiln1 cr-kiln2','duct');TG('w-dust w-cyclone','dustc');
 TG('a-mig1 a-mig2 m-weld1 m-weld2 m-weld3 mf-plasma1 mf-plasma2 mf-grind mf-table cr-kiln1 cr-kiln2 mf-pcoven m-tunnel mf-spray mf-pcbooth','hotfloor');
-TG('mf-curtain','barrier');
+TG('mf-curtain','barrier');TG('m-resin a-parts mf-spray','chem');TG('kc-fryer','oil');
+TG('sf-ext','ext');TG('sf-extk','extk,ext');TG('sf-eye','eyewash');TG('sf-fume','fumex');TG('sf-panel','panelx,panel');
 var TAGCAT={'Arcade & Gaming':['elec'],'Home Theater & Music':['elec','quiet'],'Bedroom':['quiet']};
 var TAGC={};
 function tagsOf(c){if(!c)return [];var own=Array.isArray(c.hz)?c.hz:null,key=(c.r||'')+'|'+(c.c||'')+'|'+(own?own.join(','):'~');var h=TAGC[key];if(h)return h;
@@ -3617,7 +3635,7 @@ function placeRules(c){return tagsOf(c).filter(function(t){return PLACET.indexOf
 // the Safety section of the object editor: tick what the object gives off, what it's sensitive to and what it needs.
 // The rules (minimum clearance, placement, separation, ventilation) follow from these, so a new object gets them too.
 function hzPick(on){var g={};STAG.forEach(function(q){(g[q[1]]=g[q[1]]||[]).push(q)});
- return '<div class="hzpick">'+['e','s','n','k'].map(function(k){return '<div class="hzg"><b>'+STAGG[k]+'</b><div class="tgs">'+g[k].map(function(q){return '<label class="tg"'+(q[3]?' title="'+esc(q[3])+'"':'')+'><input type="checkbox" name="hz_'+q[0]+'"'+(on.indexOf(q[0])>=0?' checked':'')+'><span>'+esc(q[2])+'</span></label>'}).join('')+'</div></div>'}).join('')+
+ return '<div class="hzpick">'+['e','s','n','p','k'].map(function(k){return '<div class="hzg"><b>'+STAGG[k]+'</b><div class="tgs">'+g[k].map(function(q){return '<label class="tg"'+(q[3]?' title="'+esc(q[3])+'"':'')+'><input type="checkbox" name="hz_'+q[0]+'"'+(on.indexOf(q[0])>=0?' checked':'')+'><span>'+esc(q[2])+'</span></label>'}).join('')+'</div></div>'}).join('')+
   '<small class="muted">The safety checks use these: clearances, where it can go, what has to stay away from it.</small></div>'}
 
 /* ---------- separation and ventilation (phase 3): warnings, each with a way to fix it ---------- */
@@ -3631,23 +3649,27 @@ function segBox(x0,y0,x1,y1,b){var t0=0,t1=1,dx=x1-x0,dy=y1-y0,p=[-dx,dx,-dy,dy]
 function shielded(a,b,bars){var ax=a.x+a.w/2,ay=a.y+a.d/2,bx=b.x+b.w/2,by=b.y+b.d/2;return bars.some(function(B){return segBox(ax,ay,bx,by,B)})}
 var SAFEMEMO={k:null,v:null};
 // every warning in the layout, worked out once per change
-function safeIssues(){var k=JSON.stringify([P.items.map(function(it){return [it.u,it.r,it.x,it.y,it.rot]}),RM().map(function(r){return [r.id,r.x,r.y,r.w,r.d,r.h]}),P.room.w,P.room.d,P.room.h,P.defs&&Object.keys(P.defs).length]);
+function safeIssues(){var k=JSON.stringify([P.items.map(function(it){return [it.u,it.r,it.x,it.y,it.rot]}),RM().map(function(r){return [r.id,r.x,r.y,r.w,r.d,r.h]}),P.room.w,P.room.d,P.room.h,P.defs&&Object.keys(P.defs).length,P.safe&&P.safe.miss&&P.safe.miss.length]);
  if(SAFEMEMO.k===k)return SAFEMEMO.v;var out=[],hot=[],sens=[],bars=[],weld={};
  P.items.forEach(function(it){var c=defOf(it);if(!c||c.ceiling)return;var t=tagsOf(c),b=ibox(it),o={it:it,c:c,b:b,sp:spaceOf(b)};
   if(t.indexOf('spark')>=0)hot.push(o);if(t.indexOf('comb')>=0||t.indexOf('flam')>=0||t.indexOf('veh')>=0)sens.push(o);if(t.indexOf('barrier')>=0)bars.push(b);
   if(t.indexOf('weld')>=0)(weld[o.sp]=weld[o.sp]||[]).push(it.u)});
+ // a welder with a fume extractor right beside it has local exhaust, which meets the rule
+ var fx=P.items.filter(function(it){var c=defOf(it);return c&&hasTag(c,'fumex')}).map(ibox);
+ Object.keys(weld).forEach(function(sp){var all=weld[sp].length;weld[sp]=weld[sp].filter(function(u){var b=ibox(byU(u));return !fx.some(function(f){return rdist(b,f)<=8&&spaceOf(f)===sp})});weld[sp].tot=all;if(!weld[sp].length)delete weld[sp]});
  hot.forEach(function(h){sens.forEach(function(o){if(o.it===h.it||o.sp!==h.sp)return;var d=rdist(h.b,o.b);if(d>=HOTR||shielded(h.b,o.b,bars))return;
   out.push({k:'hotwork',a:h.it.u,b:o.it.u,d:d,sp:h.sp,t:o.c.n+' is '+fmt(Math.round(d*2)/2)+' ft from '+h.c.n+'. Welding and cutting sparks travel up to 35 ft.'})})});
- Object.keys(weld).forEach(function(sp){var n=weld[sp].length,r=sp==='o'?null:rBy(sp),H=r?Math.min(r.h||P.room.h,P.room.h):P.room.h,
+ var vf=ventFail();Object.keys(weld).forEach(function(sp){if(!vf[sp])return;var n=weld[sp].length,r=sp==='o'?null:rBy(sp),H=r?Math.min(r.h||P.room.h,P.room.h):P.room.h,
    A=r?r.w*r.d:Math.max(1,P.room.w*P.room.d-RM().reduce(function(a,q){return a+q.w*q.d},0)),vol=A*H,per=vol/n;
-  if(per>=10000&&H>=16)return;var why=H<16?'the ceiling is '+fmt(H)+' ft (under 16 ft)':'there\'s only '+Math.round(per).toLocaleString()+' cu ft per welder (under 10,000)';
+  per=vol/(weld[sp].tot||n);var why=H<16?'the ceiling is '+fmt(H)+' ft (under 16 ft)':'there\'s only '+Math.round(per).toLocaleString()+' cu ft per welder (under 10,000)';
   out.push({k:'weldvent',sp:sp,us:weld[sp],n:n,cfm:n*2000,t:(r?(r.n||'This room'):'The open floor')+' needs exhaust for welding: '+why+'. Plan '+(n*2000).toLocaleString()+' CFM of exhaust ('+n+' welder'+(n>1?'s':'')+' × 2,000), or a fume arm at each welder.'})});
+ ((P.safe&&P.safe.miss)||[]).forEach(function(m){var it=m.u&&byU(m.u),R=SAFE[m.rule];if(!R)return;out.push({k:'near',a:m.u,sp:m.sp,t:'There\'s no free spot for '+((LIB[m.r]||{}).n||'a safety item').toLowerCase()+' within '+R.n+' ft'+(it?' of '+defOf(it).n:'')+'. '+R.why})});
  SAFEMEMO={k:k,v:out};return out}
 function warnsFor(u){return safeIssues().filter(function(q){return q.a===u||q.b===u||(q.us&&q.us.indexOf(u)>=0)})}
 function warnsIn(sp){return safeIssues().filter(function(q){return q.sp===sp})}
 // warnings for the details panel, with the fixes
-function warnHtml(u){var w=warnsFor(u);if(!w.length)return '';return w.map(function(q,i){
-  return '<div class="swarn">'+SHIELD+'<div><span>'+esc(q.t)+'</span>'+(q.k==='hotwork'?'<small>'+esc(SAFE.hotwork.src)+'</small><div class="sfix"><button class="btn sm" data-fix="curtain" data-a="'+q.a+'" data-b="'+q.b+'">Add a fire curtain</button><button class="lnk" data-fix="show" data-a="'+q.a+'">Show the 35 ft zone</button></div>':'<small>OSHA 1910.252(c)(2)</small>')+'</div></div>'}).join('')}
+function warnHtml(u){var w=warnsFor(u),au=byU(u),pre=isAutoS(au)?'<div class="snote">'+SHIELD+'<span>'+esc(autoWhy(au))+' You can move it; it comes back if nothing covers that spot.</span></div>':'';if(!w.length)return pre;return pre+w.map(function(q,i){
+  return '<div class="swarn">'+SHIELD+'<div><span>'+esc(q.t)+'</span>'+(q.k==='hotwork'?'<small>'+esc(SAFE.hotwork.src)+'</small><div class="sfix"><button class="btn sm" data-fix="curtain" data-a="'+q.a+'" data-b="'+q.b+'">Add a fire curtain</button><button class="lnk" data-fix="show" data-a="'+q.a+'">Show the 35 ft zone</button></div>':'<small>'+esc(q.k==='near'?(SAFE[(P.safe.miss.filter(function(m){return m.u===q.a})[0]||{}).rule]||{}).src||'':'OSHA 1910.252(c)(2)')+'</small>')+'</div></div>'}).join('')}
 // put a fire curtain across the line between a hot item and what it threatens, as close to the middle as there's room
 function addCurtain(ua,ub){var A=byU(ua),B=byU(ub);if(!A||!B)return;var a=ibox(A),b=ibox(B),ax=a.x+a.w/2,ay=a.y+a.d/2,bx=b.x+b.w/2,by=b.y+b.d/2,before=snapP(),
   vert=Math.abs(bx-ax)>=Math.abs(by-ay),u='o'+(++P.uid),it={u:u,r:'mf-curtain',x:0,y:0,rot:vert?1:0,n:1};
@@ -3668,6 +3690,51 @@ function drawHaz(k){var u=sel;if(!u)return '';var it=byU(u),c=it&&defOf(it);if(!
  return o}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-fix]');if(!b)return;e.preventDefault();
  if(b.dataset.fix==='curtain')addCurtain(b.dataset.a,b.dataset.b);else if(b.dataset.fix==='show'){sel=b.dataset.a;selO=null;if(typeof VW!=='undefined')VW.lv='g';render()}});
+
+/* ---------- safety items placed automatically (phase 4) ----------
+   Like power: whenever the layout changes, work out what each object needs nearby (an extinguisher, an eyewash, a fume
+   extractor at a welder, the main panel) and make sure something provides it. Safety items you placed yourself count.
+   Auto-placed ones (it.auto==='s') can be moved; one that no longer covers anything is removed, and a need nothing
+   covers gets a new one. Each need must be in the same room (walls are in the way) and within its distance. */
+var AUTOSAFE=true,SPROV=['ext','extk','eyewash','fumex','panelx'],HAZT=['spark','flame','heat','vapor','flam','dust','veh'];
+function isAutoS(it){return it&&it.auto==='s'}
+function safeSig(){return JSON.stringify([P.items.map(function(it){return [it.u,it.r,it.x,it.y,it.rot]}),RM().map(function(r){return [r.id,r.x,r.y,r.w,r.d,r.h]}),P.room.w,P.room.d,P.room.h])}
+function provOf(c){var t=tagsOf(c);return SPROV.filter(function(p){return t.indexOf(p)>=0})}
+// rooms (or the open floor) where welding needs exhaust, before counting extractors
+function ventFail(){var weld={},o={};P.items.forEach(function(it){var c=defOf(it);if(!c||c.ceiling||!hasTag(c,'weld'))return;var sp=spaceOf(ibox(it));(weld[sp]=weld[sp]||[]).push(it)});
+ Object.keys(weld).forEach(function(sp){var n=weld[sp].length,r=sp==='o'?null:rBy(sp),H=r?Math.min(r.h||P.room.h,P.room.h):P.room.h,A=r?r.w*r.d:Math.max(1,P.room.w*P.room.d-RM().reduce(function(a,q){return a+q.w*q.d},0));
+  if(A*H/n<10000||H<16)o[sp]={n:n,H:H,vol:A*H,its:weld[sp]}});return o}
+function safeNeeds(){var N=[],vf=ventFail(),pow=false;
+ P.items.forEach(function(it){var c=defOf(it);if(!c||c.ceiling)return;if(c.p)pow=true;if(provOf(c).length)return;var t=tagsOf(c),b=ibox(it),sp=spaceOf(b),haz=HAZT.some(function(x){return t.indexOf(x)>=0});
+  N.push({p:'ext',r:'sf-ext',R:haz?50:75,rule:haz?'ext50':'ext75',it:it,b:b,sp:sp,pri:haz?0:2});
+  if(t.indexOf('oil')>=0)N.push({p:'extk',r:'sf-extk',R:30,rule:'extk',it:it,b:b,sp:sp,pri:0});
+  if(t.indexOf('chem')>=0)N.push({p:'eyewash',r:'sf-eye',R:55,rule:'eye',it:it,b:b,sp:sp,pri:1});
+  if(t.indexOf('weld')>=0&&vf[sp])N.push({p:'fumex',r:'sf-fume',R:8,rule:'fumex',it:it,b:b,sp:sp,pri:0,one:true})});
+ if(pow)N.push({p:'panelx',r:'sf-panel',R:1e9,rule:null,panel:true,pri:-1});
+ return N.sort(function(a,b){return a.pri-b.pri})}
+function provides(it,q,claimed){var c=defOf(it);if(!c||provOf(c).indexOf(q.p)<0)return false;if(q.panel)return true;if(q.one&&claimed[it.u])return false;var b=ibox(it);return spaceOf(b)===q.sp&&rdist(b,q.b)<=q.R+1e-6}
+// a new safety item near what needs it: wall-hung ones against the nearest wall of that room, floor ones beside it
+function placeSafe(q){var it={u:'o'+(++P.uid),r:q.r,x:0,y:0,rot:0,n:1,auto:'s',placed:1};P.items.push(it);var c=defOf(it);if(!c){P.items.pop();return null}
+ var obs=others(it),best=null,bd=1e9,S,W=P.room.w,D=P.room.d,cx,cy,wall=kind(c)==='wall';
+ if(q.panel){var L=P.items.filter(function(o){var d=defOf(o);return d&&d.p&&!d.ceiling&&o!==it}),sw=0;cx=0;cy=0;L.forEach(function(o){var b=ibox(o),w=+(defOf(o).p[1])||1;cx+=(b.x+b.w/2)*w;cy+=(b.y+b.d/2)*w;sw+=w});cx/=sw||1;cy/=sw||1;S={x:0,y:0,w:W,d:D}}
+ else{cx=q.b.x+q.b.w/2;cy=q.b.y+q.b.d/2;var r=q.sp&&q.sp!=='o'?rBy(q.sp):null;S=r||{x:0,y:0,w:W,d:D}}
+ var tryAt=function(tx,ty,rot,lim){var sp=nearestFree(it,tx,ty,obs,rot,lim);if(!sp)return;var m=dims(it,rot),b={x:sp.x,y:sp.y,w:m.w,d:m.d};
+  if(!q.panel&&(spaceOf(b)!==q.sp||rdist(b,q.b)>q.R))return;if(q.panel&&!onExt(b,clr(c,b,rot)))return;var d=Math.hypot(b.x+b.w/2-cx,b.y+b.d/2-cy);if(d<bd){bd=d;best={x:sp.x,y:sp.y,rot:rot}}};
+ if(wall){for(var s=0;s<4;s++){var rot=wallTurn(it,s),m=dims(it,rot),cl=function(v,a,b){return Math.max(a,Math.min(b,v))},tx,ty;
+   if(s===0){tx=cl(cx-m.w/2,S.x,S.x+S.w-m.w);ty=S.y}else if(s===2){tx=cl(cx-m.w/2,S.x,S.x+S.w-m.w);ty=S.y+S.d-m.d}else if(s===3){tx=S.x;ty=cl(cy-m.d/2,S.y,S.y+S.d-m.d)}else{tx=S.x+S.w-m.w;ty=cl(cy-m.d/2,S.y,S.y+S.d-m.d)}
+   tryAt(Math.round(tx*2)/2,Math.round(ty*2)/2,rot,q.panel?40:Math.min(q.R,25))}}
+ if(!best){var m0=dims(it,0);[[q.b?q.b.w/2+m0.w/2+.5:0,0],[q.b?-(q.b.w/2+m0.w/2+.5):0,0],[0,q.b?q.b.d/2+m0.d/2+.5:0],[0,q.b?-(q.b.d/2+m0.d/2+.5):0]].forEach(function(o){tryAt(Math.round((cx+o[0]-m0.w/2)*2)/2,Math.round((cy+o[1]-m0.d/2)*2)/2,0,Math.min(q.R,12))})}
+ if(!best){P.items=P.items.filter(function(o){return o!==it});P.uid--;return null}it.x=best.x;it.y=best.y;it.rot=best.rot;return it}
+function syncSafety(){var N=safeNeeds(),used={},claimed={},open=[];
+ N.forEach(function(q){var hit=P.items.filter(function(it){return provides(it,q,claimed)});
+  // prefer something already placed by hand, then the closest auto one
+  hit.sort(function(a,b){return (isAutoS(a)?1:0)-(isAutoS(b)?1:0)});if(hit.length){var h=hit[0];if(q.one)claimed[h.u]=1;if(isAutoS(h))used[h.u]=1}else open.push(q)});
+ P.items=P.items.filter(function(it){return !isAutoS(it)||used[it.u]});var miss=[];
+ open.forEach(function(q){var hit=P.items.filter(function(it){return provides(it,q,claimed)});if(hit.length){if(q.one)claimed[hit[0].u]=1;return}
+  var n=placeSafe(q);if(n){if(q.one)claimed[n.u]=1}else miss.push({p:q.p,r:q.r,u:q.it?q.it.u:null,sp:q.sp,rule:q.rule})});
+ P.safe={sig:safeSig(),miss:miss};SAFEMEMO.k=null}
+// why an auto safety item is there
+function autoWhy(it){var c=defOf(it),p=provOf(c)[0];return {ext:'Placed automatically so every object is within reach of an extinguisher (75 ft, or 50 ft near hazards).',extk:'Placed automatically: a deep fryer needs a Class K extinguisher within 30 ft.',eyewash:'Placed automatically: corrosive chemicals nearby need an eyewash within about 55 ft.',fumex:'Placed automatically: this room is too low or small for welding without local exhaust.',panelx:'Placed automatically on an outside wall near the biggest loads. Keep the 3 ft in front of it clear.'}[p]||'Placed automatically for safety.'}
 
 /* ================= Space Planner =================
    Rooms start at 7 x 7 ft. Objects are added from the library and the room lays itself out:
@@ -3831,7 +3898,7 @@ function dupItem(u){var it=byU(u);if(!it)return;var before=snapP(),n=JSON.parse(
 function add(r){var c=LIB[r];if(!c)return;var before=snapP(),it={u:'o'+(P.uid++),r:r,x:0,y:0,rot:0,n:P.uid};P.defs[r]=JSON.parse(JSON.stringify(c));P.items.push(it);
  if(!relayout()){var msg=lastFail;P=JSON.parse(before);lastFail={msg:msg,r:r};render();return}
  hist.push(before);fut=[];sel=it.u;lastFail=null;persist();render();pop(it.u)}
-function remove(u){push();P.items=P.items.filter(function(i){return i.u!==u});if(sel===u)sel=null;relayout();persist();render()}
+function remove(u){var au=byU(u);if(isAutoS(au)){toast('That one is placed automatically for safety. Move it instead; it comes back while something needs it.');return}push();P.items=P.items.filter(function(i){return i.u!==u});if(sel===u)sel=null;relayout();persist();render()}
 // Resizing pushes things to fit, in steps: keep everything where it is (walls carry their pieces with them),
 // then nudge only what clashes, then re-place everything near where it was, and only then rearrange from scratch.
 function scaled(items,W,D,W2,D2){var h=function(v){return Math.round(v*2)/2};return items.map(function(it){var m=dims(it,it.rot),o=Object.assign({},it,{pin:false});if(!it.placed)return o;
@@ -4224,7 +4291,7 @@ function objInner(it,k){var c=defOf(it),m=dims(it,it.rot),b={x:0,y:0,w:m.w,d:m.d
  var fs=11*k;if(on||(!art&&m.w/k>50)){var t=c.n.length>20?c.n.slice(0,19)+'…':c.n;h+='<text x="'+(m.w/2)+'" y="'+(m.d/2+fs*.35)+'" text-anchor="middle" font-size="'+fs+'" font-weight="'+(on?700:500)+'" fill="'+(on?'#1d4f91':'#3a3936')+'" stroke="#fff" stroke-width="'+(3*k)+'" paint-order="stroke" pointer-events="none">'+esc(t)+'</text>'}
  return h}
 var libV=null;
-function render(){P.dyn=false;if(sel||selO){libV=null;selZ=null;selF=null}if(selF&&!fBy(selF))selF=null;if(selZ&&!zBy(selZ))selZ=null;if(selR&&!rBy(selR)){selR=null;selD=null}trimRooms();trimZones();trimFloors();trimEdoors();trimWins();if(AUTOPW){if(!P.pw||P.pw.asig!==pwSig())buildPower()}else{if(P.pw&&P.pw.csig!==ceilSig())buildPower({keep:1});if(P.pw&&P.pw.outlets.some(function(o){return o.gp}))buildPower()}var k=1/scale();if(!G.room){sv.innerHTML='<g id="g-room"></g><g id="g-floor"></g><g id="g-reach"></g><g id="g-rooms"></g><g id="g-ext"></g><g id="g-zone"></g><g id="g-obj"></g><g id="g-floorh"></g><g id="g-zoneh"></g><g id="g-pw"></g><g id="g-teth"></g><g id="g-ghost"></g>';G.rooms=sv.querySelector('#g-rooms');G.rooms.addEventListener('pointerdown',rDown);G.ext=sv.querySelector('#g-ext');G.ext.addEventListener('pointerdown',eDown);G.ext.addEventListener('pointerdown',wDown);G.floor=sv.querySelector('#g-floor');G.floorh=sv.querySelector('#g-floorh');G.floor.addEventListener('pointerdown',fDown);G.floorh.addEventListener('pointerdown',fDown);G.zone=sv.querySelector('#g-zone');G.zoneh=sv.querySelector('#g-zoneh');G.zone.addEventListener('pointerdown',zDown);G.zoneh.addEventListener('pointerdown',zDown);G.room=sv.querySelector('#g-room');G.obj=sv.querySelector('#g-obj');G.reach=sv.querySelector('#g-reach');G.pw=sv.querySelector('#g-pw');G.ghost=sv.querySelector('#g-ghost');G.teth=sv.querySelector('#g-teth')}if(!(drag&&drag.moved))G.teth.innerHTML='';
+function render(){P.dyn=false;if(sel||selO){libV=null;selZ=null;selF=null}if(selF&&!fBy(selF))selF=null;if(selZ&&!zBy(selZ))selZ=null;if(selR&&!rBy(selR)){selR=null;selD=null}trimRooms();trimZones();trimFloors();trimEdoors();trimWins();if(AUTOSAFE&&(!P.safe||P.safe.sig!==safeSig()))syncSafety();if(AUTOPW){if(!P.pw||P.pw.asig!==pwSig())buildPower()}else{if(P.pw&&P.pw.csig!==ceilSig())buildPower({keep:1});if(P.pw&&P.pw.outlets.some(function(o){return o.gp}))buildPower()}var k=1/scale();if(!G.room){sv.innerHTML='<g id="g-room"></g><g id="g-floor"></g><g id="g-reach"></g><g id="g-rooms"></g><g id="g-ext"></g><g id="g-zone"></g><g id="g-obj"></g><g id="g-floorh"></g><g id="g-zoneh"></g><g id="g-pw"></g><g id="g-teth"></g><g id="g-ghost"></g>';G.rooms=sv.querySelector('#g-rooms');G.rooms.addEventListener('pointerdown',rDown);G.ext=sv.querySelector('#g-ext');G.ext.addEventListener('pointerdown',eDown);G.ext.addEventListener('pointerdown',wDown);G.floor=sv.querySelector('#g-floor');G.floorh=sv.querySelector('#g-floorh');G.floor.addEventListener('pointerdown',fDown);G.floorh.addEventListener('pointerdown',fDown);G.zone=sv.querySelector('#g-zone');G.zoneh=sv.querySelector('#g-zoneh');G.zone.addEventListener('pointerdown',zDown);G.zoneh.addEventListener('pointerdown',zDown);G.room=sv.querySelector('#g-room');G.obj=sv.querySelector('#g-obj');G.reach=sv.querySelector('#g-reach');G.pw=sv.querySelector('#g-pw');G.ghost=sv.querySelector('#g-ghost');G.teth=sv.querySelector('#g-teth')}if(!(drag&&drag.moved))G.teth.innerHTML='';
  G.room.innerHTML=drawRoom();var seen={};
  P.items.forEach(function(it){var el=G.obj.querySelector('[data-u="'+it.u+'"]');if(!el){el=document.createElementNS(NS,'g');el.setAttribute('class','obj'+(isC(it)?' ceil':'')+(isLt(defOf(it))?' lt':''));el.dataset.u=it.u;el.style.cursor='grab';el.style.transform='translate('+it.x+'px,'+it.y+'px)';G.obj.appendChild(el)}
   var key=[it.r,it.rot,sel===it.u,!!it.pin,k.toFixed(4)].join('|');if(el.dataset.k!==key){el.dataset.k=key;el.innerHTML=objInner(it,k)}

@@ -1,7 +1,7 @@
 var CATS=[
  ["Rooms & Zones","#8a8fa8"],["Arcade & Gaming","#b14bff"],["Bar & Lounge","#ff8a3d"],["Furniture & Seating","#a07a5a"],["Bedroom","#c07fa8"],["Bathroom","#5aa7c9"],
  ["Kitchen – Residential","#ffd166"],["Kitchen – Commercial","#ffb000"],["Fitness","#3ddc97"],["Court & Rink","#34c3ff"],
- ["Creator / Maker","#ff4fa3"],["Woodworking","#c9a26b"],["Home Theater & Music","#6c7cff"],["Auto & Garage","#e5533d"],["Metal & Fabrication","#6f87a6"],["Crafts & Office","#3fb5a8"],["Storage & Utility","#a39e8f"],["Indoor Garden","#7bd389"]];
+ ["Creator / Maker","#ff4fa3"],["Woodworking","#c9a26b"],["Home Theater & Music","#6c7cff"],["Auto & Garage","#e5533d"],["Metal & Fabrication","#6f87a6"],["Crafts & Office","#3fb5a8"],["Storage & Utility","#a39e8f"],["Indoor Garden","#7bd389"],["Safety","#dc2626"]];
 /* ceiling categories (objects with ceiling:true live on the ceiling, not the floor) */
 CATS.push(["Lighting – General","#f2b33d"],["Lighting – Task & Accent","#ef8f35"],["Lighting – Specialty","#9b6ade"],["Sound","#5b6ee1"],["Comfort","#3fa7b5"]);
 var CEILCATS=["Lighting – General","Lighting – Task & Accent","Lighting – Specialty","Sound","Comfort"];
@@ -313,6 +313,11 @@ var CATALOG=[
  {r:"mf-grind",h:4,c:"Metal & Fabrication",n:"Pedestal grinder / belt grinder",w:2,d:2,cl:2.5,cf:1,p:[120,1500,20,0],est:1,cost:[300,2500],a:["hotwork"],no:"Sparks: keep it away from sawdust and flammables."},
  {r:"mf-table",h:3,c:"Metal & Fabrication",n:"Welding / fixture table",w:8,d:4,cl:3,cost:[1500,8000],a:["hotwork"],no:"Steel table with fixture holes; doubles as a layout bench."},
  {r:"mf-curtain",h:6,c:"Metal & Fabrication",n:"Welding / fire curtain screen",w:8,d:0.5,cl:0,p:null,cost:[150,900],no:"Flame-resistant welding curtain on a frame. Stops sparks, spatter and arc light: put it between hot work and anything that can burn. Size it to the opening it has to cover."},
+ {r:"sf-ext",h:3.5,c:"Safety",n:"Fire extinguisher (ABC, wall-mounted)",w:1,d:0.5,cl:1,cf:1,p:null,cost:[60,250],no:"10 lb ABC extinguisher on a wall hook with a sign. Anywhere in the shop should be within 75 ft of one, and within 50 ft near hot work, flammables and dust."},
+ {r:"sf-extk",h:3.5,c:"Safety",n:"Class K extinguisher (kitchen)",w:1,d:0.5,cl:1,cf:1,p:null,cost:[150,400],no:"Wet-chemical extinguisher for cooking oil fires. Needed within 30 ft of a deep fryer."},
+ {r:"sf-eye",h:4,c:"Safety",n:"Eyewash station",w:2,d:1.5,cl:3,cf:1,p:null,cost:[250,1500],no:"Plumbed or self-contained eyewash. Needed within about 10 seconds (around 55 ft) of corrosive chemicals, on the same level with nothing in the way."},
+ {r:"sf-fume",h:4,c:"Safety",n:"Welding fume extractor (mobile, with arm)",w:2.5,d:3,cl:0,p:[120,1500,15,0],cost:[2500,6500],no:"Rolls next to the welder and pulls fumes from the arc through a filter. Local exhaust like this meets the welding ventilation rule in low or small rooms."},
+ {r:"sf-panel",h:6,c:"Safety",n:"Main electrical panel",w:2.5,d:0.5,cl:3,cf:1,p:null,cost:[2500,8000],no:"Where the service comes in. Keep 36 in clear in front (30 in wide, 6.5 ft high) with no storage."},
  {r:"mf-spray",h:8,c:"Metal & Fabrication",n:"Paint spray booth (walk-in)",w:10,d:14,cl:3,cf:1,p:[240,3000,30,1],est:1,a:["fumes","spray"],cost:[8000,40000],no:"Ducted exhaust, explosion-proof lights and fire protection. Inspected by the fire marshal."},
  {r:"mf-pcbooth",h:8,c:"Metal & Fabrication",n:"Powder-coat booth + gun",w:5,d:5,cl:3,cf:1,p:[120,1500,20,1],est:1,a:["spray"],cost:[1500,8000],no:"Filtered booth to catch overspray."},
  {r:"mf-pcoven",h:8,c:"Metal & Fabrication",n:"Powder-coat curing oven (walk-in)",w:6,d:5,cl:3,cf:1,p:[240,12000,60,1],est:1,cost:[3000,15000],a:["fumes"],no:"Electric batch oven; plan a 60 A 240V circuit."},
