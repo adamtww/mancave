@@ -3555,6 +3555,10 @@ var SAFE={
  extk:{k:'near',n:30,t:'Class K extinguisher',why:'A deep fryer needs a wet-chemical (Class K) extinguisher within 30 ft.',src:'NFPA 10'},
  eye:{k:'near',n:55,t:'Eyewash station',why:'Where corrosive chemicals are used, an eyewash must be reachable in about 10 seconds (around 55 ft), on the same level, with nothing in the way.',src:'OSHA 1910.151(c) · ANSI Z358.1'},
  fumex:{k:'near',n:8,t:'Fume extractor',why:'In a low or small room, each welder needs local exhaust at the arc (or 2,000 CFM of room exhaust per welder).',src:'OSHA 1910.252(c)(2)'},
+ heatbelow:{k:'apart',t:'Clearance under a hanging heater',why:'Hanging heaters need clear space to anything that can burn: radiant tube heaters typically about 6 ft below and 2 ft to the sides, unit heaters about 1 ft. The exact numbers are on the heater\'s label.',src:'Heater maker\'s clearances to combustibles (on the label) · NFPA 54 / mechanical code'},
+ hotabove:{k:'apart',t:'Nothing hung over a kiln or oven',why:'Kilns and ovens throw heat up from the lid and vents. Keep fans, speakers and anything else hung from the ceiling at least 3 ft above them, or off to the side.',src:'Kiln and oven maker install guides'},
+ crane:{k:'apart',t:'Crane path',why:'Anything hung from the ceiling over a crane has to clear the top of the crane, or the crane can\'t travel there.',src:'Crane maker install guide · OSHA 1910.179'},
+ sprink:{k:'apart',t:'18 in below sprinklers',why:'Stored goods have to stay at least 18 in below the sprinkler heads so the spray can reach a fire. With sprinklers at the ceiling, keep the top of shelves and racks 18 in down.',src:'NFPA 13 · CFC 315.3.1'},
  hotwork:{k:'apart',n:35,t:'Hot-work separation',why:'Welding and cutting sparks travel up to 35 ft. Keep anything combustible that far away, or put fire curtains or a wall between.',src:'OSHA 1910.252(a) · NFPA 51B'}
 };
 /* ---------- safety tags ----------
@@ -3565,7 +3569,7 @@ var STAG=[
  ['vapor','e','Flammable vapor',''],['laser','e','Open laser beam',''],['fume','e','Fumes',''],['noise','e','Loud',''],['water','e','Water',''],
  ['comb','s','Combustible','Wood, fabric, dust, stored stock'],['flam','s','Flammable liquid',''],['veh','s','Vehicle with fuel',''],['elec','s','Electronics, screens',''],['quiet','s','Quiet space',''],
  ['weld','n','Welding or cutting','Counts toward welding ventilation'],['duct','n','Exhaust ducted outside','Has to sit at an outside wall'],['dustc','n','Large dust collector','Has to sit at an outside wall'],
- ['hotfloor','n','Non-combustible floor',''],['chem','n','Corrosive chemicals','Needs an eyewash within 55 ft'],['oil','n','Deep fryer','Needs a Class K extinguisher within 30 ft'],['barrier','n','Stops sparks','Fire curtain or screen'],
+ ['hotfloor','n','Non-combustible floor',''],['chem','n','Corrosive chemicals','Needs an eyewash within 55 ft'],['hhtube','n','Hanging radiant heater','Keeps combustibles 6 ft below, 2 ft to the sides'],['hhunit','n','Hanging unit heater','Keeps combustibles 1 ft away'],['hottop','n','Hot top','Nothing hung within 3 ft above'],['crane','n','Overhead crane','Nothing hung in its path'],['store','n','Storage','Top stays 18 in below the ceiling (sprinklers)'],['oil','n','Deep fryer','Needs a Class K extinguisher within 30 ft'],['barrier','n','Stops sparks','Fire curtain or screen'],
  ['ext','p','Fire extinguisher',''],['extk','p','Class K extinguisher',''],['eyewash','p','Eyewash',''],['fumex','p','Fume extractor',''],['panelx','p','Electrical panel',''],
  ['panel','k','3 ft electrical working space in front',''],['booth','k','3 ft all around (booth)',''],['oper','k','3 ft operator space in front',''],['feed','k','3 ft stock space behind',''],['kiln','k','1.5 ft heat clearance',''],
  ['comp','k','1 ft cooling air',''],['appl','k','2.5 ft service space in front',''],['cook','k','3 ft cooking aisle',''],['flamst','k','3 ft access in front',''],['lift','k','2 ft walk-around','']];
@@ -3591,7 +3595,7 @@ TG('w-lumber s-sheet w-dust w-cyclone mf-spray mf-pcbooth m-filament cr-quilt cr
 TG('s-flam mf-spray a-parts','flam');TG('a-car a-pickup a-evbay a-lift2 a-lift4 a-moto r-truck','veh,flam');TG('r-office ht-row3 mu-booth mu-desk','quiet');
 TG('m-laser1 m-laser2 m-laser3 mf-fiber mf-plasma1 mf-plasma2 mf-spray mf-pcbooth mf-pcoven cr-kiln1 cr-kiln2','duct');TG('w-dust w-cyclone','dustc');
 TG('a-mig1 a-mig2 m-weld1 m-weld2 m-weld3 mf-plasma1 mf-plasma2 mf-grind mf-table cr-kiln1 cr-kiln2 mf-pcoven m-tunnel mf-spray mf-pcbooth','hotfloor');
-TG('mf-curtain','barrier');TG('m-resin a-parts mf-spray','chem');TG('kc-fryer','oil');
+TG('mf-curtain','barrier');TG('cc-irtube','hhtube');TG('cc-unith','hhunit');TG('cr-kiln1 cr-kiln2 mf-pcoven','hottop');TG('s-gantry','crane');TG('s-shelf s-heavy s-pallet s-bins s-lockers s-sheet w-lumber s-cab','store');TG('m-resin a-parts mf-spray','chem');TG('kc-fryer','oil');
 TG('sf-ext','ext');TG('sf-extk','extk,ext');TG('sf-eye','eyewash');TG('sf-fume','fumex');TG('sf-panel','panelx,panel');
 var TAGCAT={'Arcade & Gaming':['elec'],'Home Theater & Music':['elec','quiet'],'Bedroom':['quiet']};
 var TAGC={};
@@ -3649,7 +3653,7 @@ function segBox(x0,y0,x1,y1,b){var t0=0,t1=1,dx=x1-x0,dy=y1-y0,p=[-dx,dx,-dy,dy]
 function shielded(a,b,bars){var ax=a.x+a.w/2,ay=a.y+a.d/2,bx=b.x+b.w/2,by=b.y+b.d/2;return bars.some(function(B){return segBox(ax,ay,bx,by,B)})}
 var SAFEMEMO={k:null,v:null};
 // every warning in the layout, worked out once per change
-function safeIssues(){var k=JSON.stringify([P.items.map(function(it){return [it.u,it.r,it.x,it.y,it.rot]}),RM().map(function(r){return [r.id,r.x,r.y,r.w,r.d,r.h]}),P.room.w,P.room.d,P.room.h,P.defs&&Object.keys(P.defs).length,P.safe&&P.safe.miss&&P.safe.miss.length]);
+function safeIssues(){var k=JSON.stringify([P.items.map(function(it){return [it.u,it.r,it.x,it.y,it.rot]}),RM().map(function(r){return [r.id,r.x,r.y,r.w,r.d,r.h]}),P.room.w,P.room.d,P.room.h,P.defs&&Object.keys(P.defs).length,P.safe&&P.safe.miss&&P.safe.miss.length,JSON.stringify(P.zones||[])]);
  if(SAFEMEMO.k===k)return SAFEMEMO.v;var out=[],hot=[],sens=[],bars=[],weld={};
  P.items.forEach(function(it){var c=defOf(it);if(!c||c.ceiling)return;var t=tagsOf(c),b=ibox(it),o={it:it,c:c,b:b,sp:spaceOf(b)};
   if(t.indexOf('spark')>=0)hot.push(o);if(t.indexOf('comb')>=0||t.indexOf('flam')>=0||t.indexOf('veh')>=0)sens.push(o);if(t.indexOf('barrier')>=0)bars.push(b);
@@ -3663,13 +3667,25 @@ function safeIssues(){var k=JSON.stringify([P.items.map(function(it){return [it.
    A=r?r.w*r.d:Math.max(1,P.room.w*P.room.d-RM().reduce(function(a,q){return a+q.w*q.d},0)),vol=A*H,per=vol/n;
   per=vol/(weld[sp].tot||n);var why=H<16?'the ceiling is '+fmt(H)+' ft (under 16 ft)':'there\'s only '+Math.round(per).toLocaleString()+' cu ft per welder (under 10,000)';
   out.push({k:'weldvent',sp:sp,us:weld[sp],n:n,cfm:n*2000,t:(r?(r.n||'This room'):'The open floor')+' needs exhaust for welding: '+why+'. Plan '+(n*2000).toLocaleString()+' CFM of exhaust ('+n+' welder'+(n>1?'s':'')+' × 2,000), or a fume arm at each welder.'})});
+ // ceiling vs floor (phase 5)
+ var C=[],F=[];P.items.forEach(function(it){var c=defOf(it);if(!c)return;var b=ibox(it);(c.ceiling?C:F).push({it:it,c:c,b:b,t:tagsOf(c),hb:c.ceiling?hAt(b.x+b.w/2,b.y+b.d/2)-cBot(c):0})});
+ var grow=function(b,g){return {x:b.x-g,y:b.y-g,w:b.w+2*g,d:b.d+2*g}},isComb=function(t){return t.indexOf('comb')>=0||t.indexOf('flam')>=0||t.indexOf('veh')>=0};
+ C.forEach(function(h){var tube=h.t.indexOf('hhtube')>=0,unit=h.t.indexOf('hhunit')>=0;if(!tube&&!unit)return;var S=tube?2:1,B=tube?6:1,zone=grow(h.b,S);
+  F.forEach(function(f){if(!isComb(f.t)||!hit(zone,f.b))return;var top=f.c.h||3,gap=h.hb-top;if(gap>=B)return;
+   out.push({k:'heatbelow',a:h.it.u,b:f.it.u,sp:spaceOf(f.b),src:SAFE.heatbelow.src,t:f.c.n+' is '+(gap<=0?'up against':'only '+fmt(Math.round(gap*2)/2)+' ft below')+' the '+h.c.n.toLowerCase()+'. '+SAFE.heatbelow.why})})});
+ F.forEach(function(f){var t=f.t,top=f.c.h||3;
+  if(t.indexOf('hottop')>=0)C.forEach(function(h){if(isLt(h.c)||!hit(f.b,h.b)||h.hb-top>=3)return;out.push({k:'hotabove',a:f.it.u,b:h.it.u,sp:spaceOf(f.b),src:SAFE.hotabove.src,t:h.c.n+' hangs '+fmt(Math.max(0,Math.round((h.hb-top)*2)/2))+' ft above the '+f.c.n.toLowerCase()+'. '+SAFE.hotabove.why})});
+  if(t.indexOf('crane')>=0){C.forEach(function(h){if(!hit(f.b,h.b)||h.hb>=top+.5)return;out.push({k:'crane',a:f.it.u,b:h.it.u,sp:spaceOf(f.b),src:SAFE.crane.src,t:h.c.n+' hangs lower than the top of the '+f.c.n.toLowerCase()+' ('+fmt(Math.round(h.hb*2)/2)+' ft vs '+fmt(top)+' ft). '+SAFE.crane.why})});
+   if(P.zones&&P.zones.length){var nz=zFixAll().filter(function(z){return hit(f.b,{x:z.x-z.w/2,y:z.y-z.d/2,w:z.w,d:z.d})&&hAt(z.x,z.y)-cBot(z.c)<top+.5}).length;
+    if(nz)out.push({k:'crane',a:f.it.u,sp:spaceOf(f.b),src:SAFE.crane.src,t:nz+' light'+(nz>1?'s':'')+' from a light zone hang lower than the top of the '+f.c.n.toLowerCase()+'. Raise the fixtures (a shorter drop) or keep the zone clear of the crane. '+SAFE.crane.why})}}
+  if(t.indexOf('store')>=0&&f.c.h){var hh=hAt(f.b.x+f.b.w/2,f.b.y+f.b.d/2);if(f.c.h>hh-1.5+1e-6&&f.c.h<=hh+1e-6)out.push({k:'sprink',a:f.it.u,sp:spaceOf(f.b),src:SAFE.sprink.src,t:f.c.n+' is '+fmt(f.c.h)+' ft tall under a '+fmt(hh)+' ft ceiling: its top is closer than 18 in to where sprinklers would be. '+SAFE.sprink.why})}});
  ((P.safe&&P.safe.miss)||[]).forEach(function(m){var it=m.u&&byU(m.u),R=SAFE[m.rule];if(!R)return;out.push({k:'near',a:m.u,sp:m.sp,t:'There\'s no free spot for '+((LIB[m.r]||{}).n||'a safety item').toLowerCase()+' within '+R.n+' ft'+(it?' of '+defOf(it).n:'')+'. '+R.why})});
  SAFEMEMO={k:k,v:out};return out}
 function warnsFor(u){return safeIssues().filter(function(q){return q.a===u||q.b===u||(q.us&&q.us.indexOf(u)>=0)})}
 function warnsIn(sp){return safeIssues().filter(function(q){return q.sp===sp})}
 // warnings for the details panel, with the fixes
 function warnHtml(u){var w=warnsFor(u),au=byU(u),pre=isAutoS(au)?'<div class="snote">'+SHIELD+'<span>'+esc(autoWhy(au))+' You can move it; it comes back if nothing covers that spot.</span></div>':'';if(!w.length)return pre;return pre+w.map(function(q,i){
-  return '<div class="swarn">'+SHIELD+'<div><span>'+esc(q.t)+'</span>'+(q.k==='hotwork'?'<small>'+esc(SAFE.hotwork.src)+'</small><div class="sfix"><button class="btn sm" data-fix="curtain" data-a="'+q.a+'" data-b="'+q.b+'">Add a fire curtain</button><button class="lnk" data-fix="show" data-a="'+q.a+'">Show the 35 ft zone</button></div>':'<small>'+esc(q.k==='near'?(SAFE[(P.safe.miss.filter(function(m){return m.u===q.a})[0]||{}).rule]||{}).src||'':'OSHA 1910.252(c)(2)')+'</small>')+'</div></div>'}).join('')}
+  return '<div class="swarn">'+SHIELD+'<div><span>'+esc(q.t)+'</span>'+(q.k==='hotwork'?'<small>'+esc(SAFE.hotwork.src)+'</small><div class="sfix"><button class="btn sm" data-fix="curtain" data-a="'+q.a+'" data-b="'+q.b+'">Add a fire curtain</button><button class="lnk" data-fix="show" data-a="'+q.a+'">Show the 35 ft zone</button></div>':'<small>'+esc(q.src?q.src:q.k==='near'?(SAFE[(P.safe.miss.filter(function(m){return m.u===q.a})[0]||{}).rule]||{}).src||'':'OSHA 1910.252(c)(2)')+'</small>')+'</div></div>'}).join('')}
 // put a fire curtain across the line between a hot item and what it threatens, as close to the middle as there's room
 function addCurtain(ua,ub){var A=byU(ua),B=byU(ub);if(!A||!B)return;var a=ibox(A),b=ibox(B),ax=a.x+a.w/2,ay=a.y+a.d/2,bx=b.x+b.w/2,by=b.y+b.d/2,before=snapP(),
   vert=Math.abs(bx-ax)>=Math.abs(by-ay),u='o'+(++P.uid),it={u:u,r:'mf-curtain',x:0,y:0,rot:vert?1:0,n:1};
