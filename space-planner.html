@@ -67,6 +67,7 @@ html,body{touch-action:pan-x pan-y}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#26251f;color:#fff;font-size:13.5px;padding:10px 16px;border-radius:10px;opacity:0;transition:all .2s;pointer-events:none;z-index:60;max-width:90vw}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.act{pointer-events:auto}.toast .tact{margin-left:10px;background:none;border:0;color:#9cc4ff;font:inherit;font-weight:600;cursor:pointer;padding:0;text-decoration:underline}
 g.obj{transition:transform .38s cubic-bezier(.3,.9,.3,1)}g.obj.drag{transition:none}g.obj.pop{animation:spop .35s ease-out}@keyframes spop{0%{opacity:.15}100%{opacity:1}}
 .lgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .lcard.mine::after{content:"Mine";position:absolute;top:6px;right:6px;font-size:10px;font-weight:700;color:#1d4f91;background:#eaf1fd;border-radius:999px;padding:1px 6px}
@@ -3625,7 +3626,10 @@ function clrTxt(c){var k=kOf(c);if(!(k[0]||k[1]||k[2]||k[3]))return 'none';if(k[
 function money(v){return v>=1000?'$'+(v>=10000?Math.round(v/1000):Math.round(v/100)/10)+'k':'$'+Math.round(v)}
 function costTxt(c){if(!c||!c.cost)return '';var a=c.cost[0],b=c.cost[1];if(!a&&!b)return '';return a===b?money(a):money(a)+'–'+money(b)}
 function fmtW(w){return w>=1000?(Math.round(w/100)/10).toLocaleString('en-US')+' kW':Math.round(w)+' W'}
-var tt=null;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},2600)}
+var tt=null;function toast(m){var t=$('#toast');t.classList.remove('act');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},2600)}
+// a toast with one action button, shown a little longer so there's time to press it
+function toastAct(m,lab,fn){var t=$('#toast');t.innerHTML='';t.appendChild(document.createTextNode(m+' '));var b=document.createElement('button');b.className='tact';b.textContent=lab;
+ b.onclick=function(){t.classList.remove('on','act');clearTimeout(tt);fn()};t.appendChild(b);t.classList.add('on','act');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on','act')},6000)}
 
 /* ---------------- the object library: built-in catalog + shared edits + my own ---------------- */
 var LIB={},MINE={},EDITED={},SHAREDROWS=0;
@@ -4195,11 +4199,17 @@ function stackOK(c1,b1,c2,b2){var f1=isFan(c1);if(f1===isFan(c2))return false;va
 function fanDrop(it){var c=defOf(it),d=c&&c.drop||0;if(!isFan(c))return d;var b=ibox(it);if(P.zones&&P.zones.length)zFixAll().forEach(function(f){if(hit(b,{x:f.x-f.w/2,y:f.y-f.d/2,w:f.w,d:f.d}))d=Math.max(d,cBot(f.c)+1)});P.items.forEach(function(o){if(o===it||!isC(o)||isFan(defOf(o)))return;if(hit(b,ibox(o)))d=Math.max(d,cBot(defOf(o))+1)});return d}
 function okC(c,b,obs,W,D){if(!inside(b,W,D))return false;if((P.rooms&&P.rooms.length||PREF)&&!wallOK(b,null,true))return false;for(var i=0;i<obs.length;i++){var p=obs[i];if(hit(b,p.b)&&!stackOK(c,b,p.d,p.b))return false}return true}
 function others(it){var lv=isC(it);return P.items.filter(function(o){return o!==it&&isC(o)===lv}).map(function(o){var mo=dims(o,o.rot),bo={x:o.x,y:o.y,w:mo.w,d:mo.d};return {b:bo,c:clr(defOf(o),bo,o.rot),d:defOf(o)}})}
-function nearestFree(it,x,y,obs,rot){var c=defOf(it),m=dims(it,rot),W=P.room.w,D=P.room.d,best=null,bd=1e9;
+function nearestFree(it,x,y,obs,rot,lim){var c=defOf(it),m=dims(it,rot),W=P.room.w,D=P.room.d,best=null,bd=lim!=null?lim+1e-6:1e9;
  var gx=[],gy=[];for(var g0=0;g0+m.w<=W+1e-6;g0+=.5)gx.push(g0);for(var g1=0;g1+m.d<=D+1e-6;g1+=.5)gy.push(g1);
  if(!c.ceiling&&RM().length){gx=gx.concat(faceStops(m.w,0).filter(function(v){return v>=-1e-6&&v+m.w<=W+1e-6}));gy=gy.concat(faceStops(m.d,1).filter(function(v){return v>=-1e-6&&v+m.d<=D+1e-6}))}
  for(var iy=0;iy<gy.length;iy++)for(var ix=0;ix<gx.length;ix++){var xx=gx[ix],yy=gy[iy],dd=Math.hypot(xx-x,yy-y);if(dd>=bd)continue;var b={x:xx,y:yy,w:m.w,d:m.d};if(c.ceiling?okC(c,b,obs,W,D):ok(b,clr(c,b,rot),obs,W,D,c)){bd=dd;best={x:xx,y:yy}}}
  return best}
+// doesn't fit here as it's facing? try it turned, centred on the same spot (90° first, then 180° for one-sided clearances)
+// after a drop that turned the object to fit: say so, with a one-tap way back (finds the nearest spot facing the old way)
+function turnedToast(it,rot0){toastAct('Turned to fit.','Keep original direction',function(){var o=byU(it.u);if(!o)return;var before=snapP(),m=dims(o,o.rot),sp=nearestFree(o,o.x+m.w/2-dims(o,rot0).w/2,o.y+m.d/2-dims(o,rot0).d/2,others(o),rot0);
+  if(!sp){toast('There\'s no spot nearby that fits it facing the old way');return}o.rot=rot0;o.x=sp.x;o.y=sp.y;if(!relayout({nogrow:true})){P=JSON.parse(before);toast('There\'s no spot nearby that fits it facing the old way');render();return}hist.push(before);fut=[];persist();render()})}
+function turnFit(it,cx,cy,obs,rot){var W=P.room.w,D=P.room.d,o=[(rot+1)%4,(rot+3)%4,(rot+2)%4];for(var i=0;i<o.length;i++){var r=o[i],m=dims(it,r);if(m.w>W+1e-6||m.d>D+1e-6)continue;
+  var x=Math.max(0,Math.min(W-m.w,Math.round((cx-m.w/2)*2)/2)),y=Math.max(0,Math.min(D-m.d,Math.round((cy-m.d/2)*2)/2)),sp=nearestFree(it,x,y,obs,r,1.5);if(sp)return {rot:r,spot:sp}}return null}
 function ghost(sp,it,rot){var g=G.ghost;if(!sp){g.innerHTML='';return}var m=dims(it,rot),k=1/scale();g.innerHTML='<rect x="'+sp.x+'" y="'+sp.y+'" width="'+m.w+'" height="'+m.d+'" fill="rgba(47,125,225,.10)" stroke="#2f7de1" stroke-width="'+(1.6*k)+'" stroke-dasharray="'+(5*k)+' '+(3*k)+'" pointer-events="none"/>'}
 // pushing past a wall turns the object to sit against that wall: front-facing pieces face into the room, others run their long side along it
 function wallTurn(it,s){var c=defOf(it);if(kind(c)==='wall')return s;var m=dims(it,0);return m.w>=m.d?s:(s+1)%4}
@@ -4216,7 +4226,8 @@ sv.addEventListener('pointermove',function(e){if(touches[e.pointerId]){touches[e
  else{rot=it.rot;m=dims(it,rot);if(drag.rot!==it.rot){var m0=dims(it,drag.rot);drag.dx=m.w/2;drag.dy=m.d/2}x=Math.round((p.x-drag.dx)*2)/2;y=Math.round((p.y-drag.dy)*2)/2}
  x=Math.max(0,Math.min(W-m.w,x));y=Math.max(0,Math.min(D-m.d,y));drag.x=x;drag.y=y;drag.rot=rot;drawAs(drag,it,rot);dragTether(drag,it);
  drag.el.classList.add('drag');drag.el.style.transform='translate('+x+'px,'+y+'px)';
- drag.spot=nearestFree(it,x,y,drag.obs,rot);var exact=drag.spot&&Math.abs(drag.spot.x-x)<=WH+1e-6&&Math.abs(drag.spot.y-y)<=WH+1e-6;if(exact&&(drag.spot.x!==x||drag.spot.y!==y)){x=drag.x=drag.spot.x;y=drag.y=drag.spot.y;drag.el.style.transform='translate('+x+'px,'+y+'px)'}drag.el.style.opacity=exact?1:.6;ghost(exact?null:drag.spot,it,rot)});
+ drag.spot=nearestFree(it,x,y,drag.obs,rot);var exact=drag.spot&&Math.abs(drag.spot.x-x)<=WH+1e-6&&Math.abs(drag.spot.y-y)<=WH+1e-6;drag.turned=false;
+ if(!exact&&side<0){var tf=turnFit(it,x+m.w/2,y+m.d/2,drag.obs,rot);if(tf){rot=drag.rot=tf.rot;drawAs(drag,it,rot);x=drag.x=tf.spot.x;y=drag.y=tf.spot.y;drag.spot=tf.spot;exact=true;drag.turned=true;drag.el.style.transform='translate('+x+'px,'+y+'px)'}}if(exact&&(drag.spot.x!==x||drag.spot.y!==y)){x=drag.x=drag.spot.x;y=drag.y=drag.spot.y;drag.el.style.transform='translate('+x+'px,'+y+'px)'}drag.el.style.opacity=exact?1:.6;ghost(exact?null:drag.spot,it,rot)});
 function tEnd(e){delete touches[e.pointerId];if(tpts().length<2)pinch=null}
 sv.addEventListener('pointercancel',function(e){tEnd(e);pan=null;sv.style.cursor='';if(odrag){var d=odrag;odrag=null;if(d.moved){P=JSON.parse(d.before);render()}}});
 sv.addEventListener('dblclick',function(e){if(!e.target.closest('g.obj')&&zoomed())fitView()});
@@ -4225,10 +4236,10 @@ sv.addEventListener('pointerup',function(e){var wasPinch=!!pinch||(e.pointerType
  if(odrag){odUp();return}
  if(!drag)return;var d=drag;drag=null;if(G.teth)G.teth.innerHTML='';d.el.classList.remove('drag');d.el.style.opacity='';ghost(null);var it=byU(d.u);
  if(!d.moved){sel=it.u;selO=null;render();return}
- var before=snapP();it.rot=d.rot;d.el.dataset.rot=it.rot;
+ var before=snapP(),rot0=it.rot;it.rot=d.rot;d.el.dataset.rot=it.rot;
  if(d.spot){it.x=d.spot.x;it.y=d.spot.y}else{it.x=d.x;it.y=d.y}
  var dc=defOf(it),dm=dims(it,d.rot),db={x:d.x,y:d.y,w:dm.w,d:dm.d},drl=placeRule(dc,db,clr(dc,db,d.rot));
- if(!relayout({nogrow:true})){P=JSON.parse(before);lastFail=null;toast(drl?placeMsg(dc,drl):'No free spot for it, so it went back');d.el.dataset.k='';render();return}var po=autoPlug(it.u);hist.push(before);fut=[];persist();render();if(drl)toast(placeMsg(dc,drl));else plugToast(po)});
+ if(!relayout({nogrow:true})){P=JSON.parse(before);lastFail=null;toast(drl?placeMsg(dc,drl):'No free spot for it, so it went back');d.el.dataset.k='';render();return}var po=autoPlug(it.u);hist.push(before);fut=[];persist();render();if(drl)toast(placeMsg(dc,drl));else if(d.turned)turnedToast(it,rot0);else plugToast(po)});
 
 /* ---------------- left: library ---------------- */
 var openCats={},q='';if(VW.lv==='l'){openCats['Lighting – General']=true}
@@ -4272,14 +4283,16 @@ function ldMove(e){var d=ldrag;if(d.pk)return pkMove(e);d.chip.style.transform='
  else{m=dims(it,0);x=Math.round((p.x-m.w/2)*2)/2;y=Math.round((p.y-m.d/2)*2)/2}
  x=Math.max(0,Math.min(W-m.w,x));y=Math.max(0,Math.min(D-m.d,y));
  if(m.w>W+1e-6||m.d>D+1e-6){d.spot=null;ghost(null);return}
- d.rot=rot;d.raw={x:x,y:y};d.spot=nearestFree(it,x,y,d.obs,rot);var k=1/scale(),t=Object.assign({},it,{rot:rot}),exact=d.spot&&d.spot.x===x&&d.spot.y===y;
+ d.rot=rot;d.raw={x:x,y:y};d.spot=nearestFree(it,x,y,d.obs,rot);d.turned=false;
+ if(side<0&&!(d.spot&&d.spot.x===x&&d.spot.y===y)){var tf=turnFit(it,x+m.w/2,y+m.d/2,d.obs,rot);if(tf){rot=d.rot=tf.rot;m=dims(it,rot);d.spot=tf.spot;x=tf.spot.x;y=tf.spot.y;d.turned=true}}
+ var k=1/scale(),t=Object.assign({},it,{rot:rot}),exact=d.spot&&d.spot.x===x&&d.spot.y===y;
  G.ghost.innerHTML='<g transform="translate('+x+' '+y+')" opacity="'+(exact?.92:.45)+'" pointer-events="none">'+objInner(t,k)+'</g>'+(d.spot&&!exact?'<rect x="'+d.spot.x+'" y="'+d.spot.y+'" width="'+m.w+'" height="'+m.d+'" fill="rgba(47,125,225,.10)" stroke="#2f7de1" stroke-width="'+(1.6*k)+'" stroke-dasharray="'+(5*k)+' '+(3*k)+'" pointer-events="none"/>':'')}
 function ldDrop(e){var d=ldrag;if(d.pk)return pkDrop(e);ldCancel();ldClick=Date.now();ldCard=d.card;if(!ldOver(e))return;
  var lc=LIB[d.r],lrl=null;if(lc&&d.raw){var lm=dims(d.it,d.rot),lb={x:d.raw.x,y:d.raw.y,w:lm.w,d:lm.d};lrl=placeRule(lc,lb,clr(lc,lb,d.rot))}
  if(!d.spot){toast(dims(d.it,0).w>P.room.w||dims(d.it,0).d>P.room.d?'It\'s bigger than the room. Make the room bigger first.':lrl?placeMsg(lc,lrl):'No free spot for it there');return}
  var before=snapP(),it={u:'o'+(P.uid++),r:d.r,x:d.spot.x,y:d.spot.y,rot:d.rot,n:P.uid,placed:1};P.defs[d.r]=JSON.parse(JSON.stringify(LIB[d.r]));P.items.push(it);
  if(!relayout({nogrow:true})){P=JSON.parse(before);toast('No free spot for it there');render();return}
- var po=autoPlug(it.u);hist.push(before);fut=[];lastFail=null;persist();render();pop(it.u);if(lrl)toast(placeMsg(lc,lrl));else plugToast(po)}
+ var po=autoPlug(it.u);hist.push(before);fut=[];lastFail=null;persist();render();pop(it.u);if(lrl)toast(placeMsg(lc,lrl));else if(d.turned)turnedToast(it,0);else plugToast(po)}
 $('#lib').addEventListener('pointerdown',function(e){var b=e.target.closest('.lcard');if(!b||e.button>0)return;if(ldrag)ldCancel();
  ldrag={r:b.dataset.r,pk:b.dataset.pk,card:b,sx:e.clientX,sy:e.clientY,touch:e.pointerType!=='mouse',started:false};
  if(ldrag.touch)ldrag.timer=setTimeout(function(){if(ldrag&&!ldrag.started){ldStart();ldMove({clientX:ldrag.sx,clientY:ldrag.sy})}},150)});
