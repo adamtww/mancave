@@ -2373,6 +2373,58 @@ function exBuilt(T,c,w,d,h,M,k,g){var r=c.r;
  }
  return false}
 /* ---------- shapes: local space, centered, width along x, depth along z, front = +z ---------- */
+// small helpers for the safety-item models
+function exAdd(T,g,geo,mat,x,y,z,sh){var m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=sh!==false;m.receiveShadow=true;g.add(m);return m}
+function exSign(T,g,lines,bg,fg,x,y,z,w,h,arrow){var cv=document.createElement('canvas');cv.width=256;cv.height=Math.round(256*h/w);var c=cv.getContext('2d');c.fillStyle=bg;c.fillRect(0,0,cv.width,cv.height);c.fillStyle=fg;c.textAlign='center';
+ var n=lines.length,fs=Math.min(40,cv.height/(n+(arrow?1.6:.8)));c.font='bold '+fs+'px sans-serif';var mw=Math.max.apply(null,lines.map(function(t){return c.measureText(t).width}));if(mw>232){fs=fs*232/mw;c.font='bold '+fs+'px sans-serif'}lines.forEach(function(t,i){c.fillText(t,128,fs*1.15*(i+1)+(cv.height-fs*1.15*n-(arrow?fs*1.3:0))/2-fs*.1)});
+ if(arrow){var ay=fs*1.15*n+fs*.4,s=fs*.9;c.beginPath();c.moveTo(128-s*.35,ay);c.lineTo(128+s*.35,ay);c.lineTo(128+s*.35,ay+s*.45);c.lineTo(128+s*.7,ay+s*.45);c.lineTo(128,ay+s);c.lineTo(128-s*.7,ay+s*.45);c.lineTo(128-s*.35,ay+s*.45);c.closePath();c.fill()}
+ var tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;var m=exAdd(T,g,new T.PlaneGeometry(w,h),exMat(T,0xffffff,{r:.6,map:tx}),x,y,z,false);return m}
+// plumbed eyewash on the wall: supply from the wall, green bowl with two spray heads and dust caps, push flag, drain pipe, sign above
+function exEyewash(T,g,k,w,d){var grn=exMat(T,0x16a34a,{r:.4}),chr=exMat(T,0xcfd3d6,{m:.9,r:.25}),yel=exMat(T,0xf2c21b,{r:.4}),wall=-d/2,by=3.1,bz=wall+.75;
+ // supply pipe out of the wall and up into the bowl, drain pipe from the bowl down to the floor
+ var sp=exAdd(T,g,new T.CylinderGeometry(.04,.04,.6,12),chr,0,by-.55,wall+.3);sp.rotation.x=Math.PI/2;k.cyl(0,by-.85,bz-.05,.04,.04,.75,chr,12);
+ k.cyl(0,0,wall+.25,.05,.05,by-.2,chr,12);var dr=exAdd(T,g,new T.CylinderGeometry(.05,.05,.5,12),chr,0,by-.22,wall+.5);dr.rotation.x=Math.PI/2;k.box(0,0,wall+.25,.2,.04,.2,chr);
+ k.box(0,by-.5,wall+.02,.28,.9,.04,chr);
+ // bowl: a shallow open dish
+ var bowl=exAdd(T,g,new T.CylinderGeometry(.48,.28,.22,28,1,true),grn,0,by,bz);bowl.material.side=T.DoubleSide;k.cyl(0,by-.12,bz,.28,.28,.03,grn,28);
+ var rim=exAdd(T,g,new T.TorusGeometry(.48,.025,8,32),grn,0,by+.11,bz);rim.rotation.x=Math.PI/2;
+ // spray heads with dust caps
+ [-.13,.13].forEach(function(x){k.cyl(x,by-.1,bz,.025,.025,.2,chr,10);k.cyl(x,by+.1,bz,.06,.05,.05,yel,14)});
+ // push flag on the right
+ var arm=exAdd(T,g,new T.BoxGeometry(.4,.03,.03),chr,.62,by+.02,bz);var fl=exAdd(T,g,new T.BoxGeometry(.03,.26,.3),grn,.84,by-.06,bz);
+ exSign(T,g,['EMERGENCY','EYEWASH'],'#15803d','#ffffff',0,by+1.25,wall+.012,.85,.55,true);return g}
+// mobile welding fume extractor: cart with casters, filter cabinet, motor, and an articulated arm reaching up and out to a hood
+function exFumeX(T,g,k,w,d){var yel=exMat(T,0xf2b705,{r:.45}),gry=exMat(T,0x3b3f46,{r:.5,m:.3}),blk=exMat(T,0x16171a,{r:.6}),chr=exMat(T,0xbfc3c8,{m:.8,r:.3}),cw=Math.min(w,2.2),cd=Math.min(d,2.4);
+ [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(s){var wh=exAdd(T,g,new T.CylinderGeometry(.16,.16,.1,16),blk,s[0]*(cw/2-.22),.16,s[1]*(cd/2-.22));wh.rotation.z=Math.PI/2;k.box(s[0]*(cw/2-.22),.3,s[1]*(cd/2-.22),.12,.14,.12,chr)});
+ k.box(0,.36,0,cw,.12,cd,gry);k.box(0,.48,0,cw,2.1,cd,yel);k.box(0,2.58,0,cw*.96,.06,cd*.96,gry);
+ // filter door with louvres and a handle, control box with switch
+ k.box(0,.7,cd/2+.01,cw*.8,1.5,.03,exMat(T,0xe0a800,{r:.5}));var lv=[];for(var i=0;i<6;i++)k.box(0,.95+i*.17,cd/2+.03,cw*.62,.04,.03,gry);k.box(cw*.33,1.4,cd/2+.05,.05,.3,.05,blk);
+ k.box(-cw*.25,2.15,cd/2+.02,.4,.3,.06,gry);k.cyl(-cw*.25,2.27,cd/2+.06,.05,.05,.04,exMat(T,0x2fa84f,{e:0x1a7a35,ei:.6,r:.4}));
+ // motor/fan housing on top
+ k.cyl(0,2.64,-cd*.1,.45,.5,.55,gry,24);k.cyl(0,3.19,-cd*.1,.32,.32,.12,blk,20);
+ // articulated arm: two hose sections with joints, up and out toward the front, then the hood pointing down
+ var P0=new T.Vector3(0,3.3,-cd*.1),P1=new T.Vector3(0,6.2,cd*.15),P2=new T.Vector3(0,5.6,cd/2+2.2),hood=new T.Vector3(0,4.9,cd/2+3.0);
+ var seg=function(a,b,r){var len=a.distanceTo(b),m=exAdd(T,g,new T.CylinderGeometry(r,r,len,16),exMat(T,0xd9dbde,{r:.55}),(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);m.lookAt(b.x,b.y,b.z);m.rotateX(Math.PI/2);
+  var rib=[];for(var t=.1;t<1;t+=.12){var q=a.clone().lerp(b,t),rr=exAdd(T,g,new T.TorusGeometry(r+.01,.012,6,16),blk,q.x,q.y,q.z);rr.lookAt(b.x,b.y,b.z)}};
+ seg(P0,P1,.17);seg(P1,P2,.15);seg(P2,hood,.14);[P1,P2].forEach(function(p){exAdd(T,g,new T.SphereGeometry(.2,14,10),gry,p.x,p.y,p.z)});
+ // support struts beside the hose
+ var st=function(a,b){var len=a.distanceTo(b),m=exAdd(T,g,new T.CylinderGeometry(.03,.03,len,8),chr,(a.x+b.x)/2+.22,(a.y+b.y)/2,(a.z+b.z)/2);m.lookAt(b.x+.22,b.y,b.z);m.rotateX(Math.PI/2)};st(P0,P1);st(P1,P2);
+ var hd=exAdd(T,g,new T.CylinderGeometry(.18,.42,.45,24,1,true),exMat(T,0xf2b705,{r:.45,side:T.DoubleSide}),hood.x,hood.y-.05,hood.z);var hr=exAdd(T,g,new T.TorusGeometry(.42,.03,8,28),blk,hood.x,hood.y-.28,hood.z);hr.rotation.x=Math.PI/2;
+ return g}
+// main electrical panel: grey enclosure with door, latch and labels, conduits up the wall, and the 36 in keep-clear zone taped on the floor
+function exPanel(T,g,k,w,d){var gry=exMat(T,0x9aa0a6,{m:.55,r:.4}),dk=exMat(T,0x4b5056,{m:.5,r:.45}),chr=exMat(T,0xcfd3d6,{m:.9,r:.25}),wall=-d/2,pw=Math.min(w,1.8),py=2.6,ph=3.4,pd=.38;
+ k.box(0,py,wall+pd/2,pw,ph,pd,gry);k.box(0,py+.08,wall+pd+.005,pw-.16,ph-.16,.02,exMat(T,0xa7adb3,{m:.5,r:.4}));
+ k.box(pw/2-.22,py+ph/2-.2,wall+pd+.03,.06,.4,.04,dk);k.cyl(pw/2-.19,py+ph/2-.05,wall+pd+.05,.03,.03,.04,chr,10);
+ [-pw/2+.06,pw/2-.06].forEach(function(x){[.4,ph-.4].forEach(function(y){k.box(x,py+y,wall+pd+.005,.04,.18,.03,dk)})});
+ exSign(T,g,['DANGER','HIGH VOLTAGE'],'#ffffff','#b91c1c',-.1,py+ph-.55,wall+pd+.025,.9,.36,false);exSign(T,g,['MAIN PANEL'],'#1f2937','#ffffff',-.1,py+ph-1.0,wall+pd+.025,.9,.22,false);
+ // conduits from the top of the box up the wall
+ [-pw/2+.3,0,pw/2-.3].forEach(function(x){k.cyl(x,py+ph,wall+.12,.07,.07,3,chr,12)});k.cyl(-pw/2+.3,0,wall+.12,.07,.07,py,chr,12);
+ // keep-clear floor tape: 36 in deep, panel width (at least 30 in), yellow/black hatch
+ var zw=Math.max(2.5,pw),zd=3,cv=document.createElement('canvas');cv.width=256;cv.height=Math.round(256*zd/zw);var c=cv.getContext('2d');c.fillStyle='rgba(0,0,0,0)';c.clearRect(0,0,cv.width,cv.height);
+ c.lineWidth=18;for(var i=-cv.height;i<cv.width+cv.height;i+=48){c.strokeStyle=(i/48)%2?'#111':'#f5c400';c.beginPath();c.moveTo(i,0);c.lineTo(i+cv.height,cv.height);c.stroke()}
+ c.globalCompositeOperation='destination-in';c.fillStyle='#000';c.fillRect(0,0,cv.width,cv.height);c.globalCompositeOperation='destination-out';c.fillRect(26,26,cv.width-52,cv.height-52);
+ var tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;var fl=exAdd(T,g,new T.PlaneGeometry(zw,zd),exMat(T,0xffffff,{r:.7,map:tx,op:1}),0,.012,wall+pd+zd/2,false);fl.rotation.x=-Math.PI/2;fl.material.transparent=true;
+ return g}
 // a wall-hung fire extinguisher: on a bracket with its handle around 3.8 ft (OSHA: top no higher than 5 ft), hose and
 // nozzle down the side, gauge, pull pin, label wrap, and the red sign above. Back of the object = the wall (local -z).
 function exExting(T,g,k,d,K){var red=exMat(T,K?0xc9ccd1:0xc8161d,{r:K?.25:.35,m:K?.85:.15}),blk=exMat(T,0x16171a,{r:.5}),chr=exMat(T,0xd4d7db,{m:.9,r:.2}),
@@ -2405,6 +2457,7 @@ function exShape(T,c,w,d,h,M){var g=new T.Group(),k=Kit(T,g),col=CATCOLOR[c.c]||
  var body=exMat(T,shade(col,.55),{r:.6}),bodyL=exMat(T,shade(col,1.35),{r:.7}),dark=M.dark,wood=M.wood,steel=M.steel,white=M.white;
  if(exArcade(T,c,w,d,h,M,k,g)||exBuilt(T,c,w,d,h,M,k,g))return g;
  if(r==='sf-ext'||r==='sf-extk')return exExting(T,g,k,d,r==='sf-extk');
+ if(r==='sf-eye')return exEyewash(T,g,k,w,d);if(r==='sf-fume')return exFumeX(T,g,k,w,d);if(r==='sf-panel')return exPanel(T,g,k,w,d);
  var scr=function(x,y,z,sw,sh,hex){var m=exMat(T,0x111111,{e:hex,ei:1.4,r:.3});k.box(x,y,z,sw,sh,.06,m)};
  var top=function(th,mat){k.box(0,h-th,0,w,th,d,mat)};
  if(r==='g-pool'||r==='g-airh'||r==='g-shuffle'||r==='g-bubble'||r==='c-pp'||r==='g-beerpong'||r==='g-foos'){
