@@ -869,5 +869,17 @@ function showWho(){$('#who').innerHTML=me?'Signed in as <b>'+esc(me.username)+'<
 showWho();
 if(tok)api('GET','/api/me').then(function(j){me=j.user;showWho();return loadLib()}).then(function(){renderLib();render();syncDefs(true)}).catch(function(){tok=null;me=null;showWho()});
 if(wallNudge())persist();safetyLift(true);renderLib();render();
+// Closing a dropdown by clicking elsewhere only closes it: that click doesn't select, deselect or press anything.
+// The browser doesn't say when a native list is open, so track it: opened by a press on the select, closed by a choice,
+// Esc/Enter/Tab, losing focus, or the outside press that we swallow here.
+(function(){var open=null,eat=0;
+ var stop=function(e){e.stopPropagation();e.stopImmediatePropagation();if(e.cancelable)e.preventDefault()};
+ document.addEventListener('pointerdown',function(e){var s=e.target&&e.target.closest&&e.target.closest('select');
+  if(open&&s!==open){var o=open;open=null;stop(e);eat=Date.now()+700;o.blur();return}
+  if(s&&!s.disabled)open=open===s?null:s},true);
+ ['mousedown','pointerup','mouseup','click','touchend','dblclick'].forEach(function(t){document.addEventListener(t,function(e){if(eat&&Date.now()<eat){stop(e);if(t==='click'||t==='dblclick')eat=0}},{capture:true,passive:false})});
+ document.addEventListener('change',function(e){if(e.target===open)open=null},true);
+ document.addEventListener('focusout',function(e){if(e.target===open)open=null},true);
+ document.addEventListener('keydown',function(e){if(open&&(e.key==='Escape'||e.key==='Enter'||e.key==='Tab'))open=null},true)})();
 window.__sp={P:function(){return P},ev:function(s){return eval(s)},fd:function(u){return fanDrop(byU(u))},edit:function(r,t){if(t){tok=tok||t;me=me||{id:0}}editObj(r)},explore:function(on){setExplore(on)},ex:function(){return EX},build:function(){buildPower();render()},pstat:function(u){return pstat(byU(u))},changes:pwChanges,conv:converter,layout:layout,add:add,setSize:setSize,lib:function(){return LIB},sel:function(){return sel},undo:undo};
 })();
