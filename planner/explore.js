@@ -1226,12 +1226,12 @@ function exBuild(){var T=EX.T,W=P.room.w,D=P.room.d,H=P.room.h||10,S=new T.Scene
   if(!NOWALK.test(c.r)&&h>.6)EX.solid.push({x:it.x,z:it.y,w:m.w,d:m.d})});
  // light-zone fixtures
  if(P.zones&&P.zones.length)zFixAll().forEach(function(f){var cs=exCeilShape(T,f.c,f.rot?f.d:f.w,f.rot?f.w:f.d,M);noLampShadow(f.c,cs.g);var drop=f.c.drop||0,H=hAt(f.x,f.y);cs.g.position.set(f.x,H-drop,f.y);cs.g.rotation.y=-(f.rot||0)*Math.PI/2;
-  if(drop>.4&&!cs.cords){var rod=new T.Mesh(new T.CylinderGeometry(.03,.03,drop),M.dark);rod.position.set(f.x,H-drop/2,f.y);S.add(rod)}S.add(cs.g);if(cs.light)lights.push({x:f.x,z:f.y,y:H-drop-.8,col:f.col||cs.light,c:f.c,off:false,zone:f.z})});
+  if(drop>.4&&!cs.cords){var rod=new T.Mesh(new T.CylinderGeometry(.03,.03,drop),M.dark);rod.position.set(f.x,H-drop/2,f.y);S.add(rod)}S.add(cs.g);if(cs.light)lights.push({x:f.x,z:f.y,y:H-drop-.8,col:f.col||cs.light,c:f.c,off:false,zone:f.z,dim:f.dim})});
  // light: real fixtures. Brightness from lumens (LED ~130 lm/W) spread over each fixture's beam, in feet,
  // plus a fill light for what bounces off the floor and walls. Fixtures that aren't powered stay off.
  var LX=.1,on=lights.filter(function(L){return !L.off}),
   BEAM={'cl-track':.35,'cl-stage':.26,'cl-down':.6,'cl-pend':.75,'cl-pool':.85,'cl-wash':.7,'cl-task':.8,'cl-black':.9},
-  lmOf=function(L){return ((L.c.p&&L.c.p[1])||60)*(L.c.r==='cl-black'?25:130)},
+  lmOf=function(L){return ((L.c.p&&L.c.p[1])||60)*(L.c.r==='cl-black'?25:130)*(L.dim||1)},
   tot=on.reduce(function(a,L){return a+lmOf(L)},0),litA=(function(){var seen={},a=0;on.forEach(function(L){var rm=roomAt(L.x,L.z),k=rm?'r'+rm.id:L.zone?'z'+L.zone.id:'s'+L.x+','+L.z;if(seen[k])return;seen[k]=1;a+=rm?rm.w*rm.d:L.zone?L.zone.w*L.zone.d:100});return Math.max(50,Math.min(W*D,a))})(),eAvg=tot*.6/(litA*.0929);
  EX.lux=Math.round(eAvg);var nOff=lights.length-on.length;if(nOff)setTimeout(function(){toast(nOff===1?'1 light isn\'t powered, so it\'s off. Plug it in on the Power view.':nOff+' lights aren\'t powered, so they\'re off. Plug them in on the Power view.')},400);
  var hemi=new T.HemisphereLight(0xd8dde6,0xb3a58f,lights.length?.3:1.1);S.add(hemi);

@@ -27,8 +27,11 @@ function zLayout(z){var d=zDef(z),c=d.c,H=hAt(z.x+z.w/2,z.y+z.d/2),A=Math.max(1,
     if(xx-fw/2>=z.x&&xx+fw/2<=z.x+z.w&&yy-fd/2>=z.y&&yy+fd/2<=z.y+z.d&&clear(xx,yy))f=[xx,yy]}if(f){x=f[0];y=f[1]}else bl=true}
   pts.push({i:k,x:x,y:y,w:fw,d:fd,rot:rot,mv:mv,bl:bl})}
  var n=pts.filter(function(p){return !p.bl}).length;
- return {r:d.r,c:c,cols:cols,rows:rows,sx:sx,sy:sy,S:S,N:N,n:n,lm:lm,fc:n*lm*ZCU*ZLLF/A,W:n*((c.p&&c.p[1])||60),pts:pts,auto:!z.rc}}
-function zFixAll(){var o=[];ZN().forEach(function(z){var L=zLayout(z);L.pts.forEach(function(p){if(!p.bl)o.push({z:z,c:L.c,r:L.r,x:p.x,y:p.y,w:p.w,d:p.d,rot:p.rot,col:zK(z)[2]})})});return o}
+ // more light than the target (spacing or a manual count forced extra fixtures): dim them all evenly to land on it.
+ // LED drivers go down to about 10%. W stays the rated load, which is what circuits are sized for.
+ var full=n*lm*ZCU*ZLLF/A,dim=full>0?Math.max(.1,Math.min(1,(z.fc||50)/full)):1;
+ return {r:d.r,c:c,cols:cols,rows:rows,sx:sx,sy:sy,S:S,N:N,n:n,lm:lm,fc:full*dim,full:full,dim:dim,W:n*((c.p&&c.p[1])||60),pts:pts,auto:!z.rc}}
+function zFixAll(){var o=[];ZN().forEach(function(z){var L=zLayout(z);L.pts.forEach(function(p){if(!p.bl)o.push({z:z,c:L.c,r:L.r,x:p.x,y:p.y,w:p.w,d:p.d,rot:p.rot,col:zK(z)[2],dim:L.dim})})});return o}
 function trimZones(){var W=P.room.w,D=P.room.d;ZN().forEach(function(z){var ch=false;
  if(z.x+z.w>W){z.w=Math.max(2,W-z.x);if(z.x+z.w>W){z.x=Math.max(0,W-z.w)}ch=true}if(z.y+z.d>D){z.d=Math.max(2,D-z.y);if(z.y+z.d>D){z.y=Math.max(0,D-z.d)}ch=true}
  if(z.w>W){z.w=W;z.x=0}if(z.d>D){z.d=D;z.y=0}if(ch)z.adj={}})}
@@ -78,8 +81,9 @@ function zoneCard(){var z=zBy(selZ);if(!z)return '';var L=zLayout(z),ok=L.fc>=(z
   '<div class="fl">Layout<div class="zlay"><span>'+stp('-c','Fewer columns')+'<b>'+L.cols+'</b>'+stp('+c','More columns')+'<em>across</em></span><span>'+stp('-r','Fewer rows')+'<b>'+L.rows+'</b>'+stp('+r','More rows')+'<em>down</em></span></div>'+(L.auto?'':'<button class="lnk" id="z-auto">Back to automatic count</button>')+'</div>'+
   '<div class="srows">'+row('Fixtures',L.n+(L.n<L.pts.length?' <span class="muted">('+(L.pts.length-L.n)+' blocked)</span>':''))+
   row('Brightness','<span style="color:'+(ok?'#2f7a3a':'#a35a00')+'">'+Math.round(L.fc)+' fc '+(ok?'✓':'· below target')+'</span>')+
+  (L.dim<.97?row('Dimmed to',Math.round(L.dim*100)+'%'+(L.dim<=.1&&L.full*.1>(z.fc||50)*1.05?' <span style="color:#a35a00">· lowest it goes</span>':'')):'')+
   row('Spacing',fmt(Math.round(L.sx*2)/2)+' × '+fmt(Math.round(L.sy*2)/2)+' ft'+(even?'':' <span style="color:#a35a00">· patchy</span>'))+
-  row('Power',fmtW(L.W))+row('Size',fmt(z.w)+' × '+fmt(z.d)+' ft')+'</div>'+
+  row('Power',L.dim<.97?fmtW(L.W*L.dim)+' <span class="muted" style="font-weight:400">of '+fmtW(L.W)+'</span>':fmtW(L.W))+row('Size',fmt(z.w)+' × '+fmt(z.d)+' ft')+'</div>'+
   (moved||!L.auto?'<button class="sb" id="z-reset" style="width:100%;margin-top:8px">Reset layout</button>':'')+
   '<p class="muted" style="margin-top:8px">Drag the zone to move it and its edges to resize. Drag a single light to line it up.</p></div>'}
 function zoneCardWire(){var z=zBy(selZ);if(!z)return;var g=function(id){return document.getElementById(id)};
