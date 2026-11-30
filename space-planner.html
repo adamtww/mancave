@@ -4088,7 +4088,7 @@ function drawGroups(k){gDim();if(!gShown()||!P.groups||!P.groups.length)return '
 var gHov=null;
 function gDim(){var on=!!(gAdd&&gShown());if(!G.obj)return;Array.prototype.forEach.call(G.obj.children,function(el){var it=byU(el.dataset.u);el.classList.toggle('gdim',on&&!!it&&!canGroup(it))});var st=document.querySelector('.stage');if(st)st.classList.toggle('gadding',on)}
 function drawAddMode(k){var g=gBy(gAdd);if(!g||!gShown())return '';var lv=cv(),col=g.col,h='';
- P.items.forEach(function(it){if(isC(it)!==lv||!canGroup(it))return;var b=ibox(it),mem=it.g===g.id,hv=gHov===it.u,r=10*k,cx=b.x+b.w,cy=b.y,pad=.25,ic,bf,ink;
+ P.items.forEach(function(it){if(isC(it)!==lv||!canGroup(it))return;var b=ibox(it),mem=it.g===g.id,hv=gHov===it.u,r=10*k,cx=b.x+b.w/2,cy=b.y+b.d/2,pad=.25,ic,bf,ink;
   if(mem)h+='<rect x="'+(b.x-pad)+'" y="'+(b.y-pad)+'" width="'+(b.w+2*pad)+'" height="'+(b.d+2*pad)+'" rx=".35" fill="'+col+'26" stroke="'+(hv?'#b42336':col)+'" stroke-width="'+(2*k)+'"/>';
   else h+='<rect x="'+(b.x-pad)+'" y="'+(b.y-pad)+'" width="'+(b.w+2*pad)+'" height="'+(b.d+2*pad)+'" rx=".35" fill="'+(hv?col+'1a':'none')+'" stroke="'+(hv?col:'#8a867c')+'" stroke-width="'+((hv?2:1.4)*k)+'"'+(hv?'':' stroke-dasharray="'+(5*k)+' '+(3.5*k)+'"')+'/>';
   var tick='M'+(cx-4.5*k)+' '+cy+'l'+(3*k)+' '+(3*k)+'l'+(6*k)+' '+(-6.5*k),plus='M'+(cx-5*k)+' '+cy+'h'+(10*k)+'M'+cx+' '+(cy-5*k)+'v'+(10*k),cross='M'+(cx-4*k)+' '+(cy-4*k)+'l'+(8*k)+' '+(8*k)+'M'+(cx+4*k)+' '+(cy-4*k)+'l'+(-8*k)+' '+(8*k);
