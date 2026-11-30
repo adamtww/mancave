@@ -39,7 +39,7 @@ function zIcon(p,c,k,mv){var cx=p.x,cy=p.y,st=mv?'#2f7de1':'#854F0B',sw=(mv?2:1.
  return (c.w===c.d&&/round|caged/i.test(c.n)?'<circle cx="'+cx+'" cy="'+cy+'" r="'+(p.w/2)+'" fill="#FAC775" stroke="'+st+'" stroke-width="'+sw+'"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(p.w/5)+'" fill="#fff6d6"/>'
   :'<rect x="'+(cx-p.w/2)+'" y="'+(cy-p.d/2)+'" width="'+p.w+'" height="'+p.d+'" rx="'+(Math.min(p.w,p.d)*.2)+'" fill="#FAC775" stroke="'+st+'" stroke-width="'+sw+'"/>')+
   (mv?'<circle cx="'+(cx+p.w/2)+'" cy="'+(cy-p.d/2)+'" r="'+(3.2*k)+'" fill="#2f7de1" stroke="#fff" stroke-width="'+k+'"/>':'')}
-function drawZones(k){var hi='';if(VW.lv==='g')return {lo:'',hi:''};var on=VW.lv==='l'&&VW.md!=='p',h='';
+function drawZones(k){var hi='';if(gv())return {lo:'',hi:''};var on=VW.lv==='l'&&VW.md!=='p',h='';
  ZN().forEach(function(z){var L=zLayout(z),s=on&&selZ===z.id;
   h+='<g class="zone'+(on?'':' zoff')+'" data-z="'+z.id+'"><rect class="zb" x="'+z.x+'" y="'+z.y+'" width="'+z.w+'" height="'+z.d+'" fill="#EF9F27" fill-opacity="'+(s?.2:.13)+'" stroke="'+(s?'#2f7de1':'#BA7517')+'" stroke-width="'+((s?2.4:1.6)*k)+'"'+(s?'':' stroke-dasharray="'+(6*k)+' '+(4*k)+'"')+'/>';
   L.pts.forEach(function(p){if(p.bl)return;h+='<g class="zfx" data-z="'+z.id+'" data-i="'+p.i+'">'+zIcon(p,L.c,k,p.mv)+'</g>'});

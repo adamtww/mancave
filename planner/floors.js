@@ -67,7 +67,7 @@ function fSwatch(id,w,h,pre){var s='<svg width="'+w+'" height="'+h+'" viewBox="0
  if(id==='park')s+='<g stroke="#f2c230" stroke-width="2.5"><line x1="5" y1="0" x2="5" y2="'+h+'"/><line x1="'+(w-5)+'" y1="0" x2="'+(w-5)+'" y2="'+h+'"/></g>';
  if(id==='rink')s+='<rect x="6" y="5" width="'+(w-12)+'" height="'+(h-10)+'" rx="'+(h-10)/2+'" fill="none" stroke="#2a8fa8" stroke-width="2"/><circle cx="'+w/2+'" cy="'+h/2+'" r="'+h/7+'" fill="none" stroke="#2a8fa8" stroke-width="1.4"/>';
  return s+'<rect x=".5" y=".5" width="'+(w-1)+'" height="'+(h-1)+'" rx="6" fill="none" stroke="rgba(0,0,0,.15)"/></svg>'}
-function fOnLv(){return VW.lv==='g'&&VW.md!=='p'&&!BLD}
+function fOnLv(){return VW.lv==='f'&&VW.md!=='p'&&!BLD}
 function drawFloors(k){var on=fOnLv(),lo='',hi='',used={};FL().forEach(function(f){used[f.m]=1});
  lo='<defs>'+Object.keys(used).map(function(m){return fPat(m,1,'fp-')}).join('')+'</defs>';
  FL().forEach(function(f){var s=on&&selF===f.id,ol=fOutline(f);lo+='<g class="floor'+(s?' on':'')+'" data-f="'+f.id+'">'+'<path d="'+fParts(f).map(function(p){return 'M'+p.x+' '+p.y+'h'+p.w+'v'+p.d+'h'+(-p.w)+'Z'}).join('')+'" fill="url(#fp-'+f.m+')"/>'+'<path d="'+ol+'" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="'+k+'"/>'+fMarks(f,k)+'</g>';

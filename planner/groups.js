@@ -40,7 +40,7 @@ function gApply(ms,pos){ms.forEach(function(m){var q=pos[m.u];m.x=q.x;m.y=q.y;m.
 function gCommit(before,msg){if(!relayout({nogrow:true})){P=JSON.parse(before);lastFail=null;toast(msg||'No room for the whole group there, so it went back');render();return false}hist.push(before);if(hist.length>60)hist.shift();fut=[];persist();render();return true}
 
 /* ---- on the plan: dashed outline, grip tag, ✥ handle when it's in play ---- */
-function gShown(){return !SUM&&!BLD&&VW.md!=='p'}
+function gShown(){return !SUM&&!BLD&&VW.md!=='p'&&VW.lv!=='f'}
 function drawGroups(k){if(!gShown()||!P.groups||!P.groups.length)return '';var lv=cv(),selIt=byU(sel),h='';
  GR().forEach(function(g){var ms=gMem(g.id).filter(function(m){return isC(m)===lv});if(!ms.length)return;var bb=gBox(ms),mg=Math.max(.6,10*k),x0=bb.x-mg,y0=bb.y-mg,x1=bb.x+bb.w+mg,y1=bb.y+bb.d+mg,col=g.col,
    act=selG===g.id||(selIt&&selIt.g===g.id)||gAdd===g.id,on=selG===g.id||gAdd===g.id,mem='';
@@ -128,6 +128,6 @@ function groupCardWire(){var g=gBy(selG);if(!g)return;var id=g.id,on=function(s,
  var i=$('#g-name');if(i){var done=function(){if(!gRen)return;gRen=false;gRename(id,i.value);render()};i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();done()}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();gRen=false;render()}};i.onblur=done}}
 // "What's where": the groups as tiles, or the manage list
 // only the groups with something on the level being shown (a ground group doesn't list on Ceiling or Lights)
-function groupsCard(){var lv=cv(),gs=GR().filter(function(g){return gMem(g.id).some(function(m){return isC(m)===lv})});if(!gs.length)return '';
+function groupsCard(){if(VW.lv==='f')return '';var lv=cv(),gs=GR().filter(function(g){return gMem(g.id).some(function(m){return isC(m)===lv})});if(!gs.length)return '';
  return '<div class="card"><span class="lab">Object groups</span>'+gs.map(function(g){var n=gMem(g.id).length;return '<button class="wg" data-g="'+g.id+'"><i class="gd" style="background:'+g.col+'"></i><b>'+esc(g.n)+'</b><span>'+gCount(n)+'</span></button>'}).join('')+'</div>'}
 function groupsWire(){document.querySelectorAll('#side .wg[data-g]').forEach(function(b){b.onclick=function(){gSel(b.dataset.g);render()}})}
