@@ -158,7 +158,9 @@ function aiPreview3(){var host=$('#ai-3d'),A=AI;if(!host)return;objPreview3(host
 function objPreview3(host,c){return exLoad().then(function(T){if(!document.body.contains(host))return function(){};
   var w=c.w,d=c.d,ceil=!!c.ceiling,h=ceil?1:(c.h||(c.m3d&&c.m3d[2])||Math.max(2,Math.min(6,Math.min(w,d)))),
   M={dark:exMat(T,0x26262a,{r:.5}),steel:exMat(T,0xaeb3b8,{m:.7,r:.35}),white:exMat(T,0xeeece6,{r:.5}),felt:exMat(T,0x1f6b4a,{r:.95}),wood:exMat(T,0x6b4027,{r:.45})},
-  r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));var W0=host.clientWidth||300,H0=host.clientHeight||200;r.setSize(W0,H0);r.shadowMap.enabled=true;host.appendChild(r.domElement);
+  r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));var W0=host.clientWidth||300,H0=host.clientHeight||200;r.setSize(W0,H0);r.shadowMap.enabled=true;
+  // the canvas lives in its own wrapper so a re-rendered panel can take it over without restarting
+  var wrap=document.createElement('div');wrap.className='p3w';wrap.appendChild(r.domElement);host.appendChild(wrap);
   var S=new T.Scene(),cam=new T.PerspectiveCamera(32,W0/H0,.1,2000),g;
   try{if(ceil){var cs=exCeilShape(T,c,w,d,M);g=cs.g}else g=exShape(T,c,w,d,h,M)}catch(_){g=new T.Group()}
   if(ceil){var bb=new T.Box3().setFromObject(g);g.position.y=-bb.min.y}S.add(g);
@@ -167,8 +169,8 @@ function objPreview3(host,c){return exLoad().then(function(T){if(!document.body.
   var bx=new T.Box3().setFromObject(g),sz=bx.getSize(new T.Vector3()),ctr=bx.getCenter(new T.Vector3()),yaw=.6,drag=null,raf=0,on=true,
    // keep the whole model in view: back off far enough for its bounding sphere to fit the narrower side of the view
    rad=Math.max(.5,sz.length()/2),half=Math.atan(Math.tan(16*Math.PI/180)*Math.min(1,W0/H0)),R=rad/Math.sin(half)*1.08,pit=.42;
-  var loop=function(){if(!on)return;if(!document.body.contains(host)){stop();return}if(!drag)yaw+=.004;cam.position.set(ctr.x+Math.sin(yaw)*Math.cos(pit)*R,ctr.y+Math.sin(pit)*R,ctr.z+Math.cos(yaw)*Math.cos(pit)*R);cam.lookAt(ctr);r.render(S,cam);raf=requestAnimationFrame(loop)};
-  var stop=function(){on=false;cancelAnimationFrame(raf);try{r.dispose()}catch(_){}};loop();
+  var loop=function(){if(!on)return;if(!document.body.contains(wrap)){stop();return}if(!drag)yaw+=.004;cam.position.set(ctr.x+Math.sin(yaw)*Math.cos(pit)*R,ctr.y+Math.sin(pit)*R,ctr.z+Math.cos(yaw)*Math.cos(pit)*R);cam.lookAt(ctr);r.render(S,cam);raf=requestAnimationFrame(loop)};
+  var stop=function(){on=false;cancelAnimationFrame(raf);try{r.dispose()}catch(_){}if(wrap.parentNode)wrap.remove()};stop.wrap=wrap;loop();
   r.domElement.onpointerdown=function(e){drag={x:e.clientX,y:yaw};r.domElement.setPointerCapture(e.pointerId)};r.domElement.onpointermove=function(e){if(drag)yaw=drag.y-(e.clientX-drag.x)*.01};r.domElement.onpointerup=r.domElement.onpointercancel=function(){drag=null};
   return stop}).catch(function(){return function(){}})}
 
@@ -200,3 +202,11 @@ function aiUseShow(){var d=$('#d-aiu');if(!d){d=document.createElement('dialog')
   '<div class="aut"><b>Recent runs</b>'+((U.recent||[]).length?U.recent.map(function(r){var when=new Date((r.created_at||'').replace(' ','T')+'Z');return '<div class="srw"><span>'+esc(r.name||(r.obj_r?'Saved object':'Not added'))+'<small>'+(U.admin?esc(r.username)+' · ':'')+(isNaN(when)?'':when.toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+' · '+aiTok(r.tin)+' in · '+aiTok(r.tout)+' out'+(r.searches?' · '+r.searches+' search'+(r.searches==1?'':'es'):'')+'</small></span><b>'+aiMoney(r.cost)+'</b></div>'}).join(''):'<p class="muted" style="margin:4px 0 0">No runs yet.</p>')+'</div>'+
   '<div class="row aift" style="justify-content:flex-end"><button type="button" class="btn" id="aiu-x">Close</button></div></div>';
  d.querySelector('#aiu-x').onclick=function(){d.close()};modal(d);aiUseLoad()}
+
+// the right panel's 3D view: kept alive across re-renders while it shows the same object at the same size
+var SP3={key:null,stop:null,pending:null};
+function sideHero(c,col,key){return '<div class="hero h3d" data-k3="'+esc(key)+'"><span class="h3l">3D · drag to turn</span><div class="h3i">'+libArt(c,col)+'</div></div>'}
+function side3d(c){var host=document.querySelector('#side .h3d');if(!host){if(SP3.stop){SP3.stop();SP3.stop=null}SP3.key=null;SP3.pending=null;return}
+ var key=host.dataset.k3;if(SP3.key===key&&SP3.stop&&SP3.stop.wrap){host.appendChild(SP3.stop.wrap);return}
+ if(SP3.key===key&&SP3.pending)return;if(SP3.stop)SP3.stop();SP3.stop=null;SP3.key=key;var tk=SP3.pending={};
+ objPreview3(host,c).then(function(s){if(SP3.pending!==tk||SP3.key!==key){s();return}SP3.pending=null;SP3.stop=s;var h=document.querySelector('#side .h3d');if(h&&h.dataset.k3===key&&s.wrap&&s.wrap.parentNode!==h)h.appendChild(s.wrap)})}
