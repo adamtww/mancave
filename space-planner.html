@@ -488,6 +488,10 @@ body.summary #g-obj{pointer-events:auto}body.summary #g-obj g.obj{cursor:pointer
 .rtile.wide{grid-column:span 2;flex-direction:row;align-items:center;justify-content:space-between;cursor:default}.rtile.wide>div{display:flex;flex-direction:column;gap:2px}
 .rtile.wide.wz{cursor:pointer}.sumlink{display:block;width:100%;text-align:center;color:#1d4f91;font:inherit;font-weight:600;font-size:13px;padding:11px;border:1px solid #d8e3f3;background:#f3f7fd;border-radius:11px;cursor:pointer;margin-top:10px}.sumlink:hover{background:#e9f1fc}
 
+.aiuse{margin-left:auto;display:flex;align-items:center;gap:6px;border:1px solid #ecd9cb;background:#fff;border-radius:999px;padding:4px 12px 4px 9px;font:inherit;font-size:12.5px;color:#57534b;cursor:pointer;white-space:nowrap}.aiuse svg{color:#c2410c}.aiuse b{font-weight:700;color:#2b2a27}.aiuse:hover{border-color:#c2410c}
+.aucs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.auc{background:#f7f6f2;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.auc span{font-size:12px;color:#6b6960}.auc b{font-size:20px}.auc em{font-style:normal;font-size:11.5px;color:#8a867c;line-height:1.35}
+.aut{display:flex;flex-direction:column}.aut>b{font-size:12.5px;color:#6b6960;margin-bottom:2px}.aut .srw span{display:flex;flex-direction:column;align-items:flex-start;gap:1px;color:#2b2a27}.aut small{font-size:11.5px;color:#8a867c}
+@media (max-width:620px){.aucs{grid-template-columns:1fr}}
 /* new objects made with Claude */
 dialog.aid{width:min(560px,94vw)}.aif{display:flex;flex-direction:column;gap:12px}
 .aihd{display:flex;gap:12px;align-items:flex-start}.aihd h2{margin:0 0 2px;font-size:19px}.aihd p{margin:0;font-size:13px;color:#6b6960;line-height:1.45}
@@ -4515,7 +4519,7 @@ var AIIC={spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1
  chk:'<path d="m5 12 5 5 9-10"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',srch:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/>',send:'<path d="M4 12 20 4l-6 16-3-7z"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',save:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>'};
 function aiI(k,s){return '<svg width="'+(s||16)+'" height="'+(s||16)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+AIIC[k]+'</svg>'}
 function aiDlg(){var d=$('#d-ai');if(!d){d=document.createElement('dialog');d.id='d-ai';d.className='wide aid';document.body.appendChild(d);d.addEventListener('cancel',function(e){e.preventDefault();aiClose()})}return d}
-function aiClose(force){if(AI&&AI.busy&&!force&&!confirm('Stop Claude and throw this object away?'))return;if(AI&&AI.ctl)try{AI.ctl.abort()}catch(_){}aiStop3();AI=null;var d=$('#d-ai');if(d&&d.open)d.close()}
+function aiClose(force){if(AI&&AI.busy&&!force&&!confirm('Stop Claude and throw this object away?'))return;if(AI&&AI.ctl)try{AI.ctl.abort()}catch(_){}if(AI&&AI.sendU)AI.sendU();aiStop3();AI=null;var d=$('#d-ai');if(d&&d.open)d.close()}
 
 function aiNew(){if(!tok){toast('Sign in to the test app to make new objects');return}
  AI={view:'ask',txt:'',links:['','',''],img:null,ceil:cv()};aiShow();modal(aiDlg());setTimeout(function(){var t=$('#ai-txt');if(t&&!TOUCH)t.focus()},50)}
@@ -4584,8 +4588,11 @@ function aiRun(){var A=AI;A.nudged=A.nudged||0;return aiCall(A).then(function(re
 function aiCall(A){A.ctl=new AbortController();
  return fetch(API+'/api/objects/ai/draft',{method:'POST',signal:A.ctl.signal,headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify({job:A.job,spec:aiSpec(),messages:A.msgs})}).then(function(r){
   if(!r.ok)return r.json().catch(function(){return {}}).then(function(j){throw new Error(j.error||('Error '+r.status))});
-  var rd=r.body.getReader(),dec=new TextDecoder(),buf='',blocks=[],stop=null,err=null;
+  var rd=r.body.getReader(),dec=new TextDecoder(),buf='',blocks=[],stop=null,err=null,U={in:0,out:0,cw:0,cr:0,s:0,f:0},sent=false;
+  var sendU=function(){if(sent||!(U.in||U.out))return;sent=true;api('POST','/api/objects/ai/usage',{job:A.job,usage:U}).then(function(){aiUseLoad()}).catch(function(){})};A.sendU=sendU;
   var ev=function(e){var t=e.type;
+   if(t==='message_start'){var mu=(e.message&&e.message.usage)||{};U.in=mu.input_tokens||0;U.cw=mu.cache_creation_input_tokens||0;U.cr=mu.cache_read_input_tokens||0;U.out=mu.output_tokens||0}
+   if(t==='message_delta'&&e.usage){var du=e.usage;if(du.output_tokens!=null)U.out=du.output_tokens;if(du.input_tokens)U.in=du.input_tokens;var st=du.server_tool_use||{};if(st.web_search_requests!=null)U.s=st.web_search_requests;if(st.web_fetch_requests!=null)U.f=st.web_fetch_requests}
    if(t==='content_block_start'){var b=JSON.parse(JSON.stringify(e.content_block));if(b.type==='tool_use'||b.type==='server_tool_use'){b._j='';b.input={}}if(b.type==='text'){b.text=b.text||''}blocks[e.index]=b;
     if(b.type==='tool_use'&&b.name==='save_object'){aiStepTo(1)}
     if(b.type==='web_fetch_tool_result'||b.type==='web_search_tool_result')aiStepTo(0)}
@@ -4597,9 +4604,9 @@ function aiCall(A){A.ctl=new AbortController();
      if(b3.type==='server_tool_use'){if(b3.name==='web_search')aiLog('srch','Searched: '+(b3.input.query||''));else if(b3.name==='web_fetch'){var u=String(b3.input.url||'');aiLog('doc','Reading '+u.replace(/^https?:\/\/(www\.)?/,'').slice(0,70))}}}}
    else if(t==='message_delta'){if(e.delta&&e.delta.stop_reason)stop=e.delta.stop_reason}
    else if(t==='error'){err=(e.error&&e.error.message)||'Claude had a problem'}};
-  var pump=function(){return rd.read().then(function(x){if(x.done){if(err)throw new Error('Claude: '+err);return {blocks:blocks.filter(Boolean),stop:stop}}buf+=dec.decode(x.value,{stream:true});var i;
+  var pump=function(){return rd.read().then(function(x){if(x.done){sendU();if(err)throw new Error('Claude: '+err);return {blocks:blocks.filter(Boolean),stop:stop}}buf+=dec.decode(x.value,{stream:true});var i;
    while((i=buf.indexOf('\n\n'))>=0){var chunk=buf.slice(0,i);buf=buf.slice(i+2);var data=chunk.split('\n').filter(function(l){return l.indexOf('data:')===0}).map(function(l){return l.slice(5).trim()}).join('');if(!data)continue;try{ev(JSON.parse(data))}catch(_){}}return pump()})};
-  return pump()})}
+  return pump().catch(function(e){sendU();throw e})})}
 
 function aiSave(){var A=AI,b=$('#ai-save');if(!A||!A.def)return;var nd=Object.assign({},A.def);delete nd.gs;normObj(nd);if(b)b.disabled=true;
  api('POST','/api/objects/ai',{job:A.job,data:nd}).then(function(j){aiClose(true);openCats[nd.c]=true;LIBT='o';try{localStorage.setItem('sp-libt','o')}catch(_){}
@@ -4626,6 +4633,26 @@ function aiLibNote(c){if(!c||!c.ai)return '';var mineAi=me&&(c.byId===me.id||me.
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-aidel]');if(!b)return;var r=b.dataset.aidel,c=LIB[r];if(!c)return;
  if(!confirm('Remove '+c.n+' from the library for everyone? Plans that already use it keep it.'))return;
  api('DELETE','/api/objects/'+r).then(function(){libV=null;return loadLib()}).then(function(){delete LIB[r];renderLib();render();toast(c.n+' removed')}).catch(function(err){toast(err.message)})});
+
+// ---- Claude usage: a chip at the end of the building strip, and a breakdown when tapped ----
+var AIU=null;
+function aiUseLoad(){if(!tok){AIU=null;aiUseChip();return Promise.resolve()}return api('GET','/api/ai-usage').then(function(j){AIU=j;aiUseChip()}).catch(function(){})}
+function aiMoney(v){v=+v||0;return v<.01&&v>0?'<$0.01':'$'+(v<100?v.toFixed(2):Math.round(v).toLocaleString())}
+function aiTok(v){v=+v||0;return v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?Math.round(v/1e3)+'k':String(v)}
+function aiUseChip(){var s=$('#strip');if(!s)return;var b=$('#ai-use');if(!AIU||EX.on){if(b)b.remove();return}
+ var t=AIU.admin?aiMoney(AIU.today.cost)+' today':(AIU.left+' of '+AIU.daily+' left today');
+ if(!b){b=document.createElement('button');b.type='button';b.id='ai-use';b.className='aiuse';b.onclick=aiUseShow}
+ b.innerHTML=aiI('spark',15)+'<span>Claude</span><b>'+esc(t)+'</b>';b.title='Claude usage for new objects';if(b.parentNode!==s||s.lastChild!==b)s.appendChild(b)}
+function aiUseShow(){var d=$('#d-aiu');if(!d){d=document.createElement('dialog');d.id='d-aiu';d.className='wide aid';document.body.appendChild(d)}
+ var U=AIU||{},box=function(lab,x){x=x||{};return '<div class="auc"><span>'+lab+'</span><b>'+aiMoney(x.cost)+'</b><em>'+(x.runs||0)+' run'+(x.runs==1?'':'s')+' · '+aiTok(x.tin)+' in · '+aiTok(x.tout)+' out · '+(x.searches||0)+' search'+(x.searches==1?'':'es')+'</em></div>'};
+ d.innerHTML='<div class="dlg aif"><div class="aihd"><span class="aisp">'+aiI('spark',20)+'</span><div><h2>Claude usage</h2><p>'+(U.admin?'Everyone\'s':'Your')+' runs of "Make it with Claude". Costs are estimates at Opus 5.5 list prices; your Claude Console has the exact bill.</p></div></div>'+
+  (U.on===false?'<p class="aierr">Claude isn\'t switched on for this site yet (no API key on the backend).</p>':'')+
+  '<div class="aucs">'+box('Today',U.today)+box('This month',U.month)+box('All time',U.total)+'</div>'+
+  '<p class="muted" style="margin:0">You have '+(U.left!=null?U.left:'?')+' of '+(U.daily||25)+' runs left in the last 24 hours.</p>'+
+  (U.people&&U.people.length?'<div class="aut"><b>This month by person</b>'+U.people.map(function(p){return '<div class="srw"><span>'+esc(p.username)+'</span><b>'+aiMoney(p.cost)+' · '+p.runs+' run'+(p.runs==1?'':'s')+'</b></div>'}).join('')+'</div>':'')+
+  '<div class="aut"><b>Recent runs</b>'+((U.recent||[]).length?U.recent.map(function(r){var when=new Date((r.created_at||'').replace(' ','T')+'Z');return '<div class="srw"><span>'+esc(r.name||(r.obj_r?'Saved object':'Not added'))+'<small>'+(U.admin?esc(r.username)+' · ':'')+(isNaN(when)?'':when.toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+' · '+aiTok(r.tin)+' in · '+aiTok(r.tout)+' out'+(r.searches?' · '+r.searches+' search'+(r.searches==1?'':'es'):'')+'</small></span><b>'+aiMoney(r.cost)+'</b></div>'}).join(''):'<p class="muted" style="margin:4px 0 0">No runs yet.</p>')+'</div>'+
+  '<div class="row aift" style="justify-content:flex-end"><button type="button" class="btn" id="aiu-x">Close</button></div></div>';
+ d.querySelector('#aiu-x').onclick=function(){d.close()};modal(d);aiUseLoad()}
 
 /* ================= Space Planner =================
    Rooms start at 7 x 7 ft. Objects are added from the library and the room lays itself out:
@@ -5380,7 +5407,7 @@ function strip(){var el=$('#strip');if(!el)return;var W=P.room.w,D=P.room.d,lo=0
  var act=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#strip')?document.activeElement.id:null;
  el.innerHTML='<span class="slab">Building</span><b>'+fmt(W)+' × '+fmt(D)+' ft</b><i class="ssep"></i><span>'+Math.round(W*D).toLocaleString()+' sq ft</span><i class="ssep"></i><span>'+fmt(P.room.h||10)+' ft high</span>'+(RM().length?'<i class="ssep"></i><span>'+RM().length+' room'+(RM().length>1?'s':'')+'</span>':'')+(lowCeil().length?'<span class="sbad" title="'+esc(lowCeil().map(function(x){return defOf(x.it).n+' needs '+fmt(x.need)+' ft'}).join('\n'))+'">'+lowCeil().length+' too low</span>':'')+
   '<i class="ssep"></i><div class="vseg mseg2" role="group" aria-label="Mode"><button class="vb'+(BLD&&!EX.on?' on':'')+'" id="m-build"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16"/><path d="M3 10h18M3 15h18M9 4v6M15 10v5M9 15v5"/></svg><span class="lbl">Build</span></button><button class="vb'+(EX.on||BLD||SUM?'':' on')+'" id="m-design"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg><span class="lbl">Design</span></button><button class="vb'+(EX.on?' on':'')+'" id="m-explore"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M10 22l1-7-2-3 3-4 3 4 2 3M9 12l-3 2M15 12l3 2"/></svg><span class="lbl">Explore</span></button><button class="vb'+(SUM&&!EX.on?' on':'')+'" id="m-sum"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg><span class="lbl">Summary</span></button></div>';
- $('#m-build').onclick=function(){if(SUM)setSummary(false,1);setBuild(true)};$('#m-design').onclick=function(){if(EX.on)setExplore(false);if(SUM)setSummary(false);if(BLD)setBuild(false)};$('#m-sum').onclick=function(){setSummary(true)};$('#m-explore').onclick=function(){if(!EX.on)EX.back=SUM?'s':BLD?'b':'d';if(SUM)setSummary(false,1);if(BLD){BLD=false;document.body.classList.remove('building');renderLib();render()}setExplore(true)};if(act&&$('#'+act)&&$('#'+act).tagName!=='SELECT')$('#'+act).focus()}
+ $('#m-build').onclick=function(){if(SUM)setSummary(false,1);setBuild(true)};$('#m-design').onclick=function(){if(EX.on)setExplore(false);if(SUM)setSummary(false);if(BLD)setBuild(false)};$('#m-sum').onclick=function(){setSummary(true)};$('#m-explore').onclick=function(){if(!EX.on)EX.back=SUM?'s':BLD?'b':'d';if(SUM)setSummary(false,1);if(BLD){BLD=false;document.body.classList.remove('building');renderLib();render()}setExplore(true)};if(act&&$('#'+act)&&$('#'+act).tagName!=='SELECT')$('#'+act).focus();aiUseChip()}
 function side(){if(SUM){var S1=$('#side');if(SUMP==='safety'){S1.innerHTML=sumSafeSide();strip();sumSafeWire();sumTabs();return}S1.innerHTML=sumSide();strip();sumWire();sumTabs();return}var W=P.room.w,D=P.room.d,h=howTo();if(BLD){var S0=$('#side');S0.innerHTML=h+buildSide();strip();buildSideWire();var ht0=$('#howto');if(ht0)ht0.ontoggle=function(){howOpen=ht0.open};return}
  if(lastFail&&lastFail.msg)h+='<div class="card"><div class="err"><span>'+esc(lastFail.msg)+'.</span><button class="btn" id="r-grow">Make room bigger and add it</button></div></div>';
  if(selO)h+=outletCard();if(libV&&!sel&&!selO)h+=libCard();if(selZ&&!sel&&!selO)h+=zoneCard();if(selF&&!sel&&!selO&&fOnLv())h+=floorCard();var it=byU(sel);if(it){var c=defOf(it),m=dims(it,it.rot),ps=pstat(it),col=((CATS.filter(function(x){return x[0]===c.c})[0])||[])[1]||'#8a867c';
@@ -5511,7 +5538,7 @@ $('#b-open').onclick=function(){if(!tok){toast('Sign in to the test app first to
  d.onclose=function(){var id=d.returnValue;if(!id)return;api('GET','/api/spaces/'+id).then(function(r){push();var x=migrate(r.space.data);P=Object.assign(blank(),{id:r.space.id,name:r.space.name,room:x.room,dyn:x.dyn!==false,uid:x.uid||1,items:x.items||[],defs:x.defs||{},pw:x.pw||null,pwMan:x.pwMan||null,pwo:x.pwo||{gp:true},zones:x.zones||[],zid:x.zid||0,rooms:x.rooms||[],rid:x.rid||0,floors:x.floors||[],fid:x.fid||0,edoors:x.edoors||[],ewins:x.ewins||[],groups:x.groups||[],gid:x.gid||0});selG=null;gAdd=null;wallNudge();sel=null;selO=null;selZ=null;selR=null;selD=null;lastFail=null;var sl=safetyLift();persist();render();syncDefs(true);toast('Opened “'+P.name+'”'+(sl?' · '+sl+' object'+(sl>1?'s':'')+' got more clearance to meet safety minimums':''))}).catch(function(e){toast(e.message)})};modal(d)}).catch(function(e){toast(e.message)})};
 function showWho(){$('#who').innerHTML=me?'Signed in as <b>'+esc(me.username)+'</b>'+(me.admin?' · library owner':''):'Not signed in · <a href="index.html">sign in to the test app</a> to save'}
 showWho();
-if(tok)api('GET','/api/me').then(function(j){me=j.user;showWho();return Promise.all([loadLib(),loadSets()])}).then(function(){renderLib();render();syncDefs(true)}).catch(function(){tok=null;me=null;showWho()});
+if(tok)api('GET','/api/me').then(function(j){me=j.user;showWho();return Promise.all([loadLib(),loadSets(),aiUseLoad()])}).then(function(){renderLib();render();syncDefs(true)}).catch(function(){tok=null;me=null;showWho()});
 if(wallNudge())persist();safetyLift(true);renderLib();render();
 // Closing a dropdown by clicking elsewhere only closes it: that click doesn't select, deselect or press anything.
 // The browser doesn't say when a native list is open, so track it: opened by a press on the select, closed by a choice,

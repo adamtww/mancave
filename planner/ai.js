@@ -59,7 +59,7 @@ var AIIC={spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1
  chk:'<path d="m5 12 5 5 9-10"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',srch:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/>',send:'<path d="M4 12 20 4l-6 16-3-7z"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',save:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>'};
 function aiI(k,s){return '<svg width="'+(s||16)+'" height="'+(s||16)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+AIIC[k]+'</svg>'}
 function aiDlg(){var d=$('#d-ai');if(!d){d=document.createElement('dialog');d.id='d-ai';d.className='wide aid';document.body.appendChild(d);d.addEventListener('cancel',function(e){e.preventDefault();aiClose()})}return d}
-function aiClose(force){if(AI&&AI.busy&&!force&&!confirm('Stop Claude and throw this object away?'))return;if(AI&&AI.ctl)try{AI.ctl.abort()}catch(_){}aiStop3();AI=null;var d=$('#d-ai');if(d&&d.open)d.close()}
+function aiClose(force){if(AI&&AI.busy&&!force&&!confirm('Stop Claude and throw this object away?'))return;if(AI&&AI.ctl)try{AI.ctl.abort()}catch(_){}if(AI&&AI.sendU)AI.sendU();aiStop3();AI=null;var d=$('#d-ai');if(d&&d.open)d.close()}
 
 function aiNew(){if(!tok){toast('Sign in to the test app to make new objects');return}
  AI={view:'ask',txt:'',links:['','',''],img:null,ceil:cv()};aiShow();modal(aiDlg());setTimeout(function(){var t=$('#ai-txt');if(t&&!TOUCH)t.focus()},50)}
@@ -128,8 +128,11 @@ function aiRun(){var A=AI;A.nudged=A.nudged||0;return aiCall(A).then(function(re
 function aiCall(A){A.ctl=new AbortController();
  return fetch(API+'/api/objects/ai/draft',{method:'POST',signal:A.ctl.signal,headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify({job:A.job,spec:aiSpec(),messages:A.msgs})}).then(function(r){
   if(!r.ok)return r.json().catch(function(){return {}}).then(function(j){throw new Error(j.error||('Error '+r.status))});
-  var rd=r.body.getReader(),dec=new TextDecoder(),buf='',blocks=[],stop=null,err=null;
+  var rd=r.body.getReader(),dec=new TextDecoder(),buf='',blocks=[],stop=null,err=null,U={in:0,out:0,cw:0,cr:0,s:0,f:0},sent=false;
+  var sendU=function(){if(sent||!(U.in||U.out))return;sent=true;api('POST','/api/objects/ai/usage',{job:A.job,usage:U}).then(function(){aiUseLoad()}).catch(function(){})};A.sendU=sendU;
   var ev=function(e){var t=e.type;
+   if(t==='message_start'){var mu=(e.message&&e.message.usage)||{};U.in=mu.input_tokens||0;U.cw=mu.cache_creation_input_tokens||0;U.cr=mu.cache_read_input_tokens||0;U.out=mu.output_tokens||0}
+   if(t==='message_delta'&&e.usage){var du=e.usage;if(du.output_tokens!=null)U.out=du.output_tokens;if(du.input_tokens)U.in=du.input_tokens;var st=du.server_tool_use||{};if(st.web_search_requests!=null)U.s=st.web_search_requests;if(st.web_fetch_requests!=null)U.f=st.web_fetch_requests}
    if(t==='content_block_start'){var b=JSON.parse(JSON.stringify(e.content_block));if(b.type==='tool_use'||b.type==='server_tool_use'){b._j='';b.input={}}if(b.type==='text'){b.text=b.text||''}blocks[e.index]=b;
     if(b.type==='tool_use'&&b.name==='save_object'){aiStepTo(1)}
     if(b.type==='web_fetch_tool_result'||b.type==='web_search_tool_result')aiStepTo(0)}
@@ -141,9 +144,9 @@ function aiCall(A){A.ctl=new AbortController();
      if(b3.type==='server_tool_use'){if(b3.name==='web_search')aiLog('srch','Searched: '+(b3.input.query||''));else if(b3.name==='web_fetch'){var u=String(b3.input.url||'');aiLog('doc','Reading '+u.replace(/^https?:\/\/(www\.)?/,'').slice(0,70))}}}}
    else if(t==='message_delta'){if(e.delta&&e.delta.stop_reason)stop=e.delta.stop_reason}
    else if(t==='error'){err=(e.error&&e.error.message)||'Claude had a problem'}};
-  var pump=function(){return rd.read().then(function(x){if(x.done){if(err)throw new Error('Claude: '+err);return {blocks:blocks.filter(Boolean),stop:stop}}buf+=dec.decode(x.value,{stream:true});var i;
+  var pump=function(){return rd.read().then(function(x){if(x.done){sendU();if(err)throw new Error('Claude: '+err);return {blocks:blocks.filter(Boolean),stop:stop}}buf+=dec.decode(x.value,{stream:true});var i;
    while((i=buf.indexOf('\n\n'))>=0){var chunk=buf.slice(0,i);buf=buf.slice(i+2);var data=chunk.split('\n').filter(function(l){return l.indexOf('data:')===0}).map(function(l){return l.slice(5).trim()}).join('');if(!data)continue;try{ev(JSON.parse(data))}catch(_){}}return pump()})};
-  return pump()})}
+  return pump().catch(function(e){sendU();throw e})})}
 
 function aiSave(){var A=AI,b=$('#ai-save');if(!A||!A.def)return;var nd=Object.assign({},A.def);delete nd.gs;normObj(nd);if(b)b.disabled=true;
  api('POST','/api/objects/ai',{job:A.job,data:nd}).then(function(j){aiClose(true);openCats[nd.c]=true;LIBT='o';try{localStorage.setItem('sp-libt','o')}catch(_){}
@@ -170,3 +173,23 @@ function aiLibNote(c){if(!c||!c.ai)return '';var mineAi=me&&(c.byId===me.id||me.
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-aidel]');if(!b)return;var r=b.dataset.aidel,c=LIB[r];if(!c)return;
  if(!confirm('Remove '+c.n+' from the library for everyone? Plans that already use it keep it.'))return;
  api('DELETE','/api/objects/'+r).then(function(){libV=null;return loadLib()}).then(function(){delete LIB[r];renderLib();render();toast(c.n+' removed')}).catch(function(err){toast(err.message)})});
+
+// ---- Claude usage: a chip at the end of the building strip, and a breakdown when tapped ----
+var AIU=null;
+function aiUseLoad(){if(!tok){AIU=null;aiUseChip();return Promise.resolve()}return api('GET','/api/ai-usage').then(function(j){AIU=j;aiUseChip()}).catch(function(){})}
+function aiMoney(v){v=+v||0;return v<.01&&v>0?'<$0.01':'$'+(v<100?v.toFixed(2):Math.round(v).toLocaleString())}
+function aiTok(v){v=+v||0;return v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?Math.round(v/1e3)+'k':String(v)}
+function aiUseChip(){var s=$('#strip');if(!s)return;var b=$('#ai-use');if(!AIU||EX.on){if(b)b.remove();return}
+ var t=AIU.admin?aiMoney(AIU.today.cost)+' today':(AIU.left+' of '+AIU.daily+' left today');
+ if(!b){b=document.createElement('button');b.type='button';b.id='ai-use';b.className='aiuse';b.onclick=aiUseShow}
+ b.innerHTML=aiI('spark',15)+'<span>Claude</span><b>'+esc(t)+'</b>';b.title='Claude usage for new objects';if(b.parentNode!==s||s.lastChild!==b)s.appendChild(b)}
+function aiUseShow(){var d=$('#d-aiu');if(!d){d=document.createElement('dialog');d.id='d-aiu';d.className='wide aid';document.body.appendChild(d)}
+ var U=AIU||{},box=function(lab,x){x=x||{};return '<div class="auc"><span>'+lab+'</span><b>'+aiMoney(x.cost)+'</b><em>'+(x.runs||0)+' run'+(x.runs==1?'':'s')+' · '+aiTok(x.tin)+' in · '+aiTok(x.tout)+' out · '+(x.searches||0)+' search'+(x.searches==1?'':'es')+'</em></div>'};
+ d.innerHTML='<div class="dlg aif"><div class="aihd"><span class="aisp">'+aiI('spark',20)+'</span><div><h2>Claude usage</h2><p>'+(U.admin?'Everyone\'s':'Your')+' runs of "Make it with Claude". Costs are estimates at Opus 5.5 list prices; your Claude Console has the exact bill.</p></div></div>'+
+  (U.on===false?'<p class="aierr">Claude isn\'t switched on for this site yet (no API key on the backend).</p>':'')+
+  '<div class="aucs">'+box('Today',U.today)+box('This month',U.month)+box('All time',U.total)+'</div>'+
+  '<p class="muted" style="margin:0">You have '+(U.left!=null?U.left:'?')+' of '+(U.daily||25)+' runs left in the last 24 hours.</p>'+
+  (U.people&&U.people.length?'<div class="aut"><b>This month by person</b>'+U.people.map(function(p){return '<div class="srw"><span>'+esc(p.username)+'</span><b>'+aiMoney(p.cost)+' · '+p.runs+' run'+(p.runs==1?'':'s')+'</b></div>'}).join('')+'</div>':'')+
+  '<div class="aut"><b>Recent runs</b>'+((U.recent||[]).length?U.recent.map(function(r){var when=new Date((r.created_at||'').replace(' ','T')+'Z');return '<div class="srw"><span>'+esc(r.name||(r.obj_r?'Saved object':'Not added'))+'<small>'+(U.admin?esc(r.username)+' · ':'')+(isNaN(when)?'':when.toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+' · '+aiTok(r.tin)+' in · '+aiTok(r.tout)+' out'+(r.searches?' · '+r.searches+' search'+(r.searches==1?'':'es'):'')+'</small></span><b>'+aiMoney(r.cost)+'</b></div>'}).join(''):'<p class="muted" style="margin:4px 0 0">No runs yet.</p>')+'</div>'+
+  '<div class="row aift" style="justify-content:flex-end"><button type="button" class="btn" id="aiu-x">Close</button></div></div>';
+ d.querySelector('#aiu-x').onclick=function(){d.close()};modal(d);aiUseLoad()}

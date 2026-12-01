@@ -87,3 +87,20 @@ CREATE TABLE IF NOT EXISTS ai_jobs (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_ai_jobs_user ON ai_jobs(user_id, created_at);
+
+-- Space Planner: tokens and searches each Claude call used (one row per call; a run can take several)
+CREATE TABLE IF NOT EXISTS ai_usage (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  job_id     INTEGER NOT NULL,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  in_tok     INTEGER NOT NULL DEFAULT 0,
+  out_tok    INTEGER NOT NULL DEFAULT 0,
+  cw_tok     INTEGER NOT NULL DEFAULT 0,
+  cr_tok     INTEGER NOT NULL DEFAULT 0,
+  searches   INTEGER NOT NULL DEFAULT 0,
+  fetches    INTEGER NOT NULL DEFAULT 0,
+  cost       REAL NOT NULL DEFAULT 0,      -- estimated US dollars at list price
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_ai_usage_time ON ai_usage(created_at);
+CREATE INDEX IF NOT EXISTS idx_ai_usage_job  ON ai_usage(job_id);

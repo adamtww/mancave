@@ -120,6 +120,8 @@ async function route(req, env) {
   if (p === '/api/objects/ai/start' && M === 'POST') return aiStart(env, me);
   if (p === '/api/objects/ai/draft' && M === 'POST') return aiDraft(req, env, me);
   if (p === '/api/objects/ai' && M === 'POST') return aiSave(req, env, me);
+  if (p === '/api/objects/ai/usage' && M === 'POST') return aiUsage(req, env, me);
+  if (p === '/api/ai-usage' && M === 'GET') return aiUsageReport(env, me);
 
   // shared object library + personal objects
   if (p === '/api/objects' && M === 'GET') {
@@ -625,4 +627,35 @@ async function aiSave(req, env, me) {
     env.DB.prepare('UPDATE ai_jobs SET obj_r = ? WHERE id = ?').bind(r, job.id),
   ]);
   return json({ ok: true, r });
+}
+
+// what each Claude call used, reported by the app from the end of the stream; priced at Opus 5.5 list prices
+const AI_PRICE = { in: 4, out: 20, cw: 5, cr: 0.2, search: 0.01 };   // $ per million tokens; $ per search
+async function aiUsage(req, env, me) {
+  const b = await body(req); await aiJob(env, me, b.job);
+  const u = b.usage || {}, n = (k) => Math.max(0, Math.min(5_000_000, Math.round(+u[k] || 0)));
+  const v = { in: n('in'), out: n('out'), cw: n('cw'), cr: n('cr'), s: Math.min(50, n('s')), f: Math.min(50, n('f')) };
+  const cost = (v.in * AI_PRICE.in + v.out * AI_PRICE.out + v.cw * AI_PRICE.cw + v.cr * AI_PRICE.cr) / 1e6 + v.s * AI_PRICE.search;
+  await env.DB.prepare('INSERT INTO ai_usage (job_id, user_id, in_tok, out_tok, cw_tok, cr_tok, searches, fetches, cost) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(+b.job, me.id, v.in, v.out, v.cw, v.cr, v.s, v.f, cost).run();
+  return json({ ok: true, cost });
+}
+async function aiUsageReport(env, me) {
+  const runs = await env.DB.prepare(`SELECT COUNT(*) AS n FROM ai_jobs WHERE user_id = ? AND created_at > datetime('now', '-1 day')`).bind(me.id).first('n');
+  const out = { daily: AI_DAILY, left: Math.max(0, AI_DAILY - runs), on: !!env.ANTHROPIC_API_KEY, admin: me.admin };
+  const sum = async (where, bind) => env.DB.prepare(`SELECT COUNT(DISTINCT job_id) AS runs, COALESCE(SUM(cost),0) AS cost, COALESCE(SUM(in_tok+cw_tok+cr_tok),0) AS tin,
+      COALESCE(SUM(out_tok),0) AS tout, COALESCE(SUM(searches),0) AS searches, COALESCE(SUM(fetches),0) AS fetches FROM ai_usage WHERE ${where}`).bind(...bind).first();
+  const mineWhere = me.admin ? '1=1' : 'user_id = ?', mb = me.admin ? [] : [me.id];
+  out.today = await sum(`${mineWhere} AND created_at >= date('now')`, mb);
+  out.month = await sum(`${mineWhere} AND created_at >= date('now', 'start of month')`, mb);
+  out.total = await sum(mineWhere, mb);
+  if (me.admin) {
+    out.people = (await env.DB.prepare(`SELECT u.username, COUNT(DISTINCT a.job_id) AS runs, SUM(a.cost) AS cost FROM ai_usage a JOIN users u ON u.id = a.user_id
+      WHERE a.created_at >= date('now', 'start of month') GROUP BY a.user_id ORDER BY cost DESC LIMIT 50`).all()).results;
+  }
+  out.recent = (await env.DB.prepare(`SELECT j.id, u.username, j.created_at, j.obj_r, json_extract(o.data, '$.n') AS name,
+      COALESCE(SUM(a.cost),0) AS cost, COALESCE(SUM(a.in_tok+a.cw_tok+a.cr_tok),0) AS tin, COALESCE(SUM(a.out_tok),0) AS tout, COALESCE(SUM(a.searches),0) AS searches
+    FROM ai_jobs j JOIN users u ON u.id = j.user_id LEFT JOIN ai_usage a ON a.job_id = j.id LEFT JOIN objects o ON o.r = j.obj_r
+    WHERE ${me.admin ? '1=1' : 'j.user_id = ?'} GROUP BY j.id ORDER BY j.id DESC LIMIT 12`).bind(...mb).all()).results;
+  return json(out);
 }
