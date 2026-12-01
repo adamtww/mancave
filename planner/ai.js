@@ -152,18 +152,25 @@ function aiSave(){var A=AI,b=$('#ai-save');if(!A||!A.def)return;var nd=Object.as
  api('POST','/api/objects/ai',{job:A.job,data:nd}).then(function(j){aiClose(true);openCats[nd.c]=true;LIBT='o';try{localStorage.setItem('sp-libt','o')}catch(_){}
   return loadLib().then(function(){if(!!nd.ceiling!==cv())setView('lv',nd.ceiling?'c':'g');renderLib();viewLib({r:j.r});toast('Added '+nd.n+' to '+nd.c)})}).catch(function(e){if(b)b.disabled=false;aiErr(e.message)})}
 
-// a small turntable of the 3D model on the review screen
-function aiStop3(){var p=AI&&AI.p3;if(!p)return;cancelAnimationFrame(p.raf);try{p.r.dispose()}catch(_){}AI.p3=null}
-function aiPreview3(){var host=$('#ai-3d'),A=AI;if(!host)return;exLoad().then(function(T){if(AI!==A||!document.body.contains(host))return;var c=A.def,w=c.w,d=c.d,h=c.ceiling?Math.max(.5,(c.m3d&&c.m3d[2])||1):(c.h||c.m3d[2]),
-  r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));var W0=host.clientWidth,H0=host.clientHeight;r.setSize(W0,H0);r.shadowMap.enabled=true;host.appendChild(r.domElement);
-  var S=new T.Scene(),cam=new T.PerspectiveCamera(32,W0/H0,.1,500),out=exM3(T,c,w,d,h,!!c.ceiling),g=c.ceiling?out.g:out;
-  if(c.ceiling){var bb=new T.Box3().setFromObject(g);g.position.y=-bb.min.y}S.add(g);
+// a small turntable of an object's 3D model (the review screen, and the object editor); returns a stop function
+function aiStop3(){var p=AI&&AI.p3;if(!p)return;p();AI.p3=null}
+function aiPreview3(){var host=$('#ai-3d'),A=AI;if(!host)return;objPreview3(host,A.def).then(function(stop){if(AI===A)A.p3=stop;else stop()})}
+function objPreview3(host,c){return exLoad().then(function(T){if(!document.body.contains(host))return function(){};
+  var w=c.w,d=c.d,ceil=!!c.ceiling,h=ceil?1:(c.h||(c.m3d&&c.m3d[2])||Math.max(2,Math.min(6,Math.min(w,d)))),
+  M={dark:exMat(T,0x26262a,{r:.5}),steel:exMat(T,0xaeb3b8,{m:.7,r:.35}),white:exMat(T,0xeeece6,{r:.5}),felt:exMat(T,0x1f6b4a,{r:.95}),wood:exMat(T,0x6b4027,{r:.45})},
+  r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));var W0=host.clientWidth||300,H0=host.clientHeight||200;r.setSize(W0,H0);r.shadowMap.enabled=true;host.appendChild(r.domElement);
+  var S=new T.Scene(),cam=new T.PerspectiveCamera(32,W0/H0,.1,2000),g;
+  try{if(ceil){var cs=exCeilShape(T,c,w,d,M);g=cs.g}else g=exShape(T,c,w,d,h,M)}catch(_){g=new T.Group()}
+  if(ceil){var bb=new T.Box3().setFromObject(g);g.position.y=-bb.min.y}S.add(g);
   S.add(new T.HemisphereLight(0xffffff,0x8a8577,1.6));var sun=new T.DirectionalLight(0xffffff,2.2);sun.position.set(w*1.5+4,Math.max(w,d,h)*2+6,d*2+6);sun.castShadow=true;S.add(sun);
   var fl=new T.Mesh(new T.CircleGeometry(Math.max(w,d)*1.1+1,48),new T.MeshStandardMaterial({color:0xeeebe4,roughness:.95}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
-  var bx=new T.Box3().setFromObject(g),sz=bx.getSize(new T.Vector3()),ctr=bx.getCenter(new T.Vector3()),R=Math.max(sz.x,sz.y,sz.z)*1.35+1,yaw=.6,drag=null,p3={r:r,raf:0};A.p3=p3;
-  var loop=function(){if(!drag)yaw+=.004;cam.position.set(ctr.x+Math.sin(yaw)*R*1.25,ctr.y+R*.55,ctr.z+Math.cos(yaw)*R*1.25);cam.lookAt(ctr);r.render(S,cam);p3.raf=requestAnimationFrame(loop)};loop();
-  r.domElement.onpointerdown=function(e){drag={x:e.clientX,y:yaw};r.domElement.setPointerCapture(e.pointerId)};r.domElement.onpointermove=function(e){if(drag)yaw=drag.y-(e.clientX-drag.x)*.01};r.domElement.onpointerup=r.domElement.onpointercancel=function(){drag=null}
- }).catch(function(){})}
+  var bx=new T.Box3().setFromObject(g),sz=bx.getSize(new T.Vector3()),ctr=bx.getCenter(new T.Vector3()),yaw=.6,drag=null,raf=0,on=true,
+   // keep the whole model in view: back off far enough for its bounding sphere to fit the narrower side of the view
+   rad=Math.max(.5,sz.length()/2),half=Math.atan(Math.tan(16*Math.PI/180)*Math.min(1,W0/H0)),R=rad/Math.sin(half)*1.08,pit=.42;
+  var loop=function(){if(!on)return;if(!document.body.contains(host)){stop();return}if(!drag)yaw+=.004;cam.position.set(ctr.x+Math.sin(yaw)*Math.cos(pit)*R,ctr.y+Math.sin(pit)*R,ctr.z+Math.cos(yaw)*Math.cos(pit)*R);cam.lookAt(ctr);r.render(S,cam);raf=requestAnimationFrame(loop)};
+  var stop=function(){on=false;cancelAnimationFrame(raf);try{r.dispose()}catch(_){}};loop();
+  r.domElement.onpointerdown=function(e){drag={x:e.clientX,y:yaw};r.domElement.setPointerCapture(e.pointerId)};r.domElement.onpointermove=function(e){if(drag)yaw=drag.y-(e.clientX-drag.x)*.01};r.domElement.onpointerup=r.domElement.onpointercancel=function(){drag=null};
+  return stop}).catch(function(){return function(){}})}
 
 // library details for an object made with Claude: who made it, the sources, and (for its maker or an admin) removing it
 function aiLibNote(c){if(!c||!c.ai)return '';var mineAi=me&&(c.byId===me.id||me.admin);

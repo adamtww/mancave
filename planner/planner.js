@@ -814,23 +814,26 @@ function editObj(r,opt){var c=opt&&opt.draft?opt.draft:r?LIB[r]:null,mine=!!(r&&
  var cd=function(cls,col,ico,t,body,grow,aside){return '<section class="cd '+cls+'" style="--hc:'+col+(grow?';flex:1':'')+'"><h3>'+IC(ico)+t+(aside||'')+'</h3>'+body+'</section>'};
  var KM=(c&&kMinOf(c))||[0,0,0,0],KB=function(i,lab){return '<div class="c'+'fblr'[i]+'"><input name="k'+i+'" inputmode="decimal" autocomplete="off" aria-label="'+lab+' clearance (ft)" value="'+fmt(K[i])+'"'+(KM[i]?' data-min="'+KM[i]+'"':'')+'><em>'+lab+(KM[i]?'<b class="kmn" title="Safety minimum">min '+fmt(KM[i])+'</b>':'')+'</em></div>'};
  d.classList.add('wide');
- d.innerHTML='<form method="dialog" class="dlg oed"><h2>'+title+'</h2>'+(lib?'<p class="muted">'+(ov?'This is your edited version. Only you see these changes.':'Changes are saved as your own version. The original stays the same for everyone else.')+'</p>':'')+
-  '<div class="g2"><label class="fl">Name<input name="n" required autocomplete="off" value="'+esc(c?c.n:'')+'"></label>'+
-  '<label class="fl">Category<select name="c">'+cs.map(function(x){return '<option'+(c&&c.c===x?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></label></div>'+
-  '<section class="cd plc" style="--hc:#0e8a8a"><h3>'+IC('<path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5"/>')+'Placement</h3><div class="seg2" role="radiogroup" aria-label="Placement">'+
-   '<label><input type="radio" name="place" value="f"'+(isC?'':' checked')+'>'+IC('<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>')+'<span>Sits on the floor</span></label>'+
-   '<label><input type="radio" name="place" value="c"'+(isC?' checked':'')+'>'+IC('<path d="M12 2v4"/><path d="M7 11a5 5 0 0 1 10 0z"/><path d="M10 15a2 2 0 0 0 4 0"/>')+'<span>Hangs from the ceiling</span></label></div></section>'+
-  '<div class="cols"><div class="col">'+
-   cd('','#2f7de1','<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h4M3 15h4M9 3v4M15 3v4"/>','Size','<div class="g2">'+U('w','Width',c?fmt(c.w):'','ft',' required')+U('d','Depth',c?fmt(c.d):'','ft',' required')+U('h','Height',num0(c&&c.h))+U('ceil','Min. ceiling height',n.ceil>0?fmt(n.ceil):'')+'</div>')+
-   cd('clrcd','#7a5af5','<path d="M4 4h16v16H4z" stroke-dasharray="3 3"/><rect x="8" y="8" width="8" height="8" rx="1"/>','Clearance','<p class="hnt">Space that must stay empty to use it, shown as on the plan with its front facing down. Back 0 lets it stand against a wall.</p><div class="cbox">'+KB(1,'back')+KB(2,'left')+'<div class="cobj"><span>'+esc(c?c.n:'Object')+'</span><i>front ▼</i></div>'+KB(3,'right')+KB(0,'front')+'</div>'+(c?kMinNote(c):''),true)+
-   cd('reachcd','#7a5af5','<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="2.5"/>','Reach','<p class="hnt">How far it covers around itself, like a light\'s pool or a fan\'s draft.</p><div class="rch"><div class="rdisk"><i></i></div><div class="g1">'+U('reach','Reach',num0(c&&c.reach))+U('drop','Hangs down',num0(c&&c.drop))+'</div></div>',true)+
-  '</div><div class="col">'+
-   cd('','#e0a400','<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>','Power','<div class="g2"><label class="fl">Voltage<select name="pv"><option value="0">none</option><option value="120"'+(p[0]===120?' selected':'')+'>120V</option><option value="240"'+(p[0]>=208&&!is3?' selected':'')+'>240V</option><option value="3"'+(is3?' selected':'')+'>240V 3-phase</option></select></label>'+U('pw','Watts',p[1]||'','W')+'</div><div class="fl">Circuit<div class="seg2 pdseg" role="radiogroup" aria-label="Circuit">'+
-   '<label><input type="radio" name="pd" value="0"'+(p[3]?'':' checked')+'>'+IC('<path d="M8 3v6M16 3v6"/><path d="M5 9h14v3a7 7 0 0 1-14 0z"/><path d="M12 19v2"/>')+'<span>Can share a circuit</span></label>'+
-   '<label><input type="radio" name="pd" value="1"'+(p[3]?' checked':'')+'>'+IC('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>')+'<span>Needs its own circuit</span></label></div></div>')+
-   cd('','#1f9d6b','<path d="M12 2.7s6 6.3 6 11.3a6 6 0 0 1-12 0c0-5 6-11.3 6-11.3z"/>','Utilities','<div class="tgs">'+TG('water','Plumbing',n.water)+TG('vent','Ventilation',n.vent)+TG('gas','Compressed gas',n.gas)+'</div>')+
-   cd('','#c2410c','<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/>','Safety',hzPick(c?tagsOf(c):[]),true)+
-   cd('','#8a867c','<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6"/>','Notes','<textarea name="no" placeholder="Anything worth remembering about it">'+esc(c&&c.no||'')+'</textarea>',true)+
+ // layout: previews and clearance on the left, the rest as compact sections on the right
+ d.innerHTML='<form method="dialog" class="dlg oed oe2"><div class="oettl"><h2>'+title+'</h2>'+(lib?'<p class="muted">'+(ov?'Your edited version. Only you see these changes.':'Changes are saved as your own version. The original stays the same for everyone else.')+'</p>':'')+'</div>'+
+  '<div class="oega"><div class="oel">'+
+   '<div class="oepv" id="oe-3d"><span>3D · drag to turn</span></div><div class="oepl" id="oe-pl"><span>Plan</span></div>'+
+   cd('clrcd','#7a5af5','<path d="M4 4h16v16H4z" stroke-dasharray="3 3"/><rect x="8" y="8" width="8" height="8" rx="1"/>','Clearance','<p class="hnt">Space that must stay empty to use it, with the front facing down. Back 0 lets it stand against a wall.</p><div class="cbox">'+KB(1,'back')+KB(2,'left')+'<div class="cobj"><span>'+esc(c?c.n:'Object')+'</span><i>front ▼</i></div>'+KB(3,'right')+KB(0,'front')+'</div>'+(c?kMinNote(c):''))+
+   cd('reachcd','#7a5af5','<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="2.5"/>','Reach','<p class="hnt">How far it covers around itself, like a light\'s pool or a fan\'s draft.</p><div class="g2">'+U('reach','Reach',num0(c&&c.reach))+U('drop','Hangs down',num0(c&&c.drop))+'</div>')+
+  '</div><div class="oer">'+
+   '<div class="g2 oenm"><label class="fl">Name<input name="n" required autocomplete="off" value="'+esc(c?c.n:'')+'"></label>'+
+   '<label class="fl">Category<select name="c">'+cs.map(function(x){return '<option'+(c&&c.c===x?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></label></div>'+
+   '<div class="seg2 oeplc" role="radiogroup" aria-label="Placement">'+
+    '<label><input type="radio" name="place" value="f"'+(isC?'':' checked')+'>'+IC('<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>')+'<span>Sits on the floor</span></label>'+
+    '<label><input type="radio" name="place" value="c"'+(isC?' checked':'')+'>'+IC('<path d="M12 2v4"/><path d="M7 11a5 5 0 0 1 10 0z"/><path d="M10 15a2 2 0 0 0 4 0"/>')+'<span>Hangs from the ceiling</span></label></div>'+
+   cd('','#2f7de1','<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h4M3 15h4M9 3v4M15 3v4"/>','Size','<div class="g4">'+U('w','Width',c?fmt(c.w):'','ft',' required')+U('d','Depth',c?fmt(c.d):'','ft',' required')+U('h','Height',num0(c&&c.h))+U('ceil','Min. ceiling',n.ceil>0?fmt(n.ceil):'')+'</div>')+
+   cd('','#e0a400','<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>','Power','<div class="oepw"><label class="fl">Voltage<select name="pv"><option value="0">none</option><option value="120"'+(p[0]===120?' selected':'')+'>120V</option><option value="240"'+(p[0]>=208&&!is3?' selected':'')+'>240V</option><option value="3"'+(is3?' selected':'')+'>240V 3-phase</option></select></label>'+U('pw','Watts',p[1]||'','W')+
+    '<div class="fl">Circuit<div class="seg2 pdseg" role="radiogroup" aria-label="Circuit">'+
+    '<label><input type="radio" name="pd" value="0"'+(p[3]?'':' checked')+'>'+IC('<path d="M8 3v6M16 3v6"/><path d="M5 9h14v3a7 7 0 0 1-14 0z"/><path d="M12 19v2"/>')+'<span>Can share</span></label>'+
+    '<label><input type="radio" name="pd" value="1"'+(p[3]?' checked':'')+'>'+IC('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>')+'<span>Own circuit</span></label></div></div></div>')+
+   '<div class="oeus">'+cd('','#1f9d6b','<path d="M12 2.7s6 6.3 6 11.3a6 6 0 0 1-12 0c0-5 6-11.3 6-11.3z"/>','Utilities','<div class="tgs">'+TG('water','Plumbing',n.water)+TG('vent','Ventilation',n.vent)+TG('gas','Compressed gas',n.gas)+'</div>')+
+    cd('oesf','#c2410c','<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/>','Safety','<div class="oehz" id="oe-hz"></div><div class="oehzp" hidden>'+hzPick(c?tagsOf(c):[])+'</div>')+'</div>'+
+   cd('','#8a867c','<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6"/>','Notes','<textarea name="no" placeholder="Anything worth remembering about it">'+esc(c&&c.no||'')+'</textarea>')+
   '</div></div>'+
   '<div class="row" style="justify-content:space-between"><span class="row">'+(mine?'<button class="btn red" value="del" formnovalidate>Delete</button>':'')+(ov?'<button class="btn" value="revert" formnovalidate>Revert to original</button>':'')+'</span><span class="row"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn pri" value="save">Save</button></span></div></form>';
  var fm=d.querySelector('form'),syncC=function(){fm.classList.toggle('isceil',fm.elements.place.value==='c')},syncP=function(){var on=+fm.elements.pv.value>0,t3=fm.elements.pv.value==='3';if(t3)fm.querySelector('input[name=pd][value="1"]').checked=true;fm.querySelector('.pdseg').classList.toggle('lock',t3);fm.elements.pw.disabled=!on;fm.querySelectorAll('input[name=pd]').forEach(function(x){x.disabled=!on});fm.querySelector('.pdseg').classList.toggle('off',!on)};
@@ -847,7 +850,23 @@ function editObj(r,opt){var c=opt&&opt.draft?opt.draft:r?LIB[r]:null,mine=!!(r&&
   if(lib)nd.base=r;
   var key=mine?r:lib?(ov||('u'+me.id+'-ov-'+r).slice(0,80)):'u'+me.id+'-'+nd.n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)+'-'+Date.now().toString(36).slice(-4);
   api('PUT','/api/objects/'+key,{data:nd}).then(function(){toast((lib?'Saved your version':'Saved')+': '+nd.n);return loadLib()}).then(function(){if(!c)openCats['My objects']=true;after(lib?r:key)}).catch(function(e){toast(e.message)})};
- kMinWire(d);modal(d)}
+ oeWire(d,c,opt);kMinWire(d);modal(d)}
+// the editor's safety chips (only the tags that are on, plus a button for the full list) and its live 3D and plan previews
+function oeWire(d,c,opt){var fm=d.querySelector('form'),box=fm.querySelector('#oe-hz'),pk=fm.querySelector('.oehzp'),stop=null,tm=0;
+ var chips=function(){var on=STAG.filter(function(q){var x=fm.elements['hz_'+q[0]];return x&&x.checked});
+  box.innerHTML=on.map(function(q){return '<button type="button" class="oehc" data-t="'+q[0]+'" title="Remove">'+esc(q[2])+' <i aria-hidden="true">✕</i></button>'}).join('')+
+   '<button type="button" class="oeha">'+(pk.hidden?(on.length?'+ Add a tag':'+ Add a safety tag'):'Done')+'</button>'+(on.length||!pk.hidden?'':'<span class="muted oehn">None. Most objects have none.</span>');
+  box.querySelectorAll('.oehc').forEach(function(b){b.onclick=function(){var x=fm.elements['hz_'+b.dataset.t];if(x)x.checked=false;chips()}});
+  box.querySelector('.oeha').onclick=function(){pk.hidden=!pk.hidden;chips()}};
+ pk.addEventListener('change',chips);chips();
+ var cur=function(){var F=fm.elements,num=function(k){return parseFloat(F[k].value)||0},w=num('w')||(c?c.w:3),dd=num('d')||(c?c.d:3),o=Object.assign({},c||{r:'oe-new',n:'',c:F.c.value},{w:w,d:dd,h:num('h')||undefined,c:F.c.value,ceiling:F.place.value==='c'});if(!o.ceiling){delete o.reach;delete o.drop}return o};
+ var draw=function(){var o=cur(),col=((CATS.filter(function(x){return x[0]===o.c})[0])||[])[1]||'#8a867c',pl=fm.querySelector('#oe-pl'),pv=fm.querySelector('#oe-3d');
+  if(o.pv&&o.pv.length)ICONS['oe-prev']=function(W,D){return pvSvg(o,W,D)};var art=libArt(Object.assign({},o,{r:o.pv&&o.pv.length?'oe-prev':o.r}),col);pl.innerHTML='<span>Plan</span>'+art;
+  if(stop)stop();stop=null;pv.querySelectorAll('canvas').forEach(function(x){x.remove()});objPreview3(pv,o).then(function(s){if(!d.open){s();return}stop=s})};
+ fm.addEventListener('input',function(e){if(/^(w|d|h)$/.test(e.target.name)){clearTimeout(tm);tm=setTimeout(draw,350)}});
+ fm.addEventListener('change',function(e){if(e.target.name==='place'||e.target.name==='c')draw()});
+ var oc=d.onclose;d.onclose=function(){if(stop)stop();stop=null;if(oc)oc.apply(this,arguments)};
+ setTimeout(draw,30)}
 /* ---------------- one placed object: its own size / clearance / reach (the library object stays as it is) ---------------- */
 function editIt(u){var it=byU(u);if(!it)return;var c0=defOf0(it),c=defOf(it),d=$('#d-it'),ceil=!!c0.ceiling,K=kOf(c),K0=kOf(c0),rot=(it.rot||0)%4,sw=rot%2,m=dims(it,rot),
   num=function(v){v=parseFloat(v);return isFinite(v)&&v>=0?Math.round(v*4)/4:null},
