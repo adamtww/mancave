@@ -4847,7 +4847,6 @@ function agForm(pl){var S=[['where','Where and when','#8a867c',[{k:'loc',lab:'Se
 function agVal(f){var A=AG();if(f.t==='plan')return A.v[f.k]!=null?A.v[f.k]:f.plan;if(f.t==='loc')return A.loc?agLocTxt(A.loc):'';if(f.t==='sel'){var v=A[f.k]||'';return v===f.opts[0]?'':v}if(f.t==='date')return agDate(A[f.k]);return A[f.k]||''}
 // a picked date, written out: 2027-06-15 → June 15, 2027 (older free-text answers are shown as typed)
 function agDate(v){if(!v)return '';var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(!m)return v;var d=new Date(+m[1],+m[2]-1,+m[3]);return d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}
-function agM(f){var A=AG();return A.rows[f.k]!=null?A.rows[f.k]:f.def}
 function agUse(pl){var A=AG(),u={};AGU.forEach(function(q){u[q[0]]=A.use[q[0]]!=null?A.use[q[0]]:!!pl.$use[q[0]]});return u}
 function agLocTxt(l){return 'Within '+l.r+' mile'+(l.r==1?'':'s')+' of '+l.label}
 // what's left to do: empty "only you" fields, and plan fields that look wrong
@@ -4877,7 +4876,7 @@ function agQsWire(){var A=AG();document.querySelectorAll('#agdoc [data-q]').forE
 
 // ---- the page ----
 function agField(f){var A=AG(),v=agVal(f),cls='agf'+(f.full?' full':'')+(f.need&&!v?' need':'')+((f.check&&A.v[f.k]==null)||(f.k==='size'&&A.v.size==null)?' chk':''),mn='';
- if(f.t==='plan'||f.k==='park'){var m=agM(f);mn='<span class="agmn" role="group" aria-label="Must or nice to have"><button type="button" data-m="must" data-k="'+f.k+'" class="'+(m==='must'?'on':'')+'">Must</button><button type="button" data-m="nice" data-k="'+f.k+'" class="'+(m==='nice'?'on n':'')+'">Nice</button></span>'}
+ 
  var lab='<label for="ag-'+f.k+'">'+f.lab+(f.t==='plan'?'<span class="agauto">From plan</span>':'')+'</label>';
  if(f.t==='loc')return '<div class="'+cls+'" data-f="loc">'+lab+agLocBox()+'</div>';
  if(f.t==='qs')return agQsField();
@@ -4904,14 +4903,13 @@ function agLive(){var pl=agPlan(),F=agForm(pl),T=agTodo(F),g=function(id){return
    el.classList.toggle('chk',!!((f.check&&AG().v[f.k]==null)||(f.k==='size'&&AG().v.size==null)))});var em=document.querySelector('#agdoc .agsec[data-s="'+s.id+'"] .agsn');if(em){em.hidden=!need;em.textContent=need+' to answer'}})}
 var agTm=0;function agSaveSoon(){clearTimeout(agTm);agTm=setTimeout(persist,500)}
 function agStage(force){var st=document.querySelector('.stage'),d=$('#agdoc'),mn=document.querySelector('.main'),on=SUM&&SUMP==='agent'&&st;if(mn)mn.classList.toggle('agwide',!!on);
- if(!on){if(d)d.remove();return}var sig=JSON.stringify(agPlan())+JSON.stringify(AG().rows)+JSON.stringify(AG().use)+JSON.stringify(AG().loc||0);
+ if(!on){if(d)d.remove();return}var sig=JSON.stringify(agPlan())+JSON.stringify(AG().use)+JSON.stringify(AG().loc||0);
  if(d&&d.dataset.sig===sig&&!force)return;if(!d){d=document.createElement('div');d.id='agdoc';d.className='agdoc';st.appendChild(d)}var top=d.scrollTop;d.dataset.sig=sig;d.innerHTML=agDoc();d.scrollTop=top;agWire()}
 function agTodoWire(){document.querySelectorAll('#agdoc [data-go]').forEach(function(b){b.onclick=function(){var el=document.querySelector('#agdoc .agf[data-f="'+b.dataset.go+'"]');if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});var i=el.querySelector('input,select,textarea');if(i)setTimeout(function(){i.focus({preventScroll:true})},350)}})}
 function agWire(){var A=AG();
  document.querySelectorAll('#agdoc [data-ag]').forEach(function(el){var k=el.dataset.ag,h=function(){var v=el.tagName==='SELECT'?el.value:el.value.replace(/\s+$/,'');
    if(el.dataset.plan){var pl=agPlan()[k];if(pl&&v.trim()===pl.val)delete A.v[k];else A.v[k]=v.trim()}else A[k]=el.tagName==='TEXTAREA'?v:v.trim();agSaveSoon();agLive()};
   if(el.tagName==='SELECT'||el.type==='date')el.onchange=h;else{el.oninput=h;el.onblur=function(){if(el.dataset.plan)agStage(true)}}});
- document.querySelectorAll('#agdoc .agmn button').forEach(function(b){b.onclick=function(){var k=b.dataset.k,m=b.dataset.m;A.rows[k]=b.classList.contains('on')?'':m;persist();agStage(true)}});
  document.querySelectorAll('#agdoc .agrs').forEach(function(b){b.onclick=function(){delete A.v[b.dataset.k];persist();agStage(true)}});
  document.querySelectorAll('#agdoc [data-use]').forEach(function(c){c.onchange=function(){A.use[c.dataset.use]=c.checked;persist();agLive()}});
  agTodoWire();agLocWire();agQsWire();
@@ -4919,11 +4917,11 @@ function agWire(){var A=AG();
  var p=$('#ag-pdf');if(p)p.onclick=agPdf}
 
 // ---- the report itself (email text and PDF): only fields with a value, with their Must / Nice ----
-function agRows(){var pl=agPlan(),F=agForm(pl),out=[];F.forEach(function(s){if(s.id==='use'||s.id==='note')return;var r=[];s.f.forEach(function(f){var v=agVal(f);if(!v||v==='None in the plan')return;r.push({lab:f.lab,val:v,m:f.t==='plan'||f.k==='park'?agM(f):''})});if(r.length)out.push({t:s.t,r:r})});
+function agRows(){var pl=agPlan(),F=agForm(pl),out=[];F.forEach(function(s){if(s.id==='use'||s.id==='note')return;var r=[];s.f.forEach(function(f){var v=agVal(f);if(!v||v==='None in the plan')return;r.push({lab:f.lab,val:v})});if(r.length)out.push({t:s.t,r:r})});
  var u=agUse(pl),fl=AGU.filter(function(q){return u[q[0]]}).map(function(q){return [q[1],q[2]]});if(!u.alcohol)fl.push(['Alcohol','Private use only, so no liquor licence.']);
  return {F:F,pl:pl,S:out,flags:fl}}
 function agText(){var R=agRows(),A=AG(),o=['SPACE REQUIREMENTS — '+(P.name||'plan'),'',agBrief(R.F,R.pl),''];
- R.S.forEach(function(s){o.push(s.t.toUpperCase());s.r.forEach(function(r){o.push('• '+r.lab+': '+r.val+(r.m==='must'?' (must have)':r.m==='nice'?' (nice to have)':''))});if(s.t==='Where and when'&&A.loc)o.push('  Map: https://www.openstreetmap.org/?mlat='+A.loc.lat.toFixed(4)+'&mlon='+A.loc.lng.toFixed(4)+'#map='+agZoom(A.loc.r)+'/'+A.loc.lat.toFixed(4)+'/'+A.loc.lng.toFixed(4));o.push('')});
+ R.S.forEach(function(s){o.push(s.t.toUpperCase());s.r.forEach(function(r){o.push('• '+r.lab+': '+r.val)});if(s.t==='Where and when'&&A.loc)o.push('  Map: https://www.openstreetmap.org/?mlat='+A.loc.lat.toFixed(4)+'&mlon='+A.loc.lng.toFixed(4)+'#map='+agZoom(A.loc.r)+'/'+A.loc.lat.toFixed(4)+'/'+A.loc.lng.toFixed(4));o.push('')});
  if(A.hours){o.push('Busiest hours: '+A.hours);o.push('')}
  o.push('TO CHECK WITH THE LANDLORD OR CITY');R.flags.forEach(function(q){o.push('• '+q[0]+': '+q[1])});
  var Q=agQs();if(Q.length){o.push('');o.push('QUESTIONS FOR YOU');Q.forEach(function(q,i){o.push((i+1)+'. '+q)})}
@@ -4932,7 +4930,7 @@ function agZoom(r){return r<=3?13:r<=7?12:r<=15?11:r<=30?10:r<=60?9:8}
 function agPdf(){var R=agRows(),A=AG(),fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);
  var tag=function(m){return m==='must'?'<em class="m">Must</em>':m==='nice'?'<em class="n">Nice</em>':''};
  var html='<h1>'+esc(P.name||'Plan')+' — report for agent</h1><div class="br">'+esc(agBrief(R.F,R.pl))+'</div>'+(A.loc&&GEO.ready?'<div class="map">'+agMapSvg(A.loc,560,300)+'</div>':'')+
-  R.S.map(function(s){return '<h2>'+esc(s.t)+'</h2><table>'+s.r.map(function(r){return '<tr><th>'+esc(r.lab)+'</th><td>'+esc(r.val)+'</td><td class="t">'+tag(r.m)+'</td></tr>'}).join('')+'</table>'}).join('')+
+  R.S.map(function(s){return '<h2>'+esc(s.t)+'</h2><table>'+s.r.map(function(r){return '<tr><th>'+esc(r.lab)+'</th><td>'+esc(r.val)+'</td></tr>'}).join('')+'</table>'}).join('')+
   (A.hours?'<h2>Hours</h2><p>'+esc(A.hours)+'</p>':'')+'<div class="fl"><h2>To check with the landlord or city</h2><ul>'+R.flags.map(function(q){return '<li><b>'+esc(q[0])+'.</b> '+esc(q[1])+'</li>'}).join('')+'</ul></div>'+
   (agQs().length?'<h2>Questions for you</h2><ol>'+agQs().map(function(q){return '<li>'+esc(q)+'</li>'}).join('')+'</ol>':'')+
   (A.notes?'<h2>Other notes</h2><p>'+esc(A.notes).replace(/\n/g,'<br>')+'</p>':'');
