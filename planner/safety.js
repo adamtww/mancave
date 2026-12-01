@@ -188,7 +188,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
    covers gets a new one. Each need must be in the same room (walls are in the way) and within its distance. */
 var AUTOSAFE=true,SPROV=['ext','extk','eyewash','fumex','panelx'],HAZT=['spark','flame','heat','vapor','flam','dust','veh'];
 function isAutoS(it){return it&&it.auto==='s'}
-function safeSig(){return JSON.stringify([P.items.map(function(it){return [it.u,it.r,it.x,it.y,it.rot]}),RM().map(function(r){return [r.id,r.x,r.y,r.w,r.d,r.h]}),P.room.w,P.room.d,P.room.h])}
+function safeSig(){return JSON.stringify([P.items.map(function(it){return [it.u,it.r,it.x,it.y,it.rot]}),RM().map(function(r){return [r.id,r.x,r.y,r.w,r.d,r.h,r.wins||[]]}),P.room.w,P.room.d,P.room.h,EW()])}
 function provOf(c){var t=tagsOf(c);return SPROV.filter(function(p){return t.indexOf(p)>=0})}
 // rooms (or the open floor) where welding needs exhaust, before counting extractors
 function ventFail(){var weld={},o={};P.items.forEach(function(it){var c=defOf(it);if(!c||c.ceiling||!hasTag(c,'weld'))return;var sp=spaceOf(ibox(it));(weld[sp]=weld[sp]||[]).push(it)});
@@ -204,11 +204,17 @@ function safeNeeds(){var N=[],vf=ventFail(),pow=false;
  return N.sort(function(a,b){return a.pri-b.pri})}
 function provides(it,q,claimed){var c=defOf(it);if(!c||provOf(c).indexOf(q.p)<0)return false;if(q.panel)return true;if(q.one&&claimed[it.u])return false;var b=ibox(it);return spaceOf(b)===q.sp&&boxDist(b,q.b)<=q.R+1e-6}
 // a new safety item near what needs it: wall-hung ones against the nearest wall of that room, floor ones beside it
+// the strip in front of each window (3 ft into the room on both sides of the wall, plus 6 in past each end): automatic items never go there
+function winStrips(){var out=[],add=function(host,w){var g=wGeoOf(host,w);if(!g)return;var x0=Math.min(g.a.x,g.b.x),x1=Math.max(g.a.x,g.b.x),y0=Math.min(g.a.y,g.b.y),y1=Math.max(g.a.y,g.b.y),hor=w.s==='n'||w.s==='s';
+  out.push(hor?{x:x0-.5,y:y0-3,w:x1-x0+1,d:6}:{x:x0-3,y:y0-.5,w:6,d:y1-y0+1})};
+ EW().forEach(function(w){add('B',w)});RM().forEach(function(r){(r.wins||[]).forEach(function(w){add(r.id,w)})});return out}
+function blocksWin(b,S){S=S||winStrips();return S.some(function(s){return b.x<s.x+s.w-1e-6&&s.x<b.x+b.w-1e-6&&b.y<s.y+s.d-1e-6&&s.y<b.y+b.d-1e-6})}
 function placeSafe(q){var it={u:newU(),r:q.r,x:0,y:0,rot:0,n:1,auto:'s',placed:1};P.items.push(it);var c=defOf(it);if(!c){P.items.pop();return null}
- var obs=others(it),best=null,bd=1e9,S,W=P.room.w,D=P.room.d,cx,cy,wall=kind(c)==='wall';
+ var obs=others(it),best=null,bd=1e9,S,W=P.room.w,D=P.room.d,cx,cy,wall=kind(c)==='wall',WS=winStrips();
  if(q.panel){var L=P.items.filter(function(o){var d=defOf(o);return d&&d.p&&!d.ceiling&&o!==it}),sw=0;cx=0;cy=0;L.forEach(function(o){var b=ibox(o),w=+(defOf(o).p[1])||1;cx+=(b.x+b.w/2)*w;cy+=(b.y+b.d/2)*w;sw+=w});cx/=sw||1;cy/=sw||1;S={x:0,y:0,w:W,d:D}}
  else{cx=q.b.x+q.b.w/2;cy=q.b.y+q.b.d/2;var r=q.sp&&q.sp!=='o'?rBy(q.sp):null;S=r||{x:0,y:0,w:W,d:D}}
  var tryAt=function(tx,ty,rot,lim){var sp=nearestFree(it,tx,ty,obs,rot,lim);if(!sp)return;var m=dims(it,rot),b={x:sp.x,y:sp.y,w:m.w,d:m.d};
+  if(blocksWin(b,WS))return;
   if(!q.panel&&(spaceOf(b)!==q.sp||boxDist(b,q.b)>q.R))return;if(q.panel&&!onExt(b,clr(c,b,rot)))return;var d=Math.hypot(b.x+b.w/2-cx,b.y+b.d/2-cy);if(d<bd){bd=d;best={x:sp.x,y:sp.y,rot:rot}}};
  if(wall){for(var s=0;s<4;s++){var rot=wallTurn(it,s),m=dims(it,rot),cl=function(v,a,b){return Math.max(a,Math.min(b,v))},tx,ty;
    if(s===0){tx=cl(cx-m.w/2,S.x,S.x+S.w-m.w);ty=S.y}else if(s===2){tx=cl(cx-m.w/2,S.x,S.x+S.w-m.w);ty=S.y+S.d-m.d}else if(s===3){tx=S.x;ty=cl(cy-m.d/2,S.y,S.y+S.d-m.d)}else{tx=S.x+S.w-m.w;ty=cl(cy-m.d/2,S.y,S.y+S.d-m.d)}
@@ -217,9 +223,9 @@ function placeSafe(q){var it={u:newU(),r:q.r,x:0,y:0,rot:0,n:1,auto:'s',placed:1
  if(!best){P.items=P.items.filter(function(o){return o!==it});P.uid--;return null}it.x=best.x;it.y=best.y;it.rot=best.rot;return it}
 // an auto safety item that something you placed now sits on (or blocks the clearance of) is taken out; syncSafety puts it back
 // on the nearest wall that still covers what it's there for, or flags a warning if there's nowhere left
-function yieldAuto(){var W=P.room.w,D=P.room.d,gone={};P.items.forEach(function(it){if(!isAutoS(it))return;var c=defOf(it);if(!c)return;var b=ibox(it),obs=P.items.filter(function(o){return o!==it&&!isAutoS(o)&&!gone[o.u]&&isC(o)===isC(it)}).map(function(o){var bo=ibox(o);return {b:bo,c:clr(defOf(o),bo,o.rot),d:defOf(o)}});
-  if(!ok(b,clr(c,b,it.rot),obs,W,D))gone[it.u]=1});if(Object.keys(gone).length)P.items=P.items.filter(function(it){return !gone[it.u]});return Object.keys(gone).length}
-function syncSafety(){if(P.ge)return;var N=safeNeeds(),used={},claimed={},open=[];
+function yieldAuto(){var W=P.room.w,D=P.room.d,gone={},WS=winStrips();P.items.forEach(function(it){if(!isAutoS(it))return;var c=defOf(it);if(!c)return;var b=ibox(it),obs=P.items.filter(function(o){return o!==it&&!isAutoS(o)&&!gone[o.u]&&isC(o)===isC(it)}).map(function(o){var bo=ibox(o);return {b:bo,c:clr(defOf(o),bo,o.rot),d:defOf(o)}});
+  if(!ok(b,clr(c,b,it.rot),obs,W,D)||blocksWin(b,WS))gone[it.u]=1});if(Object.keys(gone).length)P.items=P.items.filter(function(it){return !gone[it.u]});return Object.keys(gone).length}
+function syncSafety(){if(P.ge)return;var WS=winStrips();P.items=P.items.filter(function(it){return !(isAutoS(it)&&blocksWin(ibox(it),WS))});var N=safeNeeds(),used={},claimed={},open=[];
  N.forEach(function(q){var hit=P.items.filter(function(it){return provides(it,q,claimed)});
   // prefer something already placed by hand, then the closest auto one
   hit.sort(function(a,b){return (isAutoS(a)?1:0)-(isAutoS(b)?1:0)});if(hit.length){var h=hit[0];if(q.one)claimed[h.u]=1;if(isAutoS(h))used[h.u]=1}else open.push(q)});

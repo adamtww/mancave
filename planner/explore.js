@@ -74,7 +74,7 @@ function exArcade(T,c,w,d,h,M,k,g){var r=c.r;if(!/^(g-|x-motion$)/.test(r))retur
  var hue=[0x6d2bd9,0xd92b6d,0x2b8fd9,0xd9902b,0x2bd98a][(c.n.length+r.length)%5];var art=mc(T,hue,{r:.55}),art2=mc(T,shade('#'+('00000'+hue.toString(16)).slice(-6),.45),{r:.6});
  switch(r){
  case 'g-cab':{var cw=w*.92,cd=d*.8,z0=-d/2+cd/2;
-  k.box(0,0,z0,cw,2.7,cd,blk);k.box(-cw/2+.05,0,z0,.1,h-.2,cd,art);k.box(cw/2-.05,0,z0,.1,h-.2,cd,art);// side art
+  k.box(0,0,z0,cw,2.7,cd,blk);k.box(-cw/2+.04,0,z0,.1,h-.2,cd+.02,art);k.box(cw/2-.04,0,z0,.1,h-.2,cd+.02,art);// side art, standing a hair proud of the body so the two faces don't flicker
   k.box(0,0,z0+cd/2-.02,cw-.2,2.7,.06,art2);k.box(0,.9,z0+cd/2+.02,.8,1.1,.04,blk);[-.18,.18].forEach(function(x){k.box(x,1.6,z0+cd/2+.05,.12,.2,.03,lit(0xffcc33,1))});// coin door
   tilt(0,2.95,z0+cd/2-.05,cw-.2,.12,1.1,blk,-.25);stick(-cw*.22,2.98,z0+cd/2-.1);[0,1,2].forEach(function(i){btn(cw*.02+i*.22,2.98,z0+cd/2-.15,[0xff4f4f,0x4fb0ff,0xffd24f][i]);btn(cw*.02+i*.22,2.98,z0+cd/2-.38,[0x4fff8a,0xff4fd8,0xffffff][i])});
   k.box(0,3.1,z0-.1,cw-.2,2.1,cd-.6,blk);tilt(0,4.15,z0+cd/2-.45,cw-.35,1.6,.06,scrMat(T,'game'),.18);
@@ -1390,7 +1390,7 @@ function exBuild(){var T=EX.T,W=P.room.w,D=P.room.d,H=P.room.h||10,S=new T.Scene
  lim.forEach(function(L){var th=BEAM[L.c.r]||1.05,ang=Math.min(1.45,th*1.25),cd=lmOf(L)*.85/(2*Math.PI*(1-Math.cos(th))),sh=nSh<MAXSH;
   if(hasR&&!sh){var dw=wallD(L);if(L.y*Math.tan(ang)>dw)ang=Math.max(.2,Math.atan(Math.max(0,dw-.2)/Math.max(1,L.y)))}
   var sp=new T.SpotLight(L.col,cd*LX*boost,0,ang,th>=1?1:.55,2);sp.position.set(L.x,L.y,L.z);sp.target.position.set(L.x,0,L.z);
-  if(sh){sp.castShadow=true;sp.shadow.mapSize.set(1024,1024);sp.shadow.bias=-.0006;sp.shadow.radius=4;nSh++}S.add(sp);S.add(sp.target)});
+  if(sh){sp.castShadow=true;sp.shadow.mapSize.set(1024,1024);sp.shadow.bias=-.0006;sp.shadow.normalBias=.02;sp.shadow.radius=4;nSh++}S.add(sp);S.add(sp.target)});
  // glowing screens light their surroundings a little
  return S}
 function exSpawn(){var W=P.room.w,D=P.room.d,best=null,bs=-1;for(var y=1.5;y<D-1;y+=1)for(var x=1.5;x<W-1;x+=1){if(exHit(x,y))continue;var sc=-Math.hypot(x-W/2,y-(D-2))+(exClear(x,y)*2);if(sc>bs){bs=sc;best={x:x,y:y}}}
