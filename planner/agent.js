@@ -1,4 +1,4 @@
-/* ---------------- Summary for agent ----------------
+/* ---------------- Report for agent ----------------
    What a leasing agent needs to find the right building: worked out from the plan where it can be, plus the
    search details only your dad knows (area, budget, dates…), which are saved with the plan in P.ag.
    Each row can be marked Must, Nice or hidden; hidden rows stay out of the email text and the PDF. */
@@ -61,13 +61,15 @@ function agBrief(D){var A=AG(),g=function(k){for(var i=0;i<D.S.length;i++)for(va
  var w=[];if(ht)w.push(ht.val.replace(' or more','+')+' clear height');if(rl){var one=/^One/.test(rl.val),dim=(rl.val.match(/at least ([^,]+?) ft/)||[])[1]||'';w.push((one?'a ':'')+dim+' ft grade-level roll-up door'+(one?'':'s'))}if(sv)w.push(sv.val.replace('About ','')+' power');if(rs){var nr=parseInt(rs.val,10)||1;w.push((nr===1?'a restroom':nr+' restrooms')+(/shower/.test(rs.val)?' with a shower':''))}if(gs)w.push('natural gas');
  return p[0]+(w.length?', with '+w.join(', '):'')+'.'+(A.rent?' Budget '+A.rent+(A.lease?' ('+A.lease+')':'')+'.':'')+(A.move?' Move in by '+A.move+'.':'')+(A.term?' Lease length '+A.term+'.':'')}
 function agDoc(){var D=agData(),T=function(m){return m==='must'?'Must':m==='nice'?'Nice':m==='hide'?'Hidden':'—'};
- return '<div class="agin"><div class="aghd"><div><h2>Summary for agent</h2><p>'+esc(P.name||'This plan')+' · what to look for in a building. Tap a Must / Nice tag to change it or hide the row.</p></div></div>'+
+ return '<div class="agin"><div class="aghd"><div><h2>Report for agent</h2><p>'+esc(P.name||'This plan')+' · what to look for in a building. Tap a Must / Nice tag to change it or hide the row.</p></div></div>'+
   '<div class="agbr"><b>The short version</b><p>'+esc(agBrief(D))+'</p></div>'+
   D.S.map(function(s){return '<section class="agsec"><h3><i style="background:'+s.col+'"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+s.ic+'</svg></i>'+s.t+'</h3>'+
    s.rows.map(function(r){return '<div class="agr'+(r.m==='hide'?' hid':'')+'"><span>'+r.lab+'</span><b>'+esc(r.val)+(r.src?'<small>'+esc(r.src)+'</small>':'')+'</b><button type="button" class="agm '+(r.m||'none')+'" data-k="'+r.k+'" title="Must, nice to have, or hidden">'+T(r.m)+'</button></div>'}).join('')+'</section>'}).join('')+
+  (AG().notes?'<section class="agsec agnt"><h3><i style="background:#8a867c"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6"/></svg></i>Other notes</h3><p>'+esc(AG().notes).replace(/\n/g,'<br>')+'</p></section>':'')+
   (D.F.length?'<section class="agfl"><h3>⚠ Check with the landlord or city before signing</h3><ul>'+D.F.map(function(q){return '<li><b>'+esc(q[0])+'.</b> '+esc(q[1])+'</li>'}).join('')+'</ul></section>':'')+'</div>'}
 function agText(){var D=agData(),o=['SPACE REQUIREMENTS — '+(P.name||'plan'),'',agBrief(D),''];
  D.S.forEach(function(s){var rs=s.rows.filter(function(r){return r.m!=='hide'});if(!rs.length)return;o.push(s.t.toUpperCase());rs.forEach(function(r){o.push('• '+r.lab+': '+r.val+(r.m==='must'?' (must have)':r.m==='nice'?' (nice to have)':''))});o.push('')});
+ if(AG().notes){o.push('OTHER NOTES');o.push(AG().notes);o.push('')}
  if(D.F.length){o.push('TO CHECK WITH THE LANDLORD OR CITY');D.F.forEach(function(q){o.push('• '+q[0]+': '+q[1])});o.push('')}
  var A=AG(),ex=[['Areas',A.area],['Budget',A.rent&&(A.rent+(A.lease?' ('+A.lease+')':''))],['Lease length',A.term],['Move in by',A.move],['Busiest hours',A.hours]].filter(function(x){return x[1]});
  if(ex.length){o.push('SEARCH DETAILS');ex.forEach(function(x){o.push('• '+x[0]+': '+x[1])})}return o.join('\n').trim()}
@@ -77,10 +79,10 @@ function agSide(){var A=AG(),inp=function(k,lab,ph){return '<label class="fl">'+
   '<div class="g2"><label class="fl">Lease length<select data-ag="term"><option value="">Not sure</option>'+['1–2 years','3–5 years','5–10 years','Buy instead'].map(function(v){return '<option'+(A.term===v?' selected':'')+'>'+v+'</option>'}).join('')+'</select></label>'+inp('move','Move in by',AGF[3][2])+'</div>'+
   '<div class="g2">'+inp('size','Size range',AGF[2][2])+inp('park','Guest parking',AGF[4][2])+'</div>'+
   '<div class="fl">Alcohol<div class="seg2" role="radiogroup" aria-label="Alcohol"><label><input type="radio" name="agalc" value="private"'+(A.alc==='sold'?'':' checked')+'><span>Private use only</span></label><label><input type="radio" name="agalc" value="sold"'+(A.alc==='sold'?' checked':'')+'><span>Served or sold</span></label></div></div>'+
-  inp('hours','Busiest hours',AGF[5][2])+'</div>'+
+  inp('hours','Busiest hours',AGF[5][2])+'<label class="fl">Notes<textarea data-ag="notes" rows="4" placeholder="Anything else the agent should know: must be near the freeway, needs a yard for the trailer, would consider buying…">'+esc(A.notes||'')+'</textarea></label></div>'+
   '<div class="card agact"><button type="button" class="btn pri" id="ag-copy">Copy for email</button><button type="button" class="btn" id="ag-pdf">Download PDF</button></div>'}
 function agSave(){persist();var d=$('#agdoc');if(d){var st=d.scrollTop;d.innerHTML=agDoc();d.scrollTop=st;agDocWire()}}
-function agSideWire(){var tm=0;document.querySelectorAll('#side [data-ag]').forEach(function(el){var ev=el.tagName==='SELECT'?'onchange':'oninput';el[ev]=function(){AG()[el.dataset.ag]=el.value.trim();clearTimeout(tm);tm=setTimeout(agSave,el.tagName==='SELECT'?0:400)}});
+function agSideWire(){var tm=0;document.querySelectorAll('#side [data-ag]').forEach(function(el){var ev=el.tagName==='SELECT'?'onchange':'oninput';if(el.tagName==='TEXTAREA')el.onblur=function(){AG().notes=el.value.trim();agSave()};el[ev]=function(){AG()[el.dataset.ag]=el.value.trim();clearTimeout(tm);tm=setTimeout(agSave,el.tagName==='SELECT'?0:400)}});
  document.querySelectorAll('#side input[name=agalc]').forEach(function(el){el.onchange=function(){AG().alc=el.value;agSave()}});
  var c=$('#ag-copy');if(c)c.onclick=function(){var t=agText();(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Copied. Paste it into an email to the agent.')}).catch(function(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copied. Paste it into an email to the agent.')}catch(_){toast('Couldn\'t copy on this device')}ta.remove()})};
  var p=$('#ag-pdf');if(p)p.onclick=agPdf}
@@ -91,7 +93,7 @@ function agPdf(){var fr=document.createElement('iframe');fr.style.cssText='posit
  var css=$('#agcss')?$('#agcss').textContent:'';var html=agDoc().replace(/<div class="agr hid">[\s\S]*?<\/button><\/div>/g,'').replace(/<button type="button" class="agm[^>]*>[^<]*<\/button>/g,'').replace(/ Tap a Must \/ Nice tag to change it or hide the row\./,'');
  var A=AG(),ex=[['Areas',A.area],['Budget',A.rent&&(A.rent+(A.lease?' ('+A.lease+')':''))],['Lease length',A.term],['Move in by',A.move],['Guest parking',A.park],['Busiest hours',A.hours]].filter(function(x){return x[1]});
  if(ex.length)html=html.replace('</div><section','</div><section class="agsec"><h3>Search details</h3>'+ex.map(function(x){return '<div class="agr"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>'}).join('')+'</section><section');
- var dc=fr.contentDocument;dc.open();dc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc((P.name||'Plan')+' — space requirements')+'</title><style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#2b2a27;margin:28px;font-size:13px}'+css+'.agin{max-width:none}.agsec,.agfl,.agbr{break-inside:avoid}</style></head><body>'+html+'</body></html>');dc.close();
+ var dc=fr.contentDocument;dc.open();dc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc((P.name||'Plan')+' — report for agent')+'</title><style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#2b2a27;margin:28px;font-size:13px}'+css+'.agin{max-width:none}.agsec,.agfl,.agbr{break-inside:avoid}</style></head><body>'+html+'</body></html>');dc.close();
  setTimeout(function(){try{fr.contentWindow.focus();fr.contentWindow.print()}catch(_){toast('Printing isn\'t available here')}setTimeout(function(){fr.remove()},60000)},250)}
 function agStage(){var st=document.querySelector('.stage'),d=$('#agdoc');if(!(SUM&&SUMP==='agent')||!st){if(d)d.remove();return}
  if(!d){d=document.createElement('div');d.id='agdoc';d.className='agdoc';st.appendChild(d)}var top=d.scrollTop;d.innerHTML=agDoc();d.scrollTop=top;agDocWire()}
