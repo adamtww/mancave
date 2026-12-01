@@ -212,6 +212,21 @@ body.building #g-obj,body.building #g-zone,body.building #g-zoneh,body.building 
 .rcard summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}.rcard summary::-webkit-details-marker{display:none}.rcard summary i{width:10px;height:10px;border-radius:3px;flex:none}.rcard summary small{margin-left:auto;color:#8a867c}.rcard[open] summary{margin-bottom:8px}.rcard .warn{margin:6px 0}
 .card .seg2{display:flex;border:1px solid #d9d6ce;border-radius:10px;overflow:hidden;background:#fff}.card .seg2 label{flex:1;display:flex;align-items:center;justify-content:center;padding:8px;font-size:13px;font-weight:600;color:#57534b;cursor:pointer;margin:0}.card .seg2 label+label{border-left:1px solid #d9d6ce}.card .seg2 label{position:relative}.card .seg2 input{position:absolute;opacity:0;pointer-events:none;width:1px!important;height:1px;left:0;top:0;margin:0}.card .seg2 label:has(input:checked){background:#e9f1fe;color:#1d4f91}
 .dseg{max-width:none;margin:4px 0 0}
+.zsub{margin:2px 0 8px;font-size:12.5px;color:#6b6960}
+.zbox{border:1px solid #d9d6ce;border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04);margin:6px 0 8px;overflow:hidden}
+.zbox .rw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;font:inherit;font-size:13px;width:100%;box-sizing:border-box;background:none;border:0;color:inherit;text-align:left;min-height:44px}
+.zbox .rw+.rw,.zbox .zgrid+.rw{border-top:1px solid #f0ede6}.zbox .rw>span:first-child{color:#6b6960;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.zbox .zfc{margin:0;gap:4px;flex:0 1 auto;min-width:0}.zfv{position:relative;display:flex;flex-direction:column;align-items:center;min-width:64px;line-height:1.15;cursor:pointer}.zfv b{font-size:13px;font-weight:600;color:#2b2a27}.zfv small{font-size:11px;color:#8a867c}.zfv:hover b{color:#2f7de1}.zfv select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%!important;font-size:16px}.zbox .zstf{width:28px;height:28px;font-size:15px;flex:none}.zbox .zfc{flex-wrap:nowrap}
+.zfxr{cursor:pointer}.zfxr:hover{background:#f3f7fe}.zfxr b{display:flex;align-items:center;gap:7px;font-weight:600;color:#2b2a27;min-width:0;overflow:hidden;white-space:nowrap}
+.zmini{width:24px;height:24px;flex:none;border-radius:6px;background:#2b2e35;display:flex;align-items:center;justify-content:center;padding:3px;box-sizing:border-box}.zmini svg{width:100%!important;height:100%!important}
+.zch{display:flex;color:#8a867c;transition:transform .15s}.zfxr.open .zch{transform:rotate(180deg)}
+.zgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px 10px 10px;border-top:1px solid #f0ede6}
+.zft{border:1px solid #e2ddd2;border-radius:9px;background:#fff;padding:4px 4px 6px;cursor:pointer;font:inherit;text-align:center;display:flex;flex-direction:column;align-items:stretch;min-width:0}
+.zft:hover{border-color:#2f7de1}.zft.on{border-color:#2f7de1;box-shadow:0 0 0 2px #2f7de1}.zft.bad{opacity:.45}
+.zpv{height:38px;border-radius:6px;background:#2b2e35;display:flex;align-items:center;justify-content:center;padding:4px;box-sizing:border-box}.zpv svg{height:30px!important;width:auto!important;max-width:100%}
+.zft.auto .zpv{background:#f5f4f0;color:#57534b;font-weight:600;font-size:12px}
+.zft b{font-size:11.5px;line-height:1.2;margin-top:4px;color:#2b2a27;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.zft small{font-size:11px;color:#8a867c}
+.zdots{display:flex;gap:6px}.zkd{width:24px;height:24px;border-radius:50%;border:0;padding:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}.zkd i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.18);display:block}.zkd.on{box-shadow:0 0 0 2px #2f7de1}
 .zk{display:flex;gap:5px;margin:4px 0 4px}.zkb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border:1px solid #d9d6ce;border-radius:9px;background:#fff;cursor:pointer;font-size:11px;color:#57534b;font-weight:600}.zkb i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}.zkb.on{border-color:#2f7de1;box-shadow:0 0 0 2px #2f7de1;color:#1d4f91}
 .cpw{padding:4px 2px}.cpw>b{font-size:15px}.cpt{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e8e5de;margin-top:6px;font-weight:600}.cpr{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eeebe4;font-size:13px}.cpr em{display:block;font-style:normal;font-size:11.5px;color:#8a867c;margin-top:2px}.cpr b{white-space:nowrap}
 .lgrp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8a867c;padding:12px 2px 4px}.lgrp.hot{color:#b07a00;display:flex;align-items:center;gap:6px}.lgrp.hot::before{content:"";width:10px;height:10px;border-radius:50%;background:#f2b33d;box-shadow:0 0 0 3px rgba(242,179,61,.25)}
@@ -2954,7 +2969,7 @@ function zOverlap(b,skip){return ZN().some(function(z){return z.id!==skip&&hit(b
 function zObst(){var o=[];P.items.forEach(function(it){var c=defOf(it);if(!c||!c.ceiling)return;var b=ibox(it);o.push(isFan(c)?rodBox(b):b)});return o}
 function zLayout(z){var d=zDef(z),c=d.c,H=hAt(z.x+z.w/2,z.y+z.d/2),A=Math.max(1,z.w*z.d),lm=zLm(c),hm=Math.max(2,H-(c.drop||0)-.5-2.5),S=Math.max(4,1.3*hm),
   N=Math.max(1,Math.ceil((z.fc||50)*A/(lm*ZCU*ZLLF))),cols,rows;
- if(z.rc){cols=z.rc[0];rows=z.rc[1]}else{var mc=Math.max(1,Math.ceil(z.w/S)),mr=Math.max(1,Math.ceil(z.d/S)),best=null;
+ {var mc=Math.max(1,Math.ceil(z.w/S)),mr=Math.max(1,Math.ceil(z.d/S)),best=null;
   for(var cc=mc;cc<=mc+40;cc++){var rr=Math.max(mr,Math.ceil(N/cc)),sx0=z.w/cc,sy0=z.d/rr,sc=(cc*rr-N)*2+Math.abs(sx0-sy0)/S*3;if(!best||sc<best.s)best={s:sc,c:cc,r:rr};if(cc*mr>N*1.6+4)break}cols=best.c;rows=best.r}
  var sx=z.w/cols,sy=z.d/rows,lin=c.w>c.d*2,rot=lin&&sy>sx?1:0,fw=rot?c.d:c.w,fd=rot?c.w:c.d,obs=zObst(),pts=[],adj=z.adj||{},
   clear=function(x,y){var b={x:x-fw/2,y:y-fd/2,w:fw,d:fd};return !obs.some(function(o){return hit(b,o)})};
@@ -2966,7 +2981,7 @@ function zLayout(z){var d=zDef(z),c=d.c,H=hAt(z.x+z.w/2,z.y+z.d/2),A=Math.max(1,
  // more light than the target (spacing or a manual count forced extra fixtures): dim them all evenly to land on it.
  // LED drivers go down to about 10%. W stays the rated load, which is what circuits are sized for.
  var full=n*lm*ZCU*ZLLF/A,dim=full>0?Math.max(.1,Math.min(1,(z.fc||50)/full)):1;
- return {r:d.r,c:c,cols:cols,rows:rows,sx:sx,sy:sy,S:S,N:N,n:n,lm:lm,fc:full*dim,full:full,dim:dim,W:n*((c.p&&c.p[1])||60),pts:pts,auto:!z.rc}}
+ return {r:d.r,c:c,cols:cols,rows:rows,sx:sx,sy:sy,S:S,N:N,n:n,lm:lm,fc:full*dim,full:full,dim:dim,W:n*((c.p&&c.p[1])||60),pts:pts,auto:true}}
 function zFixAll(){var o=[];ZN().forEach(function(z){var L=zLayout(z);L.pts.forEach(function(p){if(!p.bl)o.push({z:z,c:L.c,r:L.r,x:p.x,y:p.y,w:p.w,d:p.d,rot:p.rot,col:zK(z)[2],dim:L.dim})})});return o}
 function trimZones(){var W=P.room.w,D=P.room.d;ZN().forEach(function(z){var ch=false;
  if(z.x+z.w>W){z.w=Math.max(2,W-z.x);if(z.x+z.w>W){z.x=Math.max(0,W-z.w)}ch=true}if(z.y+z.d>D){z.d=Math.max(2,D-z.y);if(z.y+z.d>D){z.y=Math.max(0,D-z.d)}ch=true}
@@ -3007,30 +3022,40 @@ function zUp(){window.removeEventListener('pointermove',zMove);window.removeEven
  selZ=d.id;sel=null;selO=null;libV=null;render()}
 // right panel
 function zSet(z,fn,keepAdj){var before=snapP();fn(z);if(!keepAdj)z.adj={};if(before!==snapP()){hist.push(before);fut=[];persist()}render()}
-function zoneCard(){var z=zBy(selZ);if(!z)return '';var L=zLayout(z),ok=L.fc>=(z.fc||50)*.95,even=L.sx<=L.S+.01&&L.sy<=L.S+.01,moved=z.adj&&Object.keys(z.adj).length,
-  opts=Object.keys(LIB).filter(function(r){return isLt(LIB[r])}).map(function(r){return '<option value="'+r+'"'+(z.f===r?' selected':'')+'>'+esc(LIB[r].n)+'</option>'}).join(''),
-  row=function(k,v){return '<div class="srw"><span>'+k+'</span><b>'+v+'</b></div>'},stp=function(id,t){return '<button class="zst" data-a="'+id+'" aria-label="'+t+'">'+(id[0]==='-'?'−':'+')+'</button>'};
- return '<div class="card sel zcardp"><div style="display:flex;align-items:center;justify-content:space-between"><span class="lab">Light zone</span><button class="lnk red" id="z-del">Delete</button></div>'+
-  '<label class="fl">Fixture<select id="z-f"><option value="">Auto · '+esc(LIB[zAutoF(z)].n)+'</option>'+opts+'</select></label>'+
-  '<div class="fl">Light color<div class="zk">'+ZK.map(function(q){return '<button class="zkb'+(zK(z)[0]===q[0]?' on':'')+'" data-k="'+q[0]+'" title="'+q[1]+' · '+q[0]+'K"><i style="background:'+q[3]+'"></i><span>'+q[0]/1000+'K</span></button>'}).join('')+'</div><span class="muted" style="font-size:12px">'+zK(z)[1]+' · '+zK(z)[0]+'K</span></div>'+
-  '<div class="fl">Target brightness<div class="zfc"><button class="zstf" data-d="-5" aria-label="Dimmer by 5 fc">−</button><select id="z-fc" aria-label="Target brightness">'+zFcOpts(z.fc||50)+'</select><button class="zstf" data-d="5" aria-label="Brighter by 5 fc">+</button></div></div>'+
-  '<div class="fl">Layout<div class="zlay"><span>'+stp('-c','Fewer columns')+'<b>'+L.cols+'</b>'+stp('+c','More columns')+'<em>across</em></span><span>'+stp('-r','Fewer rows')+'<b>'+L.rows+'</b>'+stp('+r','More rows')+'<em>down</em></span></div>'+(L.auto?'':'<button class="lnk" id="z-auto">Back to automatic count</button>')+'</div>'+
-  '<div class="srows">'+row('Fixtures',L.n+(L.n<L.pts.length?' <span class="muted">('+(L.pts.length-L.n)+' blocked)</span>':''))+
-  row('Brightness','<span style="color:'+(ok?'#2f7a3a':'#a35a00')+'">'+Math.round(L.fc)+' fc '+(ok?'✓':'· below target')+'</span>')+
-  (L.dim<.97?row('Dimmed to',Math.round(L.dim*100)+'%'+(L.dim<=.1&&L.full*.1>(z.fc||50)*1.05?' <span style="color:#a35a00">· lowest it goes</span>':'')):'')+
-  row('Spacing',fmt(Math.round(L.sx*2)/2)+' × '+fmt(Math.round(L.sy*2)/2)+' ft'+(even?'':' <span style="color:#a35a00">· patchy</span>'))+
-  row('Power',L.dim<.97?fmtW(L.W*L.dim)+' <span class="muted" style="font-weight:400">of '+fmtW(L.W)+'</span>':fmtW(L.W))+row('Size',fmt(z.w)+' × '+fmt(z.d)+' ft')+'</div>'+
-  (moved||!L.auto?'<button class="sb" id="z-reset" style="width:100%;margin-top:8px">Reset layout</button>':'')+
+var zPick=null,ZI={bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',pal:'<path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.5-.8 1.5-1.5 0-1.2-1-1.6-1-2.6 0-.9.7-1.4 1.6-1.4H16a5 5 0 0 0 5-5c0-4.1-4-7.5-9-7.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',rul:'<path d="M3 17 17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',sz:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h4M3 15h4M9 3v4M15 3v4"/>',tr:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',chev:'<path d="m6 9 6 6 6-6"/>'};
+// a fixture that would hang below 7.5 ft here is greyed out in the picker
+function zLow(z,c){return hAt(z.x+z.w/2,z.y+z.d/2)-(c.drop||0)-(c.th||.5)<7.5}
+function zFxCol(){return ((CATS.filter(function(x){return x[0]==='Lighting – General'})[0])||[])[1]||'#f2b33d'}
+function zDup(z){var W=P.room.w,D=P.room.d,tries=[[z.w+1,0],[0,z.d+1],[-z.w-1,0],[0,-z.d-1]],b=null;
+ for(var i=0;i<tries.length&&!b;i++){var c={x:z.x+tries[i][0],y:z.y+tries[i][1],w:z.w,d:z.d};if(c.x>=0&&c.y>=0&&c.x+c.w<=W&&c.y+c.d<=D&&!zOverlap(c,null))b=c}
+ if(!b){toast('No open ceiling next to this zone for a copy');return}var before=snapP();P.zid=(P.zid||0)+1;var n=JSON.parse(JSON.stringify(z));n.id='z'+P.zid;n.x=b.x;n.y=b.y;n.adj={};delete n.rc;ZN().push(n);hist.push(before);fut=[];persist();selZ=n.id;render()}
+function zoneCard(){var z=zBy(selZ);if(!z)return '';var L=zLayout(z),tgt=z.fc||50,c=L.c,col=zFxCol(),
+  row=function(ic,k,v){return '<div class="srw"><span>'+SVI(ZI[ic])+k+'</span><b>'+v+'</b></div>'},
+  blk=L.pts.length-L.n,low=L.dim<=.1&&L.full*.1>tgt*1.05,shy=L.fc<tgt*.95,
+  fx=Object.keys(LIB).filter(function(r){return isLt(LIB[r])}),af=LIB[zAutoF(z)]||{},
+  tile=function(r){var q=LIB[r],bad=zLow(z,q),on=z.f===r;return '<button class="zft'+(on?' on':'')+(bad?' bad':'')+'" data-f="'+esc(r)+'" title="'+esc(q.n)+(bad?' · hangs too low for this ceiling':'')+'"><span class="zpv">'+libArt(q,col)+'</span><b>'+esc(q.n)+'</b><small>'+(bad?'Too low':(q.p?q.p[1]+' W':''))+'</small></button>'};
+ return '<div class="card sel zcardp"><span class="lab">Selected</span><div class="hero">'+zoneLibCard().match(/<svg[\s\S]*?<\/svg>/)[0]+'</div>'+
+  '<b class="snm">Light zone · '+L.n+'</b><p class="zsub">'+L.n+' × '+esc(c.n)+' · '+fmt(z.w)+' × '+fmt(z.d)+' ft</p>'+
+  '<div class="sbtns">'+dupBtn('z-dup')+'<button class="sb red" id="z-del">'+SVI(ZI.tr)+'Delete</button></div>'+
+  '<div class="zbox">'+
+   '<div class="rw"><span>'+SVI(ZI.sun)+'Brightness</span><span class="zfc"><button class="zstf" data-d="-5" aria-label="Dimmer by 5 fc">−</button><span class="zfv"><b>'+tgt+' fc</b>'+(ZFCN[tgt]?'<small>'+ZFCN[tgt]+'</small>':'')+'<select id="z-fc" aria-label="Brightness">'+zFcOpts(tgt)+'</select></span><button class="zstf" data-d="5" aria-label="Brighter by 5 fc">+</button></span></div>'+
+   '<button class="rw zfxr'+(zPick===z.id?' open':'')+'" id="z-fxo" aria-expanded="'+(zPick===z.id)+'"><span>'+SVI(ZI.bulb)+'Fixture</span><b><i class="zmini">'+libArt(c,col)+'</i>'+(z.f?esc(c.n):'Auto · '+esc(c.n))+'<em class="zch">'+SVI(ZI.chev)+'</em></b></button>'+
+   (zPick===z.id?'<div class="zgrid"><button class="zft auto'+(z.f?'':' on')+'" data-f=""><span class="zpv">Auto</span><b>Best fit</b><small>'+esc(af.n||'')+'</small></button>'+fx.map(tile).join('')+'</div>':'')+
+   '<div class="rw"><span>'+SVI(ZI.pal)+'Color</span><span class="zdots">'+ZK.map(function(q){return '<button class="zkd'+(zK(z)[0]===q[0]?' on':'')+'" data-k="'+q[0]+'" title="'+q[1]+' · '+q[0]+'K" aria-label="'+q[1]+'"><i style="background:'+q[3]+'"></i></button>'}).join('')+'</span></div>'+
+  '</div>'+
+  (low?'<div class="warn">Even dimmed all the way down, these give '+Math.round(L.full*.1)+' fc. Pick a smaller fixture for a dimmer space.</div>':shy?'<div class="warn">This zone only reaches '+Math.round(L.fc)+' fc'+(blk?' ('+blk+' light'+(blk>1?'s are':' is')+' blocked by ceiling objects)':'')+'. Pick a brighter fixture or move what\'s in the way.</div>':'')+
+  '<div class="srows">'+row('bolt','Power',fmtW(L.W*L.dim)+(L.dim<.97?' <span class="muted" style="font-weight:400">of '+fmtW(L.W)+'</span>':''))+row('rul','Spacing',fmt(Math.round(L.sx*2)/2)+' × '+fmt(Math.round(L.sy*2)/2)+' ft')+'</div>'+
+  (z.adj&&Object.keys(z.adj).length?'<button class="lnk" id="z-reset" style="margin-top:6px">Put moved lights back</button>':'')+
   '<p class="muted" style="margin-top:8px">Drag the zone to move it and its edges to resize. Drag a single light to line it up.</p></div>'}
-function zoneCardWire(){var z=zBy(selZ);if(!z)return;var g=function(id){return document.getElementById(id)};
- if(g('z-del'))g('z-del').onclick=function(){var before=snapP();P.zones=ZN().filter(function(q){return q.id!==z.id});selZ=null;hist.push(before);fut=[];persist();render()};
- if(g('z-f'))g('z-f').onchange=function(){var v=this.value||null;zSet(z,function(q){q.f=v;q.rc=null})};
- if(g('z-fc'))g('z-fc').onchange=function(){var v=Math.max(5,Math.min(300,+this.value||50));zSet(z,function(q){q.fc=v;q.rc=null})};
- document.querySelectorAll('.zstf').forEach(function(b){b.onclick=function(){var v=Math.max(5,Math.min(300,(Math.round((z.fc||50)/5)*5)+(+b.dataset.d)));if(v===(z.fc||50))return;zSet(z,function(q){q.fc=v;q.rc=null})}});
- document.querySelectorAll('.zkb').forEach(function(b){b.onclick=function(){var v=+b.dataset.k;zSet(z,function(q){q.k=v},true)}});
- if(g('z-auto'))g('z-auto').onclick=function(){zSet(z,function(q){q.rc=null})};
- if(g('z-reset'))g('z-reset').onclick=function(){zSet(z,function(q){q.rc=null;q.adj={}})};
- document.querySelectorAll('.zst').forEach(function(b){b.onclick=function(){var L=zLayout(z),a=b.dataset.a,c=L.cols,r=L.rows;if(a==='-c')c=Math.max(1,c-1);if(a==='+c')c=Math.min(30,c+1);if(a==='-r')r=Math.max(1,r-1);if(a==='+r')r=Math.min(30,r+1);zSet(z,function(q){q.rc=[c,r]})}})}
+function zoneCardWire(){var z=zBy(selZ);if(!z){zPick=null;return}var g=function(id){return document.getElementById(id)};
+ if(g('z-del'))g('z-del').onclick=function(){var before=snapP();P.zones=ZN().filter(function(q){return q.id!==z.id});selZ=null;zPick=null;hist.push(before);fut=[];persist();render()};
+ if(g('z-dup'))g('z-dup').onclick=function(){zDup(z)};
+ if(g('z-fxo'))g('z-fxo').onclick=function(){zPick=zPick===z.id?null:z.id;render()};
+ document.querySelectorAll('#side .zft').forEach(function(b){b.onclick=function(){var v=b.dataset.f||null;zPick=null;if(v===(z.f||null)){render();return}zSet(z,function(q){q.f=v;delete q.rc})}});
+ if(g('z-fc'))g('z-fc').onchange=function(){var v=Math.max(5,Math.min(300,+this.value||50));zSet(z,function(q){q.fc=v;delete q.rc})};
+ document.querySelectorAll('.zstf').forEach(function(b){b.onclick=function(){var v=Math.max(5,Math.min(300,(Math.round((z.fc||50)/5)*5)+(+b.dataset.d)));if(v===(z.fc||50))return;zSet(z,function(q){q.fc=v;delete q.rc})}});
+ document.querySelectorAll('#side .zkd').forEach(function(b){b.onclick=function(){var v=+b.dataset.k;zSet(z,function(q){q.k=v},true)}});
+ if(g('z-reset'))g('z-reset').onclick=function(){zSet(z,function(q){q.adj={}})}}
 // library card: drag it onto the plan
 function zoneLibCard(){var dots='';for(var jj=0;jj<2;jj++)for(var ii=0;ii<3;ii++){var cx=2+40*(ii+.5)/3,cy=2+30*(jj+.5)/2;dots+='<circle cx="'+cx+'" cy="'+cy+'" r="5.7" fill="url(#zlg)"/><circle cx="'+cx+'" cy="'+cy+'" r="2.6" fill="#FFE7A3" stroke="#B07A1A" stroke-width=".8"/>'}
  var art='<svg width="78" height="66" viewBox="0 0 78 66" aria-hidden="true"><defs><radialGradient id="zlg"><stop offset="0" stop-color="#FFD66B" stop-opacity=".85"/><stop offset="1" stop-color="#FFD66B" stop-opacity="0"/></radialGradient></defs><rect x="4" y="22" width="44" height="34" rx="6" fill="#3a3d44" transform="rotate(-8 26 39)"/><rect x="6" y="20" width="44" height="34" rx="6" fill="#4a4e57" transform="rotate(-3 28 37)"/><g transform="translate(26 4) rotate(10 22 17)"><rect x="2" y="5" width="44" height="34" rx="6" fill="rgba(0,0,0,.18)"/><rect width="44" height="34" rx="6" fill="#2b2e35" stroke="#B07A1A" stroke-width="1.2" stroke-dasharray="3 2"/>'+dots+'</g></svg>';
