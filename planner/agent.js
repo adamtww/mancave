@@ -52,7 +52,7 @@ var AGU=[['guests','Hosting guests','Bar, lounge or games. A large guest count c
  ['flam','Flammable liquids','Fuel, solvents or finishes stored or used. The fire marshal limits how much a building can hold.'],['kitchen','Commercial kitchen','Needs a Type I hood with fire suppression and usually a grease trap.'],
  ['noise','Noise','Drums, machines or music. Check the neighbours and the lease\'s quiet hours.'],['alcohol','Alcohol served or sold','Needs a liquor licence and may affect zoning. Unticked means private use only.']];
 function agForm(pl){var S=[['where','Where and when','#8a867c',[{k:'loc',lab:'Search area',t:'loc',need:1,full:1},{k:'move',lab:'Move in by',t:'date',need:1},{k:'term',lab:'Lease length',t:'sel',opts:['Not sure','1–2 years','3–5 years','5–10 years','Buy instead']}]],
-  ['money','Budget','#1f9d6b',[{k:'rent',lab:'Rent budget',t:'sel',need:1,opts:['Choose a budget','Up to $5,000 / mo','Up to $10,000 / mo','Up to $15,000 / mo','Up to $20,000 / mo','Up to $25,000 / mo','Up to $30,000 / mo']},{k:'lease',lab:'Lease type',t:'sel',opts:['Either','NNN','Gross','Modified gross']}]],
+  ['money','Budget','#1f9d6b',[{k:'rent',lab:'Rent budget',t:'sel',need:1,opts:['Choose a budget','Up to $5,000 / mo','Up to $10,000 / mo','Up to $15,000 / mo','Up to $20,000 / mo','Up to $25,000 / mo','Up to $30,000 / mo']},{k:'askl',t:'askl'}]],
   ['space','Space','#2f7de1',['size','height','layout','windows']],['power','Power','#e0a400',['service','ph3','bigload']],
   ['access','Access and parking','#e5533d',['roll','veh',{k:'park',lab:'Guest parking',t:'text',need:1,ph:'8 spaces'}]],['util','Utilities','#5aa7c9',['rest','water','gas','exhaust']],['floor','Floor','#7a5af5',['slab','heavy']],
   ['use','Use','#c2410c',[{k:'$use',t:'use',full:1},{k:'hours',lab:'Busiest hours',t:'text',need:1,ph:'Evenings and weekends'}]],['note','Notes','#8a867c',[{k:'notes',lab:'Anything else the agent should know',t:'area',full:1,ph:'Needs a fenced yard for the trailer, would consider buying…'}]]],
@@ -67,13 +67,13 @@ function agM(f){var A=AG();return A.rows[f.k]!=null?A.rows[f.k]:f.def}
 function agUse(pl){var A=AG(),u={};AGU.forEach(function(q){u[q[0]]=A.use[q[0]]!=null?A.use[q[0]]:!!pl.$use[q[0]]});return u}
 function agLocTxt(l){return 'Within '+l.r+' mile'+(l.r==1?'':'s')+' of '+l.label}
 // what's left to do: empty "only you" fields, and plan fields that look wrong
-function agTodo(F){var t=[],n=0,done=0;F.forEach(function(s){s.f.forEach(function(f){if(f.t==='use')return;n++;var v=agVal(f);if(v&&!(f.k==='size'&&!/[–-]|to/.test(v)&&!AG().v.size)&&!(f.check&&AG().v[f.k]==null))done++;
+function agTodo(F){var t=[],n=0,done=0;F.forEach(function(s){s.f.forEach(function(f){if(f.t==='use'||f.t==='askl')return;n++;var v=agVal(f);if(v&&!(f.k==='size'&&!/[–-]|to/.test(v)&&!AG().v.size)&&!(f.check&&AG().v[f.k]==null))done++;
   if(f.need&&!v)t.push({k:f.k,lab:f.lab,c:'need'});else if(f.k==='size'&&AG().v.size==null)t.push({k:f.k,lab:'Size: give a range',c:'chk'});else if(f.check&&AG().v[f.k]==null)t.push({k:f.k,lab:'Check: '+f.lab.toLowerCase(),c:'chk'})})});return {t:t,n:n,done:done}}
 function agBrief(F,pl){var A=AG(),g=function(k){for(var i=0;i<F.length;i++)for(var j=0;j<F[i].f.length;j++){var f=F[i].f[j];if(f.k===k){var v=agVal(f);return v&&v!=='None in the plan'&&v!=='Not needed'?v:''}}return ''};
  var w=[],ht=g('height'),rl=g('roll'),sv=g('service'),rs=g('rest'),gs=g('gas'),ph=g('ph3');if(ht)w.push(ht.replace(' or more','+')+' clear height');
  if(rl){var one=/^One/.test(rl),dim=(rl.match(/at least ([^,]+?) ft/)||[])[1];w.push(dim?(one?'a ':'')+dim+' ft grade-level roll-up door'+(one?'':'s'):rl+' (roll-up doors)')}
  if(sv)w.push(sv.replace('About ','')+(ph==='Needed'?', 3-phase':'')+' power');if(rs){var nr=parseInt(rs,10)||1;w.push((nr===1?'a restroom':nr+' restrooms')+(/shower/.test(rs)?' with a shower':''))}if(gs)w.push('natural gas');
- var term=agVal({k:'term',t:'sel',opts:['Not sure']}),lease=agVal({k:'lease',t:'sel',opts:['Either']});
+ var term=agVal({k:'term',t:'sel',opts:['Not sure']}),lease='';
  return 'Looking for '+(g('size')||'space')+' of flex / light industrial space'+(A.loc?' '+agLocTxt(A.loc).replace(/^W/,'w'):'')+(w.length?', with '+w.join(', '):'')+'.'+(A.rent?' Budget '+A.rent.replace(/^Up to/,'up to')+(lease?' ('+lease+')':'')+'.':'')+(A.move?' Move in by '+agDate(A.move)+'.':'')+(term&&term!=='Buy instead'?' Lease length '+term+'.':term?' Would consider buying.':'')}
 
 // ---- the page ----
@@ -81,6 +81,7 @@ function agField(f){var A=AG(),v=agVal(f),cls='agf'+(f.full?' full':'')+(f.need&
  if(f.t==='plan'||f.k==='park'){var m=agM(f);mn='<span class="agmn" role="group" aria-label="Must or nice to have"><button type="button" data-m="must" data-k="'+f.k+'" class="'+(m==='must'?'on':'')+'">Must</button><button type="button" data-m="nice" data-k="'+f.k+'" class="'+(m==='nice'?'on n':'')+'">Nice</button></span>'}
  var lab='<label for="ag-'+f.k+'">'+f.lab+(f.t==='plan'?'<span class="agauto">From plan</span>':'')+'</label>';
  if(f.t==='loc')return '<div class="'+cls+'" data-f="loc">'+lab+agLocBox()+'</div>';
+ if(f.t==='askl')return '<div class="agf agaskl"><label class="aguse"><input type="checkbox" data-askl="1"'+(A.askl===false?'':' checked')+'><span><b>Ask the agent to explain lease types</b><small>Gross, modified gross, NNN: what each one costs on top of rent and who pays for repairs.</small></span></label></div>';
  if(f.t==='use'){var u=agUse(agPlan());return '<div class="agf full agusef">'+AGU.map(function(q){var pl=!!agPlan().$use[q[0]];return '<label class="aguse"><input type="checkbox" data-use="'+q[0]+'"'+(u[q[0]]?' checked':'')+'><span><b>'+q[1]+'</b>'+(pl&&q[0]!=='alcohol'?' <em>· from the plan</em>':'')+'<small>'+q[2]+'</small></span></label>'}).join('')+'</div>'}
  var odd=f.t==='sel'&&A[f.k]&&f.opts.indexOf(A[f.k])<0,inp=f.t==='sel'?'<select id="ag-'+f.k+'" data-ag="'+f.k+'">'+f.opts.map(function(o,i){return '<option value="'+(i?esc(o):'')+'"'+((A[f.k]||'')===(i?o:'')||(odd&&!i)?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>'+(odd?'</div><small>You wrote "'+esc(A[f.k])+'" before. Choose one to replace it.</small><div hidden>':''):
   f.t==='date'?'<input id="ag-'+f.k+'" data-ag="'+f.k+'" type="date" value="'+(/^\d{4}-\d{2}-\d{2}$/.test(A[f.k]||'')?A[f.k]:'')+'" min="'+new Date().toISOString().slice(0,10)+'">'+(A[f.k]&&!/^\d{4}-/.test(A[f.k])?'</div><small>You wrote "'+esc(A[f.k])+'" before. Pick a date to replace it.</small><div hidden>':''):
@@ -113,13 +114,14 @@ function agWire(){var A=AG();
   if(el.tagName==='SELECT'||el.type==='date')el.onchange=h;else{el.oninput=h;el.onblur=function(){if(el.dataset.plan)agStage(true)}}});
  document.querySelectorAll('#agdoc .agmn button').forEach(function(b){b.onclick=function(){var k=b.dataset.k,m=b.dataset.m;A.rows[k]=b.classList.contains('on')?'':m;persist();agStage(true)}});
  document.querySelectorAll('#agdoc .agrs').forEach(function(b){b.onclick=function(){delete A.v[b.dataset.k];persist();agStage(true)}});
+ document.querySelectorAll('#agdoc [data-askl]').forEach(function(c){c.onchange=function(){A.askl=c.checked;persist()}});
  document.querySelectorAll('#agdoc [data-use]').forEach(function(c){c.onchange=function(){A.use[c.dataset.use]=c.checked;persist();agLive()}});
  agTodoWire();agLocWire();
  var c=$('#ag-copy');if(c)c.onclick=function(){var t=agText();(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Copied. Paste it into an email to the agent.')}).catch(function(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copied. Paste it into an email to the agent.')}catch(_){toast('Couldn\'t copy on this device')}ta.remove()})};
  var p=$('#ag-pdf');if(p)p.onclick=agPdf}
 
 // ---- the report itself (email text and PDF): only fields with a value, with their Must / Nice ----
-function agRows(){var pl=agPlan(),F=agForm(pl),out=[];F.forEach(function(s){if(s.id==='use'||s.id==='note')return;var r=[];s.f.forEach(function(f){var v=agVal(f);if(!v||v==='None in the plan')return;r.push({lab:f.lab,val:v,m:f.t==='plan'||f.k==='park'?agM(f):''})});if(r.length)out.push({t:s.t,r:r})});
+function agRows(){var pl=agPlan(),F=agForm(pl),out=[];F.forEach(function(s){if(s.id==='use'||s.id==='note')return;var r=[];s.f.forEach(function(f){if(f.t==='askl'){if(AG().askl!==false)r.push({lab:'Lease type',val:'Not sure yet. Please explain the options (gross, modified gross, NNN) and what each adds on top of the rent.',m:''});return}var v=agVal(f);if(!v||v==='None in the plan')return;r.push({lab:f.lab,val:v,m:f.t==='plan'||f.k==='park'?agM(f):''})});if(r.length)out.push({t:s.t,r:r})});
  var u=agUse(pl),fl=AGU.filter(function(q){return u[q[0]]}).map(function(q){return [q[1],q[2]]});if(!u.alcohol)fl.push(['Alcohol','Private use only, so no liquor licence.']);
  return {F:F,pl:pl,S:out,flags:fl}}
 function agText(){var R=agRows(),A=AG(),o=['SPACE REQUIREMENTS — '+(P.name||'plan'),'',agBrief(R.F,R.pl),''];
