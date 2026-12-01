@@ -528,6 +528,19 @@ dialog#d-obj.wide{max-width:min(1000px,96vw);width:min(1000px,96vw)}
 .lcard .led{top:5px!important;left:5px;right:auto!important;font-size:9.5px!important;padding:0 5px!important}
 .lcard.mine::after{top:5px!important;left:5px;right:auto!important;font-size:9.5px!important}
 .lvedit{width:100%;margin:8px 0 2px;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px!important;border:1px solid #d9d6ce!important;border-radius:10px!important;background:#fff;font:inherit;font-size:13.5px;font-weight:600;color:#2b2a27;cursor:pointer}.lvedit:hover{border-color:#2f7de1;color:#2f7de1}
+/* Build panel */
+.bhd{font-size:12px;font-weight:700;letter-spacing:.06em;color:#57534b;margin:2px 0 8px}
+.bban{display:flex;align-items:center;gap:10px;border:1.5px dashed #a9c4f3;background:#f4f8ff;border-radius:12px;padding:10px 12px;margin:0 0 10px;color:#1d4f91;font-size:13.5px;font-weight:600;line-height:1.3}.bban svg{flex:none}.bban small{display:block;font-weight:400;color:#4a6a96;font-size:12px;margin-top:2px}
+#lib .btool{display:flex;flex-direction:column;align-items:stretch;gap:0;position:relative;margin:0;padding:7px 8px 9px;border:1px solid #e6e3dc;border-top:3px solid #3a3936;border-radius:12px;background:#fff;box-shadow:0 2px 6px rgba(40,36,28,.06);color:#2b2a27}
+#lib .btool:hover{border-color:#a9c4f3;border-top-color:#3a3936}
+#lib .btool .bart{height:66px;display:flex;align-items:center;justify-content:center}#lib .btool .bart svg{height:62px;width:auto;max-width:100%}
+#lib .btool b{display:block;font-size:13px;font-weight:600;margin-top:4px}#lib .btool .btx span{display:block;font-weight:400;font-size:11.5px;color:#8a867c;line-height:1.3;margin-top:2px}
+#lib .btool .bgrip{position:absolute;top:8px;right:8px;width:6px;height:10px;background-image:radial-gradient(circle,#c4bfb3 1.1px,transparent 1.3px);background-size:3px 3.3px}
+#lib .btool.big{flex-direction:row;align-items:center;gap:12px;padding:10px 12px;margin-bottom:4px}#lib .btool.big .bart{flex:none;width:110px;height:76px;background:#f5f4f0;border-radius:9px}#lib .btool.big .bart svg{height:70px}
+#lib .btool.big b{font-size:15px;font-weight:700;margin:0}#lib .btool.big .btx span{font-size:12.5px;color:#6b6960;margin-top:3px}
+.bsl{font-size:11.5px;font-weight:700;color:#8a867c;letter-spacing:.04em;text-transform:uppercase;margin:12px 0 6px}
+.bgr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bfoot{display:flex;gap:6px;align-items:flex-start;margin:14px 0 4px;font-size:12.5px;color:#8a867c;line-height:1.4}.bfoot svg{flex:none;margin-top:2px}
 /* new objects made with Claude */
 dialog.aid{width:min(560px,94vw)}.aif{display:flex;flex-direction:column;gap:12px}
 .aihd{display:flex;gap:12px;align-items:flex-start}.aihd h2{margin:0 0 2px;font-size:19px}.aihd p{margin:0;font-size:13px;color:#6b6960;line-height:1.45}
@@ -3275,13 +3288,20 @@ function rMove(e){if(!rd)return;if(!rd.moved&&Math.hypot(e.clientX-rd.sx,e.clien
 function rUp(){window.removeEventListener('pointermove',rMove);window.removeEventListener('pointerup',rUp);window.removeEventListener('pointercancel',rUp);var d=rd;rd=null;if(!d)return;
  selR=d.id;selD=d.mode==='door'?d.di:null;if(d.moved)bCommit(d.before,d.mem);else render()}
 /* ---- Build panels ---- */
-function buildLib(){var t=function(id,ic,n,sub){return '<div class="btool" data-t="'+id+'" role="button" tabindex="0"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ic+'</svg><div><b>'+n+'</b><span>'+sub+'</span></div></div>'};
- return '<p class="lab" style="margin:2px 0 8px">Add</p>'+t('room','<rect x="3" y="3" width="18" height="18" rx="1"/><path d="M12 8v8M8 12h8"/>','Room',(TOUCH?'Hold and drag':'Drag')+' it onto the plan, then size it. It comes with a door.')+
-  t('door','<path d="M4 21h16M6 21V3h10v18"/><circle cx="13" cy="12" r="1"/>','Door','Drop it on a room\'s wall. Drag it along the wall to move it.')+
-  t('edoor','<path d="M2 21h20M6 21V3h10v18"/><circle cx="13" cy="12" r="1"/><path d="M19 8v8M17 10l2-2 2 2"/>','Exterior door','Drop it on an outside wall of the building.')+
-  t('win','<rect x="3" y="6" width="18" height="12" rx="1"/><path d="M12 6v12M3 12h18"/>','Window','Drop it on an outside wall or a room wall. Set the sill and glass after.')+
-  t('roll','<path d="M3 21V5h18v16"/><path d="M3 5h18M5 9h14M5 12h14M5 15h14M5 18h14"/>','Roll-up door','Drop it on an outside wall. Keeps a clear driveway inside.')+
-  '<p class="muted" style="margin-top:14px">Objects are locked while you build. Switch to Design to move them.</p>'}
+// Build panel: a drag banner, Room on its own wide card, then doors and windows in pairs. Each piece is drawn as it looks on the plan.
+var BART={
+ room:'<svg viewBox="0 0 60 44" aria-hidden="true"><rect x="6" y="5" width="48" height="34" fill="#eef3fb" stroke="#3a3936" stroke-width="2.4"/><path d="M20 39v-10a10 10 0 0 1 10 10" fill="none" stroke="#3a3936" stroke-width="1.3" stroke-dasharray="2 2"/><rect x="19" y="37.6" width="11" height="2.8" fill="#fff"/></svg>',
+ door:'<svg viewBox="0 0 60 44" aria-hidden="true"><path d="M4 30h16M40 30h16" stroke="#3a3936" stroke-width="3"/><path d="M20 30V12" stroke="#3a3936" stroke-width="1.8"/><path d="M20 12a18 18 0 0 1 18 18" fill="none" stroke="#3a3936" stroke-width="1.3" stroke-dasharray="2 2"/></svg>',
+ edoor:'<svg viewBox="0 0 60 44" aria-hidden="true"><path d="M4 30h14M42 30h14" stroke="#3a3936" stroke-width="5"/><path d="M18 30V10" stroke="#3a3936" stroke-width="1.8"/><path d="M18 10a20 20 0 0 1 20 20" fill="none" stroke="#3a3936" stroke-width="1.3" stroke-dasharray="2 2"/><path d="M30 41v-6M27 38l3 3 3-3" stroke="#2f7de1" stroke-width="1.6" fill="none"/></svg>',
+ win:'<svg viewBox="0 0 60 44" aria-hidden="true"><path d="M4 24h12M44 24h12" stroke="#3a3936" stroke-width="5"/><rect x="16" y="21" width="28" height="6" fill="#fff" stroke="#3a3936" stroke-width="1.3"/><path d="M16 24h28" stroke="#8fc6e6" stroke-width="2.4"/><path d="M30 21v6" stroke="#3a3936" stroke-width="1.2"/></svg>',
+ roll:'<svg viewBox="0 0 60 44" aria-hidden="true"><path d="M4 12h8M48 12h8" stroke="#3a3936" stroke-width="5"/><path d="M12 12h36" stroke="#3a3936" stroke-width="1.6"/><rect x="12" y="14" width="36" height="24" fill="#f5efe1" stroke="#c9b88f" stroke-width="1" stroke-dasharray="3 2"/><path d="M14 18h32M14 22h32" stroke="#c9b88f" stroke-width="1"/></svg>'};
+function buildLib(){var t=function(id,n,sub,big){return '<div class="btool'+(big?' big':'')+'" data-t="'+id+'" role="button" tabindex="0" aria-label="'+n+': '+sub+'"><span class="bgrip" aria-hidden="true"></span><div class="bart">'+BART[id]+'</div><div class="btx"><b>'+n+'</b><span>'+sub+'</span></div></div>'};
+ return '<div class="bhd">ADD TO THE BUILDING</div>'+
+  '<div class="bban"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5"/><path d="M12 10V4a1.5 1.5 0 0 1 3 0v6"/><path d="M15 10V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 13a1.5 1.5 0 0 1 2.4-1.8L9 14"/></svg><div>'+(TOUCH?'Hold and drag':'Drag')+' a piece onto the plan<small>Then tap it to size it or change its details</small></div></div>'+
+  t('room','Room',(TOUCH?'Comes with a door. Hold and drag it in, then pull its edges to size it.':'Comes with a door. Drag it in, then pull its edges to size it.'),1)+
+  '<div class="bsl">Doors</div><div class="bgr">'+t('door','Door','On a room wall')+t('edoor','Exterior door','On an outside wall')+'</div>'+
+  '<div class="bsl">Windows and openings</div><div class="bgr">'+t('win','Window','Outside or room wall')+t('roll','Roll-up door','Outside wall, keeps a driveway')+'</div>'+
+  '<p class="bfoot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Objects are locked while you build. Switch to Design to move them.</p>'}
 function buildLibWire(){document.querySelectorAll('#lib .btool').forEach(function(c){var st=null;
  c.onpointerdown=function(e){if(e.button>0)return;st={sx:e.clientX,sy:e.clientY,on:false};c.setPointerCapture&&c.setPointerCapture(e.pointerId)};
  c.onpointermove=function(e){if(!st)return;if(!st.on){if(Math.hypot(e.clientX-st.sx,e.clientY-st.sy)<6)return;st.on=true;document.body.classList.add('ldragging');var ch=document.createElement('div');ch.className='ldchip';ch.innerHTML='<div class="lart">'+c.querySelector('svg').outerHTML+'</div><span>'+c.querySelector('b').textContent+'</span>';document.body.appendChild(ch);st.chip=ch}
