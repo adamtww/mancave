@@ -5,7 +5,7 @@
 | | Test | Live |
 |---|---|---|
 | Branch | `test` | `main` |
-| Site | https://test.mancave-9a9.pages.dev | https://adamtww.github.io/mancave/ (also mancave-9a9.pages.dev) |
+| Site | https://test.mancave-9a9.pages.dev | https://mancave-9a9.pages.dev (Cloudflare Pages; the old GitHub Pages address is retired) |
 | Backend | `mancave-api-test` | `mancave-api` |
 | Database | `mancave-db-test` | `mancave-db` |
 
