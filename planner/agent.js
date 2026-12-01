@@ -26,7 +26,7 @@ function agData(){var A=AG(),f=function(n){return Math.round(n).toLocaleString()
   three?row('3ph','Three-phase power','Needed',agList(L.filter(function(c){return pspec(c).ph===3}).map(function(c){return agShort(c.n)}),3)+' run on it','must'):null,
   big.length?row('bigload','Big 240 V loads',agList(big,4),'Each needs its own circuit'):null]);
  // access
- var rolls=ED().filter(function(d){return d.k==='roll'}),veh=nm(/parking bay|motorcycle|car lift|post .*lift|scissor lift|boat|trailer|RV/i,fl);
+ var rolls=ED().filter(function(d){return d.k==='roll'}),veh=fl.filter(function(c){return /parking bay|motorcycle|car lift|post .*lift|scissor lift|\bboat\b|\btrailer\b/i.test(c.n)||/\bRV\b/.test(c.n)});
  var biggest=rolls.slice().sort(function(a,b){return b.len*eH(b)-a.len*eH(a)})[0];
  sec('access','Access and parking','#e5533d','<path d="M3 21V5h18v16"/><path d="M3 9h18M3 13h18M3 17h18"/>',[
   rolls.length?row('roll','Roll-up doors',(rolls.length===1?'One':rolls.length+', the biggest')+' at least '+fmt(biggest.len)+' × '+fmt(eH(biggest))+' ft, grade level (drive-in)',veh.length?'Vehicles inside need to drive in':'Roll-up doors in the plan','must'):null,
