@@ -11,11 +11,11 @@ function setSummary(on,quiet){if(SUM===on)return;gClear();if(on){if(EX.on)setExp
 // the sub-tabs and legend sit over the plan
 function sumTabs(){var st=document.querySelector('.stage');if(!st)return;var t=$('#sumtabs');if(!SUM){if(t)t.remove();var lg=$('#sumleg');if(lg)lg.remove();return}
  if(!t){t=document.createElement('div');t.id='sumtabs';t.className='sumtabs';st.appendChild(t)}
- var P0=[['power','Power',1],['safety','Safety',1],['plumb','Plumbing',0],['vent','Ventilation',0],['space','Space',0],['cost','Costs',0]];
+ var P0=[['power','Power',1],['safety','Safety',1],['plumb','Plumbing',0],['vent','Ventilation',0],['space','Space',0],['cost','Costs',0],['agent','Summary for agent',1]];
  t.innerHTML=P0.map(function(q){var n=q[0]==='safety'?safeIssues().length:0;return '<button data-p="'+q[0]+'" class="'+(q[0]===SUMP?'on':'')+(q[2]?'':' soon')+'"'+(q[2]?'':' disabled')+'>'+q[1]+(n?'<b class="sbadge">'+n+'</b>':'')+(q[2]?'':'<i>soon</i>')+'</button>'}).join('');
  t.querySelectorAll('button[data-p]').forEach(function(b){if(!b.disabled)b.onclick=function(){setSumPage(b.dataset.p)}});
  var lg=$('#sumleg');if(!lg){lg=document.createElement('div');lg.id='sumleg';lg.className='sumleg';st.appendChild(lg)}
- lg.style.display=SUMP==='power'?'':'none';lg.innerHTML='<span><i style="background:#2f7de1"></i>120V</span><span><i style="background:#e07b1f"></i>240V</span><span><i style="background:#b42336"></i>3-phase</span><span><i style="background:#5f5b52"></i>Wired in</span><span class="ro">Read only · tap a circuit or outlet</span>'}
+ lg.style.display=SUMP==='power'?'':'none';agStage();lg.innerHTML='<span><i style="background:#2f7de1"></i>120V</span><span><i style="background:#e07b1f"></i>240V</span><span><i style="background:#b42336"></i>3-phase</span><span><i style="background:#5f5b52"></i>Wired in</span><span class="ro">Read only · tap a circuit or outlet</span>'}
 function cLoad(c){var w=0;c.out.forEach(function(id){var o=outBy(id);if(o)w+=o.w||o.zw||0});return w}
 function cCap(c){return c.V*c.A*(c.ph===3?1.732:1)}
 function cWhat(c){if(c.zone){var o=outBy(c.out[0]);return o?[(o.zn||'')+' × '+(o.zf||'light')+' · light zone '+(o.zi||'')]:['Light zone']}
