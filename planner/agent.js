@@ -9,7 +9,7 @@
 function AG(){var a=P.ag||(P.ag={});a.rows=a.rows||{};a.v=a.v||{};a.use=a.use||{};return a}
 function agShort(n){return String(n||'').replace(/ —.*| \(.*\)/,'')}
 function agList(a,max){a=a.filter(function(v,i){return a.indexOf(v)===i});return a.length>max?a.slice(0,max).join(', ')+' and '+(a.length-max)+' more':a.join(', ')}
-var AGI={space:'<rect x="4" y="4" width="16" height="16" rx="2"/>',power:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',access:'<path d="M3 21V5h18v16"/><path d="M3 9h18M3 13h18M3 17h18"/>',
+var AGI={qs:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>',space:'<rect x="4" y="4" width="16" height="16" rx="2"/>',power:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',access:'<path d="M3 21V5h18v16"/><path d="M3 9h18M3 13h18M3 17h18"/>',
  util:'<path d="M12 2.7s6 6.3 6 11.3a6 6 0 0 1-12 0c0-5 6-11.3 6-11.3z"/>',floor:'<path d="M3 17h18M3 21h18M6 13l6-9 6 9"/>',where:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
  money:'<path d="M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.8 5 3.4 5 1.6 5 3.6-2.2 3-5 3-5-1.1-5-3"/>',use:'<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/>',note:'<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6"/>'};
 
@@ -52,10 +52,10 @@ var AGU=[['guests','Hosting guests','Bar, lounge or games. A large guest count c
  ['flam','Flammable liquids','Fuel, solvents or finishes stored or used. The fire marshal limits how much a building can hold.'],['kitchen','Commercial kitchen','Needs a Type I hood with fire suppression and usually a grease trap.'],
  ['noise','Noise','Drums, machines or music. Check the neighbours and the lease\'s quiet hours.'],['alcohol','Alcohol served or sold','Needs a liquor licence and may affect zoning. Unticked means private use only.']];
 function agForm(pl){var S=[['where','Where and when','#8a867c',[{k:'loc',lab:'Search area',t:'loc',need:1,full:1},{k:'move',lab:'Move in by',t:'date',need:1},{k:'term',lab:'Lease length',t:'sel',opts:['Not sure','1–2 years','3–5 years','5–10 years','Buy instead']}]],
-  ['money','Budget','#1f9d6b',[{k:'rent',lab:'Rent budget',t:'sel',need:1,opts:['Choose a budget','Up to $5,000 / mo','Up to $10,000 / mo','Up to $15,000 / mo','Up to $20,000 / mo','Up to $25,000 / mo','Up to $30,000 / mo']},{k:'askl',t:'askl'}]],
+  ['money','Budget','#1f9d6b',[{k:'rent',lab:'Rent budget',t:'sel',need:1,opts:['Choose a budget','Up to $5,000 / mo','Up to $10,000 / mo','Up to $15,000 / mo','Up to $20,000 / mo','Up to $25,000 / mo','Up to $30,000 / mo']}]],
   ['space','Space','#2f7de1',['size','height','layout','windows']],['power','Power','#e0a400',['service','ph3','bigload']],
   ['access','Access and parking','#e5533d',['roll','veh',{k:'park',lab:'Guest parking',t:'text',need:1,ph:'8 spaces'}]],['util','Utilities','#5aa7c9',['rest','water','gas','exhaust']],['floor','Floor','#7a5af5',['slab','heavy']],
-  ['use','Use','#c2410c',[{k:'$use',t:'use',full:1},{k:'hours',lab:'Busiest hours',t:'text',need:1,ph:'Evenings and weekends'}]],['note','Notes','#8a867c',[{k:'notes',lab:'Anything else the agent should know',t:'area',full:1,ph:'Needs a fenced yard for the trailer, would consider buying…'}]]],
+  ['use','Use','#c2410c',[{k:'$use',t:'use',full:1},{k:'hours',lab:'Busiest hours',t:'text',need:1,ph:'Evenings and weekends'}]],['qs','Questions to ask the agent','#2f7de1',[{k:'$qs',t:'qs',full:1}]],['note','Notes','#8a867c',[{k:'notes',lab:'Anything else the agent should know',t:'area',full:1,ph:'Needs a fenced yard for the trailer, would consider buying…'}]]],
   LAB={size:'Size range',height:'Clear height',layout:'Layout',windows:'Windows',service:'Electrical service',ph3:'Three-phase power',bigload:'Big 240 V loads',roll:'Roll-up doors',veh:'Vehicles inside',rest:'Restrooms',water:'Water and drains',gas:'Natural gas',exhaust:'Exhaust to outside',slab:'Concrete slab',heavy:'Heavy point loads'},
   DEF={size:'must',height:'must',layout:'nice',windows:'nice',service:'must',ph3:'must',roll:'must',rest:'must',water:'nice',gas:'nice',exhaust:'must',slab:'must',park:'nice'};
  return S.map(function(s){return {id:s[0],t:s[1],col:s[2],f:s[3].map(function(x){if(typeof x!=='string')return Object.assign({def:DEF[x.k]||''},x);var p=pl[x];if(!p)return null;
@@ -67,7 +67,7 @@ function agM(f){var A=AG();return A.rows[f.k]!=null?A.rows[f.k]:f.def}
 function agUse(pl){var A=AG(),u={};AGU.forEach(function(q){u[q[0]]=A.use[q[0]]!=null?A.use[q[0]]:!!pl.$use[q[0]]});return u}
 function agLocTxt(l){return 'Within '+l.r+' mile'+(l.r==1?'':'s')+' of '+l.label}
 // what's left to do: empty "only you" fields, and plan fields that look wrong
-function agTodo(F){var t=[],n=0,done=0;F.forEach(function(s){s.f.forEach(function(f){if(f.t==='use'||f.t==='askl')return;n++;var v=agVal(f);if(v&&!(f.k==='size'&&!/[–-]|to/.test(v)&&!AG().v.size)&&!(f.check&&AG().v[f.k]==null))done++;
+function agTodo(F){var t=[],n=0,done=0;F.forEach(function(s){s.f.forEach(function(f){if(f.t==='use'||f.t==='qs')return;n++;var v=agVal(f);if(v&&!(f.k==='size'&&!/[–-]|to/.test(v)&&!AG().v.size)&&!(f.check&&AG().v[f.k]==null))done++;
   if(f.need&&!v)t.push({k:f.k,lab:f.lab,c:'need'});else if(f.k==='size'&&AG().v.size==null)t.push({k:f.k,lab:'Size: give a range',c:'chk'});else if(f.check&&AG().v[f.k]==null)t.push({k:f.k,lab:'Check: '+f.lab.toLowerCase(),c:'chk'})})});return {t:t,n:n,done:done}}
 function agBrief(F,pl){var A=AG(),g=function(k){for(var i=0;i<F.length;i++)for(var j=0;j<F[i].f.length;j++){var f=F[i].f[j];if(f.k===k){var v=agVal(f);return v&&v!=='None in the plan'&&v!=='Not needed'?v:''}}return ''};
  var w=[],ht=g('height'),rl=g('roll'),sv=g('service'),rs=g('rest'),gs=g('gas'),ph=g('ph3');if(ht)w.push(ht.replace(' or more','+')+' clear height');
@@ -76,12 +76,27 @@ function agBrief(F,pl){var A=AG(),g=function(k){for(var i=0;i<F.length;i++)for(v
  var term=agVal({k:'term',t:'sel',opts:['Not sure']}),lease='';
  return 'Looking for '+(g('size')||'space')+' of flex / light industrial space'+(A.loc?' '+agLocTxt(A.loc).replace(/^W/,'w'):'')+(w.length?', with '+w.join(', '):'')+'.'+(A.rent?' Budget '+A.rent.replace(/^Up to/,'up to')+(lease?' ('+lease+')':'')+'.':'')+(A.move?' Move in by '+agDate(A.move)+'.':'')+(term&&term!=='Buy instead'?' Lease length '+term+'.':term?' Would consider buying.':'')}
 
+// boilerplate questions for the agent; all on unless you untick them, plus any you add
+var AGQ=[['Cost',[['leasetype','Can you explain the lease types (gross, modified gross, NNN) and what each one adds on top of the rent?'],['allin','What\'s the all-in monthly cost: base rent plus the estimated NNN or CAM charges, as one number?'],['raise','How much does the rent go up each year?'],['deposit','What security deposit is needed, and will the landlord want a personal guarantee?'],['free','Are there any move-in incentives, like free months of rent?'],['utilcost','Are the utilities separately metered, and what do they usually cost here?']]],
+ ['Repairs and condition',[['repairs','Who repairs and replaces what: HVAC, roof, parking lot, plumbing and electrical?'],['cond','What shape are the roof, HVAC and electrical service in? Any known problems?'],['ada','Who is responsible for accessibility (ADA) upgrades if they\'re needed?']]],
+ ['Building it out',[['ti','Is there a tenant improvement allowance, or do we pay for the build-out (walls, restrooms, power upgrades)?'],['permits','Who handles permits for the build-out, and how long do they usually take here?'],['restore','Do we have to remove our improvements when we leave?']]],
+ ['Use and rules',[['useclause','Do the lease\'s use clause and the zoning allow everything we plan to do there?'],['access','Can we get in 24/7, and are there quiet hours or noise rules?'],['outside','Can we park or store things outside (vehicles, a trailer, equipment)?'],['insure','What insurance will we need to carry?']]],
+ ['Flexibility',[['renew','Are there options to renew, expand, or buy the building later?'],['exit','Can we end the lease early, or sublease if plans change?']]],
+ ['Working together',[['fee','Who pays your commission: the landlord or us?']]]];
+function agQs(){var A=AG();A.q=A.q||{};A.qx=A.qx||[];if(A.askl===false&&A.q.leasetype==null)A.q.leasetype=false;var on=[];AGQ.forEach(function(g){g[1].forEach(function(q){if(A.q[q[0]]!==false)on.push(q[1])})});return on.concat(A.qx.filter(Boolean))}
+function agQsField(){var A=AG();agQs();return '<div class="agf full agqs">'+AGQ.map(function(g){return '<div class="agqg"><b>'+g[0]+'</b>'+g[1].map(function(q){return '<label class="aguse"><input type="checkbox" data-q="'+q[0]+'"'+(A.q[q[0]]===false?'':' checked')+'><span>'+esc(q[1])+'</span></label>'}).join('')+'</div>'}).join('')+
+  '<div class="agqg"><b>Your own questions</b>'+A.qx.map(function(q,i){return '<div class="agqx"><span>'+esc(q)+'</span><button type="button" class="lnk red" data-qx="'+i+'">Remove</button></div>'}).join('')+
+  '<div class="agin agqadd"><input id="ag-qnew" placeholder="Add a question" autocomplete="off"><button type="button" class="btn" id="ag-qadd">Add</button></div></div></div>'}
+function agQsWire(){var A=AG();document.querySelectorAll('#agdoc [data-q]').forEach(function(c){c.onchange=function(){if(c.checked)delete A.q[c.dataset.q];else A.q[c.dataset.q]=false;persist();var em=document.querySelector('#agdoc .agqn');if(em)em.textContent=agQs().length+' included'}});
+ document.querySelectorAll('#agdoc [data-qx]').forEach(function(b){b.onclick=function(){A.qx.splice(+b.dataset.qx,1);persist();agStage(true)}});
+ var inp=$('#ag-qnew'),add=function(){var v=(inp.value||'').trim();if(!v){inp.focus();return}A.qx.push(v.slice(0,300));persist();agStage(true);var n=$('#ag-qnew');if(n)n.focus()};if(inp){$('#ag-qadd').onclick=add;inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();add()}}}}
+
 // ---- the page ----
 function agField(f){var A=AG(),v=agVal(f),cls='agf'+(f.full?' full':'')+(f.need&&!v?' need':'')+((f.check&&A.v[f.k]==null)||(f.k==='size'&&A.v.size==null)?' chk':''),mn='';
  if(f.t==='plan'||f.k==='park'){var m=agM(f);mn='<span class="agmn" role="group" aria-label="Must or nice to have"><button type="button" data-m="must" data-k="'+f.k+'" class="'+(m==='must'?'on':'')+'">Must</button><button type="button" data-m="nice" data-k="'+f.k+'" class="'+(m==='nice'?'on n':'')+'">Nice</button></span>'}
  var lab='<label for="ag-'+f.k+'">'+f.lab+(f.t==='plan'?'<span class="agauto">From plan</span>':'')+'</label>';
  if(f.t==='loc')return '<div class="'+cls+'" data-f="loc">'+lab+agLocBox()+'</div>';
- if(f.t==='askl')return '<div class="agf agaskl"><label class="aguse"><input type="checkbox" data-askl="1"'+(A.askl===false?'':' checked')+'><span><b>Ask the agent to explain lease types</b><small>Gross, modified gross, NNN: what each one costs on top of rent and who pays for repairs.</small></span></label></div>';
+ if(f.t==='qs')return agQsField();
  if(f.t==='use'){var u=agUse(agPlan());return '<div class="agf full agusef">'+AGU.map(function(q){var pl=!!agPlan().$use[q[0]];return '<label class="aguse"><input type="checkbox" data-use="'+q[0]+'"'+(u[q[0]]?' checked':'')+'><span><b>'+q[1]+'</b>'+(pl&&q[0]!=='alcohol'?' <em>· from the plan</em>':'')+'<small>'+q[2]+'</small></span></label>'}).join('')+'</div>'}
  var odd=f.t==='sel'&&A[f.k]&&f.opts.indexOf(A[f.k])<0,inp=f.t==='sel'?'<select id="ag-'+f.k+'" data-ag="'+f.k+'">'+f.opts.map(function(o,i){return '<option value="'+(i?esc(o):'')+'"'+((A[f.k]||'')===(i?o:'')||(odd&&!i)?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>'+(odd?'</div><small>You wrote "'+esc(A[f.k])+'" before. Choose one to replace it.</small><div hidden>':''):
   f.t==='date'?'<input id="ag-'+f.k+'" data-ag="'+f.k+'" type="date" value="'+(/^\d{4}-\d{2}-\d{2}$/.test(A[f.k]||'')?A[f.k]:'')+'" min="'+new Date().toISOString().slice(0,10)+'">'+(A[f.k]&&!/^\d{4}-/.test(A[f.k])?'</div><small>You wrote "'+esc(A[f.k])+'" before. Pick a date to replace it.</small><div hidden>':''):
@@ -91,8 +106,8 @@ function agField(f){var A=AG(),v=agVal(f),cls='agf'+(f.full?' full':'')+(f.need&
 function agDoc(){var pl=agPlan(),F=agForm(pl),T=agTodo(F);
  return '<div class="agw"><div class="aghd"><h2>Report for agent</h2><p>Fill in the highlighted fields, then copy it into an email or download a PDF. Fields marked From plan are filled in for you; change anything.</p></div>'+
   '<div class="agprog"><b id="ag-pn">'+T.done+' of '+T.n+' answered</b><div class="agbar"><i id="ag-pb" style="width:'+Math.round(100*T.done/Math.max(1,T.n))+'%"></i></div><span id="ag-pl">'+(T.t.length?T.t.length+' need you':'All set')+'</span></div>'+
-  '<div class="agtwo"><div class="agcol">'+F.map(function(s){var need=s.f.filter(function(f){return f.need&&!agVal(f)}).length;
-   return '<section class="agsec" data-s="'+s.id+'"><h3><i style="background:'+s.col+'"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+AGI[s.id]+'</svg></i>'+s.t+'<em class="agsn"'+(need?'':' hidden')+'>'+need+' to answer</em></h3><div class="aggrid">'+s.f.map(agField).join('')+'</div></section>'}).join('')+'</div>'+
+  '<div class="agtwo"><div class="agcol">'+F.map(function(s){var need=s.f.filter(function(f){return f.need&&!agVal(f)}).length,qn=s.id==='qs'?agQs().length:0;
+   return '<section class="agsec" data-s="'+s.id+'"><h3><i style="background:'+s.col+'"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+AGI[s.id]+'</svg></i>'+s.t+(s.id==='qs'?'<em class="agsn agqn">'+qn+' included</em>':'<em class="agsn"'+(need?'':' hidden')+'>'+need+' to answer</em>')+'</h3><div class="aggrid">'+s.f.map(agField).join('')+'</div></section>'}).join('')+'</div>'+
   '<aside class="agrail"><div class="card"><span class="lab">The short version</span><p class="agbrief" id="ag-brief">'+esc(agBrief(F,pl))+'</p></div>'+
   '<div class="card"><span class="lab" id="ag-tl">'+(T.t.length?'To finish · '+T.t.length+' left':'Ready to send')+'</span><ul class="agtodo" id="ag-todo">'+agTodoH(T)+'</ul></div>'+
   '<button type="button" class="btn pri" id="ag-copy">Copy for email</button><button type="button" class="btn" id="ag-pdf">Download PDF</button></aside></div></div>'}
@@ -114,20 +129,20 @@ function agWire(){var A=AG();
   if(el.tagName==='SELECT'||el.type==='date')el.onchange=h;else{el.oninput=h;el.onblur=function(){if(el.dataset.plan)agStage(true)}}});
  document.querySelectorAll('#agdoc .agmn button').forEach(function(b){b.onclick=function(){var k=b.dataset.k,m=b.dataset.m;A.rows[k]=b.classList.contains('on')?'':m;persist();agStage(true)}});
  document.querySelectorAll('#agdoc .agrs').forEach(function(b){b.onclick=function(){delete A.v[b.dataset.k];persist();agStage(true)}});
- document.querySelectorAll('#agdoc [data-askl]').forEach(function(c){c.onchange=function(){A.askl=c.checked;persist()}});
  document.querySelectorAll('#agdoc [data-use]').forEach(function(c){c.onchange=function(){A.use[c.dataset.use]=c.checked;persist();agLive()}});
- agTodoWire();agLocWire();
+ agTodoWire();agLocWire();agQsWire();
  var c=$('#ag-copy');if(c)c.onclick=function(){var t=agText();(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Copied. Paste it into an email to the agent.')}).catch(function(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copied. Paste it into an email to the agent.')}catch(_){toast('Couldn\'t copy on this device')}ta.remove()})};
  var p=$('#ag-pdf');if(p)p.onclick=agPdf}
 
 // ---- the report itself (email text and PDF): only fields with a value, with their Must / Nice ----
-function agRows(){var pl=agPlan(),F=agForm(pl),out=[];F.forEach(function(s){if(s.id==='use'||s.id==='note')return;var r=[];s.f.forEach(function(f){if(f.t==='askl'){if(AG().askl!==false)r.push({lab:'Lease type',val:'Not sure yet. Please explain the options (gross, modified gross, NNN) and what each adds on top of the rent.',m:''});return}var v=agVal(f);if(!v||v==='None in the plan')return;r.push({lab:f.lab,val:v,m:f.t==='plan'||f.k==='park'?agM(f):''})});if(r.length)out.push({t:s.t,r:r})});
+function agRows(){var pl=agPlan(),F=agForm(pl),out=[];F.forEach(function(s){if(s.id==='use'||s.id==='note')return;var r=[];s.f.forEach(function(f){var v=agVal(f);if(!v||v==='None in the plan')return;r.push({lab:f.lab,val:v,m:f.t==='plan'||f.k==='park'?agM(f):''})});if(r.length)out.push({t:s.t,r:r})});
  var u=agUse(pl),fl=AGU.filter(function(q){return u[q[0]]}).map(function(q){return [q[1],q[2]]});if(!u.alcohol)fl.push(['Alcohol','Private use only, so no liquor licence.']);
  return {F:F,pl:pl,S:out,flags:fl}}
 function agText(){var R=agRows(),A=AG(),o=['SPACE REQUIREMENTS — '+(P.name||'plan'),'',agBrief(R.F,R.pl),''];
  R.S.forEach(function(s){o.push(s.t.toUpperCase());s.r.forEach(function(r){o.push('• '+r.lab+': '+r.val+(r.m==='must'?' (must have)':r.m==='nice'?' (nice to have)':''))});if(s.t==='Where and when'&&A.loc)o.push('  Map: https://www.openstreetmap.org/?mlat='+A.loc.lat.toFixed(4)+'&mlon='+A.loc.lng.toFixed(4)+'#map='+agZoom(A.loc.r)+'/'+A.loc.lat.toFixed(4)+'/'+A.loc.lng.toFixed(4));o.push('')});
  if(A.hours){o.push('Busiest hours: '+A.hours);o.push('')}
  o.push('TO CHECK WITH THE LANDLORD OR CITY');R.flags.forEach(function(q){o.push('• '+q[0]+': '+q[1])});
+ var Q=agQs();if(Q.length){o.push('');o.push('QUESTIONS FOR YOU');Q.forEach(function(q,i){o.push((i+1)+'. '+q)})}
  if(A.notes){o.push('');o.push('OTHER NOTES');o.push(A.notes)}return o.join('\n').trim()}
 function agZoom(r){return r<=3?13:r<=7?12:r<=15?11:r<=30?10:r<=60?9:8}
 function agPdf(){var R=agRows(),A=AG(),fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);
@@ -135,6 +150,7 @@ function agPdf(){var R=agRows(),A=AG(),fr=document.createElement('iframe');fr.st
  var html='<h1>'+esc(P.name||'Plan')+' — report for agent</h1><div class="br">'+esc(agBrief(R.F,R.pl))+'</div>'+(A.loc&&GEO.ready?'<div class="map">'+agMapSvg(A.loc,560,300)+'</div>':'')+
   R.S.map(function(s){return '<h2>'+esc(s.t)+'</h2><table>'+s.r.map(function(r){return '<tr><th>'+esc(r.lab)+'</th><td>'+esc(r.val)+'</td><td class="t">'+tag(r.m)+'</td></tr>'}).join('')+'</table>'}).join('')+
   (A.hours?'<h2>Hours</h2><p>'+esc(A.hours)+'</p>':'')+'<div class="fl"><h2>To check with the landlord or city</h2><ul>'+R.flags.map(function(q){return '<li><b>'+esc(q[0])+'.</b> '+esc(q[1])+'</li>'}).join('')+'</ul></div>'+
+  (agQs().length?'<h2>Questions for you</h2><ol>'+agQs().map(function(q){return '<li>'+esc(q)+'</li>'}).join('')+'</ol>':'')+
   (A.notes?'<h2>Other notes</h2><p>'+esc(A.notes).replace(/\n/g,'<br>')+'</p>':'');
  var css='body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#2b2a27;margin:28px;font-size:12.5px}h1{font-size:20px;margin:0 0 10px}h2{font-size:14px;margin:16px 0 6px}.br{border-left:4px solid #2f7de1;background:#f4f8ff;padding:10px 12px;border-radius:6px;line-height:1.5}'+
   'table{width:100%;border-collapse:collapse}th{width:34%;text-align:left;font-weight:400;color:#6b6960;padding:5px 8px 5px 0;vertical-align:top;border-top:1px solid #eee}td{padding:5px 0;font-weight:600;border-top:1px solid #eee}td.t{width:60px;text-align:right}'+
