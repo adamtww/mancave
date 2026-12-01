@@ -510,6 +510,27 @@ dialog.aid{width:min(560px,94vw)}.aif{display:flex;flex-direction:column;gap:12p
 @media (max-width:620px){.aipv{grid-template-columns:1fr}}
 </style>
 <style id="agcss">
+/* Report for agent: picture cards (scales) */
+.agcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px 12px 6px}
+.agcd{border:1px solid #e6e2d9;border-radius:12px;background:#fff;padding:9px 12px 10px;gap:5px}
+.agch{display:flex;align-items:center;gap:8px;min-height:22px}
+.agch>label{font-size:12.5px;color:#57534b;font-weight:600;display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.agcs{font-size:13.5px;color:#2b2a27;white-space:nowrap}
+.agcd.need{border-color:#f0b35a;background:#fffaf0}.agcd.chk{border-color:#a9c4f3;background:#f6f9ff}
+.agcd.need .agch>label::after{content:'Needs an answer';font-size:10px;font-weight:700;color:#b45309;background:#fff4e0;border-radius:99px;padding:1px 7px}
+.agcd.chk .agch>label::after{content:'Check this';font-size:10px;font-weight:700;color:#1d4f91;background:#eaf1fd;border-radius:99px;padding:1px 7px}
+.agcd .agin{background:#fff}.agcd.need .agin,.agcd.chk .agin{box-shadow:none}
+.agcd .agsrc{display:block}
+.agpic{touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;padding:2px 0}
+.agpic svg{width:100%;height:auto;display:block;max-height:128px}
+.agpic svg.agdial{max-width:230px;margin:0 auto}
+.agseg{display:flex;border:1px solid #d9d6ce;border-radius:9px;overflow:hidden;background:#fff;margin:14px 0 8px}
+.agseg button{flex:1;border:0;border-left:1px solid #d9d6ce;background:none;font:inherit;font-size:13px;font-weight:600;color:#2b2a27;padding:8px 4px;cursor:pointer}
+.agseg button:first-child{border-left:0}.agseg button.on{background:#c99200;color:#fff}
+.agstep{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px;font-size:12.5px;font-weight:600;color:#2b2a27}
+.agstep button{width:28px;height:28px;border-radius:8px;border:1px solid #d9d6ce;background:#fff;font-size:16px;line-height:1;cursor:pointer;color:#2b2a27}
+.agstep button:disabled{opacity:.4;cursor:default}
+.agpic .aghint{display:block;text-align:center;margin-top:3px}
 /* Report for agent: one form across the whole width */
 .stage .sumtabs{z-index:7;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}.stage .sumtabs::-webkit-scrollbar{display:none}
 .sumtabs button{white-space:nowrap;flex:none}

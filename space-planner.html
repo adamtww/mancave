@@ -570,6 +570,27 @@ dialog.aid{width:min(560px,94vw)}.aif{display:flex;flex-direction:column;gap:12p
 @media (max-width:620px){.aipv{grid-template-columns:1fr}}
 </style>
 <style id="agcss">
+/* Report for agent: picture cards (scales) */
+.agcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px 12px 6px}
+.agcd{border:1px solid #e6e2d9;border-radius:12px;background:#fff;padding:9px 12px 10px;gap:5px}
+.agch{display:flex;align-items:center;gap:8px;min-height:22px}
+.agch>label{font-size:12.5px;color:#57534b;font-weight:600;display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.agcs{font-size:13.5px;color:#2b2a27;white-space:nowrap}
+.agcd.need{border-color:#f0b35a;background:#fffaf0}.agcd.chk{border-color:#a9c4f3;background:#f6f9ff}
+.agcd.need .agch>label::after{content:'Needs an answer';font-size:10px;font-weight:700;color:#b45309;background:#fff4e0;border-radius:99px;padding:1px 7px}
+.agcd.chk .agch>label::after{content:'Check this';font-size:10px;font-weight:700;color:#1d4f91;background:#eaf1fd;border-radius:99px;padding:1px 7px}
+.agcd .agin{background:#fff}.agcd.need .agin,.agcd.chk .agin{box-shadow:none}
+.agcd .agsrc{display:block}
+.agpic{touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;padding:2px 0}
+.agpic svg{width:100%;height:auto;display:block;max-height:128px}
+.agpic svg.agdial{max-width:230px;margin:0 auto}
+.agseg{display:flex;border:1px solid #d9d6ce;border-radius:9px;overflow:hidden;background:#fff;margin:14px 0 8px}
+.agseg button{flex:1;border:0;border-left:1px solid #d9d6ce;background:none;font:inherit;font-size:13px;font-weight:600;color:#2b2a27;padding:8px 4px;cursor:pointer}
+.agseg button:first-child{border-left:0}.agseg button.on{background:#c99200;color:#fff}
+.agstep{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px;font-size:12.5px;font-weight:600;color:#2b2a27}
+.agstep button{width:28px;height:28px;border-radius:8px;border:1px solid #d9d6ce;background:#fff;font-size:16px;line-height:1;cursor:pointer;color:#2b2a27}
+.agstep button:disabled{opacity:.4;cursor:default}
+.agpic .aghint{display:block;text-align:center;margin-top:3px}
 /* Report for agent: one form across the whole width */
 .stage .sumtabs{z-index:7;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}.stage .sumtabs::-webkit-scrollbar{display:none}
 .sumtabs button{white-space:nowrap;flex:none}
@@ -4828,12 +4849,12 @@ function agPlan(){var f=function(n){return Math.round(n).toLocaleString()},L=P.i
   nm=function(re,src){return (src||L).filter(function(c){return re.test(c.n)})},has=function(t){return L.filter(function(c){return hasTag(c,t)})},o={};
  var sq=P.room.w*P.room.d,ht=0,why='';fl.forEach(function(c){var n=needs(c),v=Math.max(c.h||0,n.ceil||0);if(v>ht){ht=v;why=c.n}});
  o.size={val:f(sq)+' sq ft',src:'The plan is '+f(sq)+' sq ft. Give a range so the agent has room to look.'};
- if(ht)o.height={val:Math.max(10,Math.ceil(ht+1))+' ft or more',src:'Set by the '+agShort(why).toLowerCase()};
+ if(ht)o.height={val:Math.max(10,Math.ceil(ht+1))+' ft or more',src:'Set by the '+agShort(why).toLowerCase(),low:Math.round(ht*10)/10,lowN:agShort(why)};
  var rooms=RM().map(function(r){return (r.n||'room').toLowerCase()});o.layout={val:rooms.length?'Mostly open floor, with '+agList(rooms,5):'Open floor',src:rooms.length?'Rooms in the plan':''};
  if(EW().length)o.windows={val:'Some natural light',src:EW().length+' window'+(EW().length>1?'s':'')+' in the plan'};
  var sv=P.pw&&P.pw.circ&&P.pw.circ.length?svcCalc():null,W=0,three=false,big=[],three3=[];L.forEach(function(c){if(!c.p)return;W+=+c.p[1]||0;if(pspec(c).ph===3){three=true;three3.push(agShort(c.n))}if(c.p[0]>=208&&(c.p[3]||(+c.p[1]||0)>=2000))big.push(agShort(c.n))});
  var svc=sv?sv.svc:(SVC.filter(function(v){return v>=W*1.25/240})[0]||Math.ceil(W*1.25/240/100)*100);
- if(W)o.service={val:'About '+svc+' A at 240 V',src:(Math.round(W/100)/10)+' kW of equipment, with 25% headroom'};
+ if(W)o.service={val:'About '+svc+' A at 240 V',src:(Math.round(W/100)/10)+' kW of equipment, with 25% headroom',amp:svc};
  o.ph3={val:three?'Needed':'Not needed',src:three?agList(three3,3)+' run on it':''};
  if(big.length)o.bigload={val:agList(big,4),src:'Each needs its own 240 V circuit'};
  var rolls=ED().filter(function(d){return d.k==='roll'}),veh=fl.filter(function(c){return /parking bay|motorcycle|car lift|post .*lift|scissor lift|\bboat\b|\btrailer\b/i.test(c.n)||/\bRV\b/.test(c.n)}),
@@ -4869,7 +4890,7 @@ function agForm(pl){var S=[['where','Where, when and budget','#8a867c',[{k:'loc'
   LAB={size:'Square footage',height:'Clear height',layout:'Layout',windows:'Windows',service:'Electrical service',ph3:'Three-phase power',bigload:'Big 240 V loads',roll:'Roll-up doors',veh:'Vehicles inside',rest:'Restrooms',water:'Water and drains',gas:'Natural gas',exhaust:'Exhaust to outside',slab:'Concrete slab',heavy:'Heavy point loads'},
   DEF={size:'must',height:'must',layout:'nice',windows:'nice',service:'must',ph3:'must',roll:'must',rest:'must',water:'nice',gas:'nice',exhaust:'must',slab:'must',park:'nice'};
  return S.map(function(s){return {id:s[0],t:s[1],col:s[2],f:s[3].map(function(x){if(typeof x!=='string')return Object.assign({def:DEF[x.k]||''},x);var p=pl[x];if(!p)return null;
-  if(x==='ph3'&&p.val==='Not needed'||(x==='gas'||x==='exhaust')&&p.val==='Not needed')return {k:x,lab:LAB[x],t:'plan',plan:p.val,src:p.src,def:''};return {k:x,lab:LAB[x],t:'plan',plan:p.val,src:p.src,check:p.check,def:DEF[x]||''}}).filter(Boolean)}}).filter(function(s){return s.f.length})}
+  if(x==='ph3'&&p.val==='Not needed'||(x==='gas'||x==='exhaust')&&p.val==='Not needed')return {k:x,lab:LAB[x],t:'plan',plan:p.val,src:p.src,pl:p,def:''};return {k:x,lab:LAB[x],t:'plan',plan:p.val,src:p.src,pl:p,check:p.check,def:DEF[x]||''}}).filter(Boolean)}}).filter(function(s){return s.f.length})}
 function agVal(f){var A=AG();if(f.t==='plan')return A.v[f.k]!=null?A.v[f.k]:f.plan;if(f.t==='loc')return A.loc?agLocTxt(A.loc):'';if(f.t==='sel'){var v=A[f.k]||'';return v===f.opts[0]?'':v}if(f.t==='date')return agDate(A[f.k]);return A[f.k]||''}
 // a picked date, written out: 2027-06-15 → June 15, 2027 (older free-text answers are shown as typed)
 function agDate(v){if(!v)return '';var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(!m)return v;var d=new Date(+m[1],+m[2]-1,+m[3]);return d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}
@@ -4923,7 +4944,7 @@ function agDoc(){var pl=agPlan(),F=agForm(pl),T=agTodo(F);
  return '<div class="agw"><div class="aghd"><h2>Report for agent</h2><p>Fill in the highlighted fields. <i class="agauto"></i> Green dots are filled in from your plan; change anything.</p></div>'+
   '<div class="agprog"><b id="ag-pn">'+T.done+' of '+T.n+' answered</b><div class="agbar"><i id="ag-pb" style="width:'+Math.round(100*T.done/Math.max(1,T.n))+'%"></i></div><span id="ag-pl">'+(T.t.length?T.t.length+' need you':'All set')+'</span></div>'+
   '<div class="agtwo"><div class="agcol">'+F.map(function(s){var need=s.f.filter(function(f){return f.need&&!agVal(f)}).length,qn=s.id==='qs'?agQs().length:0;
-   return '<section class="agsec" data-s="'+s.id+'"><h3><i style="background:'+s.col+'"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+AGI[s.id]+'</svg></i>'+s.t+(s.id==='qs'?'<em class="agsn agqn">'+qn+' included</em>':'<em class="agsn"'+(need?'':' hidden')+'>'+need+' to answer</em>')+(s.id==='qs'?'<button type="button" class="lnk agqt" data-qopen="'+(AG().qopen?0:1)+'">'+(AG().qopen?'Hide':'Show')+'</button>':'')+'</h3>'+(s.id==='where'?agWhere(s):s.id==='use'?agUseBlock(s):s.id==='qs'?'<div class="agqwrap">'+agQsField()+'</div>':s.id==='note'?'<div class="agnb">'+s.f.map(function(f){return agField(f,1)}).join('')+'</div>':'<div class="aggrid">'+s.f.map(function(f){return agField(f)}).join('')+'</div>')+'</section>'}).join('')+'</div>'+
+   return '<section class="agsec" data-s="'+s.id+'"><h3><i style="background:'+s.col+'"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+AGI[s.id]+'</svg></i>'+s.t+(s.id==='qs'?'<em class="agsn agqn">'+qn+' included</em>':'<em class="agsn"'+(need?'':' hidden')+'>'+need+' to answer</em>')+(s.id==='qs'?'<button type="button" class="lnk agqt" data-qopen="'+(AG().qopen?0:1)+'">'+(AG().qopen?'Hide':'Show')+'</button>':'')+'</h3>'+(s.id==='where'?agWhere(s):s.id==='use'?agUseBlock(s):s.id==='qs'?'<div class="agqwrap">'+agQsField()+'</div>':s.id==='note'?'<div class="agnb">'+s.f.map(function(f){return agField(f,1)}).join('')+'</div>':agGrid(s))+'</section>'}).join('')+'</div>'+
   '<aside class="agrail"><div class="card"><span class="lab">The short version</span><p class="agbrief" id="ag-brief">'+esc(agBrief(F,pl))+'</p></div>'+
   '<div class="card"><span class="lab" id="ag-tl">'+(T.t.length?'To finish · '+T.t.length+' left':'Ready to send')+'</span><ul class="agtodo" id="ag-todo">'+agTodoH(T)+'</ul></div>'+
   '<button type="button" class="btn pri" id="ag-copy">Copy for email</button><button type="button" class="btn" id="ag-pdf">Download PDF</button></aside></div></div>'}
@@ -4933,7 +4954,7 @@ function agLive(){var pl=agPlan(),F=agForm(pl),T=agTodo(F),g=function(id){return
  g('ag-brief').textContent=agBrief(F,pl);g('ag-pn').textContent=T.done+' of '+T.n+' answered';g('ag-pb').style.width=Math.round(100*T.done/Math.max(1,T.n))+'%';g('ag-pl').textContent=T.t.length?T.t.length+' need you':'All set';
  g('ag-tl').textContent=T.t.length?'To finish · '+T.t.length+' left':'Ready to send';g('ag-todo').innerHTML=agTodoH(T);agTodoWire();
  F.forEach(function(s){var need=0;s.f.forEach(function(f){var el=document.querySelector('#agdoc .agf[data-f="'+f.k+'"]');if(!el)return;var v=agVal(f);if(f.need&&!v)need++;el.classList.toggle('need',!!(f.need&&!v));
-   el.classList.toggle('chk',agChk(f))});var em=document.querySelector('#agdoc .agsec[data-s="'+s.id+'"] .agsn');if(em){em.hidden=!need;em.textContent=need+' to answer'}})}
+   el.classList.toggle('chk',agChk(f));if(AGCARD[f.k]&&!AGDRAG)agPicDraw(f,v)});var em=document.querySelector('#agdoc .agsec[data-s="'+s.id+'"] .agsn');if(em){em.hidden=!need;em.textContent=need+' to answer'}})}
 var agTm=0;function agSaveSoon(){clearTimeout(agTm);agTm=setTimeout(persist,500)}
 function agStage(force){var st=document.querySelector('.stage'),d=$('#agdoc'),mn=document.querySelector('.main'),on=SUM&&SUMP==='agent'&&st;if(mn)mn.classList.toggle('agwide',!!on);
  if(!on){if(d)d.remove();return}var sig=JSON.stringify(agPlan())+JSON.stringify(AG().use)+JSON.stringify(AG().loc||0)+JSON.stringify(AG().vb||0)+(AG().qopen?1:0);
@@ -4947,7 +4968,7 @@ function agWire(){var A=AG();
  document.querySelectorAll('#agdoc [data-drk]').forEach(function(b){b.onclick=function(){var k=b.dataset.drk,p=agPlan()[k];A.vb=A.vb||{};if(p)A.vb[k]=p.val;persist();agStage(true)}});
  document.querySelectorAll('#agdoc [data-qopen]').forEach(function(b){b.onclick=function(){A.qopen=b.dataset.qopen==='1';persist();agStage(true)}});
  document.querySelectorAll('#agdoc [data-use]').forEach(function(c){c.onchange=function(){A.use[c.dataset.use]=c.checked;persist();agLive()}});
- agTodoWire();agLocWire();agQsWire();
+ agTodoWire();agLocWire();agQsWire();agPicWire();
  var c=$('#ag-copy');if(c)c.onclick=function(){var t=agText();(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Copied. Paste it into an email to the agent.')}).catch(function(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copied. Paste it into an email to the agent.')}catch(_){toast('Couldn\'t copy on this device')}ta.remove()})};
  var p=$('#ag-pdf');if(p)p.onclick=agPdf}
 
@@ -5017,6 +5038,89 @@ function agLocWire(){var q=$('#ag-loc'),sug=$('#ag-sug'),rad=$('#ag-rad'),A=AG()
  q.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();if(cur.length)pick(cur[hi]);else show()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!cur.length)return;e.preventDefault();hi=(hi+(e.key==='ArrowDown'?1:cur.length-1))%cur.length;sug.querySelectorAll('button').forEach(function(b,i){b.classList.toggle('hi',i===hi)})}};
  rad.oninput=function(){$('#ag-radv').textContent=rad.value+' mi';if(A.loc){A.loc.r=+rad.value;agMapDraw();agLive();agSaveSoon()}};
  if(A.loc)agMapDraw()}
+
+// ---- scales: some fields are set with a picture (drag or tap); the text under it is what goes in the report ----
+var AGCARD={size:1,height:1,service:1,ph3:1,roll:1,park:1},AGDRAG=null,AGINK='#2b2a27',AGMUT='#8a867c';
+function agGrid(s){var c=s.f.filter(function(f){return AGCARD[f.k]}),r=s.f.filter(function(f){return !AGCARD[f.k]});
+ return (c.length?'<div class="agcards">'+c.map(agCard).join('')+'</div>':'')+(r.length?'<div class="aggrid">'+r.map(function(f){return agField(f)}).join('')+'</div>':'')}
+function agCard(f){var A=AG(),v=agVal(f),ed=f.t==='plan'&&A.v[f.k]!=null,dr=agDrift(f),cls='agf agcd'+(f.need&&!v?' need':'')+(agChk(f)?' chk':'');
+ var dot=f.t==='plan'?(ed?'<span class="aged">Edited</span>':'<span class="agauto" title="Filled in from the plan"></span>'):'';
+ var note=f.src||ed?'<small class="agsrc">'+(f.src?esc(f.src):'')+(ed&&!dr?(f.src?' · ':'')+'<button type="button" class="lnk agrs" data-k="'+f.k+'">Use the plan\'s value</button>':'')+'</small>':'';
+ var drl=dr?'<div class="agdr">The plan changed to <b>'+esc(f.plan)+'</b> since you edited this. <button type="button" class="lnk" data-dru="'+f.k+'">Use that</button> · <button type="button" class="lnk" data-drk="'+f.k+'">Keep mine</button></div>':'';
+ return '<div class="'+cls+'" data-f="'+f.k+'"><div class="agch"><label for="ag-'+f.k+'">'+f.lab+dot+'</label><b class="agcs" id="agcs-'+f.k+'">'+esc(agPicSum(f,v))+'</b></div>'+
+  '<div class="agpic" data-pic="'+f.k+'">'+agPic(f,v)+'</div><div class="agin"><input id="ag-'+f.k+'" data-ag="'+f.k+'"'+(f.t==='plan'?' data-plan="1"':'')+' value="'+esc(v)+'" placeholder="'+esc(f.ph||'')+'" autocomplete="off"></div>'+note+drl+'</div>'}
+function agNums(v){return (String(v||'').match(/\d[\d,]*(\.\d+)?/g)||[]).map(function(s){return parseFloat(s.replace(/,/g,''))})}
+function agF(n){return Math.round(n).toLocaleString()}
+// read a field's text into numbers the picture can show
+function agParse(f,v){v=String(v||'');var n=agNums(v);
+ if(f.k==='size'){var p=agNums(f.plan)[0]||1000;n=n.filter(function(x){return x>=100});var lo=n[0]||p,hi=n[1]||lo;if(hi<lo){var t=lo;lo=hi;hi=t}return {lo:lo,hi:hi,p:p}}
+ if(f.k==='height'){var lw=f.pl&&f.pl.low||0;return {h:n[0]||Math.ceil(lw+1)||12,low:lw,lowN:f.pl&&f.pl.lowN||''}}
+ if(f.k==='service')return {a:n[0]||0,need:f.pl&&f.pl.amp||0};
+ if(f.k==='ph3')return {o:/nice/i.test(v)?1:/^\s*needed|^yes/i.test(v)?2:/not|^no/i.test(v)?0:-1};
+ if(f.k==='roll'){var m=/(\d+(?:\.\d+)?)\s*[×x]\s*(\d+(?:\.\d+)?)/.exec(v),c=/^\s*(\d+)/.exec(v);return {n:/none/i.test(v)||!v?0:c&&!m||c&&m&&c.index<m.index&&+c[1]!==+m[1]?+c[1]:/^\s*two/i.test(v)?2:/^\s*three/i.test(v)?3:1,w:m?+m[1]:12,h:m?+m[2]:12}}
+ if(f.k==='park')return {n:/none/i.test(v)?0:n[0]!=null?n[0]:-1};return {}}
+function agPicSum(f,v){var q=agParse(f,v);if(!v)return '';
+ if(f.k==='size')return q.lo===q.hi?agF(q.lo)+' sq ft':agF(q.lo)+' – '+agF(q.hi);if(f.k==='height')return q.h+' ft +';if(f.k==='service')return q.a?q.a+' A':'';
+ if(f.k==='ph3')return ['Not needed','Nice to have','Needed'][q.o]||'';if(f.k==='roll')return q.n?(q.n>1?q.n+' × ':'')+fmt(q.w)+' × '+fmt(q.h)+' ft':'None';if(f.k==='park')return q.n<0?'':q.n?q.n+' space'+(q.n>1?'s':''):'None';return ''}
+// …and numbers back into the words the report uses
+function agFmt(f,q){if(f.k==='size')return q.lo===q.hi?agF(q.lo)+' sq ft':agF(q.lo)+'–'+agF(q.hi)+' sq ft';if(f.k==='height')return q.h+' ft or more';
+ if(f.k==='service')return f.pl&&q.a===f.pl.amp?f.plan:q.a+' A at 240 V';if(f.k==='ph3')return ['Not needed','Nice to have','Needed'][q.o];
+ if(f.k==='roll')return q.n?(q.n===1?'One':q.n+', the biggest')+' at least '+fmt(q.w)+' × '+fmt(q.h)+' ft, grade level (drive-in)':'None needed';
+ if(f.k==='park')return q.n?q.n+' space'+(q.n>1?'s':''):'None needed';return ''}
+var AGSV=[100,200,300,400,600,800,1200];
+function agPic(f,v){var q=agParse(f,v),C={size:'#2f7de1',height:'#2f7de1',service:'#c99200',ph3:'#c99200',roll:'#e5533d',park:'#e5533d'}[f.k],o='';
+ if(f.k==='size'){var M=Math.ceil(Math.max(q.p*2.5,q.hi*1.2,5000)/5000)*5000,W=300,x=function(s){return 16+s/M*(W-32)},y=30,stp=M>20000?10000:5000;
+  for(var s=0;s<=M;s+=stp/2)o+='<line x1="'+x(s)+'" y1="'+(y+8)+'" x2="'+x(s)+'" y2="'+(y+12)+'" stroke="'+AGMUT+'"/>'+(s%stp?'':'<text x="'+x(s)+'" y="'+(y+24)+'" font-size="10" text-anchor="middle" fill="'+AGMUT+'">'+(s/1000)+'k</text>');
+  var hd=function(s){return '<circle cx="'+x(s)+'" cy="'+y+'" r="9" fill="#fff" stroke="'+C+'" stroke-width="2.5"/><path d="M'+(x(s)-2)+' '+(y-3.5)+'v7M'+(x(s)+2)+' '+(y-3.5)+'v7" stroke="'+C+'" stroke-width="1.5"/>'};
+  return '<svg viewBox="0 0 '+W+' 62" data-m="'+M+'"><rect x="16" y="'+(y-3)+'" width="'+(W-32)+'" height="6" rx="3" fill="#ece9e2"/><rect x="'+x(q.lo)+'" y="'+(y-3)+'" width="'+Math.max(0,x(q.hi)-x(q.lo))+'" height="6" fill="'+C+'"/>'+o+
+   '<line x1="'+x(q.p)+'" y1="'+(y-15)+'" x2="'+x(q.p)+'" y2="'+(y+3)+'" stroke="#d63031" stroke-width="1.6"/><text x="'+Math.min(W-30,Math.max(30,x(q.p)))+'" y="'+(y-18)+'" font-size="10" text-anchor="middle" fill="#d63031">plan '+agF(q.p)+'</text>'+hd(q.lo)+(q.hi!==q.lo?hd(q.hi):'')+'</svg>'}
+ if(f.k==='height'){var M2=Math.max(20,Math.ceil((Math.max(q.h,q.low)+5)/4)*4),W2=300,H2=112,fl=H2-10,tp=16,Y=function(h){return fl-h/M2*(fl-tp)},yy=Y(q.h),sc=(fl-tp)/M2,ly=Y(q.low);
+  o='<line x1="4" y1="'+tp+'" x2="'+(W2-4)+'" y2="'+tp+'" stroke="'+AGMUT+'" stroke-dasharray="4 3"/><text x="'+(W2-6)+'" y="'+(tp-4)+'" font-size="9.5" text-anchor="end" fill="'+AGMUT+'">'+M2+' ft</text>'+
+   '<rect x="60" y="'+yy+'" width="200" height="'+(fl-yy)+'" fill="'+C+'" fill-opacity=".14"/>';
+  if(q.low)o+='<rect x="150" y="'+ly+'" width="70" height="'+(fl-ly)+'" rx="3" fill="#f3f1ec" stroke="'+AGMUT+'"/><line x1="60" y1="'+ly+'" x2="260" y2="'+ly+'" stroke="#d63031" stroke-width="1.3" stroke-dasharray="3 3"/><text x="64" y="'+(ly+11)+'" font-size="9" fill="#d63031">'+esc(q.lowN.toLowerCase())+' '+fmt(q.low)+' ft</text>';
+  o+='<line x1="2" y1="'+fl+'" x2="'+(W2-2)+'" y2="'+fl+'" stroke="#3a3936" stroke-width="2.5"/><g fill="'+AGMUT+'"><circle cx="30" cy="'+(fl-5.4*sc)+'" r="'+(.5*sc)+'"/><rect x="'+(30-.42*sc)+'" y="'+(fl-4.8*sc)+'" width="'+(.84*sc)+'" height="'+(4.8*sc)+'" rx="'+(.35*sc)+'"/></g>'+
+   '<line x1="60" y1="'+yy+'" x2="260" y2="'+yy+'" stroke="'+C+'" stroke-width="3"/><circle cx="110" cy="'+yy+'" r="9" fill="#fff" stroke="'+C+'" stroke-width="2.4"/><path d="M106.5 '+(yy-1.5)+'l3.5-3.5 3.5 3.5M106.5 '+(yy+1.5)+'l3.5 3.5 3.5-3.5" stroke="'+C+'" stroke-width="1.6" fill="none"/>'+
+   '<text x="266" y="'+(yy+4)+'" font-size="11" font-weight="700" fill="'+AGINK+'">'+q.h+' ft</text>';
+  return '<svg viewBox="0 0 '+W2+' '+H2+'" data-m="'+M2+'">'+o+'</svg>'}
+ if(f.k==='service'){var Wd=240,cx=120,cy=104,R=82,ix=function(a){if(a<=AGSV[0])return 0;for(var i=0;i<AGSV.length-1;i++)if(a<=AGSV[i+1])return i+(a-AGSV[i])/(AGSV[i+1]-AGSV[i]);return AGSV.length-1},
+  ang=function(i){return Math.PI*(1-i/(AGSV.length-1))},pt=function(i,r){return [cx+Math.cos(ang(i))*r,cy-Math.sin(ang(i))*r]},arc=function(i0,i1,col){var a=pt(i0,R),b=pt(i1,R);return i1<=i0?'':'<path d="M'+a+'A'+R+' '+R+' 0 0 1 '+b+'" fill="none" stroke="'+col+'" stroke-width="10" stroke-linecap="round"/>'};
+  var vi=q.a?ix(q.a):0;o=arc(0,AGSV.length-1,'#ece9e2')+(q.a?arc(0,vi,C):'');AGSV.forEach(function(s,i){var p=pt(i,R+16),on=q.a===s;o+='<text x="'+p[0]+'" y="'+(p[1]+3.5)+'" font-size="10" text-anchor="middle" fill="'+(on?AGINK:AGMUT)+'" font-weight="'+(on?700:400)+'">'+s+'</text>'});
+  if(q.need){var np=pt(ix(q.need),R);o+='<circle cx="'+np[0]+'" cy="'+np[1]+'" r="4.5" fill="#d63031" stroke="#fff" stroke-width="1.5"/>'}
+  if(q.a){var nd=pt(vi,R-16);o+='<line x1="'+cx+'" y1="'+cy+'" x2="'+nd[0]+'" y2="'+nd[1]+'" stroke="'+AGINK+'" stroke-width="3" stroke-linecap="round"/>'}
+  return '<svg viewBox="0 0 '+Wd+' 126" class="agdial">'+o+'<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="'+AGINK+'"/>'+(q.need?'<text x="'+cx+'" y="'+(cy+19)+'" font-size="10" text-anchor="middle" fill="#d63031">● your plan needs about '+q.need+' A</text>':'')+'</svg>'}
+ if(f.k==='ph3')return '<div class="agseg">'+['No','Nice to have','Yes'].map(function(l,i){return '<button type="button" data-ph="'+i+'" class="'+(q.o===i?'on':'')+'">'+l+'</button>'}).join('')+'</div>';
+ if(f.k==='roll'){var W3=300,H3=118,fl3=H3-8,s3=(H3-30)/18,cx3=W3/2,dw=q.w*s3,dh=q.h*s3,x0=cx3-dw/2,t0=fl3-dh,on3=q.n>0;
+  o='<rect x="'+x0+'" y="'+t0+'" width="'+dw+'" height="'+dh+'" fill="'+(on3?C:'#fff')+'" fill-opacity="'+(on3?.12:1)+'" stroke="'+(on3?C:AGMUT)+'" stroke-width="2"'+(on3?'':' stroke-dasharray="5 4"')+'/>';
+  if(on3)for(var i3=1.5;i3<q.h;i3+=1.5)o+='<line x1="'+x0+'" y1="'+(t0+i3*s3)+'" x2="'+(x0+dw)+'" y2="'+(t0+i3*s3)+'" stroke="'+C+'" stroke-opacity=".3"/>';
+  o+='<g fill="#f3f1ec" stroke="'+AGMUT+'" stroke-width="1.2"><rect x="'+(cx3-3.35*s3)+'" y="'+(fl3-6.3*s3)+'" width="'+(6.7*s3)+'" height="'+(5*s3)+'" rx="'+(.6*s3)+'"/><rect x="'+(cx3-2.6*s3)+'" y="'+(fl3-5.8*s3)+'" width="'+(5.2*s3)+'" height="'+(1.7*s3)+'" rx="2"/><rect x="'+(cx3-3.2*s3)+'" y="'+(fl3-1.4*s3)+'" width="'+(1.2*s3)+'" height="'+(1.4*s3)+'" fill="'+AGMUT+'"/><rect x="'+(cx3+2*s3)+'" y="'+(fl3-1.4*s3)+'" width="'+(1.2*s3)+'" height="'+(1.4*s3)+'" fill="'+AGMUT+'"/></g>'+
+   '<line x1="2" y1="'+fl3+'" x2="'+(W3-2)+'" y2="'+fl3+'" stroke="#3a3936" stroke-width="2.5"/>'+
+   '<text x="'+cx3+'" y="'+(t0-6)+'" font-size="11" font-weight="700" text-anchor="middle" fill="'+(on3?AGINK:AGMUT)+'">'+fmt(q.w)+' ft wide</text><text x="'+(x0-6)+'" y="'+(t0+dh/2+4)+'" font-size="11" font-weight="700" text-anchor="end" fill="'+(on3?AGINK:AGMUT)+'">'+fmt(q.h)+' ft</text>'+
+   '<circle cx="'+(x0+dw)+'" cy="'+t0+'" r="8" fill="#fff" stroke="'+(on3?C:AGMUT)+'" stroke-width="2.3"/><path d="M'+(x0+dw-3)+' '+(t0+3)+'l6-6M'+(x0+dw+.5)+' '+(t0-3)+'h2.5v2.5M'+(x0+dw-2.5)+' '+(t0+.5)+'v2.5h2.5" stroke="'+(on3?C:AGMUT)+'" stroke-width="1.4" fill="none"/>';
+  return '<svg viewBox="0 0 '+W3+' '+H3+'" data-s="'+s3+'">'+o+'</svg><div class="agstep"><button type="button" data-rn="-1" aria-label="Fewer doors"'+(q.n?'':' disabled')+'>−</button><span>'+(q.n?q.n+' door'+(q.n>1?'s':''):'No roll-up door')+'</span><button type="button" data-rn="1" aria-label="More doors">+</button></div>'}
+ if(f.k==='park'){var n=Math.max(0,q.n),tot=n>=12?24:12,per=12,w=300/per,r='';for(var i=0;i<tot;i++){var X=(i%per)*w,Yc=Math.floor(i/per)*(w*1.45+4),on=i<n;
+   r+='<g data-car="'+i+'" transform="translate('+(X+w*.12)+','+(Yc+2)+')" style="cursor:pointer"><rect width="'+(w*.76)+'" height="'+(w*1.3)+'" rx="'+(w*.18)+'" fill="'+(on?C:'#fff')+'" stroke="'+(on?C:'#d9d5cc')+'" stroke-width="1.5"/><rect x="'+(w*.13)+'" y="'+(w*.26)+'" width="'+(w*.5)+'" height="'+(w*.26)+'" rx="2" fill="'+(on?'#fff':'#e6e2d9')+'" fill-opacity="'+(on?.55:1)+'"/></g>'}
+  return '<svg viewBox="0 0 300 '+(Math.ceil(tot/per)*(w*1.45+4))+'">'+r+'</svg><small class="aghint">Tap a car to set how many'+(tot===12?' (fill the row for more)':'')+'</small>'}
+ return ''}
+function agFieldK(k){var F=agForm(agPlan());for(var i=0;i<F.length;i++)for(var j=0;j<F[i].f.length;j++)if(F[i].f[j].k===k)return F[i].f[j];return null}
+function agPicDraw(f,v){var d=document.querySelector('#agdoc [data-pic="'+f.k+'"]'),s=document.getElementById('agcs-'+f.k);if(d)d.innerHTML=agPic(f,v);if(s)s.textContent=agPicSum(f,v)}
+// show a value while dragging; on release, send it through the field so it saves like typing does
+function agPicSet(f,q,commit){var v=agFmt(f,q),inp=document.getElementById('ag-'+f.k);if(inp)inp.value=v;agPicDraw(f,v);if(commit&&inp){inp.dispatchEvent(new Event('input'));agStage(true)}}
+function agPicWire(){document.querySelectorAll('#agdoc [data-pic]').forEach(function(d){var k=d.dataset.pic,f=agFieldK(k);if(!f)return;
+ var pos=function(e){var s=d.querySelector('svg'),b=s.getBoundingClientRect(),vb=s.viewBox.baseVal;return {x:(e.clientX-b.left)/b.width*vb.width,y:(e.clientY-b.top)/b.height*vb.height,s:s}},cur=null,which=null;
+ d.addEventListener('click',function(e){var b=e.target.closest('button'),g=e.target.closest('[data-car]'),q=agParse(f,agVal(agFieldK(k)));
+  if(b&&b.dataset.ph!=null)agPicSet(f,{o:+b.dataset.ph},1);
+  else if(b&&b.dataset.rn){q.n=Math.max(0,Math.min(9,q.n+ +b.dataset.rn));agPicSet(f,q,1)}
+  else if(g){var i=+g.dataset.car;q.n=q.n===i+1?i:i+1;agPicSet(f,q,1)}});
+ if(!/^(size|height|service|roll)$/.test(k))return;
+ var at=function(e,q){var p=pos(e),M=+p.s.dataset.m;
+  if(k==='size'){var stp=M>20000?500:250,v=Math.max(stp,Math.round((p.x-16)/(300-32)*M/stp)*stp);v=Math.min(M,v);if(!which&&q.lo===q.hi){q.lo=Math.floor(q.lo/stp)*stp;q.hi=Math.ceil(q.hi/stp)*stp}if(!which)which=q.lo===q.hi?(v<q.lo?'lo':'hi'):Math.abs(v-q.lo)<=Math.abs(v-q.hi)?'lo':'hi';q[which]=v;if(q.lo>q.hi){var t=q.lo;q.lo=q.hi;q.hi=t;which=which==='lo'?'hi':'lo'}}
+  if(k==='height'){var fl=102,tp=16;q.h=Math.max(8,Math.min(M,Math.round((fl-p.y)/(fl-tp)*M)))}
+  if(k==='service'){var a=Math.atan2(104-p.y,p.x-120);if(a<0)a=p.x<120?Math.PI:0;var i=Math.round((1-a/Math.PI)*(AGSV.length-1));q.a=AGSV[Math.max(0,Math.min(AGSV.length-1,i))]}
+  if(k==='roll'){var s3=+p.s.dataset.s;q.w=Math.max(6,Math.min(24,Math.round(Math.abs(p.x-150)*2/s3)));q.h=Math.max(6,Math.min(18,Math.round((110-p.y)/s3)));if(!q.n)q.n=1}
+  return q};
+ d.addEventListener('pointerdown',function(e){if(e.target.closest('button,[data-car]')||!d.querySelector('svg'))return;var q=agParse(f,agVal(agFieldK(k)));which=null;AGDRAG=k;d.setPointerCapture(e.pointerId);cur=at(e,q);agPicSet(f,cur);e.preventDefault()});
+ d.addEventListener('pointermove',function(e){if(AGDRAG!==k)return;cur=at(e,cur);agPicSet(f,cur)});
+ var end=function(){if(AGDRAG!==k)return;AGDRAG=null;agPicSet(f,cur,1)};d.addEventListener('pointerup',end);d.addEventListener('pointercancel',end)})}
 
 /* ================= Space Planner =================
    Rooms start at 7 x 7 ft. Objects are added from the library and the room lays itself out:
