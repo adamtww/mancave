@@ -54,7 +54,7 @@ var AGU=[['guests','Hosting guests','Bar, lounge or games. A large guest count c
 function agForm(pl){var S=[['where','Where, when and budget','#8a867c',[{k:'loc',lab:'Search area',t:'loc',need:1,full:1},{k:'move',lab:'Move in by',t:'date',need:1},{k:'term',lab:'Lease length',t:'sel',opts:['Not sure','1–2 years','3–5 years','5–10 years','Buy instead']},
    {k:'rent',lab:'Rent budget',t:'sel',need:1,full:1,opts:['Choose a budget','Up to $5,000 / mo','Up to $10,000 / mo','Up to $15,000 / mo','Up to $20,000 / mo','Up to $25,000 / mo','Up to $30,000 / mo']}]],
   ['space','Space','#2f7de1',['size','height','layout','windows']],['power','Power','#e0a400',['service','ph3','bigload']],
-  ['access','Access and parking','#e5533d',['roll','veh',{k:'park',lab:'Guest parking',t:'text',need:1,ph:'8 spaces'}]],['util','Utilities','#5aa7c9',['rest','water','gas','exhaust']],['floor','Floor','#7a5af5',['slab','heavy']],
+  ['access','Access and parking','#e5533d',['roll','veh',{k:'park',lab:'Guest parking',t:'sel',need:1,opts:['Choose','None needed'].concat(Array.from({length:20},function(_,i){return (i+1)+' space'+(i?'s':'')})).concat(['More than 20'])}]],['util','Utilities','#5aa7c9',['rest','water','gas','exhaust']],['floor','Floor','#7a5af5',['slab','heavy']],
   ['use','Use','#c2410c',[{k:'$use',t:'use',full:1},{k:'hours',lab:'Busiest hours',t:'text',need:1,ph:'Evenings and weekends'}]],['qs','Questions to ask the agent','#2f7de1',[{k:'$qs',t:'qs',full:1}]],['note','Notes','#8a867c',[{k:'notes',lab:'Anything else the agent should know',t:'area',full:1,ph:'Needs a fenced yard for the trailer, would consider buying…'}]]],
   LAB={size:'Square footage',height:'Clear height',layout:'Layout',windows:'Windows',service:'Electrical service',ph3:'Three-phase power',bigload:'Big 240 V loads',roll:'Roll-up doors',veh:'Vehicles inside',rest:'Restrooms',water:'Water and drains',gas:'Natural gas',exhaust:'Exhaust to outside',slab:'Concrete slab',heavy:'Heavy point loads'},
   DEF={size:'must',height:'must',layout:'nice',windows:'nice',service:'must',ph3:'must',roll:'must',rest:'must',water:'nice',gas:'nice',exhaust:'must',slab:'must',park:'nice'};
@@ -209,7 +209,7 @@ function agLocWire(){var q=$('#ag-loc'),sug=$('#ag-sug'),rad=$('#ag-rad'),A=AG()
  if(A.loc)agMapDraw()}
 
 // ---- scales: some fields are set with a picture (drag or tap); the text under it is what goes in the report ----
-var AGCARD={size:1,height:1,service:1,ph3:1,roll:1,park:1},AGNOTXT={ph3:1,park:1},AGDRAG=null,AGINK='#2b2a27',AGMUT='#8a867c';
+var AGCARD={size:1,height:1,service:1,ph3:1,roll:1},AGNOTXT={ph3:1},AGDRAG=null,AGINK='#2b2a27',AGMUT='#8a867c';
 function agGrid(s){var c=s.f.filter(function(f){return AGCARD[f.k]}),r=s.f.filter(function(f){return !AGCARD[f.k]});
  return (c.length?'<div class="agcards">'+c.map(agCard).join('')+'</div>':'')+(r.length?'<div class="aggrid">'+r.map(function(f){return agField(f)}).join('')+'</div>':'')}
 function agCard(f){var A=AG(),v=agVal(f),ed=f.t==='plan'&&A.v[f.k]!=null,dr=agDrift(f),cls='agf agcd'+(f.need&&!v?' need':'')+(agChk(f)?' chk':'');
