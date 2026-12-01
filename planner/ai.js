@@ -39,7 +39,7 @@ function aiSpec(){return {cats:CATS.filter(function(x){return x[0]!=='Rooms & Zo
 
 // Claude's save_object answer → a library definition
 function aiDef(o){o=o||{};var cats=CATS.map(function(x){return x[0]}),ceil=!!o.ceiling,q4=function(v){v=aiN(v,.25,200);return v==null?1:Math.round(v*4)/4},
-  c=cats.indexOf(o.category)>=0&&o.category!=='Rooms & Zones'&&o.category!=='Safety'?o.category:(ceil?'Lighting – Task & Accent':'Storage & Utility'),
+  c=cats.indexOf(o.category)>=0&&o.category!=='Rooms & Zones'&&o.category!=='Safety'?o.category:(ceil?'Accent & specialty lighting':'Storage & Utility'),
   w=q4(o.w),d=q4(o.d),h=aiN(o.h,0,60)||undefined,K=(Array.isArray(o.clearance)?o.clearance:[]).slice(0,4).map(function(v){return Math.round((aiN(v,0,30)||0)*4)/4});while(K.length<4)K.push(0);
  var nd={n:String(o.name||'New object').replace(/\s+/g,' ').trim().slice(0,80),c:c,w:w,d:d,h:h?Math.round(h*4)/4:undefined,k:K},P0=o.power||{},v=P0.volts,W=Math.round(aiN(P0.watts,0,200000)||0);
  if(ceil){nd.ceiling=true;nd.reach=Math.round((aiN(o.reach,0,60)||0)*2)/2;nd.drop=Math.round((aiN(o.drop,0,30)||0)*4)/4}

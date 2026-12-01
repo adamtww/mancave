@@ -69,10 +69,12 @@ TG('m-laser1 m-laser2 m-laser3 mf-fiber mf-plasma1 mf-plasma2 mf-spray mf-pcboot
 TG('a-mig1 a-mig2 m-weld1 m-weld2 m-weld3 mf-plasma1 mf-plasma2 mf-grind mf-table cr-kiln1 cr-kiln2 mf-pcoven m-tunnel mf-spray mf-pcbooth','hotfloor');
 TG('mf-curtain','barrier');TG('cc-irtube','hhtube');TG('cc-unith','hhunit');TG('cr-kiln1 cr-kiln2 mf-pcoven','hottop');TG('s-gantry','crane');TG('s-shelf s-heavy s-pallet s-bins s-lockers s-sheet w-lumber s-cab','store');TG('m-resin a-parts mf-spray','chem');TG('kc-fryer','oil');
 TG('sf-ext','ext');TG('sf-extk','extk,ext');TG('sf-eye','eyewash');TG('sf-fume','fumex');TG('sf-panel','panelx,panel');
-var TAGCAT={'Arcade & Gaming':['elec'],'Home Theater & Music':['elec','quiet'],'Bedroom':['quiet']};
+var TAGCAT={'Bedroom':['quiet']};
+// tags these objects got from their old category (Arcade & Gaming: electronics; Home Theater & Music: electronics, quiet)
+var TAGOLD={"g-sim":["elec"],"g-cab":["elec"],"g-pin":["elec"],"g-gun":["elec"],"g-airh":["elec"],"g-foos":["elec"],"g-skee":["elec"],"g-bball":["elec"],"g-darts":["elec"],"g-shuffle":["elec"],"g-pool":["elec"],"g-console":["elec"],"b-stage":["elec","quiet"],"x-motion":["elec"],"g-vr":["elec"],"g-poker":["elec"],"g-claw":["elec"],"g-bubble":["elec"],"g-cocktail":["elec"],"g-cornhole":["elec"],"ht-row3":["elec","quiet"],"ht-riser":["elec","quiet"],"ht-screen":["elec","quiet"],"ht-sub":["elec","quiet"],"ht-speaker":["elec","quiet"],"ht-rack":["elec","quiet"],"mu-drums":["elec","quiet"],"mu-edrums":["elec","quiet"],"mu-upright":["elec","quiet"],"mu-grand":["elec","quiet"],"mu-keys":["elec","quiet"],"mu-guitar":["elec","quiet"],"mu-desk":["elec","quiet"],"mu-booth":["elec","quiet"],"mu-dj":["elec","quiet"],"mu-karaoke":["elec","quiet"],"g-beerpong":["elec"],"g-putt":["elec"],"g-axe":["elec"]};
 var TAGC={};
 function tagsOf(c){if(!c)return [];var own=Array.isArray(c.hz)?c.hz:null,key=(c.r||'')+'|'+(c.c||'')+'|'+(own?own.join(','):'~');var h=TAGC[key];if(h)return h;
- var a=(own||TAGS[c.r]||[]).slice();(TAGCAT[c.c]||[]).forEach(function(v){if(a.indexOf(v)<0)a.push(v)});return TAGC[key]=a}
+ var a=(own||TAGS[c.r]||[]).slice();(TAGCAT[c.c]||[]).concat(own?[]:TAGOLD[c.r]||TAGOLD[c.base]||[]).forEach(function(v){if(a.indexOf(v)<0)a.push(v)});return TAGC[key]=a}
 function hasTag(c,t){return tagsOf(c).indexOf(t)>=0}
 function hzOf(c){var a=tagsOf(c),g={};STAG.forEach(function(q){g[q[0]]=q[1]});return {e:a.filter(function(t){return g[t]==='e'}),s:a.filter(function(t){return g[t]==='s'})}}
 /* library defaults never sit below the minimum */

@@ -54,7 +54,7 @@ function loadLib(){if(!tok)return Promise.resolve();return api('GET','/api/objec
   j.objects.forEach(function(o){var b=o.mine&&o.data&&o.data.base;if(!b||!LIB[b]||MINE[b])return;var d=Object.assign({},o.data,{r:b,uv:o.updated_at||1});delete d.base;LIB[b]=normObj(d);EDITED[b]=o.r});Object.keys(LIB).forEach(function(r){pvReg(LIB[r])});
  }).catch(function(e){if(e.status===401){tok=null;showWho()}})}
 // rooms saved before an object was retired: move them onto its generic replacement
-function migrate(x){Object.keys(x.defs||{}).forEach(function(r){var c=x.defs[r];if(c&&c.pv&&!ICONS[r])pvReg(Object.assign({},c,{r:r}))});var seenU={},mx=0;(x.items||[]).forEach(function(it){var m=/^o(\d+)$/.exec(it.u||'');if(m)mx=Math.max(mx,+m[1])});x.uid=Math.max(x.uid||1,mx+1);(x.items||[]).forEach(function(it){if(seenU[it.u])it.u='o'+(x.uid++);seenU[it.u]=1});(x.items||[]).forEach(function(it){var n=ALIAS[it.r];if(n&&BY[n]){if(x.defs){delete x.defs[it.r];x.defs[n]=JSON.parse(JSON.stringify(BY[n]))}it.r=n}});if(x.defs)Object.keys(x.defs).forEach(function(r){if(ALIAS[r])delete x.defs[r]});return x}
+function migrate(x){Object.keys(x.defs||{}).forEach(function(r){var c=x.defs[r];if(c&&CATMAP[c.c])c.c=CATMAP[c.c]});Object.keys(x.defs||{}).forEach(function(r){var c=x.defs[r];if(c&&c.pv&&!ICONS[r])pvReg(Object.assign({},c,{r:r}))});var seenU={},mx=0;(x.items||[]).forEach(function(it){var m=/^o(\d+)$/.exec(it.u||'');if(m)mx=Math.max(mx,+m[1])});x.uid=Math.max(x.uid||1,mx+1);(x.items||[]).forEach(function(it){if(seenU[it.u])it.u='o'+(x.uid++);seenU[it.u]=1});(x.items||[]).forEach(function(it){var n=ALIAS[it.r];if(n&&BY[n]){if(x.defs){delete x.defs[it.r];x.defs[n]=JSON.parse(JSON.stringify(BY[n]))}it.r=n}});if(x.defs)Object.keys(x.defs).forEach(function(r){if(ALIAS[r])delete x.defs[r]});return x}
 // Rooms keep a copy of each object they use. When you edit (or revert) a library object, every copy of it on the
 // floor plan switches to the new version: right away in the open room, and when you open any other saved room.
 // Only your own objects and your edited versions are synced, so built-in objects in old rooms are left as they were.
@@ -117,14 +117,14 @@ function isLt(c){return !!(c&&c.ceiling&&c.c==='Lighting – General')}
 // ground has two tabs, Objects (g) and Floors (f); the ceiling has Objects (c) and Lights (l)
 function gv(){return VW.lv==='g'||VW.lv==='f'}
 function cv(){return !gv()}
-var HIDECATS=['Lighting – Task & Accent','Lighting – Specialty'];
+var HIDECATS=['Accent & specialty lighting'];
 function layout(items,W,D,stable){var cl=items.filter(isC);if(!cl.length)return layout1(items,W,D,stable);if(cl.length===items.length)return layoutCeil(cl,[],{},W,D,stable);
  var fl=items.filter(function(i){return !isC(i)}),a=layout1(fl,W,D,stable);if(!a.pos)return a;var b=layoutCeil(cl,fl,a.pos,W,D,stable);if(!b.pos)return b;return {pos:Object.assign({},a.pos,b.pos)}}
 // Ceiling objects: lights over the thing they're for (pool table light over the pool table, bar pendants over the bar,
 // task light over a bench, grow lights over grow racks); everything else spreads out evenly, each new one going to the
 // spot farthest from its own kind and from the walls. Ceiling objects only avoid each other.
 var OVER={'cl-pool':/pool table|billiard|snooker/i,'cl-pend':/bar counter|island|high-top|drink rail|bar top/i,'cl-task':/bench|desk|station|table saw|assembly/i,'cl-growb':/grow|hydro|sprout|seed|plant|germin|flood|microgreen/i,'cl-growp':/grow|hydro|sprout|seed|plant|germin|flood|microgreen/i};
-function cgroup(c){return /Lighting – General/.test(c.c)?'L':/Lighting/.test(c.c)?'T':c.c==='Sound'?'S':'C'}
+function cgroup(c){return /Lighting – General/.test(c.c)?'L':/lighting/i.test(c.c)?'T':c.c==='Sound & comfort'&&/speaker|subwoofer|sound/i.test(c.n)?'S':'C'}
 function layoutCeil(items,floor,fpos,W,D,stable){var placed=[],out={},order=items.slice().sort(function(a,b){return (stable&&b.placed?1:0)-(stable&&a.placed?1:0)||a.n-b.n}),used={};
  var free=function(b,c){if(b.x<-1e-6||b.y<-1e-6||b.x+b.w>W+1e-6||b.y+b.d>D+1e-6)return false;if(P.rooms&&P.rooms.length&&!wallOK(b,null,true))return false;for(var i=0;i<placed.length;i++)if(hit(b,placed[i].b)&&!(c&&stackOK(c,b,placed[i].c,placed[i].b)))return false;return true};
  var fbox=function(f){var q=fpos[f.u]||f,m=dims(f,q.rot);return {x:q.x,y:q.y,w:m.w,d:m.d}};
@@ -323,7 +323,7 @@ function converter(){var hp=P.items.map(function(it){var s=pspec(defOf(it));retu
  return {n:hp.length,hp:size,lo:Math.round((500+100*size)/100)*100,hi:Math.round((1000+200*size)/100)*100}}
 // ceiling view: each ceiling object's reach (light pool, speaker coverage, fan sweep)
 function drawReach(k){var g='<clipPath id="rclip"><rect x="0" y="0" width="'+P.room.w+'" height="'+P.room.d+'"/></clipPath><g clip-path="url(#rclip)"'+(VW.md==='p'?' opacity=".3"':'')+'>';P.items.forEach(function(it){var c=defOf(it);if(!c||!c.ceiling||!(c.reach>0))return;var b=ibox(it),cx=b.x+b.w/2,cy=b.y+b.d/2,H=P.room.h||10,r=Math.max(/Lighting/.test(c.c)?Math.min(c.reach,Math.max(2,H*.7)):c.reach,Math.max(b.w,b.d)/2),
-  col=/Lighting/.test(c.c)?(c.c==='Lighting – Specialty'?['rgba(155,106,222,.12)','rgba(125,90,190,.45)']:['rgba(255,196,60,.16)','rgba(214,150,20,.5)']):c.c==='Sound'?['rgba(91,110,225,.08)','rgba(91,110,225,.45)']:['rgba(63,167,181,.08)','rgba(63,167,181,.5)'];
+  col=/lighting/i.test(c.c)?(/grow|stage|party|black/i.test(c.n)?['rgba(155,106,222,.12)','rgba(125,90,190,.45)']:['rgba(255,196,60,.16)','rgba(214,150,20,.5)']):cgroup(c)==='S'?['rgba(91,110,225,.08)','rgba(91,110,225,.45)']:['rgba(63,167,181,.08)','rgba(63,167,181,.5)'];
   g+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+col[0]+'" stroke="'+col[1]+'" stroke-width="'+(1.2*k)+'" stroke-dasharray="'+(5*k)+' '+(4*k)+'" pointer-events="none"/>'});return g+'</g>'}
 var CEILP='M4 4h16M12 7v13M9 10l3-3 3 3M9 17l3 3 3-3';
 function drawCeil(k){var g='';lowCeil().forEach(function(x){var b=ibox(x.it),cx=b.x+Math.max(b.w-Math.min(.45,b.w/3),b.w/2),cy=b.y+b.d-Math.min(.45,b.d/3),r=7*k;
