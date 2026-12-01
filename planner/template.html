@@ -510,24 +510,46 @@ dialog.aid{width:min(560px,94vw)}.aif{display:flex;flex-direction:column;gap:12p
 @media (max-width:620px){.aipv{grid-template-columns:1fr}}
 </style>
 <style id="agcss">
+/* Report for agent: one form across the whole width */
 .stage .sumtabs{z-index:7;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}.stage .sumtabs::-webkit-scrollbar{display:none}
 .sumtabs button{white-space:nowrap;flex:none}
 @media (max-width:1300px){.sumtabs button{padding:7px 9px;font-size:13px}.sumtabs button.soon i{display:none}}
-.agdoc{position:absolute;inset:0;overflow:auto;background:#fbfaf7;padding:64px 22px 28px;z-index:5;font-size:13.5px;color:#2b2a27}
-.agin{max-width:760px;margin:0 auto}.aghd h2{margin:0 0 2px;font-size:20px}.aghd p{color:#77736b;margin:0 0 12px;font-size:12.5px}
-.agbr{background:#fff;border:1px solid #e6e3dc;border-left:4px solid #2f7de1;border-radius:10px;padding:11px 14px;line-height:1.55;margin-bottom:12px}.agbr>b{display:block;font-size:11px;font-weight:700;color:#2f7de1;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px}.agbr p{margin:0}
-.agsec{background:#fff;border:1px solid #e6e3dc;border-radius:12px;margin-bottom:10px;overflow:hidden}
-.agsec h3,.agfl h3{margin:0;display:flex;align-items:center;gap:8px;font-size:14px}.agsec h3{padding:9px 12px;background:#f7f6f2;border-bottom:1px solid #eeebe4}
+.main.agwide{grid-template-columns:1fr!important}.main.agwide>aside{display:none!important}
+.agdoc{position:absolute;inset:0;overflow:auto;background:#fbfaf7;padding:62px 22px 28px;z-index:5;font-size:13.5px;color:#2b2a27}
+.agw{max-width:1160px;margin:0 auto}.aghd h2{margin:0 0 2px;font-size:20px}.aghd p{color:#77736b;margin:0 0 12px;font-size:12.5px}
+.agprog{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e6e3dc;border-radius:12px;padding:10px 14px;margin-bottom:12px}.agprog b{font-size:13px;white-space:nowrap}.agprog span{font-size:12.5px;color:#b45309;font-weight:600;white-space:nowrap}
+.agbar{flex:1;height:8px;background:#efece5;border-radius:99px;overflow:hidden}.agbar i{display:block;height:100%;background:#1f9d6b;border-radius:99px;transition:width .2s}
+.agtwo{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}
+.agrail{position:sticky;top:0;display:flex;flex-direction:column;gap:8px}.agrail .card{margin:0}.agrail .btn{width:100%}.agbrief{margin:6px 0 0;line-height:1.55;font-size:13px}
+.agtodo{list-style:none;margin:6px 0 0;padding:0}.agtodo li{border-top:1px solid #f3f1ec}.agtodo li:first-child{border-top:0}.agtodo button,.agtodo li.ok{display:flex;gap:8px;align-items:center;width:100%;padding:6px 0;border:0;background:none;font:inherit;font-size:13px;color:#2b2a27;text-align:left;cursor:pointer}
+.agtodo i{width:8px;height:8px;border-radius:50%;flex:none;background:#f0a030}.agtodo .chk i{background:#2f7de1}.agtodo .ok i{background:#1f9d6b}.agtodo button:hover{color:#2f7de1}
+.agsec{background:#fff;border:1px solid #e6e3dc;border-radius:12px;margin-bottom:12px;overflow:visible}
+.agsec h3{margin:0;display:flex;align-items:center;gap:8px;font-size:14px;padding:9px 12px;background:#f7f6f2;border-bottom:1px solid #eeebe4;border-radius:12px 12px 0 0}
 .agsec h3 i{width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center}.agsec h3 i svg{width:14px;height:14px}
-.agr{display:flex;gap:10px;padding:8px 12px;border-top:1px solid #f3f1ec;align-items:flex-start}.agsec h3+.agr{border-top:0}
-.agr>span{flex:none;width:140px;color:#6b6960;padding-top:1px}.agr>b{flex:1;font-weight:600;min-width:0}.agr small{display:block;font-weight:400;color:#9a958b;font-size:11.5px;margin-top:1px}
-.agm{flex:none;font:inherit;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px;border:1px solid transparent;cursor:pointer;background:#f3f1ec;color:#8a867c}
-.agm.must{background:#fdecea;color:#a32d2d}.agm.nice{background:#eef3fd;color:#1d4f91}.agm.hide{background:#fff;border-color:#d9d6ce;color:#8a867c}
-.agr.hid>span,.agr.hid>b{opacity:.4;text-decoration:line-through}
-.agnt p{margin:0;padding:10px 12px;line-height:1.55;white-space:normal}.agside textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:8px 10px;border:1px solid #d9d6ce;border-radius:8px;resize:vertical;min-height:80px}
-.agfl{background:#fff8e6;border:1px solid #f3dfa6;border-radius:12px;padding:10px 12px;margin-bottom:10px}.agfl h3{color:#6b4e00;margin-bottom:6px}.agfl ul{margin:0;padding-left:18px}.agfl li{margin:4px 0;color:#5b4300;line-height:1.45}
-.agact{display:flex;flex-direction:column;gap:8px;margin-top:10px}.agact .btn{width:100%}
-@media (max-width:900px){.agr>span{width:110px}.agdoc{padding:64px 14px 24px}}
+.agsn{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:700;color:#b45309;background:#fff4e0;border-radius:99px;padding:2px 8px}
+.aggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px}
+.agf{display:flex;flex-direction:column;gap:4px;min-width:0}.agf.full{grid-column:1/-1}
+.agf>label{font-size:12.5px;color:#57534b;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.agauto{font-size:10.5px;font-weight:700;color:#1f7a52;background:#e7f6ee;border-radius:99px;padding:1px 7px}
+.agf.need>label::after{content:'Needs an answer';font-size:10.5px;font-weight:700;color:#b45309;background:#fff4e0;border-radius:99px;padding:1px 7px}
+.agf.chk>label::after{content:'Check this';font-size:10.5px;font-weight:700;color:#1d4f91;background:#eaf1fd;border-radius:99px;padding:1px 7px}
+.agin{display:flex;align-items:center;gap:6px;border:1px solid #d9d6ce;border-radius:8px;background:#fff;padding:0 6px 0 0;min-height:40px}
+.agin input,.agin select,.agin textarea{flex:1;min-width:0;border:0!important;outline:0;background:transparent;font:inherit;font-size:14px;padding:9px 10px!important;box-shadow:none!important}
+.agf textarea{min-height:72px;resize:vertical}.agin:focus-within{border-color:#2f7de1;box-shadow:0 0 0 3px rgba(47,125,225,.15)}
+.agf.need .agin{border-color:#f0b35a;background:#fffaf0;box-shadow:0 0 0 3px rgba(240,179,90,.18)}.agf.chk .agin{border-color:#a9c4f3;background:#f6f9ff}
+.agf small{font-size:11.5px;color:#9a958b;line-height:1.35}.agrs{align-self:flex-start;font-size:12px}
+.agmn{display:inline-flex;border:1px solid #d9d6ce;border-radius:7px;overflow:hidden;flex:none}.agmn button{border:0;background:#fff;font:inherit;font-size:11px;font-weight:700;color:#8a867c;padding:3px 8px;cursor:pointer}
+.agmn button+button{border-left:1px solid #e6e3dc}.agmn button.on{background:#fdecea;color:#a32d2d}.agmn button.on.n{background:#eef3fd;color:#1d4f91}
+.agusef{gap:2px}.aguse{display:flex;gap:10px;align-items:flex-start;padding:7px 2px;border-top:1px solid #f3f1ec;cursor:pointer;font-weight:400!important;color:#2b2a27!important}.aguse:first-child{border-top:0}
+.aguse input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:#2f7de1}.aguse b{font-size:13.5px}.aguse em{font-style:normal;color:#1f7a52;font-size:12px}.aguse small{display:block;color:#8a867c;font-size:12px;margin-top:1px;line-height:1.35}
+.agloc{display:flex;flex-direction:column;gap:8px}.aglq{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:10px;align-items:center}
+.agsrch{padding-left:10px;color:#8a867c}.agsrch input{padding-left:4px!important}
+.agr{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#57534b}.agr input{flex:1;accent-color:#2f7de1}.agr b{width:48px;text-align:right;color:#2b2a27}
+.agsug{position:absolute;left:0;top:44px;width:calc(100% - 260px);background:#fff;border:1px solid #d9d6ce;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);list-style:none;margin:0;padding:4px;z-index:3}
+.agsug button{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:13.5px;padding:7px 9px;border-radius:7px;cursor:pointer}.agsug button:hover,.agsug button.hi{background:#eef4fd;color:#1d4f91}
+.agmap{border:1px solid #e6e3dc;border-radius:10px;overflow:hidden;background:#f6f4ef;min-height:120px;display:flex;align-items:center;justify-content:center}.agmap svg{display:block;width:100%;height:auto}.agmap p{color:#8a867c;font-size:13px;margin:0;padding:20px}
+@media (max-width:1240px){.agtwo{grid-template-columns:minmax(0,1fr) 250px}}
+@media (max-width:1000px){.agtwo{grid-template-columns:1fr}.agrail{position:static}.aggrid{grid-template-columns:1fr}.aglq{grid-template-columns:1fr}.agsug{width:100%}}
 </style>
 </head>
 <body>

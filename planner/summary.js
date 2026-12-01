@@ -9,7 +9,7 @@ function setSummary(on,quiet){if(SUM===on)return;gClear();if(on){if(EX.on)setExp
  SUM=on;document.body.classList.toggle('summary',on);sumTabs();if(!quiet){renderLib();render()}
  setTimeout(function(){window.dispatchEvent(new Event('resize'))},0)}
 // the sub-tabs and legend sit over the plan
-function sumTabs(){var st=document.querySelector('.stage');if(!st)return;var t=$('#sumtabs');if(!SUM){if(t)t.remove();var lg=$('#sumleg');if(lg)lg.remove();var ad=$('#agdoc');if(ad)ad.remove();return}
+function sumTabs(){var st=document.querySelector('.stage');if(!st)return;var t=$('#sumtabs');if(!SUM){if(t)t.remove();var lg=$('#sumleg');if(lg)lg.remove();var ad=$('#agdoc');if(ad)ad.remove();var mn=document.querySelector('.main');if(mn)mn.classList.remove('agwide');return}
  if(!t){t=document.createElement('div');t.id='sumtabs';t.className='sumtabs';st.appendChild(t)}
  var P0=[['power','Power',1],['safety','Safety',1],['plumb','Plumbing',0],['vent','Ventilation',0],['space','Space',0],['cost','Costs',0],['agent','Report for agent',1]];
  t.innerHTML=P0.map(function(q){var n=q[0]==='safety'?safeIssues().length:0;return '<button data-p="'+q[0]+'" class="'+(q[0]===SUMP?'on':'')+(q[2]?'':' soon')+'"'+(q[2]?'':' disabled')+'>'+q[1]+(n?'<b class="sbadge">'+n+'</b>':'')+(q[2]?'':'<i>soon</i>')+'</button>'}).join('');

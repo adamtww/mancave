@@ -570,24 +570,46 @@ dialog.aid{width:min(560px,94vw)}.aif{display:flex;flex-direction:column;gap:12p
 @media (max-width:620px){.aipv{grid-template-columns:1fr}}
 </style>
 <style id="agcss">
+/* Report for agent: one form across the whole width */
 .stage .sumtabs{z-index:7;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}.stage .sumtabs::-webkit-scrollbar{display:none}
 .sumtabs button{white-space:nowrap;flex:none}
 @media (max-width:1300px){.sumtabs button{padding:7px 9px;font-size:13px}.sumtabs button.soon i{display:none}}
-.agdoc{position:absolute;inset:0;overflow:auto;background:#fbfaf7;padding:64px 22px 28px;z-index:5;font-size:13.5px;color:#2b2a27}
-.agin{max-width:760px;margin:0 auto}.aghd h2{margin:0 0 2px;font-size:20px}.aghd p{color:#77736b;margin:0 0 12px;font-size:12.5px}
-.agbr{background:#fff;border:1px solid #e6e3dc;border-left:4px solid #2f7de1;border-radius:10px;padding:11px 14px;line-height:1.55;margin-bottom:12px}.agbr>b{display:block;font-size:11px;font-weight:700;color:#2f7de1;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px}.agbr p{margin:0}
-.agsec{background:#fff;border:1px solid #e6e3dc;border-radius:12px;margin-bottom:10px;overflow:hidden}
-.agsec h3,.agfl h3{margin:0;display:flex;align-items:center;gap:8px;font-size:14px}.agsec h3{padding:9px 12px;background:#f7f6f2;border-bottom:1px solid #eeebe4}
+.main.agwide{grid-template-columns:1fr!important}.main.agwide>aside{display:none!important}
+.agdoc{position:absolute;inset:0;overflow:auto;background:#fbfaf7;padding:62px 22px 28px;z-index:5;font-size:13.5px;color:#2b2a27}
+.agw{max-width:1160px;margin:0 auto}.aghd h2{margin:0 0 2px;font-size:20px}.aghd p{color:#77736b;margin:0 0 12px;font-size:12.5px}
+.agprog{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e6e3dc;border-radius:12px;padding:10px 14px;margin-bottom:12px}.agprog b{font-size:13px;white-space:nowrap}.agprog span{font-size:12.5px;color:#b45309;font-weight:600;white-space:nowrap}
+.agbar{flex:1;height:8px;background:#efece5;border-radius:99px;overflow:hidden}.agbar i{display:block;height:100%;background:#1f9d6b;border-radius:99px;transition:width .2s}
+.agtwo{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}
+.agrail{position:sticky;top:0;display:flex;flex-direction:column;gap:8px}.agrail .card{margin:0}.agrail .btn{width:100%}.agbrief{margin:6px 0 0;line-height:1.55;font-size:13px}
+.agtodo{list-style:none;margin:6px 0 0;padding:0}.agtodo li{border-top:1px solid #f3f1ec}.agtodo li:first-child{border-top:0}.agtodo button,.agtodo li.ok{display:flex;gap:8px;align-items:center;width:100%;padding:6px 0;border:0;background:none;font:inherit;font-size:13px;color:#2b2a27;text-align:left;cursor:pointer}
+.agtodo i{width:8px;height:8px;border-radius:50%;flex:none;background:#f0a030}.agtodo .chk i{background:#2f7de1}.agtodo .ok i{background:#1f9d6b}.agtodo button:hover{color:#2f7de1}
+.agsec{background:#fff;border:1px solid #e6e3dc;border-radius:12px;margin-bottom:12px;overflow:visible}
+.agsec h3{margin:0;display:flex;align-items:center;gap:8px;font-size:14px;padding:9px 12px;background:#f7f6f2;border-bottom:1px solid #eeebe4;border-radius:12px 12px 0 0}
 .agsec h3 i{width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center}.agsec h3 i svg{width:14px;height:14px}
-.agr{display:flex;gap:10px;padding:8px 12px;border-top:1px solid #f3f1ec;align-items:flex-start}.agsec h3+.agr{border-top:0}
-.agr>span{flex:none;width:140px;color:#6b6960;padding-top:1px}.agr>b{flex:1;font-weight:600;min-width:0}.agr small{display:block;font-weight:400;color:#9a958b;font-size:11.5px;margin-top:1px}
-.agm{flex:none;font:inherit;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px;border:1px solid transparent;cursor:pointer;background:#f3f1ec;color:#8a867c}
-.agm.must{background:#fdecea;color:#a32d2d}.agm.nice{background:#eef3fd;color:#1d4f91}.agm.hide{background:#fff;border-color:#d9d6ce;color:#8a867c}
-.agr.hid>span,.agr.hid>b{opacity:.4;text-decoration:line-through}
-.agnt p{margin:0;padding:10px 12px;line-height:1.55;white-space:normal}.agside textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:8px 10px;border:1px solid #d9d6ce;border-radius:8px;resize:vertical;min-height:80px}
-.agfl{background:#fff8e6;border:1px solid #f3dfa6;border-radius:12px;padding:10px 12px;margin-bottom:10px}.agfl h3{color:#6b4e00;margin-bottom:6px}.agfl ul{margin:0;padding-left:18px}.agfl li{margin:4px 0;color:#5b4300;line-height:1.45}
-.agact{display:flex;flex-direction:column;gap:8px;margin-top:10px}.agact .btn{width:100%}
-@media (max-width:900px){.agr>span{width:110px}.agdoc{padding:64px 14px 24px}}
+.agsn{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:700;color:#b45309;background:#fff4e0;border-radius:99px;padding:2px 8px}
+.aggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px}
+.agf{display:flex;flex-direction:column;gap:4px;min-width:0}.agf.full{grid-column:1/-1}
+.agf>label{font-size:12.5px;color:#57534b;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.agauto{font-size:10.5px;font-weight:700;color:#1f7a52;background:#e7f6ee;border-radius:99px;padding:1px 7px}
+.agf.need>label::after{content:'Needs an answer';font-size:10.5px;font-weight:700;color:#b45309;background:#fff4e0;border-radius:99px;padding:1px 7px}
+.agf.chk>label::after{content:'Check this';font-size:10.5px;font-weight:700;color:#1d4f91;background:#eaf1fd;border-radius:99px;padding:1px 7px}
+.agin{display:flex;align-items:center;gap:6px;border:1px solid #d9d6ce;border-radius:8px;background:#fff;padding:0 6px 0 0;min-height:40px}
+.agin input,.agin select,.agin textarea{flex:1;min-width:0;border:0!important;outline:0;background:transparent;font:inherit;font-size:14px;padding:9px 10px!important;box-shadow:none!important}
+.agf textarea{min-height:72px;resize:vertical}.agin:focus-within{border-color:#2f7de1;box-shadow:0 0 0 3px rgba(47,125,225,.15)}
+.agf.need .agin{border-color:#f0b35a;background:#fffaf0;box-shadow:0 0 0 3px rgba(240,179,90,.18)}.agf.chk .agin{border-color:#a9c4f3;background:#f6f9ff}
+.agf small{font-size:11.5px;color:#9a958b;line-height:1.35}.agrs{align-self:flex-start;font-size:12px}
+.agmn{display:inline-flex;border:1px solid #d9d6ce;border-radius:7px;overflow:hidden;flex:none}.agmn button{border:0;background:#fff;font:inherit;font-size:11px;font-weight:700;color:#8a867c;padding:3px 8px;cursor:pointer}
+.agmn button+button{border-left:1px solid #e6e3dc}.agmn button.on{background:#fdecea;color:#a32d2d}.agmn button.on.n{background:#eef3fd;color:#1d4f91}
+.agusef{gap:2px}.aguse{display:flex;gap:10px;align-items:flex-start;padding:7px 2px;border-top:1px solid #f3f1ec;cursor:pointer;font-weight:400!important;color:#2b2a27!important}.aguse:first-child{border-top:0}
+.aguse input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:#2f7de1}.aguse b{font-size:13.5px}.aguse em{font-style:normal;color:#1f7a52;font-size:12px}.aguse small{display:block;color:#8a867c;font-size:12px;margin-top:1px;line-height:1.35}
+.agloc{display:flex;flex-direction:column;gap:8px}.aglq{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:10px;align-items:center}
+.agsrch{padding-left:10px;color:#8a867c}.agsrch input{padding-left:4px!important}
+.agr{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#57534b}.agr input{flex:1;accent-color:#2f7de1}.agr b{width:48px;text-align:right;color:#2b2a27}
+.agsug{position:absolute;left:0;top:44px;width:calc(100% - 260px);background:#fff;border:1px solid #d9d6ce;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);list-style:none;margin:0;padding:4px;z-index:3}
+.agsug button{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:13.5px;padding:7px 9px;border-radius:7px;cursor:pointer}.agsug button:hover,.agsug button.hi{background:#eef4fd;color:#1d4f91}
+.agmap{border:1px solid #e6e3dc;border-radius:10px;overflow:hidden;background:#f6f4ef;min-height:120px;display:flex;align-items:center;justify-content:center}.agmap svg{display:block;width:100%;height:auto}.agmap p{color:#8a867c;font-size:13px;margin:0;padding:20px}
+@media (max-width:1240px){.agtwo{grid-template-columns:minmax(0,1fr) 250px}}
+@media (max-width:1000px){.agtwo{grid-template-columns:1fr}.agrail{position:static}.aggrid{grid-template-columns:1fr}.aglq{grid-template-columns:1fr}.agsug{width:100%}}
 </style>
 </head>
 <body>
@@ -3905,7 +3927,7 @@ function setSummary(on,quiet){if(SUM===on)return;gClear();if(on){if(EX.on)setExp
  SUM=on;document.body.classList.toggle('summary',on);sumTabs();if(!quiet){renderLib();render()}
  setTimeout(function(){window.dispatchEvent(new Event('resize'))},0)}
 // the sub-tabs and legend sit over the plan
-function sumTabs(){var st=document.querySelector('.stage');if(!st)return;var t=$('#sumtabs');if(!SUM){if(t)t.remove();var lg=$('#sumleg');if(lg)lg.remove();var ad=$('#agdoc');if(ad)ad.remove();return}
+function sumTabs(){var st=document.querySelector('.stage');if(!st)return;var t=$('#sumtabs');if(!SUM){if(t)t.remove();var lg=$('#sumleg');if(lg)lg.remove();var ad=$('#agdoc');if(ad)ad.remove();var mn=document.querySelector('.main');if(mn)mn.classList.remove('agwide');return}
  if(!t){t=document.createElement('div');t.id='sumtabs';t.className='sumtabs';st.appendChild(t)}
  var P0=[['power','Power',1],['safety','Safety',1],['plumb','Plumbing',0],['vent','Ventilation',0],['space','Space',0],['cost','Costs',0],['agent','Report for agent',1]];
  t.innerHTML=P0.map(function(q){var n=q[0]==='safety'?safeIssues().length:0;return '<button data-p="'+q[0]+'" class="'+(q[0]===SUMP?'on':'')+(q[2]?'':' soon')+'"'+(q[2]?'':' disabled')+'>'+q[1]+(n?'<b class="sbadge">'+n+'</b>':'')+(q[2]?'':'<i>soon</i>')+'</button>'}).join('');
@@ -4757,104 +4779,186 @@ function side3d(c){var host=document.querySelector('#side .h3d');if(!host){if(SP
  objPreview3(host,c).then(function(s){if(SP3.pending!==tk||SP3.key!==key){s();return}SP3.pending=null;SP3.stop=s;var h=document.querySelector('#side .h3d');if(h&&h.dataset.k3===key&&s.wrap&&s.wrap.parentNode!==h)h.appendChild(s.wrap)})}
 
 /* ---------------- Report for agent ----------------
-   What a leasing agent needs to find the right building: worked out from the plan where it can be, plus the
-   search details only your dad knows (area, budget, dates…), which are saved with the plan in P.ag.
-   Each row can be marked Must, Nice or hidden; hidden rows stay out of the email text and the PDF. */
-var AGF=[['area','Areas or towns','Orange County, within 25 min of Irvine'],['rent','Rent budget','$6,000–8,500 / mo'],['size','Size range','5,000–7,500 sq ft'],['move','Move in by','June 2027'],['park','Guest parking','8 spaces'],['hours','Busiest hours','Evenings and weekends']];
-function AG(){return P.ag||(P.ag={rows:{}})}
+   One form with everything a leasing agent needs to find the right building. Fields the plan can answer are
+   filled in for you (marked "From plan") and can be changed; fields only you can answer are highlighted until
+   they're filled. Saved with the plan as P.ag:
+     v: {key: your wording, where it differs from the plan}   rows: {key: 'must' | 'nice' | ''}
+     use: {key: true/false} for the Use tick boxes            loc: {label, lat, lng, r} the search area
+     move, term, rent, lease, park, hours, notes
+   The area map is drawn here from files shipped with the app (geo/), so searching and the map send nothing anywhere. */
+function AG(){var a=P.ag||(P.ag={});a.rows=a.rows||{};a.v=a.v||{};a.use=a.use||{};return a}
 function agShort(n){return String(n||'').replace(/ —.*| \(.*\)/,'')}
 function agList(a,max){a=a.filter(function(v,i){return a.indexOf(v)===i});return a.length>max?a.slice(0,max).join(', ')+' and '+(a.length-max)+' more':a.join(', ')}
-function agData(){var A=AG(),f=function(n){return Math.round(n).toLocaleString()},L=P.items.map(function(it){return defOf(it)}).filter(Boolean),fl=L.filter(function(c){return !c.ceiling}),
-  has=function(t){return L.filter(function(c){return hasTag(c,t)})},nm=function(re,src){return (src||L).filter(function(c){return re.test(c.n)})},S=[],F=[];
- var sec=function(id,t,col,ic,rows){rows=rows.filter(Boolean);if(rows.length)S.push({id:id,t:t,col:col,ic:ic,rows:rows})},
-  row=function(k,lab,val,src,def){var m=A.rows[k]||def||'';return {k:k,lab:lab,val:val,src:src,m:m}};
- // space
- var sq=P.room.w*P.room.d,ht=0,why='';fl.forEach(function(c){var n=needs(c),v=Math.max(c.h||0,n.ceil||0);if(v>ht){ht=v;why=c.n}});var clear=Math.max(10,Math.ceil(ht+1));
- var rooms=RM().map(function(r){return (r.n||'room').toLowerCase()});
- sec('space','Space','#2f7de1','<rect x="4" y="4" width="16" height="16" rx="2"/>',[
-  row('size','Size',A.size?A.size+' (the plan is '+f(sq)+' sq ft)':f(sq)+' sq ft',A.size?'Your size range':'The building in the plan','must'),
-  ht?row('height','Clear height',clear+' ft or more','Set by the '+agShort(why),'must'):null,
-  row('layout','Layout',rooms.length?'Mostly open floor, with '+agList(rooms,5):'Open floor','Rooms in the plan','nice'),
-  EW().length?row('windows','Windows','Some natural light',EW().length+' window'+(EW().length>1?'s':'')+' in the plan','nice'):null]);
- // power
- var sv=P.pw&&P.pw.circ&&P.pw.circ.length?svcCalc():null,W=0,three=false,big=[];L.forEach(function(c){if(!c.p)return;W+=+c.p[1]||0;if(pspec(c).ph===3)three=true;if(c.p[0]>=208&&(c.p[3]||(+c.p[1]||0)>=2000))big.push(agShort(c.n))});
- if(sv){three=three||sv.three}var svc=sv?sv.svc:(SVC.filter(function(v){return v>=W*1.25/240})[0]||Math.ceil(W*1.25/240/100)*100);
- sec('power','Power','#e0a400','<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',[
-  W?row('service','Electrical service','About '+svc+' A at 240 V'+(three?', 3-phase':''),f(W/100)/10>0?(Math.round(W/100)/10)+' kW of equipment, with 25% headroom':'','must'):null,
-  three?row('3ph','Three-phase power','Needed',agList(L.filter(function(c){return pspec(c).ph===3}).map(function(c){return agShort(c.n)}),3)+' run on it','must'):null,
-  big.length?row('bigload','Big 240 V loads',agList(big,4),'Each needs its own circuit'):null]);
- // access
- var rolls=ED().filter(function(d){return d.k==='roll'}),veh=fl.filter(function(c){return /parking bay|motorcycle|car lift|post .*lift|scissor lift|\bboat\b|\btrailer\b/i.test(c.n)||/\bRV\b/.test(c.n)});
- var biggest=rolls.slice().sort(function(a,b){return b.len*eH(b)-a.len*eH(a)})[0];
- sec('access','Access and parking','#e5533d','<path d="M3 21V5h18v16"/><path d="M3 9h18M3 13h18M3 17h18"/>',[
-  rolls.length?row('roll','Roll-up doors',(rolls.length===1?'One':rolls.length+', the biggest')+' at least '+fmt(biggest.len)+' × '+fmt(eH(biggest))+' ft, grade level (drive-in)',veh.length?'Vehicles inside need to drive in':'Roll-up doors in the plan','must'):null,
-  veh.length?row('veh','Vehicles inside',agList(veh.map(function(c){return c.n.replace(/^Parking bay — /,'').replace(/ \(.*\)/,'')}),4),'In the plan'):null,
-  A.park?row('park','Guest parking',A.park,'Your search details','nice'):null]);
- // utilities
+var AGI={space:'<rect x="4" y="4" width="16" height="16" rx="2"/>',power:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',access:'<path d="M3 21V5h18v16"/><path d="M3 9h18M3 13h18M3 17h18"/>',
+ util:'<path d="M12 2.7s6 6.3 6 11.3a6 6 0 0 1-12 0c0-5 6-11.3 6-11.3z"/>',floor:'<path d="M3 17h18M3 21h18M6 13l6-9 6 9"/>',where:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+ money:'<path d="M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.8 5 3.4 5 1.6 5 3.6-2.2 3-5 3-5-1.1-5-3"/>',use:'<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/>',note:'<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6"/>'};
+
+// what the plan says, field by field
+function agPlan(){var f=function(n){return Math.round(n).toLocaleString()},L=P.items.map(function(it){return defOf(it)}).filter(Boolean),fl=L.filter(function(c){return !c.ceiling}),
+  nm=function(re,src){return (src||L).filter(function(c){return re.test(c.n)})},has=function(t){return L.filter(function(c){return hasTag(c,t)})},o={};
+ var sq=P.room.w*P.room.d,ht=0,why='';fl.forEach(function(c){var n=needs(c),v=Math.max(c.h||0,n.ceil||0);if(v>ht){ht=v;why=c.n}});
+ o.size={val:f(sq)+' sq ft',src:'The plan is '+f(sq)+' sq ft. Give a range so the agent has room to look.'};
+ if(ht)o.height={val:Math.max(10,Math.ceil(ht+1))+' ft or more',src:'Set by the '+agShort(why).toLowerCase()};
+ var rooms=RM().map(function(r){return (r.n||'room').toLowerCase()});o.layout={val:rooms.length?'Mostly open floor, with '+agList(rooms,5):'Open floor',src:rooms.length?'Rooms in the plan':''};
+ if(EW().length)o.windows={val:'Some natural light',src:EW().length+' window'+(EW().length>1?'s':'')+' in the plan'};
+ var sv=P.pw&&P.pw.circ&&P.pw.circ.length?svcCalc():null,W=0,three=false,big=[],three3=[];L.forEach(function(c){if(!c.p)return;W+=+c.p[1]||0;if(pspec(c).ph===3){three=true;three3.push(agShort(c.n))}if(c.p[0]>=208&&(c.p[3]||(+c.p[1]||0)>=2000))big.push(agShort(c.n))});
+ var svc=sv?sv.svc:(SVC.filter(function(v){return v>=W*1.25/240})[0]||Math.ceil(W*1.25/240/100)*100);
+ if(W)o.service={val:'About '+svc+' A at 240 V',src:(Math.round(W/100)/10)+' kW of equipment, with 25% headroom'};
+ o.ph3={val:three?'Needed':'Not needed',src:three?agList(three3,3)+' run on it':''};
+ if(big.length)o.bigload={val:agList(big,4),src:'Each needs its own 240 V circuit'};
+ var rolls=ED().filter(function(d){return d.k==='roll'}),veh=fl.filter(function(c){return /parking bay|motorcycle|car lift|post .*lift|scissor lift|\bboat\b|\btrailer\b/i.test(c.n)||/\bRV\b/.test(c.n)}),
+  big1=rolls.slice().sort(function(a,b){return b.len*eH(b)-a.len*eH(a)})[0];
+ o.roll=rolls.length?{val:(rolls.length===1?'One':rolls.length+', the biggest')+' at least '+fmt(big1.len)+' × '+fmt(eH(big1))+' ft, grade level (drive-in)',src:veh.length?'Vehicles inside need to drive in':'Roll-up doors in the plan'}:
+  {val:'None in the plan',src:veh.length?'There are vehicles inside. Add a roll-up door in Build, or say what size you need.':'Add one in Build if anything needs to drive in.',check:!!veh.length};
+ if(veh.length)o.veh={val:agList(veh.map(function(c){return c.n.replace(/^Parking bay — /,'').replace(/ \(.*\)/,'')}),4),src:'In the plan'};
  var wc=nm(/toilet|urinal/i,fl),sh=nm(/shower|tub/i,fl),wet=fl.filter(function(c){return needs(c).water&&!/toilet|urinal|shower|tub|sink —|vanity|pedestal sink|bidet/i.test(c.n)}),
-  gas=fl.concat(L).filter(function(c){return /\bgas\b|propane/i.test(c.n)&&!/shield|cylinder|bottle|compressed|gas cage/i.test(c.n)}),
-  hood=nm(/type i hood|hood/i,fl),exh=L.filter(function(c){return hasTag(c,'weld')||hasTag(c,'duct')||hasTag(c,'fume')||/spray booth|type i hood|kiln|dust collector/i.test(c.n)});
- sec('util','Utilities','#1f9d6b','<path d="M12 2.7s6 6.3 6 11.3a6 6 0 0 1-12 0c0-5 6-11.3 6-11.3z"/>',[
-  wc.length||RM().some(function(r){return /bath|rest/i.test(r.n)})?row('rest','Restrooms',Math.max(1,wc.length)+(sh.length?' with a shower':''),'Bathroom fixtures in the plan','must'):null,
-  wet.length?row('water','Water and drains',agList(wet.map(function(c){return agShort(c.n)}),4),'Objects that need plumbing','nice'):null,
-  gas.length?row('gas','Natural gas',agList(gas.map(function(c){return agShort(c.n)}),3),'Gas appliances in the plan','nice'):null,
-  exh.length?row('exhaust','Exhaust to outside',agList(exh.map(function(c){return agShort(c.n)}),4),'Fumes, smoke or dust that must be ducted out','must'):null]);
- // floor
+  gas=L.filter(function(c){return /\bgas\b|propane/i.test(c.n)&&!/shield|cylinder|bottle|compressed|gas cage/i.test(c.n)}),
+  exh=L.filter(function(c){return hasTag(c,'weld')||hasTag(c,'duct')||hasTag(c,'fume')||/spray booth|type i hood|kiln|dust collector/i.test(c.n)});
+ o.rest=wc.length||RM().some(function(r){return /bath|rest/i.test(r.n)})?{val:Math.max(1,wc.length)+(sh.length?' with a shower':''),src:'Bathroom fixtures in the plan'}:{val:'None in the plan',src:'Most buildings have at least one. Say how many you need.',check:true};
+ if(wet.length)o.water={val:agList(wet.map(function(c){return agShort(c.n)}),4),src:'Objects that need plumbing'};
+ o.gas={val:gas.length?agList(gas.map(function(c){return agShort(c.n)}),3):'Not needed',src:gas.length?'Gas appliances in the plan':''};
+ o.exhaust={val:exh.length?agList(exh.map(function(c){return agShort(c.n)}),4):'Not needed',src:exh.length?'Fumes, smoke or dust that must be ducted out':''};
  var lift=nm(/lift/i,fl).filter(function(c){return c.c==='Workshop'}),heavy=nm(/press|pallet rack|safe|hot tub|kiln|lathe|mill/i,fl);
- sec('floor','Floor','#7a5af5','<path d="M3 17h18M3 21h18M6 13l6-9 6 9"/>',[
-  lift.length?row('slab','Concrete slab','4–6 in reinforced concrete where the lift goes',agShort(lift[0].n),'must'):null,
-  heavy.length?row('heavy','Heavy point loads',agList(heavy.map(function(c){return agShort(c.n)}),3),'Check the slab rating'):null]);
- // things to check with the landlord or city
- if(nm(/\bbed\b|bunk|murphy/i,fl).length||RM().some(function(r){return /bed/i.test(r.n)}))F.push(['Sleeping on site','There\'s a bedroom in the plan. Many industrial and flex zones don\'t allow living quarters.']);
- var guests=L.filter(function(c){return c.c==='Lounge'||c.c==='Game Room'}).length;if(guests>=3)F.push(['Hosting guests','Bar, lounge and games. A large guest count can change the building\'s occupancy type, which brings exit and sprinkler rules.']);
- if(has('spark').length)F.push(['Welding and hot work',agList(has('spark').map(function(c){return agShort(c.n)}),2)+'. Some leases forbid it; the landlord\'s insurance may need to approve it.']);
- if(has('flam').length||has('vapor').length)F.push(['Flammable liquids','Fuel, solvents or finishes are stored or used. The fire marshal limits how much a building can hold.']);
- if(hood.length||nm(/commercial|fryer|charbroiler|deck pizza/i,fl).some(function(c){return c.c==='Kitchen'}))F.push(['Commercial kitchen','Needs a Type I hood with fire suppression and usually a grease trap.']);
- if(has('noise').length||nm(/drum|amp|subwoofer/i,fl).length)F.push(['Noise','Drums, machines or music'+(A.hours?' ('+A.hours.toLowerCase()+')':'')+'. Check the neighbours and the lease\'s quiet hours.']);
- F.push(['Alcohol',A.alc==='sold'?'Served or sold to guests, which needs a liquor licence and may affect zoning.':'Private use only, so no liquor licence.']);
- return {S:S,F:F}}
-function agBrief(D){var A=AG(),g=function(k){for(var i=0;i<D.S.length;i++)for(var j=0;j<D.S[i].rows.length;j++){var r=D.S[i].rows[j];if(r.k===k&&r.m!=='hide')return r}return null},p=[];
- var sz=g('size'),ht=g('height'),rl=g('roll'),sv=g('service'),rs=g('rest'),gs=g('gas');
- p.push('Looking for '+(A.size||(sz?sz.val:''))+' of flex / light industrial space'+(A.area?' in '+A.area:''));
- var w=[];if(ht)w.push(ht.val.replace(' or more','+')+' clear height');if(rl){var one=/^One/.test(rl.val),dim=(rl.val.match(/at least ([^,]+?) ft/)||[])[1]||'';w.push((one?'a ':'')+dim+' ft grade-level roll-up door'+(one?'':'s'))}if(sv)w.push(sv.val.replace('About ','')+' power');if(rs){var nr=parseInt(rs.val,10)||1;w.push((nr===1?'a restroom':nr+' restrooms')+(/shower/.test(rs.val)?' with a shower':''))}if(gs)w.push('natural gas');
- return p[0]+(w.length?', with '+w.join(', '):'')+'.'+(A.rent?' Budget '+A.rent+(A.lease?' ('+A.lease+')':'')+'.':'')+(A.move?' Move in by '+A.move+'.':'')+(A.term?' Lease length '+A.term+'.':'')}
-function agDoc(){var D=agData(),T=function(m){return m==='must'?'Must':m==='nice'?'Nice':m==='hide'?'Hidden':'—'};
- return '<div class="agin"><div class="aghd"><div><h2>Report for agent</h2><p>'+esc(P.name||'This plan')+' · what to look for in a building. Tap a Must / Nice tag to change it or hide the row.</p></div></div>'+
-  '<div class="agbr"><b>The short version</b><p>'+esc(agBrief(D))+'</p></div>'+
-  D.S.map(function(s){return '<section class="agsec"><h3><i style="background:'+s.col+'"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+s.ic+'</svg></i>'+s.t+'</h3>'+
-   s.rows.map(function(r){return '<div class="agr'+(r.m==='hide'?' hid':'')+'"><span>'+r.lab+'</span><b>'+esc(r.val)+(r.src?'<small>'+esc(r.src)+'</small>':'')+'</b><button type="button" class="agm '+(r.m||'none')+'" data-k="'+r.k+'" title="Must, nice to have, or hidden">'+T(r.m)+'</button></div>'}).join('')+'</section>'}).join('')+
-  (AG().notes?'<section class="agsec agnt"><h3><i style="background:#8a867c"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6"/></svg></i>Other notes</h3><p>'+esc(AG().notes).replace(/\n/g,'<br>')+'</p></section>':'')+
-  (D.F.length?'<section class="agfl"><h3>⚠ Check with the landlord or city before signing</h3><ul>'+D.F.map(function(q){return '<li><b>'+esc(q[0])+'.</b> '+esc(q[1])+'</li>'}).join('')+'</ul></section>':'')+'</div>'}
-function agText(){var D=agData(),o=['SPACE REQUIREMENTS — '+(P.name||'plan'),'',agBrief(D),''];
- D.S.forEach(function(s){var rs=s.rows.filter(function(r){return r.m!=='hide'});if(!rs.length)return;o.push(s.t.toUpperCase());rs.forEach(function(r){o.push('• '+r.lab+': '+r.val+(r.m==='must'?' (must have)':r.m==='nice'?' (nice to have)':''))});o.push('')});
- if(AG().notes){o.push('OTHER NOTES');o.push(AG().notes);o.push('')}
- if(D.F.length){o.push('TO CHECK WITH THE LANDLORD OR CITY');D.F.forEach(function(q){o.push('• '+q[0]+': '+q[1])});o.push('')}
- var A=AG(),ex=[['Areas',A.area],['Budget',A.rent&&(A.rent+(A.lease?' ('+A.lease+')':''))],['Lease length',A.term],['Move in by',A.move],['Busiest hours',A.hours]].filter(function(x){return x[1]});
- if(ex.length){o.push('SEARCH DETAILS');ex.forEach(function(x){o.push('• '+x[0]+': '+x[1])})}return o.join('\n').trim()}
-function agSide(){var A=AG(),inp=function(k,lab,ph){return '<label class="fl">'+lab+'<input data-ag="'+k+'" value="'+esc(A[k]||'')+'" placeholder="'+esc(ph)+'" autocomplete="off"></label>'};
- return '<div class="card agside"><span class="lab">Search details</span><p class="muted" style="margin:2px 0 10px">What the plan can\'t tell an agent. Saved with this plan.</p>'+
-  inp('area','Areas or towns',AGF[0][2])+'<div class="g2">'+inp('rent','Rent budget',AGF[1][2])+'<label class="fl">Lease type<select data-ag="lease"><option value="">Either</option>'+['NNN','Gross','Modified gross'].map(function(v){return '<option'+(A.lease===v?' selected':'')+'>'+v+'</option>'}).join('')+'</select></label></div>'+
-  '<div class="g2"><label class="fl">Lease length<select data-ag="term"><option value="">Not sure</option>'+['1–2 years','3–5 years','5–10 years','Buy instead'].map(function(v){return '<option'+(A.term===v?' selected':'')+'>'+v+'</option>'}).join('')+'</select></label>'+inp('move','Move in by',AGF[3][2])+'</div>'+
-  '<div class="g2">'+inp('size','Size range',AGF[2][2])+inp('park','Guest parking',AGF[4][2])+'</div>'+
-  '<div class="fl">Alcohol<div class="seg2" role="radiogroup" aria-label="Alcohol"><label><input type="radio" name="agalc" value="private"'+(A.alc==='sold'?'':' checked')+'><span>Private use only</span></label><label><input type="radio" name="agalc" value="sold"'+(A.alc==='sold'?' checked':'')+'><span>Served or sold</span></label></div></div>'+
-  inp('hours','Busiest hours',AGF[5][2])+'<label class="fl">Notes<textarea data-ag="notes" rows="4" placeholder="Anything else the agent should know: must be near the freeway, needs a yard for the trailer, would consider buying…">'+esc(A.notes||'')+'</textarea></label></div>'+
-  '<div class="card agact"><button type="button" class="btn pri" id="ag-copy">Copy for email</button><button type="button" class="btn" id="ag-pdf">Download PDF</button></div>'}
-function agSave(){persist();var d=$('#agdoc');if(d){var st=d.scrollTop;d.innerHTML=agDoc();d.scrollTop=st;agDocWire()}}
-function agSideWire(){var tm=0;document.querySelectorAll('#side [data-ag]').forEach(function(el){var ev=el.tagName==='SELECT'?'onchange':'oninput';if(el.tagName==='TEXTAREA')el.onblur=function(){AG().notes=el.value.trim();agSave()};el[ev]=function(){AG()[el.dataset.ag]=el.value.trim();clearTimeout(tm);tm=setTimeout(agSave,el.tagName==='SELECT'?0:400)}});
- document.querySelectorAll('#side input[name=agalc]').forEach(function(el){el.onchange=function(){AG().alc=el.value;agSave()}});
+ if(lift.length)o.slab={val:'4–6 in reinforced concrete where the lift goes',src:agShort(lift[0].n)};
+ if(heavy.length)o.heavy={val:agList(heavy.map(function(c){return agShort(c.n)}),3),src:'Check the slab rating'};
+ // Use: what the plan suggests, ticked by default
+ o.$use={guests:L.filter(function(c){return c.c==='Lounge'||c.c==='Game Room'}).length>=3,sleep:nm(/\bbed\b|bunk|murphy/i,fl).length>0||RM().some(function(r){return /bed/i.test(r.n)}),
+  hot:has('spark').length>0,flam:has('flam').length+has('vapor').length>0,kitchen:nm(/type i hood|commercial|fryer|charbroiler|deck pizza/i,fl).some(function(c){return c.c==='Kitchen'}),noise:has('noise').length>0||nm(/drum|amp|subwoofer/i,fl).length>0,alcohol:false};
+ return o}
+
+// the form's fields, in order. t: kind of field; need: only you can answer it; def: default Must / Nice
+var AGU=[['guests','Hosting guests','Bar, lounge or games. A large guest count can change the building\'s occupancy type, which brings exit and sprinkler rules.'],
+ ['sleep','Sleeping on site','Many industrial and flex zones don\'t allow living quarters.'],['hot','Welding or hot work','Some leases forbid it; the landlord\'s insurance may need to approve it.'],
+ ['flam','Flammable liquids','Fuel, solvents or finishes stored or used. The fire marshal limits how much a building can hold.'],['kitchen','Commercial kitchen','Needs a Type I hood with fire suppression and usually a grease trap.'],
+ ['noise','Noise','Drums, machines or music. Check the neighbours and the lease\'s quiet hours.'],['alcohol','Alcohol served or sold','Needs a liquor licence and may affect zoning. Unticked means private use only.']];
+function agForm(pl){var S=[['where','Where and when','#8a867c',[{k:'loc',lab:'Search area',t:'loc',need:1,full:1},{k:'move',lab:'Move in by',t:'text',need:1,ph:'June 2027'},{k:'term',lab:'Lease length',t:'sel',opts:['Not sure','1–2 years','3–5 years','5–10 years','Buy instead']}]],
+  ['money','Budget','#1f9d6b',[{k:'rent',lab:'Rent budget',t:'text',need:1,ph:'$6,000–8,500 / mo'},{k:'lease',lab:'Lease type',t:'sel',opts:['Either','NNN','Gross','Modified gross']}]],
+  ['space','Space','#2f7de1',['size','height','layout','windows']],['power','Power','#e0a400',['service','ph3','bigload']],
+  ['access','Access and parking','#e5533d',['roll','veh',{k:'park',lab:'Guest parking',t:'text',need:1,ph:'8 spaces'}]],['util','Utilities','#5aa7c9',['rest','water','gas','exhaust']],['floor','Floor','#7a5af5',['slab','heavy']],
+  ['use','Use','#c2410c',[{k:'$use',t:'use',full:1},{k:'hours',lab:'Busiest hours',t:'text',need:1,ph:'Evenings and weekends'}]],['note','Notes','#8a867c',[{k:'notes',lab:'Anything else the agent should know',t:'area',full:1,ph:'Needs a fenced yard for the trailer, would consider buying…'}]]],
+  LAB={size:'Size range',height:'Clear height',layout:'Layout',windows:'Windows',service:'Electrical service',ph3:'Three-phase power',bigload:'Big 240 V loads',roll:'Roll-up doors',veh:'Vehicles inside',rest:'Restrooms',water:'Water and drains',gas:'Natural gas',exhaust:'Exhaust to outside',slab:'Concrete slab',heavy:'Heavy point loads'},
+  DEF={size:'must',height:'must',layout:'nice',windows:'nice',service:'must',ph3:'must',roll:'must',rest:'must',water:'nice',gas:'nice',exhaust:'must',slab:'must',park:'nice'};
+ return S.map(function(s){return {id:s[0],t:s[1],col:s[2],f:s[3].map(function(x){if(typeof x!=='string')return Object.assign({def:DEF[x.k]||''},x);var p=pl[x];if(!p)return null;
+  if(x==='ph3'&&p.val==='Not needed'||(x==='gas'||x==='exhaust')&&p.val==='Not needed')return {k:x,lab:LAB[x],t:'plan',plan:p.val,src:p.src,def:''};return {k:x,lab:LAB[x],t:'plan',plan:p.val,src:p.src,check:p.check,def:DEF[x]||''}}).filter(Boolean)}}).filter(function(s){return s.f.length})}
+function agVal(f){var A=AG();if(f.t==='plan')return A.v[f.k]!=null?A.v[f.k]:f.plan;if(f.t==='loc')return A.loc?agLocTxt(A.loc):'';if(f.t==='sel'){var v=A[f.k]||'';return v===f.opts[0]?'':v}return A[f.k]||''}
+function agM(f){var A=AG();return A.rows[f.k]!=null?A.rows[f.k]:f.def}
+function agUse(pl){var A=AG(),u={};AGU.forEach(function(q){u[q[0]]=A.use[q[0]]!=null?A.use[q[0]]:!!pl.$use[q[0]]});return u}
+function agLocTxt(l){return 'Within '+l.r+' mile'+(l.r==1?'':'s')+' of '+l.label}
+// what's left to do: empty "only you" fields, and plan fields that look wrong
+function agTodo(F){var t=[],n=0,done=0;F.forEach(function(s){s.f.forEach(function(f){if(f.t==='use')return;n++;var v=agVal(f);if(v&&!(f.k==='size'&&!/[–-]|to/.test(v)&&!AG().v.size)&&!(f.check&&AG().v[f.k]==null))done++;
+  if(f.need&&!v)t.push({k:f.k,lab:f.lab,c:'need'});else if(f.k==='size'&&AG().v.size==null)t.push({k:f.k,lab:'Size: give a range',c:'chk'});else if(f.check&&AG().v[f.k]==null)t.push({k:f.k,lab:'Check: '+f.lab.toLowerCase(),c:'chk'})})});return {t:t,n:n,done:done}}
+function agBrief(F,pl){var A=AG(),g=function(k){for(var i=0;i<F.length;i++)for(var j=0;j<F[i].f.length;j++){var f=F[i].f[j];if(f.k===k){var v=agVal(f);return v&&v!=='None in the plan'&&v!=='Not needed'?v:''}}return ''};
+ var w=[],ht=g('height'),rl=g('roll'),sv=g('service'),rs=g('rest'),gs=g('gas'),ph=g('ph3');if(ht)w.push(ht.replace(' or more','+')+' clear height');
+ if(rl){var one=/^One/.test(rl),dim=(rl.match(/at least ([^,]+?) ft/)||[])[1];w.push(dim?(one?'a ':'')+dim+' ft grade-level roll-up door'+(one?'':'s'):rl+' (roll-up doors)')}
+ if(sv)w.push(sv.replace('About ','')+(ph==='Needed'?', 3-phase':'')+' power');if(rs){var nr=parseInt(rs,10)||1;w.push((nr===1?'a restroom':nr+' restrooms')+(/shower/.test(rs)?' with a shower':''))}if(gs)w.push('natural gas');
+ var term=agVal({k:'term',t:'sel',opts:['Not sure']}),lease=agVal({k:'lease',t:'sel',opts:['Either']});
+ return 'Looking for '+(g('size')||'space')+' of flex / light industrial space'+(A.loc?' '+agLocTxt(A.loc).replace(/^W/,'w'):'')+(w.length?', with '+w.join(', '):'')+'.'+(A.rent?' Budget '+A.rent+(lease?' ('+lease+')':'')+'.':'')+(A.move?' Move in by '+A.move+'.':'')+(term&&term!=='Buy instead'?' Lease length '+term+'.':term?' Would consider buying.':'')}
+
+// ---- the page ----
+function agField(f){var A=AG(),v=agVal(f),cls='agf'+(f.full?' full':'')+(f.need&&!v?' need':'')+((f.check&&A.v[f.k]==null)||(f.k==='size'&&A.v.size==null)?' chk':''),mn='';
+ if(f.t==='plan'||f.k==='park'){var m=agM(f);mn='<span class="agmn" role="group" aria-label="Must or nice to have"><button type="button" data-m="must" data-k="'+f.k+'" class="'+(m==='must'?'on':'')+'">Must</button><button type="button" data-m="nice" data-k="'+f.k+'" class="'+(m==='nice'?'on n':'')+'">Nice</button></span>'}
+ var lab='<label for="ag-'+f.k+'">'+f.lab+(f.t==='plan'?'<span class="agauto">From plan</span>':'')+'</label>';
+ if(f.t==='loc')return '<div class="'+cls+'" data-f="loc">'+lab+agLocBox()+'</div>';
+ if(f.t==='use'){var u=agUse(agPlan());return '<div class="agf full agusef">'+AGU.map(function(q){var pl=!!agPlan().$use[q[0]];return '<label class="aguse"><input type="checkbox" data-use="'+q[0]+'"'+(u[q[0]]?' checked':'')+'><span><b>'+q[1]+'</b>'+(pl&&q[0]!=='alcohol'?' <em>· from the plan</em>':'')+'<small>'+q[2]+'</small></span></label>'}).join('')+'</div>'}
+ var inp=f.t==='sel'?'<select id="ag-'+f.k+'" data-ag="'+f.k+'">'+f.opts.map(function(o,i){return '<option value="'+(i?esc(o):'')+'"'+((A[f.k]||'')===(i?o:'')?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>':
+  f.t==='area'?'<textarea id="ag-'+f.k+'" data-ag="'+f.k+'" rows="3" placeholder="'+esc(f.ph||'')+'">'+esc(v)+'</textarea>':
+  '<input id="ag-'+f.k+'" data-ag="'+f.k+'"'+(f.t==='plan'?' data-plan="1"':'')+' value="'+esc(v)+'" placeholder="'+esc(f.ph||'')+'" autocomplete="off">';
+ return '<div class="'+cls+'" data-f="'+f.k+'">'+lab+'<div class="agin">'+inp+mn+'</div>'+(f.src?'<small>'+esc(f.src)+'</small>':'')+(f.t==='plan'&&A.v[f.k]!=null?'<button type="button" class="lnk agrs" data-k="'+f.k+'">Use the plan\'s value</button>':'')+'</div>'}
+function agDoc(){var pl=agPlan(),F=agForm(pl),T=agTodo(F);
+ return '<div class="agw"><div class="aghd"><h2>Report for agent</h2><p>Fill in the highlighted fields, then copy it into an email or download a PDF. Fields marked From plan are filled in for you; change anything.</p></div>'+
+  '<div class="agprog"><b id="ag-pn">'+T.done+' of '+T.n+' answered</b><div class="agbar"><i id="ag-pb" style="width:'+Math.round(100*T.done/Math.max(1,T.n))+'%"></i></div><span id="ag-pl">'+(T.t.length?T.t.length+' need you':'All set')+'</span></div>'+
+  '<div class="agtwo"><div class="agcol">'+F.map(function(s){var need=s.f.filter(function(f){return f.need&&!agVal(f)}).length;
+   return '<section class="agsec" data-s="'+s.id+'"><h3><i style="background:'+s.col+'"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+AGI[s.id]+'</svg></i>'+s.t+'<em class="agsn"'+(need?'':' hidden')+'>'+need+' to answer</em></h3><div class="aggrid">'+s.f.map(agField).join('')+'</div></section>'}).join('')+'</div>'+
+  '<aside class="agrail"><div class="card"><span class="lab">The short version</span><p class="agbrief" id="ag-brief">'+esc(agBrief(F,pl))+'</p></div>'+
+  '<div class="card"><span class="lab" id="ag-tl">'+(T.t.length?'To finish · '+T.t.length+' left':'Ready to send')+'</span><ul class="agtodo" id="ag-todo">'+agTodoH(T)+'</ul></div>'+
+  '<button type="button" class="btn pri" id="ag-copy">Copy for email</button><button type="button" class="btn" id="ag-pdf">Download PDF</button></aside></div></div>'}
+function agTodoH(T){return T.t.length?T.t.map(function(x){return '<li class="'+x.c+'"><button type="button" data-go="'+x.k+'"><i></i>'+esc(x.lab)+'</button></li>'}).join(''):'<li class="ok"><i></i>Everything is answered</li>'}
+// light refresh while typing: the brief, the progress and the list, without redrawing the form
+function agLive(){var pl=agPlan(),F=agForm(pl),T=agTodo(F),g=function(id){return document.getElementById(id)};if(!g('ag-brief'))return;
+ g('ag-brief').textContent=agBrief(F,pl);g('ag-pn').textContent=T.done+' of '+T.n+' answered';g('ag-pb').style.width=Math.round(100*T.done/Math.max(1,T.n))+'%';g('ag-pl').textContent=T.t.length?T.t.length+' need you':'All set';
+ g('ag-tl').textContent=T.t.length?'To finish · '+T.t.length+' left':'Ready to send';g('ag-todo').innerHTML=agTodoH(T);agTodoWire();
+ F.forEach(function(s){var need=0;s.f.forEach(function(f){var el=document.querySelector('#agdoc .agf[data-f="'+f.k+'"]');if(!el)return;var v=agVal(f);if(f.need&&!v)need++;el.classList.toggle('need',!!(f.need&&!v));
+   el.classList.toggle('chk',!!((f.check&&AG().v[f.k]==null)||(f.k==='size'&&AG().v.size==null)))});var em=document.querySelector('#agdoc .agsec[data-s="'+s.id+'"] .agsn');if(em){em.hidden=!need;em.textContent=need+' to answer'}})}
+var agTm=0;function agSaveSoon(){clearTimeout(agTm);agTm=setTimeout(persist,500)}
+function agStage(force){var st=document.querySelector('.stage'),d=$('#agdoc'),mn=document.querySelector('.main'),on=SUM&&SUMP==='agent'&&st;if(mn)mn.classList.toggle('agwide',!!on);
+ if(!on){if(d)d.remove();return}var sig=JSON.stringify(agPlan())+JSON.stringify(AG().rows)+JSON.stringify(AG().use)+JSON.stringify(AG().loc||0);
+ if(d&&d.dataset.sig===sig&&!force)return;if(!d){d=document.createElement('div');d.id='agdoc';d.className='agdoc';st.appendChild(d)}var top=d.scrollTop;d.dataset.sig=sig;d.innerHTML=agDoc();d.scrollTop=top;agWire()}
+function agTodoWire(){document.querySelectorAll('#agdoc [data-go]').forEach(function(b){b.onclick=function(){var el=document.querySelector('#agdoc .agf[data-f="'+b.dataset.go+'"]');if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});var i=el.querySelector('input,select,textarea');if(i)setTimeout(function(){i.focus({preventScroll:true})},350)}})}
+function agWire(){var A=AG();
+ document.querySelectorAll('#agdoc [data-ag]').forEach(function(el){var k=el.dataset.ag,h=function(){var v=el.tagName==='SELECT'?el.value:el.value.replace(/\s+$/,'');
+   if(el.dataset.plan){var pl=agPlan()[k];if(pl&&v.trim()===pl.val)delete A.v[k];else A.v[k]=v.trim()}else A[k]=el.tagName==='TEXTAREA'?v:v.trim();agSaveSoon();agLive()};
+  if(el.tagName==='SELECT')el.onchange=h;else{el.oninput=h;el.onblur=function(){if(el.dataset.plan)agStage(true)}}});
+ document.querySelectorAll('#agdoc .agmn button').forEach(function(b){b.onclick=function(){var k=b.dataset.k,m=b.dataset.m;A.rows[k]=b.classList.contains('on')?'':m;persist();agStage(true)}});
+ document.querySelectorAll('#agdoc .agrs').forEach(function(b){b.onclick=function(){delete A.v[b.dataset.k];persist();agStage(true)}});
+ document.querySelectorAll('#agdoc [data-use]').forEach(function(c){c.onchange=function(){A.use[c.dataset.use]=c.checked;persist();agLive()}});
+ agTodoWire();agLocWire();
  var c=$('#ag-copy');if(c)c.onclick=function(){var t=agText();(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Copied. Paste it into an email to the agent.')}).catch(function(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copied. Paste it into an email to the agent.')}catch(_){toast('Couldn\'t copy on this device')}ta.remove()})};
  var p=$('#ag-pdf');if(p)p.onclick=agPdf}
-function agDocWire(){document.querySelectorAll('#agdoc .agm').forEach(function(b){b.onclick=function(){var A=AG(),k=b.dataset.k,D=agData(),cur=null;D.S.forEach(function(s){s.rows.forEach(function(r){if(r.k===k)cur=r.m})});
-  var nx={must:'nice',nice:'hide',hide:'must','':'must'}[cur||''];A.rows[k]=nx;agSave()}})}
-// the PDF: the same summary without the hidden rows, printed from a frame (choose "Save as PDF")
-function agPdf(){var fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);
- var css=$('#agcss')?$('#agcss').textContent:'';var html=agDoc().replace(/<div class="agr hid">[\s\S]*?<\/button><\/div>/g,'').replace(/<button type="button" class="agm[^>]*>[^<]*<\/button>/g,'').replace(/ Tap a Must \/ Nice tag to change it or hide the row\./,'');
- var A=AG(),ex=[['Areas',A.area],['Budget',A.rent&&(A.rent+(A.lease?' ('+A.lease+')':''))],['Lease length',A.term],['Move in by',A.move],['Guest parking',A.park],['Busiest hours',A.hours]].filter(function(x){return x[1]});
- if(ex.length)html=html.replace('</div><section','</div><section class="agsec"><h3>Search details</h3>'+ex.map(function(x){return '<div class="agr"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>'}).join('')+'</section><section');
- var dc=fr.contentDocument;dc.open();dc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc((P.name||'Plan')+' — report for agent')+'</title><style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#2b2a27;margin:28px;font-size:13px}'+css+'.agin{max-width:none}.agsec,.agfl,.agbr{break-inside:avoid}</style></head><body>'+html+'</body></html>');dc.close();
+
+// ---- the report itself (email text and PDF): only fields with a value, with their Must / Nice ----
+function agRows(){var pl=agPlan(),F=agForm(pl),out=[];F.forEach(function(s){if(s.id==='use'||s.id==='note')return;var r=[];s.f.forEach(function(f){var v=agVal(f);if(!v||v==='None in the plan')return;r.push({lab:f.lab,val:v,m:f.t==='plan'||f.k==='park'?agM(f):''})});if(r.length)out.push({t:s.t,r:r})});
+ var u=agUse(pl),fl=AGU.filter(function(q){return u[q[0]]}).map(function(q){return [q[1],q[2]]});if(!u.alcohol)fl.push(['Alcohol','Private use only, so no liquor licence.']);
+ return {F:F,pl:pl,S:out,flags:fl}}
+function agText(){var R=agRows(),A=AG(),o=['SPACE REQUIREMENTS — '+(P.name||'plan'),'',agBrief(R.F,R.pl),''];
+ R.S.forEach(function(s){o.push(s.t.toUpperCase());s.r.forEach(function(r){o.push('• '+r.lab+': '+r.val+(r.m==='must'?' (must have)':r.m==='nice'?' (nice to have)':''))});if(s.t==='Where and when'&&A.loc)o.push('  Map: https://www.openstreetmap.org/?mlat='+A.loc.lat.toFixed(4)+'&mlon='+A.loc.lng.toFixed(4)+'#map='+agZoom(A.loc.r)+'/'+A.loc.lat.toFixed(4)+'/'+A.loc.lng.toFixed(4));o.push('')});
+ if(A.hours){o.push('Busiest hours: '+A.hours);o.push('')}
+ o.push('TO CHECK WITH THE LANDLORD OR CITY');R.flags.forEach(function(q){o.push('• '+q[0]+': '+q[1])});
+ if(A.notes){o.push('');o.push('OTHER NOTES');o.push(A.notes)}return o.join('\n').trim()}
+function agZoom(r){return r<=3?13:r<=7?12:r<=15?11:r<=30?10:r<=60?9:8}
+function agPdf(){var R=agRows(),A=AG(),fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);
+ var tag=function(m){return m==='must'?'<em class="m">Must</em>':m==='nice'?'<em class="n">Nice</em>':''};
+ var html='<h1>'+esc(P.name||'Plan')+' — report for agent</h1><div class="br">'+esc(agBrief(R.F,R.pl))+'</div>'+(A.loc&&GEO.ready?'<div class="map">'+agMapSvg(A.loc,560,300)+'</div>':'')+
+  R.S.map(function(s){return '<h2>'+esc(s.t)+'</h2><table>'+s.r.map(function(r){return '<tr><th>'+esc(r.lab)+'</th><td>'+esc(r.val)+'</td><td class="t">'+tag(r.m)+'</td></tr>'}).join('')+'</table>'}).join('')+
+  (A.hours?'<h2>Hours</h2><p>'+esc(A.hours)+'</p>':'')+'<div class="fl"><h2>To check with the landlord or city</h2><ul>'+R.flags.map(function(q){return '<li><b>'+esc(q[0])+'.</b> '+esc(q[1])+'</li>'}).join('')+'</ul></div>'+
+  (A.notes?'<h2>Other notes</h2><p>'+esc(A.notes).replace(/\n/g,'<br>')+'</p>':'');
+ var css='body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#2b2a27;margin:28px;font-size:12.5px}h1{font-size:20px;margin:0 0 10px}h2{font-size:14px;margin:16px 0 6px}.br{border-left:4px solid #2f7de1;background:#f4f8ff;padding:10px 12px;border-radius:6px;line-height:1.5}'+
+  'table{width:100%;border-collapse:collapse}th{width:34%;text-align:left;font-weight:400;color:#6b6960;padding:5px 8px 5px 0;vertical-align:top;border-top:1px solid #eee}td{padding:5px 0;font-weight:600;border-top:1px solid #eee}td.t{width:60px;text-align:right}'+
+  'em{font-style:normal;font-size:10.5px;font-weight:700;border-radius:99px;padding:1px 7px}em.m{background:#fdecea;color:#a32d2d}em.n{background:#eef3fd;color:#1d4f91}.fl{background:#fff8e6;border:1px solid #f3dfa6;border-radius:8px;padding:2px 12px 8px;margin-top:14px}.fl li{margin:3px 0}'+
+  '.map{margin:12px 0}.map svg{width:100%;height:auto;border:1px solid #e6e3dc;border-radius:8px}h2,table,.fl{break-inside:avoid}';
+ var dc=fr.contentDocument;dc.open();dc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc((P.name||'Plan')+' — report for agent')+'</title><style>'+css+'</style></head><body>'+html+'</body></html>');dc.close();
  setTimeout(function(){try{fr.contentWindow.focus();fr.contentWindow.print()}catch(_){toast('Printing isn\'t available here')}setTimeout(function(){fr.remove()},60000)},250)}
-function agStage(){var st=document.querySelector('.stage'),d=$('#agdoc');if(!(SUM&&SUMP==='agent')||!st){if(d)d.remove();return}
- if(!d){d=document.createElement('div');d.id='agdoc';d.className='agdoc';st.appendChild(d)}var top=d.scrollTop;d.innerHTML=agDoc();d.scrollTop=top;agDocWire()}
+
+// ---- the search area: ZIP or city, a radius in miles, and a map, all from files shipped with the app ----
+var GEO={ready:false,loading:null,zips:null,places:null,lines:null};
+function geoLoad(){if(GEO.ready)return Promise.resolve();if(GEO.loading)return GEO.loading;
+ var get=function(f){return fetch('geo/'+f).then(function(r){if(!r.ok)throw new Error('map data');return f.slice(-4)==='json'?r.json():r.text()})};
+ GEO.loading=Promise.all([get('zips.txt'),get('places.txt'),get('borders.json')]).then(function(x){
+  GEO.zips=x[0].split('\n').map(function(l){var a=l.split('|');return {z:a[0],lat:+a[1],lng:+a[2],c:a[3],s:a[4]}});
+  GEO.places=x[1].split('\n').map(function(l){var a=l.split('|');return {n:a[0],s:a[1],lat:+a[2],lng:+a[3],p:+a[4],k:a[0].toLowerCase()}});
+  var dec=function(L){return L.map(function(s){var v=s.split(',').map(Number),o=[],x=0,y=0;for(var i=0;i<v.length;i+=2){x+=v[i];y+=v[i+1];o.push(x/1000,y/1000)}return o})};
+  GEO.lines={c:dec(x[2].c),s:dec(x[2].s),n:dec(x[2].n)};GEO.ready=true}).catch(function(e){GEO.loading=null;throw e});return GEO.loading}
+function geoFind(q){q=String(q||'').trim();if(!q||!GEO.ready)return [];var out=[],seen={};
+ if(/^\d{3,5}$/.test(q)){GEO.zips.filter(function(z){return z.z.indexOf(q)===0}).slice(0,6).forEach(function(z){out.push({label:z.c+', '+z.s+' '+z.z,lat:z.lat,lng:z.lng})});return out}
+ var m=q.toLowerCase().match(/^(.*?)(?:,\s*([a-z]{2}))?\s*$/),nm=m[1].trim(),st=(m[2]||'').toUpperCase();if(nm.length<2)return [];
+ GEO.places.filter(function(p){return p.k.indexOf(nm)===0&&(!st||p.s===st)}).sort(function(a,b){return (b.k===nm)-(a.k===nm)||b.p-a.p}).slice(0,6).forEach(function(p){var k=p.n+'|'+p.s;if(seen[k])return;seen[k]=1;out.push({label:p.n+', '+p.s,lat:p.lat,lng:p.lng})});
+ if(out.length<6){var by={};GEO.zips.forEach(function(z){if(z.c.toLowerCase().indexOf(nm)!==0||(st&&z.s!==st))return;var k=z.c+'|'+z.s;if(seen[k])return;(by[k]=by[k]||[]).push(z)});
+  Object.keys(by).slice(0,6-out.length).forEach(function(k){var a=by[k],la=0,ln=0;a.forEach(function(z){la+=z.lat;ln+=z.lng});out.push({label:a[0].c.replace(/\b\w/g,function(c){return c.toUpperCase()})+', '+a[0].s,lat:la/a.length,lng:ln/a.length})})}
+ return out}
+function agMapSvg(l,W,H){var cos=Math.cos(l.lat*Math.PI/180),R=l.r,sc=Math.min(W,H)*.38/R,cx=W/2,cy=H/2,mx=W/2/sc,my=H/2/sc,
+  X=function(lng){return cx+(lng-l.lng)*cos*69.17*sc},Y=function(lat){return cy-(lat-l.lat)*69.05*sc},
+  inb=function(lng,lat){var dx=(lng-l.lng)*cos*69.17,dy=(lat-l.lat)*69.05;return Math.abs(dx)<mx*1.3&&Math.abs(dy)<my*1.3};
+ var path=function(L){var d='';L.forEach(function(a){var run=false;for(var i=0;i<a.length;i+=2){var ok=inb(a[i],a[i+1]);if(ok){d+=(run?'L':'M')+X(a[i]).toFixed(1)+' '+Y(a[i+1]).toFixed(1);run=true}else run=false}});return d};
+ var labs=[],box=[];GEO.places.filter(function(p){return inb(p.lng,p.lat)&&Math.abs(X(p.lng)-cx)<W/2-30&&Math.abs(Y(p.lat)-cy)<H/2-12}).sort(function(a,b){return b.p-a.p}).forEach(function(p){if(labs.length>=14)return;
+  var x=X(p.lng),y=Y(p.lat),w=p.n.length*6.2+8,b={x0:x-w/2,x1:x+w/2,y0:y-14,y1:y+4};if(Math.hypot(x-cx,y-cy)<14)return;if(box.some(function(q){return b.x0<q.x1&&q.x0<b.x1&&b.y0<q.y1&&q.y0<b.y1}))return;box.push(b);labs.push({x:x,y:y,n:p.n,big:p.p>=100000})});
+ var sb=[1,2,5,10,20,25,50,100].filter(function(v){return v*sc<=W*.22}).pop()||1;
+ return '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+esc(agLocTxt(l))+'"><rect width="'+W+'" height="'+H+'" fill="#f6f4ef"/>'+
+  '<path d="'+path(GEO.lines.c)+'" fill="none" stroke="#d6d1c5" stroke-width="1"/><path d="'+path(GEO.lines.s)+'" fill="none" stroke="#b3ac9c" stroke-width="1.6" stroke-dasharray="5 3"/><path d="'+path(GEO.lines.n)+'" fill="none" stroke="#8fb4cf" stroke-width="2"/>'+
+  '<circle cx="'+cx+'" cy="'+cy+'" r="'+(R*sc).toFixed(1)+'" fill="rgba(47,125,225,.12)" stroke="#2f7de1" stroke-width="2"/>'+
+  labs.map(function(q){return '<circle cx="'+q.x.toFixed(1)+'" cy="'+q.y.toFixed(1)+'" r="'+(q.big?2.6:2)+'" fill="#57534b"/><text x="'+q.x.toFixed(1)+'" y="'+(q.y-5).toFixed(1)+'" text-anchor="middle" font-size="'+(q.big?11.5:10.5)+'" font-weight="'+(q.big?700:500)+'" fill="#3a3936" stroke="#f6f4ef" stroke-width="3" paint-order="stroke">'+esc(q.n)+'</text>'}).join('')+
+  '<circle cx="'+cx+'" cy="'+cy+'" r="6" fill="#2f7de1" stroke="#fff" stroke-width="2"/>'+
+  '<g transform="translate(12 '+(H-16)+')"><path d="M0 0h'+(sb*sc).toFixed(1)+'" stroke="#3a3936" stroke-width="2"/><path d="M0 -4v8M'+(sb*sc).toFixed(1)+' -4v8" stroke="#3a3936" stroke-width="1.5"/><text x="'+(sb*sc/2).toFixed(1)+'" y="-6" text-anchor="middle" font-size="10.5" fill="#3a3936">'+sb+' mi</text></g>'+
+  '<text x="'+(W-8)+'" y="'+(H-7)+'" text-anchor="end" font-size="9" fill="#8a867c">Map: US Census Bureau · places: GeoNames</text></svg>'}
+function agLocBox(){var l=AG().loc;return '<div class="agloc"><div class="aglq"><div class="agin agsrch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><input id="ag-loc" placeholder="ZIP code or city, like 92618 or Irvine, CA" autocomplete="off" value="'+esc(l?l.label:'')+'"></div>'+
+  '<div class="agr"><label for="ag-rad">Radius</label><input id="ag-rad" type="range" min="1" max="100" step="1" value="'+(l?l.r:15)+'"><b id="ag-radv">'+(l?l.r:15)+' mi</b></div><ul class="agsug" id="ag-sug" hidden></ul></div>'+
+  '<div class="agmap" id="ag-map">'+(l?'':'<p>Search for a ZIP code or city to see the area on a map.</p>')+'</div></div>'}
+function agMapDraw(){var m=$('#ag-map'),l=AG().loc;if(!m||!l)return;if(!GEO.ready){m.innerHTML='<p>Loading the map…</p>';geoLoad().then(agMapDraw).catch(function(){m.innerHTML='<p>The map couldn\'t load.</p>'});return}m.innerHTML=agMapSvg(l,680,280)}
+function agLocWire(){var q=$('#ag-loc'),sug=$('#ag-sug'),rad=$('#ag-rad'),A=AG(),pick=function(r){A.loc={label:r.label,lat:r.lat,lng:r.lng,r:+rad.value||15};q.value=r.label;sug.hidden=true;persist();agMapDraw();agLive()},cur=[],hi=0;
+ if(!q)return;var show=function(){geoLoad().then(function(){cur=geoFind(q.value);hi=0;sug.hidden=!cur.length;sug.innerHTML=cur.map(function(r,i){return '<li><button type="button" data-i="'+i+'" class="'+(i===hi?'hi':'')+'">'+esc(r.label)+'</button></li>'}).join('');
+   sug.querySelectorAll('button').forEach(function(b){b.onmousedown=function(e){e.preventDefault();pick(cur[+b.dataset.i])}})}).catch(function(){sug.hidden=true;toast('The place list couldn\'t load')})};
+ q.oninput=show;q.onfocus=function(){geoLoad().catch(function(){})};q.onblur=function(){setTimeout(function(){sug.hidden=true},120)};
+ q.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();if(cur.length)pick(cur[hi]);else show()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!cur.length)return;e.preventDefault();hi=(hi+(e.key==='ArrowDown'?1:cur.length-1))%cur.length;sug.querySelectorAll('button').forEach(function(b,i){b.classList.toggle('hi',i===hi)})}};
+ rad.oninput=function(){$('#ag-radv').textContent=rad.value+' mi';if(A.loc){A.loc.r=+rad.value;agMapDraw();agLive();agSaveSoon()}};
+ if(A.loc)agMapDraw()}
 
 /* ================= Space Planner =================
    Rooms start at 7 x 7 ft. Objects are added from the library and the room lays itself out:
@@ -5617,7 +5721,7 @@ function strip(){var el=$('#strip');if(!el)return;var W=P.room.w,D=P.room.d,lo=0
  el.innerHTML='<span class="slab">Building</span><b>'+fmt(W)+' × '+fmt(D)+' ft</b><i class="ssep"></i><span>'+Math.round(W*D).toLocaleString()+' sq ft</span><i class="ssep"></i><span>'+fmt(P.room.h||10)+' ft high</span>'+(RM().length?'<i class="ssep"></i><span>'+RM().length+' room'+(RM().length>1?'s':'')+'</span>':'')+(lowCeil().length?'<span class="sbad" title="'+esc(lowCeil().map(function(x){return defOf(x.it).n+' needs '+fmt(x.need)+' ft'}).join('\n'))+'">'+lowCeil().length+' too low</span>':'')+
   '<i class="ssep"></i><div class="vseg mseg2" role="group" aria-label="Mode"><button class="vb'+(BLD&&!EX.on?' on':'')+'" id="m-build"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16"/><path d="M3 10h18M3 15h18M9 4v6M15 10v5M9 15v5"/></svg><span class="lbl">Build</span></button><button class="vb'+(EX.on||BLD||SUM?'':' on')+'" id="m-design"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg><span class="lbl">Design</span></button><button class="vb'+(EX.on?' on':'')+'" id="m-explore"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M10 22l1-7-2-3 3-4 3 4 2 3M9 12l-3 2M15 12l3 2"/></svg><span class="lbl">Explore</span></button><button class="vb'+(SUM&&!EX.on?' on':'')+'" id="m-sum"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg><span class="lbl">Summary</span></button></div>';
  $('#m-build').onclick=function(){if(SUM)setSummary(false,1);setBuild(true)};$('#m-design').onclick=function(){if(EX.on)setExplore(false);if(SUM)setSummary(false);if(BLD)setBuild(false)};$('#m-sum').onclick=function(){setSummary(true)};$('#m-explore').onclick=function(){if(!EX.on)EX.back=SUM?'s':BLD?'b':'d';if(SUM)setSummary(false,1);if(BLD){BLD=false;document.body.classList.remove('building');renderLib();render()}setExplore(true)};if(act&&$('#'+act)&&$('#'+act).tagName!=='SELECT')$('#'+act).focus();aiUseChip()}
-function side(){if(SUM){var S1=$('#side');if(SUMP==='safety'){S1.innerHTML=sumSafeSide();strip();sumSafeWire();sumTabs();return}if(SUMP==='agent'){if(!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#side .agside'))){S1.innerHTML=agSide();agSideWire()}strip();sumTabs();return}S1.innerHTML=sumSide();strip();sumWire();sumTabs();return}var W=P.room.w,D=P.room.d,h=howTo();if(BLD){var S0=$('#side');S0.innerHTML=h+buildSide();strip();buildSideWire();var ht0=$('#howto');if(ht0)ht0.ontoggle=function(){howOpen=ht0.open};return}
+function side(){if(SUM){var S1=$('#side');if(SUMP==='safety'){S1.innerHTML=sumSafeSide();strip();sumSafeWire();sumTabs();return}if(SUMP==='agent'){S1.innerHTML='';strip();sumTabs();return}S1.innerHTML=sumSide();strip();sumWire();sumTabs();return}var W=P.room.w,D=P.room.d,h=howTo();if(BLD){var S0=$('#side');S0.innerHTML=h+buildSide();strip();buildSideWire();var ht0=$('#howto');if(ht0)ht0.ontoggle=function(){howOpen=ht0.open};return}
  if(lastFail&&lastFail.msg)h+='<div class="card"><div class="err"><span>'+esc(lastFail.msg)+'.</span><button class="btn" id="r-grow">Make room bigger and add it</button></div></div>';
  if(selO)h+=outletCard();if(libV&&!sel&&!selO)h+=libCard();if(selZ&&!sel&&!selO)h+=zoneCard();if(selF&&!sel&&!selO&&fOnLv())h+=floorCard();var it=byU(sel);if(it){var c=defOf(it),m=dims(it,it.rot),ps=pstat(it),col=((CATS.filter(function(x){return x[0]===c.c})[0])||[])[1]||'#8a867c';
   var c3=Object.assign({},c,{w:it.w||c.w,d:it.d||c.d});h+='<div class="card sel"><span class="lab">Selected</span>'+sideHero(c3,col,'it|'+it.r+'|'+c3.w+'|'+c3.d+'|'+(c3.h||0)+'|'+(c3.uv||''))+'<b class="snm">'+esc(c.n)+'</b>'+
