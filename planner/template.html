@@ -554,6 +554,32 @@ dialog.aid{width:min(560px,94vw)}.aif{display:flex;flex-direction:column;gap:12p
 .agmap{border:1px solid #e6e3dc;border-radius:10px;overflow:hidden;background:#f6f4ef;min-height:120px;display:flex;align-items:center;justify-content:center}.agmap svg{display:block;width:100%;height:auto}.agmap p{color:#8a867c;font-size:13px;margin:0;padding:20px}
 @media (max-width:1240px){.agtwo{grid-template-columns:minmax(0,1fr) 250px}}
 @media (max-width:1000px){.agtwo{grid-template-columns:1fr}.agrail{position:static}.aggrid{grid-template-columns:1fr}.aglq{grid-template-columns:1fr}.agsug{width:100%}}
+
+/* compact form (Dec 2026): label beside the field, notes shown while you edit, map beside the first fields */
+.agdoc{padding-top:58px}.aghd h2{font-size:18px;margin-bottom:1px}.aghd p{margin-bottom:8px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}.aghd p .agauto{display:inline-block}
+.agprog{padding:7px 12px;margin-bottom:10px}.agsec{margin-bottom:8px}.agsec h3{padding:6px 10px;font-size:13.5px}.agsec h3 i{width:20px;height:20px}
+.aggrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;padding:2px 10px 4px}
+.aggrid .agf{display:grid;grid-template-columns:140px minmax(0,1fr);column-gap:8px;align-items:start;padding:5px 0;border-top:1px solid #f3f1ec}
+.aggrid .agf:nth-child(-n+2){border-top:0}.aggrid .agf>label{padding-top:8px;font-weight:500;font-size:12.5px}
+.agf>label::after{order:9}.aggrid .agf.need>label::after,.aggrid .agf.chk>label::after{display:none}
+.agcell{display:flex;flex-direction:column;gap:3px;min-width:0}
+.agin{min-height:34px}.agin input,.agin select{padding:6px 9px!important;font-size:13.5px}
+.agauto{display:inline-block;width:7px;height:7px;padding:0!important;border-radius:50%;background:#1f9d6b!important;font-size:0!important;flex:none}
+.aged{font-size:10px;font-weight:700;color:#6b6960;background:#efece5;border-radius:99px;padding:0 6px}
+.agsrc{display:none}.agf:focus-within .agsrc,.agf.chk .agsrc{display:block}.agsh{color:#b45309!important}
+.agdr{font-size:12px;color:#1d4f91;background:#eef4fd;border-radius:7px;padding:5px 8px;line-height:1.4}.agdr .lnk{font-size:12px;font-weight:600}
+.agf.stk>label{font-weight:500;font-size:12.5px}.agf.stk.need>label::after,.agf.stk.chk>label::after{font-size:10px}
+.agwb{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,38%);gap:14px;padding:10px 12px 12px}
+.agwl{display:flex;flex-direction:column;gap:8px;min-width:0}.agw2{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.agwb .aglq{grid-template-columns:1fr!important;gap:8px}.agwb .agsug{width:100%!important}
+.agwb .agr{border:1px solid #d9d6ce;border-radius:8px;padding:0 10px;min-height:34px;background:#fff}
+.agwb .agmap{height:auto;min-height:200px;align-self:stretch;position:relative}.agwb .agmap svg{position:absolute;inset:0;width:100%;height:100%}
+.agub{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:14px;padding:8px 12px 10px;align-items:start}
+.agub .agusef{display:grid!important;grid-template-columns:1fr 1fr;gap:0 14px}.agub .aguse{padding:5px 0!important;align-items:center}.agub .aguse span{display:flex;align-items:center;gap:6px;font-size:13px}
+.agqwrap{padding:8px 12px 10px}.agqwrap .agqs{columns:2;column-gap:20px;display:block}.agqg{break-inside:avoid;margin-bottom:6px}.agqs .aguse{padding:4px 0}.agqs .aguse span{font-size:12.5px!important}
+.agqsum{font-size:13px;color:#57534b;line-height:1.5}.agqt{margin-left:8px;font-size:12.5px}.agsec[data-s=qs] h3 .agsn{margin-left:auto}
+.agnb{padding:8px 12px 12px}.agnb textarea{min-height:56px}
+@media (max-width:1000px){.aggrid{grid-template-columns:1fr}.aggrid .agf:nth-child(2){border-top:1px solid #f3f1ec}.agwb,.agub{grid-template-columns:1fr}.agwb .agmap{min-height:220px}.agub .agusef{grid-template-columns:1fr}.agqwrap .agqs{columns:1}}
 </style>
 </head>
 <body>
