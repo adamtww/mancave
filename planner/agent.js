@@ -209,7 +209,7 @@ function agLocWire(){var q=$('#ag-loc'),sug=$('#ag-sug'),rad=$('#ag-rad'),A=AG()
  if(A.loc)agMapDraw()}
 
 // ---- scales: some fields are set with a picture (drag or tap); the text under it is what goes in the report ----
-var AGCARD={size:1,height:1,service:1,ph3:1,roll:1,park:1},AGDRAG=null,AGINK='#2b2a27',AGMUT='#8a867c';
+var AGCARD={size:1,height:1,service:1,ph3:1,roll:1,park:1},AGNOTXT={ph3:1,park:1},AGDRAG=null,AGINK='#2b2a27',AGMUT='#8a867c';
 function agGrid(s){var c=s.f.filter(function(f){return AGCARD[f.k]}),r=s.f.filter(function(f){return !AGCARD[f.k]});
  return (c.length?'<div class="agcards">'+c.map(agCard).join('')+'</div>':'')+(r.length?'<div class="aggrid">'+r.map(function(f){return agField(f)}).join('')+'</div>':'')}
 function agCard(f){var A=AG(),v=agVal(f),ed=f.t==='plan'&&A.v[f.k]!=null,dr=agDrift(f),cls='agf agcd'+(f.need&&!v?' need':'')+(agChk(f)?' chk':'');
@@ -217,7 +217,7 @@ function agCard(f){var A=AG(),v=agVal(f),ed=f.t==='plan'&&A.v[f.k]!=null,dr=agDr
  var note=f.src||ed?'<small class="agsrc">'+(f.src?esc(f.src):'')+(ed&&!dr?(f.src?' · ':'')+'<button type="button" class="lnk agrs" data-k="'+f.k+'">Use the plan\'s value</button>':'')+'</small>':'';
  var drl=dr?'<div class="agdr">The plan changed to <b>'+esc(f.plan)+'</b> since you edited this. <button type="button" class="lnk" data-dru="'+f.k+'">Use that</button> · <button type="button" class="lnk" data-drk="'+f.k+'">Keep mine</button></div>':'';
  return '<div class="'+cls+'" data-f="'+f.k+'"><div class="agch"><label for="ag-'+f.k+'">'+f.lab+dot+'</label><b class="agcs" id="agcs-'+f.k+'">'+esc(agPicSum(f,v))+'</b></div>'+
-  '<div class="agpic" data-pic="'+f.k+'">'+agPic(f,v)+'</div><div class="agin"><input id="ag-'+f.k+'" data-ag="'+f.k+'"'+(f.t==='plan'?' data-plan="1"':'')+' value="'+esc(v)+'" placeholder="'+esc(f.ph||'')+'" autocomplete="off"></div>'+note+drl+'</div>'}
+  '<div class="agpic" data-pic="'+f.k+'">'+agPic(f,v)+'</div>'+(AGNOTXT[f.k]?'<input type="hidden" id="ag-'+f.k+'" data-ag="'+f.k+'"'+(f.t==='plan'?' data-plan="1"':'')+' value="'+esc(v)+'">':'<div class="agin"><input id="ag-'+f.k+'" data-ag="'+f.k+'"'+(f.t==='plan'?' data-plan="1"':'')+' value="'+esc(v)+'" placeholder="'+esc(f.ph||'')+'" autocomplete="off"></div>')+note+drl+'</div>'}
 function agNums(v){return (String(v||'').match(/\d[\d,]*(\.\d+)?/g)||[]).map(function(s){return parseFloat(s.replace(/,/g,''))})}
 function agF(n){return Math.round(n).toLocaleString()}
 // read a field's text into numbers the picture can show
