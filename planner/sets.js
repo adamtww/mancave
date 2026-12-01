@@ -33,6 +33,7 @@ function setPrev(S,h){var dm=setDims(S),s='';S.p.forEach(function(q){var c=sdef(
 function libTabs(){var hd=$('#libhd');if(!hd)return;var t=$('#libtabs'),show=VW.lv==='g'&&VW.md!=='p'&&!BLD&&!GE;
  if(!t){t=document.createElement('div');t.id='libtabs';t.className='ktabs';t.setAttribute('role','group');t.setAttribute('aria-label','Library');hd.insertBefore(t,$('#q'))}
  t.hidden=!show;t.innerHTML='<button type="button" data-t="o" class="'+(LIBT!=='s'?'on':'')+'">Objects</button><button type="button" data-t="s" class="'+(LIBT==='s'?'on':'')+'">Groups <em>'+allSets().length+'</em></button>';
+ var nb=$('#b-newobj');if(nb){var cg=show&&LIBT==='s';nb.textContent=cg?'+ Create group':'+ New object';nb.onclick=cg?geNew:function(){editObj(null)}}
  t.querySelectorAll('button').forEach(function(b){b.onclick=function(){if(LIBT===b.dataset.t)return;LIBT=b.dataset.t;try{localStorage.setItem('sp-libt',LIBT)}catch(_){}renderLib()}});
  var so=show&&LIBT==='s';$('#q').placeholder=so?'Search groups…':'Search objects…';var lt=$('#libtip');if(lt)lt.textContent=so?(TOUCH?'Tap a group for details, or hold and drag it':'Click a group for details, or drag it')+' onto the plan.':GE?(TOUCH?'Hold and drag':'Drag')+' objects onto the plan to add them to the group.':(TOUCH?'Tap an object to see its details. Drag it onto the plan to place it.':'Click an object to see its details. Drag it onto the plan to place it.')}
 function setTile(S){var dm=setDims(S);return '<div class="kcard" data-s="'+S.id+'" role="button" tabindex="0" style="--c:'+S.col+'" title="'+esc(S.n)+(S.no?': '+esc(S.no):'')+'"><i class="kdot"></i>'+(S.mine?'<i class="kmine">Mine</i>':'')+
@@ -81,11 +82,15 @@ function setCardWire(S){var on=function(s,f){var e=$(s);if(e)e.onclick=f};on('#s
 function geFree(base){var k=function(x){return String(x||'').replace(/\s+/g,' ').trim().toLowerCase()},used={};allSets().forEach(function(S){used[k(S.n)]=1});if(!used[k(base)])return base;for(var i=2;;i++)if(!used[k(base+' '+i)])return base+' '+i}
 function geOpen(m){var pad=GEPAD,src={n:m.n,col:m.col,p:m.p,defs:m.defs},dm=setDims(src);
  GE={back:snapP(),hist:hist,fut:fut,V:JSON.parse(JSON.stringify(V)),lv:VW.lv,libt:LIBT,edit:m.edit||null,based:m.src?m.src.id:(m.based||null),from:m.from||'set',sg:selG,n:m.n,col:m.col,no:m.no||'',dirty:false};
- var h=P.room.h||15;P=blank();P.room={w:Math.max(16,Math.ceil(dm.W)+2*pad),d:Math.max(16,Math.ceil(dm.D)+2*pad),h:h};P.dyn=false;P.ge=1;hist=[];fut=[];
+ var h=P.room.h||15,mn=m.p.length?16:26;P=blank();P.room={w:Math.max(mn,Math.ceil(dm.W)+2*pad),d:Math.max(mn,Math.ceil(dm.D)+2*pad),h:h};P.dyn=false;P.ge=1;hist=[];fut=[];
  m.p.forEach(function(q){var c=sdef(src,q[0]);if(c)P.defs[q[0]]=JSON.parse(JSON.stringify(c))});var g=gMake(m.n);g.col=m.col;GE.gid=g.id;
  m.p.forEach(function(q){if(!P.defs[q[0]])return;P.items.push({u:newU(),r:q[0],x:pad+q[1],y:pad+q[2],rot:q[3],n:P.uid,placed:1,g:g.id})});
  sel=null;selG=null;selF=null;selZ=null;libV=null;gAdd=null;VW.lv='g';LIBT='o';document.body.classList.add('gedit');fitView(true);V.z=.8;V.cx=P.room.w/2;V.cy=P.room.d*.42;renderLib();render()}
-function geClose(){if(!GE)return;var b=GE;P=JSON.parse(b.back);hist=b.hist;fut=b.fut;V=b.V;VW.lv=b.lv;LIBT=b.libt;GE=null;sel=null;selG=b.from==='plan'&&gBy(b.sg)?b.sg:null;libV=null;gAdd=null;document.body.classList.remove('gedit');var bar=$('#gebar');if(bar)bar.remove();renderLib();render()}
+var GECOL=['#2563eb','#16a34a','#9333ea','#ea580c','#0d9488','#db2777','#ca8a04','#dc2626'];
+function geNew(){if(!tok){toast('Sign in to create custom groups');return}geOpen({n:geFree('My group'),col:GECOL[USETS.length%GECOL.length],p:[],defs:{},from:'new'})}
+function geEmpty(){var st=document.querySelector('.stage'),e=$('#geempty'),on=GE&&!geItems().length;if(!on){if(e)e.remove();return}if(e||!st)return;
+ e=document.createElement('div');e.id='geempty';e.className='geempty';e.innerHTML='<b>Start your group</b><span>'+(TOUCH?'Hold and drag':'Drag')+' objects in from the left and arrange them here.</span>';st.appendChild(e)}
+function geClose(){if(!GE)return;var b=GE;P=JSON.parse(b.back);hist=b.hist;fut=b.fut;V=b.V;VW.lv=b.lv;LIBT=b.libt;GE=null;geEmpty();sel=null;selG=b.from==='plan'&&gBy(b.sg)?b.sg:null;libV=null;gAdd=null;document.body.classList.remove('gedit');var bar=$('#gebar');if(bar)bar.remove();renderLib();render()}
 // the editor's workspace grows with what's in it: there's always room around the group to drop and arrange more
 var GEPAD=8;
 function geFit(){if(!GE||!P.items.length)return;var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;P.items.forEach(function(it){var c=defOf(it);if(!c)return;var b=ibox(it),cc=c.ceiling?null:clr(c,b,it.rot)||b;[b,cc].forEach(function(q){if(!q)return;x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x+q.w);y1=Math.max(y1,q.y+q.d)})});
