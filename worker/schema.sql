@@ -77,3 +77,13 @@ CREATE INDEX IF NOT EXISTS idx_spaces_owner    ON spaces(owner_id);
 CREATE INDEX IF NOT EXISTS idx_versions_layout ON versions(layout_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_user   ON sessions(user_id);
 CREATE INDEX IF NOT EXISTS idx_fails_user      ON login_fails(username, at);
+
+-- Space Planner: objects made with Claude. One row per "Make it with Claude" run (the daily cap counts these);
+-- obj_r is set once that run's object is saved into the shared library.
+CREATE TABLE IF NOT EXISTS ai_jobs (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  obj_r      TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_ai_jobs_user ON ai_jobs(user_id, created_at);

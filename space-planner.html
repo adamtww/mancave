@@ -487,6 +487,34 @@ body.summary #g-obj{pointer-events:auto}body.summary #g-obj g.obj{cursor:pointer
 .rtags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.ttag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px}.ttag.red{background:#fdeeee;color:#b42336}.ttag.amb{background:#fff4d6;color:#8a6510}.ttag.ok{background:#e7f5ee;color:#1f7a4d}
 .rtile.wide{grid-column:span 2;flex-direction:row;align-items:center;justify-content:space-between;cursor:default}.rtile.wide>div{display:flex;flex-direction:column;gap:2px}
 .rtile.wide.wz{cursor:pointer}.sumlink{display:block;width:100%;text-align:center;color:#1d4f91;font:inherit;font-weight:600;font-size:13px;padding:11px;border:1px solid #d8e3f3;background:#f3f7fd;border-radius:11px;cursor:pointer;margin-top:10px}.sumlink:hover{background:#e9f1fc}
+
+/* new objects made with Claude */
+dialog.aid{width:min(560px,94vw)}.aif{display:flex;flex-direction:column;gap:12px}
+.aihd{display:flex;gap:12px;align-items:flex-start}.aihd h2{margin:0 0 2px;font-size:19px}.aihd p{margin:0;font-size:13px;color:#6b6960;line-height:1.45}
+.aisp{flex:none;width:38px;height:38px;border-radius:11px;background:#fbf1e8;color:#c2410c;display:flex;align-items:center;justify-content:center}.aisp.spin svg{animation:aispin 2.4s linear infinite}
+@keyframes aispin{to{transform:rotate(360deg)}}
+.aif textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px 12px;border:1px solid #d9d6ce;border-radius:10px;resize:vertical;min-height:76px}
+.aif .opt{font-weight:400;color:#8a867c;font-size:12px}
+.ailk{display:flex;align-items:center;gap:8px;border:1px solid #d9d6ce;border-radius:10px;padding:0 10px;margin-top:6px;background:#fff;color:#8a867c}.ailk input{flex:1;border:0!important;outline:0;padding:9px 0!important;font:inherit;font-size:14px;background:none;min-width:0}
+.aiph{display:flex;align-items:center;gap:10px;border:1.5px dashed #cfcabd;border-radius:10px;padding:10px 12px;margin-top:6px;cursor:pointer;color:#57534b;font-size:14px}.aiph:hover{border-color:#2f7de1;color:#2f7de1}.aiph img{width:44px;height:44px;object-fit:cover;border-radius:7px}
+.aift{justify-content:space-between;align-items:center;margin-top:2px}.aift .row{gap:8px}.aift .btn svg{margin-right:6px;vertical-align:-3px}
+.aierr{margin:0;color:#b42318;font-size:13px;background:#fdf0ee;border-radius:8px;padding:8px 10px}
+.aist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}.aist li{display:flex;align-items:center;gap:10px;padding:6px 4px;font-size:14px;color:#a39e93}
+.aist li i{width:20px;height:20px;border-radius:50%;border:1.5px solid #d9d6ce;display:flex;align-items:center;justify-content:center;flex:none}
+.aist li.done{color:#2b2a27}.aist li.done i{background:#1f9d6b;border-color:#1f9d6b;color:#fff}
+.aist li.now{color:#2b2a27;font-weight:600}.aist li.now i{border-color:#c2410c;border-top-color:transparent;animation:aispin 1s linear infinite}
+.ailog{background:#f7f6f2;border-radius:10px;padding:8px 10px;min-height:96px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font-size:12.5px;color:#57534b}
+.ailog div{display:flex;gap:7px;align-items:flex-start}.ailog svg{flex:none;margin-top:2px;color:#8a867c}.ailog span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.aitm{margin:0;font-size:12.5px}
+.aipv{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}.aiart,.ai3d{position:relative;height:190px;border-radius:12px;background:#f5f4f0;overflow:hidden}
+.aiart svg{width:100%;height:100%;padding:24px 14px 10px;box-sizing:border-box}.aiart>span,.ai3d>span{position:absolute;left:10px;top:8px;font-size:11px;font-weight:600;color:#8a867c;text-transform:uppercase;letter-spacing:.04em;pointer-events:none;z-index:1}
+.ai3d canvas{display:block;width:100%!important;height:100%!important;cursor:grab;touch-action:none}
+.aitags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.aitags>span{font-size:12px;color:#6b6960;margin-right:2px}.aitag{background:#fdf0e6;color:#9a3a0a;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600}
+.ainote{margin:0}.aigs{background:#fff8e6;border-radius:10px;padding:8px 12px;font-size:13px;color:#6b4e00}.aigs b{font-size:12.5px}.aigs ul{margin:4px 0 0;padding-left:18px}
+.aisrc{display:flex;flex-direction:column;gap:4px;font-size:13px}.aisrc b{font-size:12.5px;color:#6b6960}.aisrc a{display:flex;gap:6px;align-items:center;color:#2f7de1;text-decoration:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.aisrc a svg{flex:none}
+.aiask{display:flex;gap:8px}.aiask input{flex:1;min-width:0;font:inherit;font-size:15px;padding:10px 12px;border:1px solid #d9d6ce;border-radius:10px}.aiask .btn{flex:none;width:44px;padding:0;display:flex;align-items:center;justify-content:center}.aiask .btn svg{margin:0}
+.ailib{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid #f0ede6}.aiby{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#c2410c;font-weight:600}.ailib .lnk{align-self:flex-start;font-size:12.5px}
+@media (max-width:620px){.aipv{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -2603,7 +2631,7 @@ function exExting(T,g,k,d,K){var red=exMat(T,K?0xc9ccd1:0xc8161d,{r:K?.25:.35,m:
  else{x.font='bold 34px sans-serif';x.fillText('FIRE',128,62);x.fillText('EXTINGUISHER',128,104);x.beginPath();x.moveTo(98,128);x.lineTo(158,128);x.lineTo(158,150);x.lineTo(176,150);x.lineTo(128,190);x.lineTo(80,150);x.lineTo(98,150);x.closePath();x.fill()}
  var tx=new T.CanvasTexture(cvs);tx.colorSpace=T.SRGBColorSpace;var sg=add(new T.PlaneGeometry(.78,.61),exMat(T,0xffffff,{r:.6}),0,vy+.95,wall+.012);sg.material=sg.material.clone();sg.material.map=tx;sg.material.needsUpdate=true;sg.castShadow=false;
  return g}
-function exShape(T,c,w,d,h,M){var g=new T.Group(),k=Kit(T,g),col=CATCOLOR[c.c]||'#9a958b',n=c.n,r=c.r;
+function exShape(T,c,w,d,h,M){if(c.m3&&c.m3.length)return exM3(T,c,w,d,h,false);var g=new T.Group(),k=Kit(T,g),col=CATCOLOR[c.c]||'#9a958b',n=c.n,r=c.r;
  var body=exMat(T,shade(col,.55),{r:.6}),bodyL=exMat(T,shade(col,1.35),{r:.7}),dark=M.dark,wood=M.wood,steel=M.steel,white=M.white;
  if(exArcade(T,c,w,d,h,M,k,g)||exBuilt(T,c,w,d,h,M,k,g))return g;
  if(r==='sf-ext'||r==='sf-extk')return exExting(T,g,k,d,r==='sf-extk');
@@ -2689,7 +2717,7 @@ function lightPattern(T,g,cx,cz,y,ang){if(!g.fx||!g.fx.length||typeof document==
 // light fixtures are the light source: the room light sits right above them, so a lamp casting a shadow throws a huge silhouette on the floor
 // nothing on the ceiling casts shadows: the room lights sit up there with it, so fans, lamps, heaters and speakers throw huge silhouettes across the floor
 function noLampShadow(c,g){if(c&&(c.ceiling||/^cl-/.test(c.r)))g.traverse(function(o){o.castShadow=false})}
-function exCeilShape(T,c,w,d,M){var g=new T.Group(),k=Kit(T,g),r=c.r,lamp=/^cl-/.test(r),drop=c.drop||0,
+function exCeilShape(T,c,w,d,M){if(c.m3&&c.m3.length)return exM3(T,c,w,d,0,true);var g=new T.Group(),k=Kit(T,g),r=c.r,lamp=/^cl-/.test(r),drop=c.drop||0,
   blk=mc(T,0x1c1c1f,{r:.5}),dk=mc(T,0x2d3036,{m:.4,r:.45}),wht=mc(T,0xeeece6,{r:.5}),chr=mc(T,0xcfd3d6,{m:.85,r:.25}),alu=mc(T,0xb8bcc0,{m:.6,r:.35}),
   lc=r==='cl-growb'||r==='cl-growp'?0xd28cff:r==='cl-black'?0x9a5cff:r==='cl-stage'?0x8fe0ff:0xfff1cf,glow=mc(T,0xffffff,{e:lc,ei:2.2,r:.3}),
   D=new T.Object3D(),inst=function(geo,mat,arr){var m=new T.InstancedMesh(exGeo(T,geo),mat,arr.length);arr.forEach(function(a,i){D.position.set(a[0],a[1],a[2]);D.rotation.set(a[6]||0,a[7]||0,a[8]||0);D.scale.set(a[3],a[4],a[5]);D.updateMatrix();m.setMatrixAt(i,D.matrix)});m.castShadow=true;g.add(m);return m},
@@ -4333,7 +4361,7 @@ function setPrev(S,h){var dm=setDims(S),s='';S.p.forEach(function(q){var c=sdef(
 function libTabs(){var hd=$('#libhd');if(!hd)return;var t=$('#libtabs'),show=VW.lv==='g'&&VW.md!=='p'&&!BLD&&!GE;
  if(!t){t=document.createElement('div');t.id='libtabs';t.className='ktabs';t.setAttribute('role','group');t.setAttribute('aria-label','Library');hd.insertBefore(t,$('#q'))}
  t.hidden=!show;t.innerHTML='<button type="button" data-t="o" class="'+(LIBT!=='s'?'on':'')+'">Objects</button><button type="button" data-t="s" class="'+(LIBT==='s'?'on':'')+'">Groups <em>'+allSets().length+'</em></button>';
- var nb=$('#b-newobj');if(nb){var cg=show&&LIBT==='s';nb.textContent=cg?'+ Create group':'+ New object';nb.onclick=cg?geNew:function(){editObj(null)}}
+ var nb=$('#b-newobj');if(nb){var cg=show&&LIBT==='s';nb.textContent=cg?'+ Create group':'+ New object';nb.onclick=cg?geNew:aiNew}
  t.querySelectorAll('button').forEach(function(b){b.onclick=function(){if(LIBT===b.dataset.t)return;LIBT=b.dataset.t;try{localStorage.setItem('sp-libt',LIBT)}catch(_){}renderLib()}});
  var so=show&&LIBT==='s';$('#q').placeholder=so?'Search groups…':'Search objects…';var lt=$('#libtip');if(lt)lt.textContent=so?(TOUCH?'Tap a group for details, or hold and drag it':'Click a group for details, or drag it')+' onto the plan.':GE?(TOUCH?'Hold and drag':'Drag')+' objects onto the plan to add them to the group.':(TOUCH?'Tap an object to see its details. Drag it onto the plan to place it.':'Click an object to see its details. Drag it onto the plan to place it.')}
 function setTile(S){var dm=setDims(S);return '<div class="kcard" data-s="'+S.id+'" role="button" tabindex="0" style="--c:'+S.col+'" title="'+esc(S.n)+(S.no?': '+esc(S.no):'')+'"><i class="kdot"></i>'+(S.mine?'<i class="kmine">Mine</i>':'')+
@@ -4426,6 +4454,179 @@ function geCardWire(){var g=function(){return gBy(GE.gid)};edWire({turn:function
   note:function(v){GE.no=v.slice(0,400);GE.dirty=true},noteOpen:function(){GE.noteOpen=true;render()},x:function(u){push();P.items=P.items.filter(function(i){return i.u!==u});GE.dirty=true;relayout({nogrow:true});render()},pick:function(u){sel=u;render()}});
  var s2=$('#ge-s2');if(s2)s2.onclick=function(){geSave(true)}}
 
+/* ---------------- new objects made with Claude ----------------
+   "+ New object" opens a describe screen. The worker passes the request to Claude (Opus), which researches the
+   item and answers with save_object: the definition plus a plan drawing (pv) and a 3D model (m3) made of plain
+   shapes. The app draws those shapes itself; nothing Claude writes runs as code. Saved objects go into the
+   shared library under their category. */
+var AIFIN={matte:{r:.8},gloss:{r:.28},metal:{m:.8,r:.32},chrome:{m:.95,r:.14},wood:{r:.7},fabric:{r:.95},rubber:{r:.9},glass:{r:.08,op:.35},glow:{r:.3,ei:2},screen:{r:.25,ei:1.1}};
+var AI=null;
+function aiHex(v){return typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v)?v.toLowerCase():null}
+function aiN(v,lo,hi){v=+v;return isFinite(v)?Math.max(lo,Math.min(hi,v)):null}
+
+// plan drawing: shapes in feet, centred, front = +y; drawn at the design size and stretched if the object is resized
+function pvSvg(c,W,D){var L=Array.isArray(c.pv)?c.pv:[],dz=c.pvd||[c.w,c.d],sx=W/(dz[0]||W),sy=D/(dz[1]||D),o='';
+ L.forEach(function(q){if(!q)return;var f=q.f==='none'?'none':aiHex(q.f)||'none',k=q.k==='none'?'none':aiHex(q.k)||INK,sw=aiN(q.sw,0,2);sw=sw==null?SW:sw;
+  var st=' fill="'+f+'" stroke="'+k+'" stroke-width="'+sw+'"',n=function(v){v=aiN(v,-200,200);return v==null?0:v};
+  if(q.s==='rect')o+='<rect x="'+n(q.x)+'" y="'+n(q.y)+'" width="'+Math.max(0,n(q.w))+'" height="'+Math.max(0,n(q.h))+'" rx="'+Math.max(0,n(q.rx))+'"'+st+'/>';
+  else if(q.s==='circ')o+='<circle cx="'+n(q.x)+'" cy="'+n(q.y)+'" r="'+Math.max(0,n(q.r))+'"'+st+'/>';
+  else if(q.s==='ell')o+='<ellipse cx="'+n(q.x)+'" cy="'+n(q.y)+'" rx="'+Math.max(0,n(q.rx))+'" ry="'+Math.max(0,n(q.ry))+'"'+st+'/>';
+  else if(q.s==='line')o+='<line x1="'+n(q.x1)+'" y1="'+n(q.y1)+'" x2="'+n(q.x2)+'" y2="'+n(q.y2)+'" stroke-linecap="round"'+st.replace(' fill="'+f+'"','')+'/>';
+  else if(q.s==='poly'&&Array.isArray(q.pts)&&q.pts.length>=4)o+='<'+(q.closed?'polygon':'polyline')+' points="'+q.pts.map(n).join(' ')+'" stroke-linejoin="round"'+st+'/>'});
+ return '<g transform="scale('+sx+' '+sy+')">'+o+'</g>'}
+function pvReg(c){if(c&&c.r&&Array.isArray(c.pv)&&c.pv.length)ICONS[c.r]=function(W,D){return pvSvg(c,W,D)}}
+
+// 3D model: parts in feet, origin at the footprint centre on the floor (ceiling items: y measured down from the ceiling), front = +z
+function exM3(T,c,w,d,h,ceil){var g=new T.Group(),dz=c.m3d||[c.w,c.d,c.h||1],sx=w/(dz[0]||w),sz=d/(dz[1]||d),sy=ceil?1:(h&&dz[2]?h/dz[2]:1),glow=null;
+ (c.m3||[]).forEach(function(q){if(!q||!Array.isArray(q.sz))return;var F=AIFIN[q.fin]||AIFIN.matte,col=parseInt((aiHex(q.c)||'#9a958b').slice(1),16),o={r:F.r,m:F.m,op:F.op};
+  if(q.fin==='glow'||q.fin==='screen'){o.e=col;o.ei=F.ei;if(q.fin==='glow')glow=glow||col}
+  var mat=mc(T,'#'+col.toString(16).padStart(6,'0'),o),geo,hh;
+  if(q.s==='box'){geo=new T.BoxGeometry(Math.max(.01,q.sz[0]*sx),Math.max(.01,q.sz[1]*sy),Math.max(.01,q.sz[2]*sz));hh=q.sz[1]*sy}
+  else if(q.s==='cyl'){geo=new T.CylinderGeometry(Math.max(0,q.sz[0])*Math.min(sx,sz),Math.max(0,q.sz[1])*Math.min(sx,sz),Math.max(.01,q.sz[2]*sy),24);hh=q.sz[2]*sy}
+  else if(q.s==='sph'){geo=new T.SphereGeometry(Math.max(.01,q.sz[0])*Math.min(sx,sy,sz),20,14);hh=0}else return;
+  var m=new T.Mesh(geo,mat),y=(+q.y||0)*sy,cy=q.s==='sph'?y:y+hh/2;m.position.set((+q.x||0)*sx,ceil?-cy:cy,(+q.z||0)*sz);
+  if(Array.isArray(q.rot))m.rotation.set((+q.rot[0]||0)*Math.PI/180,(+q.rot[1]||0)*Math.PI/180,(+q.rot[2]||0)*Math.PI/180);
+  m.castShadow=q.fin!=='glow';m.receiveShadow=true;g.add(m)});
+ return ceil?{g:g,light:glow,spin:null,cords:false}:g}
+
+// what the app tells Claude about itself: its categories and safety tags
+function aiSpec(){return {cats:CATS.filter(function(x){return x[0]!=='Rooms & Zones'&&x[0]!=='Safety'&&CEILCATS.indexOf(x[0])<0}).map(function(x){return x[0]}),ceilCats:CEILCATS.slice(),
+ tags:STAG.filter(function(q){return q[1]!=='p'}).map(function(q){return [q[0],STAGG[q[1]],q[2],q[3]]})}}
+
+// Claude's save_object answer → a library definition
+function aiDef(o){o=o||{};var cats=CATS.map(function(x){return x[0]}),ceil=!!o.ceiling,q4=function(v){v=aiN(v,.25,200);return v==null?1:Math.round(v*4)/4},
+  c=cats.indexOf(o.category)>=0&&o.category!=='Rooms & Zones'&&o.category!=='Safety'?o.category:(ceil?'Lighting – Task & Accent':'Storage & Utility'),
+  w=q4(o.w),d=q4(o.d),h=aiN(o.h,0,60)||undefined,K=(Array.isArray(o.clearance)?o.clearance:[]).slice(0,4).map(function(v){return Math.round((aiN(v,0,30)||0)*4)/4});while(K.length<4)K.push(0);
+ var nd={n:String(o.name||'New object').replace(/\s+/g,' ').trim().slice(0,80),c:c,w:w,d:d,h:h?Math.round(h*4)/4:undefined,k:K},P0=o.power||{},v=P0.volts,W=Math.round(aiN(P0.watts,0,200000)||0);
+ if(ceil){nd.ceiling=true;nd.reach=Math.round((aiN(o.reach,0,60)||0)*2)/2;nd.drop=Math.round((aiN(o.drop,0,30)||0)*4)/4}
+ if(v===120||v===240||v==='3ph')nd.p=[v===120?120:240,W,v===120?20:30,(v==='3ph'||P0.own_circuit)?1:0];if(v==='3ph')nd.a=['threephase'];
+ var U=o.utilities||{};nd.req={water:!!U.water,vent:!!U.vent,gas:!!U.gas,ceil:Math.round((aiN(o.min_ceiling,0,60)||0)*4)/4};
+ var ok=STAG.map(function(q){return q[0]});nd.hz=(Array.isArray(o.tags)?o.tags:[]).filter(function(t,i,a){return ok.indexOf(t)>=0&&a.indexOf(t)===i});
+ if(Array.isArray(o.cost)&&o.cost.length>=2){var lo=Math.round(aiN(o.cost[0],0,1e7)||0),hi=Math.round(aiN(o.cost[1],0,1e7)||0);if(hi>0)nd.cost=[Math.min(lo,hi),Math.max(lo,hi)]}
+ if(o.note)nd.no=String(o.note).trim().slice(0,600);
+ nd.pv=(Array.isArray(o.pv)?o.pv:[]).slice(0,160);nd.pvd=[w,d];nd.m3=(Array.isArray(o.m3)?o.m3:[]).slice(0,200);nd.m3d=[w,d,h||Math.max(2,Math.min(6,Math.min(w,d)))];
+ nd.src=(Array.isArray(o.sources)?o.sources:[]).filter(function(s){return s&&/^https?:\/\//.test(String(s.url||''))}).slice(0,8).map(function(s){return {title:String(s.title||s.url).slice(0,120),url:String(s.url).slice(0,500)}});
+ nd.gs=(Array.isArray(o.guesses)?o.guesses:[]).map(function(s){return String(s).slice(0,160)}).slice(0,8);nd.ai=1;
+ return nd}
+
+// ---- the screens ----
+var AISTEPS=[['research','Researching it'],['size','Size and clearance'],['power','Power and utilities'],['tags','Safety tags'],['plan','Plan view'],['model','3D model']];
+var AIIC={spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ chk:'<path d="m5 12 5 5 9-10"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',srch:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/>',send:'<path d="M4 12 20 4l-6 16-3-7z"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',save:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>'};
+function aiI(k,s){return '<svg width="'+(s||16)+'" height="'+(s||16)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+AIIC[k]+'</svg>'}
+function aiDlg(){var d=$('#d-ai');if(!d){d=document.createElement('dialog');d.id='d-ai';d.className='wide aid';document.body.appendChild(d);d.addEventListener('cancel',function(e){e.preventDefault();aiClose()})}return d}
+function aiClose(force){if(AI&&AI.busy&&!force&&!confirm('Stop Claude and throw this object away?'))return;if(AI&&AI.ctl)try{AI.ctl.abort()}catch(_){}aiStop3();AI=null;var d=$('#d-ai');if(d&&d.open)d.close()}
+
+function aiNew(){if(!tok){toast('Sign in to the test app to make new objects');return}
+ AI={view:'ask',txt:'',links:['','',''],img:null,ceil:cv()};aiShow();modal(aiDlg());setTimeout(function(){var t=$('#ai-txt');if(t&&!TOUCH)t.focus()},50)}
+function aiShow(){var d=aiDlg(),v=AI.view,h='';
+ if(v==='ask')h='<form class="dlg aif" onsubmit="return false"><div class="aihd"><span class="aisp">'+aiI('spark',20)+'</span><div><h2>New object</h2><p>Describe it and Claude will research it, size it, tag it for safety and draw it in 2D and 3D. It goes into the shared library for everyone.</p></div></div>'+
+  '<label class="fl">What is it?<textarea id="ai-txt" rows="3" placeholder="A Bridgeport-style knee mill, 3-phase, with a power feed">'+esc(AI.txt)+'</textarea></label>'+
+  '<div class="fl">Links <span class="opt">optional · a product page, spec sheet or manual</span>'+AI.links.map(function(u,i){return '<span class="ailk">'+aiI('link',15)+'<input id="ai-l'+i+'" type="url" inputmode="url" autocomplete="off" placeholder="https://" value="'+esc(u)+'"></span>'}).join('')+'</div>'+
+  '<div class="fl">Photo <span class="opt">optional</span><label class="aiph">'+(AI.img?'<img src="data:image/jpeg;base64,'+AI.img+'" alt=""><span>Photo added · <u>change</u></span>':aiI('cam',18)+'<span>Add a photo</span>')+'<input id="ai-img" type="file" accept="image/*" hidden></label></div>'+
+  '<p class="aierr" id="ai-err" hidden></p>'+
+  '<div class="row aift"><button type="button" class="lnk" id="ai-man">Fill it in myself instead</button><span class="row"><button type="button" class="btn" id="ai-x">Cancel</button><button type="button" class="btn pri" id="ai-go">'+aiI('spark')+'Make it with Claude</button></span></div></form>';
+ else if(v==='run'){var cur=AI.step||0;h='<div class="dlg aif"><div class="aihd"><span class="aisp spin">'+aiI('spark',20)+'</span><div><h2>'+(AI.rev?'Making your changes':'Claude is making it')+'</h2><p>'+esc(AI.title||'')+'</p></div></div>'+
+  '<ol class="aist">'+AISTEPS.map(function(s,i){var st=i<cur?'done':i===cur?'now':'';return '<li class="'+st+'"><i>'+(i<cur?aiI('chk',14):'')+'</i>'+s[1]+'</li>'}).join('')+'</ol>'+
+  '<div class="ailog" id="ai-log">'+aiLogH()+'</div><p class="muted aitm">This usually takes a minute or two. You can keep this open or come back to it.</p>'+
+  '<div class="row aift" style="justify-content:flex-end"><button type="button" class="btn" id="ai-stop">Stop</button></div></div>'}
+ else if(v==='rev'){var c=AI.def,cc=((CATS.filter(function(x){return x[0]===c.c})[0])||[])[1]||'#8a867c',n=needs(c),ut=[n.water?'Water':'',n.vent||'',n.gas?'Compressed gas':''].filter(Boolean).join(', '),
+   tg=(c.hz||[]).map(function(t){var q=STAG.filter(function(x){return x[0]===t})[0];return q?'<span class="aitag">'+esc(q[2])+'</span>':''}).join(''),
+   row=function(k,val){return '<div class="srw"><span>'+k+'</span><b>'+val+'</b></div>'};ICONS['ai-draft']=function(W,D){return pvSvg(c,W,D)};
+  h='<div class="dlg aif"><div class="aihd"><span class="aisp">'+aiI('spark',20)+'</span><div><h2>'+esc(c.n)+'</h2><p>'+esc(c.c)+(c.ceiling?' · hangs from the ceiling':'')+'</p></div></div>'+
+  '<div class="aipv"><div class="aiart"><span>Plan</span>'+libArt(Object.assign({},c,{r:'ai-draft'}),cc)+'</div><div class="ai3d" id="ai-3d"><span>3D · drag to turn</span></div></div>'+
+  '<div class="srows">'+row('Size',fmt(c.w)+' × '+fmt(c.d)+' ft'+(c.h?' · '+fmt(c.h)+' ft tall':''))+(c.ceiling?row('Reach','about '+fmt(c.reach||0)+' ft'+(c.drop?' · hangs '+fmt(c.drop)+' ft':'')):row('Clearance',clrShort(c)))+
+   row('Power',c.p?pvTxt(c)+' · '+fmtW(c.p[1])+(c.p[3]?' · own circuit':''):'None')+row('Utilities',esc(ut||'None'))+(n.ceil>0?row('Ceiling','at least '+fmt(n.ceil)+' ft'):'')+(c.cost?row('Cost',money(c.cost[0])+'–'+money(c.cost[1])):'')+'</div>'+
+  (tg?'<div class="aitags"><span>Safety</span>'+tg+'</div>':'')+(c.no?'<p class="muted ainote">'+esc(c.no)+'</p>':'')+
+  (c.gs&&c.gs.length?'<div class="aigs"><b>Claude estimated</b><ul>'+c.gs.map(function(g){return '<li>'+esc(g)+'</li>'}).join('')+'</ul></div>':'')+
+  (c.src&&c.src.length?'<div class="aisrc"><b>Sources</b>'+c.src.map(function(s){return '<a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+aiI('doc',14)+esc(s.title)+'</a>'}).join('')+'</div>':'')+
+  '<div class="aiask"><input id="ai-ask" autocomplete="off" placeholder="Ask for changes: it\'s on casters, make it black…"><button type="button" class="btn" id="ai-send" aria-label="Send">'+aiI('send')+'</button></div>'+
+  '<p class="aierr" id="ai-err" hidden></p>'+
+  '<div class="row aift"><button type="button" class="btn" id="ai-x">Discard</button><span class="row"><button type="button" class="btn" id="ai-ed">'+aiI('edit')+'Edit details</button><button type="button" class="btn pri" id="ai-save">'+aiI('save')+'Add to '+esc(c.c)+'</button></span></div></div>'}
+ aiStop3();d.innerHTML=h;aiWire();if(v==='rev')aiPreview3()}
+function aiLogH(){return (AI.log||[]).slice(-5).map(function(l){return '<div>'+aiI(l[0],13)+'<span>'+esc(l[1])+'</span></div>'}).join('')}
+function aiErr(m){var e=$('#ai-err');if(e){e.hidden=!m;e.textContent=m||''}else if(m)toast(m)}
+function aiWire(){var g=function(id){return document.getElementById(id)};
+ if(g('ai-x'))g('ai-x').onclick=function(){if(AI.view==='rev'&&!confirm('Throw this object away?'))return;aiClose(true)};
+ if(g('ai-man'))g('ai-man').onclick=function(){aiClose(true);editObj(null)};
+ if(g('ai-img'))g('ai-img').onchange=function(){var f=this.files&&this.files[0];if(!f)return;aiKeep();var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var s=Math.min(1,1280/Math.max(im.width,im.height)),cv0=document.createElement('canvas');cv0.width=Math.round(im.width*s);cv0.height=Math.round(im.height*s);cv0.getContext('2d').drawImage(im,0,0,cv0.width,cv0.height);AI.img=cv0.toDataURL('image/jpeg',.85).split(',')[1];URL.revokeObjectURL(u);aiShow()};im.onerror=function(){toast('That photo couldn\'t be read');URL.revokeObjectURL(u)};im.src=u};
+ if(g('ai-go'))g('ai-go').onclick=function(){aiKeep();var links=AI.links.map(function(u){return u.trim()}).filter(Boolean);if(!AI.txt.trim()&&!links.length&&!AI.img){aiErr('Describe it, or add a link or a photo.');return}
+  if(links.some(function(u){return !/^https?:\/\/[^\s]+\.[^\s]+/.test(u)})){aiErr('Links need to start with http:// or https://');return}aiStart(links)};
+ if(g('ai-stop'))g('ai-stop').onclick=function(){aiClose()};
+ var send=function(){var t=(g('ai-ask').value||'').trim();if(!t){g('ai-ask').focus();return}aiRevise(t)};
+ if(g('ai-send'))g('ai-send').onclick=send;if(g('ai-ask'))g('ai-ask').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();send()}};
+ if(g('ai-ed'))g('ai-ed').onclick=function(){editObj(null,{draft:AI.def,onSave:function(nd){var o=AI.def;['pv','pvd','m3','m3d','src','gs','ai'].forEach(function(k){if(o[k]!=null)nd[k]=o[k]});AI.def=nd;aiShow()}})};
+ if(g('ai-save'))g('ai-save').onclick=aiSave}
+function aiKeep(){var t=$('#ai-txt');if(t)AI.txt=t.value;for(var i=0;i<3;i++){var l=$('#ai-l'+i);if(l)AI.links[i]=l.value}}
+function aiLog(ic,t){AI.log=AI.log||[];var last=AI.log[AI.log.length-1];if(last&&last[1]===t)return;AI.log.push([ic,t]);var el=$('#ai-log');if(el)el.innerHTML=aiLogH()}
+function aiStepTo(i){if(!AI||i<=(AI.step||0))return;AI.step=i;document.querySelectorAll('#d-ai .aist li').forEach(function(li,j){li.className=j<i?'done':j===i?'now':'';li.querySelector('i').innerHTML=j<i?aiI('chk',14):''})}
+
+function aiStart(links){var txt=AI.txt.trim(),parts=[];
+ parts.push('Make a new object for the planner.'+(txt?'\nWhat it is: '+txt:'')+(links.length?'\nLinks to use:\n'+links.map(function(u){return '- '+u}).join('\n'):'')+(AI.img?'\nA photo of it is attached.':'')+'\nThe person is working on the '+(AI.ceil?'ceiling':'floor')+' level right now, which is only a hint.');
+ var content=[];if(AI.img)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:AI.img}});content.push({type:'text',text:parts[0]});
+ AI.msgs=[{role:'user',content:content}];AI.title=txt||links[0]||'From your photo';AI.view='run';AI.step=0;AI.log=[];AI.busy=true;aiShow();
+ api('POST','/api/objects/ai/start').then(function(j){AI&&(AI.job=j.job,AI.left=j.left);return aiRun()}).catch(aiFail)}
+function aiRevise(t){AI.msgs.push({role:'user',content:[{type:'tool_result',tool_use_id:AI.tid,content:'Shown to the person for review.'},{type:'text',text:'Please change it: '+t}]});
+ AI.prev={view:'rev',def:AI.def};AI.rev=true;AI.view='run';AI.step=1;AI.log=[['edit',t]];AI.busy=true;aiShow();aiRun().catch(aiFail)}
+function aiFail(e){if(!AI)return;AI.busy=false;var m=e&&e.name==='AbortError'?null:(e&&e.message)||'Something went wrong';if(!m)return;
+ if(AI.prev){var p=AI.prev;AI.msgs.pop();AI.view='rev';AI.def=p.def;AI.prev=null;AI.rev=false;aiShow();aiErr(m);return}AI.view='ask';aiShow();aiErr(m)}
+
+// one call to Claude, streamed; the API can pause a long turn, in which case we send it back to carry on
+function aiRun(){var A=AI;A.nudged=A.nudged||0;return aiCall(A).then(function(res){if(AI!==A)return;
+  // a paused turn carries on in the same assistant message
+  var lm=A.msgs[A.msgs.length-1];if(lm.role==='assistant')lm.content=lm.content.concat(res.blocks);else A.msgs.push({role:'assistant',content:res.blocks});
+  if(res.stop==='pause_turn')return aiRun();
+  var t=res.blocks.filter(function(b){return b.type==='tool_use'&&b.name==='save_object'}).pop();
+  if(!t){if(res.stop==='max_tokens')throw new Error('Claude ran out of room before finishing. Try a simpler description.');if(A.nudged++<1){A.msgs.push({role:'user',content:'Please finish by calling save_object with the whole object.'});return aiRun()}throw new Error('Claude didn\'t finish the object. Try again.')}
+  // later rounds only need the conversation, not the pages Claude read: keep the request small
+  A.msgs.forEach(function(m){if(m.role==='assistant'&&Array.isArray(m.content))m.content=m.content.filter(function(b){return b.type==='tool_use'||(b.type==='text'&&b.text)}).map(function(b){return b.type==='text'?{type:'text',text:b.text}:b})});
+  A.tid=t.id;A.def=aiDef(t.input);if(!A.def.m3.length||!A.def.pv.length)throw new Error('Claude didn\'t draw it. Try again.');A.busy=false;A.rev=false;A.prev=null;A.view='rev';aiShow()})}
+function aiCall(A){A.ctl=new AbortController();
+ return fetch(API+'/api/objects/ai/draft',{method:'POST',signal:A.ctl.signal,headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify({job:A.job,spec:aiSpec(),messages:A.msgs})}).then(function(r){
+  if(!r.ok)return r.json().catch(function(){return {}}).then(function(j){throw new Error(j.error||('Error '+r.status))});
+  var rd=r.body.getReader(),dec=new TextDecoder(),buf='',blocks=[],stop=null,err=null;
+  var ev=function(e){var t=e.type;
+   if(t==='content_block_start'){var b=JSON.parse(JSON.stringify(e.content_block));if(b.type==='tool_use'||b.type==='server_tool_use'){b._j='';b.input={}}if(b.type==='text'){b.text=b.text||''}blocks[e.index]=b;
+    if(b.type==='tool_use'&&b.name==='save_object'){aiStepTo(1)}
+    if(b.type==='web_fetch_tool_result'||b.type==='web_search_tool_result')aiStepTo(0)}
+   else if(t==='content_block_delta'){var b2=blocks[e.index],dl=e.delta;if(!b2)return;
+    if(dl.type==='text_delta'){b2.text+=dl.text;var ln=b2.text.trim().split('\n').pop();if(ln&&ln.length>3)aiLog('spark',ln.slice(0,140))}
+    else if(dl.type==='input_json_delta'){b2._j+=dl.partial_json;if(b2.name==='save_object'){var s=b2._j;aiStepTo(s.indexOf('"m3"')>=0?5:s.indexOf('"pv"')>=0?4:s.indexOf('"tags"')>=0?3:s.indexOf('"power"')>=0?2:1)}}
+    else if(dl.type==='citations_delta'){(b2.citations=b2.citations||[]).push(dl.citation)}}
+   else if(t==='content_block_stop'){var b3=blocks[e.index];if(b3&&b3.type==='text'&&!(b3.citations&&b3.citations.length))delete b3.citations;if(b3&&b3._j!=null){try{b3.input=b3._j?JSON.parse(b3._j):{}}catch(_){b3.input={}}delete b3._j;
+     if(b3.type==='server_tool_use'){if(b3.name==='web_search')aiLog('srch','Searched: '+(b3.input.query||''));else if(b3.name==='web_fetch'){var u=String(b3.input.url||'');aiLog('doc','Reading '+u.replace(/^https?:\/\/(www\.)?/,'').slice(0,70))}}}}
+   else if(t==='message_delta'){if(e.delta&&e.delta.stop_reason)stop=e.delta.stop_reason}
+   else if(t==='error'){err=(e.error&&e.error.message)||'Claude had a problem'}};
+  var pump=function(){return rd.read().then(function(x){if(x.done){if(err)throw new Error('Claude: '+err);return {blocks:blocks.filter(Boolean),stop:stop}}buf+=dec.decode(x.value,{stream:true});var i;
+   while((i=buf.indexOf('\n\n'))>=0){var chunk=buf.slice(0,i);buf=buf.slice(i+2);var data=chunk.split('\n').filter(function(l){return l.indexOf('data:')===0}).map(function(l){return l.slice(5).trim()}).join('');if(!data)continue;try{ev(JSON.parse(data))}catch(_){}}return pump()})};
+  return pump()})}
+
+function aiSave(){var A=AI,b=$('#ai-save');if(!A||!A.def)return;var nd=Object.assign({},A.def);delete nd.gs;normObj(nd);if(b)b.disabled=true;
+ api('POST','/api/objects/ai',{job:A.job,data:nd}).then(function(j){aiClose(true);openCats[nd.c]=true;LIBT='o';try{localStorage.setItem('sp-libt','o')}catch(_){}
+  return loadLib().then(function(){if(!!nd.ceiling!==cv())setView('lv',nd.ceiling?'c':'g');renderLib();viewLib({r:j.r});toast('Added '+nd.n+' to '+nd.c)})}).catch(function(e){if(b)b.disabled=false;aiErr(e.message)})}
+
+// a small turntable of the 3D model on the review screen
+function aiStop3(){var p=AI&&AI.p3;if(!p)return;cancelAnimationFrame(p.raf);try{p.r.dispose()}catch(_){}AI.p3=null}
+function aiPreview3(){var host=$('#ai-3d'),A=AI;if(!host)return;exLoad().then(function(T){if(AI!==A||!document.body.contains(host))return;var c=A.def,w=c.w,d=c.d,h=c.ceiling?Math.max(.5,(c.m3d&&c.m3d[2])||1):(c.h||c.m3d[2]),
+  r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));var W0=host.clientWidth,H0=host.clientHeight;r.setSize(W0,H0);r.shadowMap.enabled=true;host.appendChild(r.domElement);
+  var S=new T.Scene(),cam=new T.PerspectiveCamera(32,W0/H0,.1,500),out=exM3(T,c,w,d,h,!!c.ceiling),g=c.ceiling?out.g:out;
+  if(c.ceiling){var bb=new T.Box3().setFromObject(g);g.position.y=-bb.min.y}S.add(g);
+  S.add(new T.HemisphereLight(0xffffff,0x8a8577,1.6));var sun=new T.DirectionalLight(0xffffff,2.2);sun.position.set(w*1.5+4,Math.max(w,d,h)*2+6,d*2+6);sun.castShadow=true;S.add(sun);
+  var fl=new T.Mesh(new T.CircleGeometry(Math.max(w,d)*1.1+1,48),new T.MeshStandardMaterial({color:0xeeebe4,roughness:.95}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
+  var bx=new T.Box3().setFromObject(g),sz=bx.getSize(new T.Vector3()),ctr=bx.getCenter(new T.Vector3()),R=Math.max(sz.x,sz.y,sz.z)*1.35+1,yaw=.6,drag=null,p3={r:r,raf:0};A.p3=p3;
+  var loop=function(){if(!drag)yaw+=.004;cam.position.set(ctr.x+Math.sin(yaw)*R*1.25,ctr.y+R*.55,ctr.z+Math.cos(yaw)*R*1.25);cam.lookAt(ctr);r.render(S,cam);p3.raf=requestAnimationFrame(loop)};loop();
+  r.domElement.onpointerdown=function(e){drag={x:e.clientX,y:yaw};r.domElement.setPointerCapture(e.pointerId)};r.domElement.onpointermove=function(e){if(drag)yaw=drag.y-(e.clientX-drag.x)*.01};r.domElement.onpointerup=r.domElement.onpointercancel=function(){drag=null}
+ }).catch(function(){})}
+
+// library details for an object made with Claude: who made it, the sources, and (for its maker or an admin) removing it
+function aiLibNote(c){if(!c||!c.ai)return '';var mineAi=me&&(c.byId===me.id||me.admin);
+ return '<div class="ailib"><span class="aiby">'+aiI('spark',14)+'Made with Claude'+(c.by?' by '+esc(c.by):'')+'</span>'+
+  (c.src&&c.src.length?'<div class="aisrc">'+c.src.map(function(s){return '<a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+aiI('doc',14)+esc(s.title)+'</a>'}).join('')+'</div>':'')+
+  (mineAi?'<button type="button" class="lnk red" data-aidel="'+esc(c.r)+'">Remove from the library</button>':'')+'</div>'}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-aidel]');if(!b)return;var r=b.dataset.aidel,c=LIB[r];if(!c)return;
+ if(!confirm('Remove '+c.n+' from the library for everyone? Plans that already use it keep it.'))return;
+ api('DELETE','/api/objects/'+r).then(function(){libV=null;return loadLib()}).then(function(){delete LIB[r];renderLib();render();toast(c.n+' removed')}).catch(function(err){toast(err.message)})});
+
 /* ================= Space Planner =================
    Rooms start at 7 x 7 ft. Objects are added from the library and the room lays itself out:
    anchors (all-round clearance) in the middle, wall pieces (front clearance) along the walls,
@@ -4467,10 +4668,10 @@ function loadLib(){if(!tok)return Promise.resolve();return api('GET','/api/objec
     if(builtIn&&!edited)return;LIB[o.r]=normObj(Object.assign({},o.data,{r:o.r}))}
    else if(o.mine&&!(o.data&&o.data.base)){LIB[o.r]=normObj(Object.assign({},o.data,{r:o.r}));MINE[o.r]=1}});
   // your own versions of library objects: they replace the original for you only, and can be reverted
-  j.objects.forEach(function(o){var b=o.mine&&o.data&&o.data.base;if(!b||!LIB[b]||MINE[b])return;var d=Object.assign({},o.data,{r:b,uv:o.updated_at||1});delete d.base;LIB[b]=normObj(d);EDITED[b]=o.r});
+  j.objects.forEach(function(o){var b=o.mine&&o.data&&o.data.base;if(!b||!LIB[b]||MINE[b])return;var d=Object.assign({},o.data,{r:b,uv:o.updated_at||1});delete d.base;LIB[b]=normObj(d);EDITED[b]=o.r});Object.keys(LIB).forEach(function(r){pvReg(LIB[r])});
  }).catch(function(e){if(e.status===401){tok=null;showWho()}})}
 // rooms saved before an object was retired: move them onto its generic replacement
-function migrate(x){var seenU={},mx=0;(x.items||[]).forEach(function(it){var m=/^o(\d+)$/.exec(it.u||'');if(m)mx=Math.max(mx,+m[1])});x.uid=Math.max(x.uid||1,mx+1);(x.items||[]).forEach(function(it){if(seenU[it.u])it.u='o'+(x.uid++);seenU[it.u]=1});(x.items||[]).forEach(function(it){var n=ALIAS[it.r];if(n&&BY[n]){if(x.defs){delete x.defs[it.r];x.defs[n]=JSON.parse(JSON.stringify(BY[n]))}it.r=n}});if(x.defs)Object.keys(x.defs).forEach(function(r){if(ALIAS[r])delete x.defs[r]});return x}
+function migrate(x){Object.keys(x.defs||{}).forEach(function(r){var c=x.defs[r];if(c&&c.pv&&!ICONS[r])pvReg(Object.assign({},c,{r:r}))});var seenU={},mx=0;(x.items||[]).forEach(function(it){var m=/^o(\d+)$/.exec(it.u||'');if(m)mx=Math.max(mx,+m[1])});x.uid=Math.max(x.uid||1,mx+1);(x.items||[]).forEach(function(it){if(seenU[it.u])it.u='o'+(x.uid++);seenU[it.u]=1});(x.items||[]).forEach(function(it){var n=ALIAS[it.r];if(n&&BY[n]){if(x.defs){delete x.defs[it.r];x.defs[n]=JSON.parse(JSON.stringify(BY[n]))}it.r=n}});if(x.defs)Object.keys(x.defs).forEach(function(r){if(ALIAS[r])delete x.defs[r]});return x}
 // Rooms keep a copy of each object they use. When you edit (or revert) a library object, every copy of it on the
 // floor plan switches to the new version: right away in the open room, and when you open any other saved room.
 // Only your own objects and your edited versions are synced, so built-in objects in old rooms are left as they were.
@@ -5214,13 +5415,13 @@ function libCard(){var v=libV;if(v.set){var S0=setBy(v.set);return S0?setCard(S0
   '<div class="srows">'+row('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h4M3 15h4M9 3v4M15 3v4"/>','Size',fmt(c.w)+' × '+fmt(c.d)+' ft'+(c.h?' · '+fmt(c.h)+' ft tall':''))+
   (c.ceiling?row('<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="2.5"/>','Reach','about '+fmt(c.reach||0)+' ft around'):row('<path d="M4 4h16v16H4z" stroke-dasharray="3 3"/><rect x="8" y="8" width="8" height="8" rx="1"/>','Clearance',clrShort(c)))+
   row('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>','Power',c.p?pvTxt(c)+' · '+fmtW(c.p[1])+(c.p[3]?' · own circuit':''):'None')+row('<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>','Utilities',esc(ut||'None'))+
-  (cnt?row('','On your plan',cnt):'')+'</div>'+(c.no?'<p class="muted">'+esc(c.no)+'</p>':'')+'</div>'}
+  (cnt?row('','On your plan',cnt):'')+'</div>'+(c.no?'<p class="muted">'+esc(c.no)+'</p>':'')+aiLibNote(c)+'</div>'}
 
 /* ---------------- objects: make your own, or save your own version of a library object ---------------- */
-function editObj(r){var c=r?LIB[r]:null,mine=!!(r&&MINE[r]),ov=r?EDITED[r]:null;if(!tok){toast('Sign in to the test app to make your own objects');return}
+function editObj(r,opt){var c=opt&&opt.draft?opt.draft:r?LIB[r]:null,mine=!!(r&&MINE[r]),ov=r?EDITED[r]:null;if(!tok){toast('Sign in to the test app to make your own objects');return}
  // Editing never changes the shared library: a library object is saved as your own version of it, which you can revert.
- var lib=!!(c&&!mine),d=$('#d-obj'),cs=CATS.filter(function(x){return x[0]!=='Rooms & Zones'}).map(function(x){return x[0]});
- var n=c?needs(c):{},p=c&&c.p?c.p:[0,0,20,0],is3=!!(c&&c.p&&pspec(c).ph===3),title=!c?'New object':mine?'Edit my object':'Edit object';
+ var lib=!!(c&&!mine&&!(opt&&opt.draft)),d=$('#d-obj'),cs=CATS.filter(function(x){return x[0]!=='Rooms & Zones'}).map(function(x){return x[0]});
+ var n=c?needs(c):{},p=c&&c.p?c.p:[0,0,20,0],is3=!!(c&&c.p&&pspec(c).ph===3),title=opt&&opt.draft?'Edit details':!c?'New object':mine?'Edit my object':'Edit object';
  var IC=function(p){return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
  var num0=function(v){return v?fmt(v):''},K=c?kOf(c):[0,0,0,0],isC=c?!!c.ceiling:cv();
  var U=function(nm,lab,v,u,extra){return '<label class="fl">'+lab+'<span class="uin" data-u="'+(u||'ft')+'"><input name="'+nm+'" inputmode="decimal" autocomplete="off" value="'+v+'"'+(extra||'')+'></span></label>'};
@@ -5257,6 +5458,7 @@ function editObj(r){var c=r?LIB[r]:null,mine=!!(r&&MINE[r]),ov=r?EDITED[r]:null;
   var F=function(k){return f.elements[k]},num=function(k){return parseFloat(F(k).value)||0},nd={n:F('n').value.trim(),c:F('c').value,w:num('w'),d:num('d'),h:num('h')||undefined,k:[num('k0'),num('k1'),num('k2'),num('k3')]};var km=c&&kMinOf(c);if(km)nd.k=nd.k.map(function(v,i){return Math.max(v,km[i])});normObj(nd);
   var pv=+F('pv').value,hi=pv===240||pv===3,sameV=c&&c.p&&(c.p[0]>=208)===hi,amp=sameV?c.p[2]:(hi?30:20);if(pv)nd.p=[hi?240:120,num('pw'),amp,pv===3||F('pd').value==='1'?1:0];nd.req={water:F('water').checked,vent:F('vent').checked,gas:F('gas').checked,ceil:num('ceil')};nd.hz=STAG.map(function(q){return q[0]}).filter(function(t){return F('hz_'+t)&&F('hz_'+t).checked});if(F('no').value.trim())nd.no=F('no').value.trim();if(c&&c.cost)nd.cost=c.cost.slice();
   if(F('place').value==='c'){nd.ceiling=true;nd.reach=num('reach');nd.drop=num('drop')}if(c&&c.a)nd.a=c.a.filter(function(x){return x!=='threephase'});if(pv===3){nd.a=(nd.a||[]).concat('threephase')}else if(c&&c.ph)delete nd.ph;if(c&&c.ov)nd.ov=1;if(c&&c.est)nd.est=c.est;if(!nd.n||!(nd.w>0&&nd.d>0)){toast('An object needs a name, width and depth');return}
+  if(opt&&opt.onSave){opt.onSave(nd);return}
   if(lib)nd.base=r;
   var key=mine?r:lib?(ov||('u'+me.id+'-ov-'+r).slice(0,80)):'u'+me.id+'-'+nd.n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)+'-'+Date.now().toString(36).slice(-4);
   api('PUT','/api/objects/'+key,{data:nd}).then(function(){toast((lib?'Saved your version':'Saved')+': '+nd.n);return loadLib()}).then(function(){if(!c)openCats['My objects']=true;after(lib?r:key)}).catch(function(e){toast(e.message)})};
@@ -5293,7 +5495,7 @@ function editIt(u){var it=byU(u);if(!it)return;var c0=defOf0(it),c=defOf(it),d=$
   if(!relayout()){P=JSON.parse(before);toast('That doesn\'t fit in the room');render();return}
   hist.push(before);if(hist.length>60)hist.shift();fut=[];if(P.pw)buildPower();persist();render();if(v==='reset')toast('Back to the library size and '+(ceil?'reach':'clearance'))};
  kMinWire(d);modal(d)}
-$('#b-newobj').onclick=function(){editObj(null)};
+$('#b-newobj').onclick=function(){aiNew()};
 $('#b-undo').onclick=function(){undo()};$('#b-redo').onclick=function(){redo()};
 
 /* ---------------- saving rooms ---------------- */

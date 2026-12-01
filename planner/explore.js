@@ -1086,7 +1086,7 @@ function exExting(T,g,k,d,K){var red=exMat(T,K?0xc9ccd1:0xc8161d,{r:K?.25:.35,m:
  else{x.font='bold 34px sans-serif';x.fillText('FIRE',128,62);x.fillText('EXTINGUISHER',128,104);x.beginPath();x.moveTo(98,128);x.lineTo(158,128);x.lineTo(158,150);x.lineTo(176,150);x.lineTo(128,190);x.lineTo(80,150);x.lineTo(98,150);x.closePath();x.fill()}
  var tx=new T.CanvasTexture(cvs);tx.colorSpace=T.SRGBColorSpace;var sg=add(new T.PlaneGeometry(.78,.61),exMat(T,0xffffff,{r:.6}),0,vy+.95,wall+.012);sg.material=sg.material.clone();sg.material.map=tx;sg.material.needsUpdate=true;sg.castShadow=false;
  return g}
-function exShape(T,c,w,d,h,M){var g=new T.Group(),k=Kit(T,g),col=CATCOLOR[c.c]||'#9a958b',n=c.n,r=c.r;
+function exShape(T,c,w,d,h,M){if(c.m3&&c.m3.length)return exM3(T,c,w,d,h,false);var g=new T.Group(),k=Kit(T,g),col=CATCOLOR[c.c]||'#9a958b',n=c.n,r=c.r;
  var body=exMat(T,shade(col,.55),{r:.6}),bodyL=exMat(T,shade(col,1.35),{r:.7}),dark=M.dark,wood=M.wood,steel=M.steel,white=M.white;
  if(exArcade(T,c,w,d,h,M,k,g)||exBuilt(T,c,w,d,h,M,k,g))return g;
  if(r==='sf-ext'||r==='sf-extk')return exExting(T,g,k,d,r==='sf-extk');
@@ -1172,7 +1172,7 @@ function lightPattern(T,g,cx,cz,y,ang){if(!g.fx||!g.fx.length||typeof document==
 // light fixtures are the light source: the room light sits right above them, so a lamp casting a shadow throws a huge silhouette on the floor
 // nothing on the ceiling casts shadows: the room lights sit up there with it, so fans, lamps, heaters and speakers throw huge silhouettes across the floor
 function noLampShadow(c,g){if(c&&(c.ceiling||/^cl-/.test(c.r)))g.traverse(function(o){o.castShadow=false})}
-function exCeilShape(T,c,w,d,M){var g=new T.Group(),k=Kit(T,g),r=c.r,lamp=/^cl-/.test(r),drop=c.drop||0,
+function exCeilShape(T,c,w,d,M){if(c.m3&&c.m3.length)return exM3(T,c,w,d,0,true);var g=new T.Group(),k=Kit(T,g),r=c.r,lamp=/^cl-/.test(r),drop=c.drop||0,
   blk=mc(T,0x1c1c1f,{r:.5}),dk=mc(T,0x2d3036,{m:.4,r:.45}),wht=mc(T,0xeeece6,{r:.5}),chr=mc(T,0xcfd3d6,{m:.85,r:.25}),alu=mc(T,0xb8bcc0,{m:.6,r:.35}),
   lc=r==='cl-growb'||r==='cl-growp'?0xd28cff:r==='cl-black'?0x9a5cff:r==='cl-stage'?0x8fe0ff:0xfff1cf,glow=mc(T,0xffffff,{e:lc,ei:2.2,r:.3}),
   D=new T.Object3D(),inst=function(geo,mat,arr){var m=new T.InstancedMesh(exGeo(T,geo),mat,arr.length);arr.forEach(function(a,i){D.position.set(a[0],a[1],a[2]);D.rotation.set(a[6]||0,a[7]||0,a[8]||0);D.scale.set(a[3],a[4],a[5]);D.updateMatrix();m.setMatrixAt(i,D.matrix)});m.castShadow=true;g.add(m);return m},

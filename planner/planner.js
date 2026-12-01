@@ -9,6 +9,7 @@
 /*SAFETY*/
 /*GROUPS*/
 /*SETS*/
+/*AI*/
 /* ================= Space Planner =================
    Rooms start at 7 x 7 ft. Objects are added from the library and the room lays itself out:
    anchors (all-round clearance) in the middle, wall pieces (front clearance) along the walls,
@@ -50,10 +51,10 @@ function loadLib(){if(!tok)return Promise.resolve();return api('GET','/api/objec
     if(builtIn&&!edited)return;LIB[o.r]=normObj(Object.assign({},o.data,{r:o.r}))}
    else if(o.mine&&!(o.data&&o.data.base)){LIB[o.r]=normObj(Object.assign({},o.data,{r:o.r}));MINE[o.r]=1}});
   // your own versions of library objects: they replace the original for you only, and can be reverted
-  j.objects.forEach(function(o){var b=o.mine&&o.data&&o.data.base;if(!b||!LIB[b]||MINE[b])return;var d=Object.assign({},o.data,{r:b,uv:o.updated_at||1});delete d.base;LIB[b]=normObj(d);EDITED[b]=o.r});
+  j.objects.forEach(function(o){var b=o.mine&&o.data&&o.data.base;if(!b||!LIB[b]||MINE[b])return;var d=Object.assign({},o.data,{r:b,uv:o.updated_at||1});delete d.base;LIB[b]=normObj(d);EDITED[b]=o.r});Object.keys(LIB).forEach(function(r){pvReg(LIB[r])});
  }).catch(function(e){if(e.status===401){tok=null;showWho()}})}
 // rooms saved before an object was retired: move them onto its generic replacement
-function migrate(x){var seenU={},mx=0;(x.items||[]).forEach(function(it){var m=/^o(\d+)$/.exec(it.u||'');if(m)mx=Math.max(mx,+m[1])});x.uid=Math.max(x.uid||1,mx+1);(x.items||[]).forEach(function(it){if(seenU[it.u])it.u='o'+(x.uid++);seenU[it.u]=1});(x.items||[]).forEach(function(it){var n=ALIAS[it.r];if(n&&BY[n]){if(x.defs){delete x.defs[it.r];x.defs[n]=JSON.parse(JSON.stringify(BY[n]))}it.r=n}});if(x.defs)Object.keys(x.defs).forEach(function(r){if(ALIAS[r])delete x.defs[r]});return x}
+function migrate(x){Object.keys(x.defs||{}).forEach(function(r){var c=x.defs[r];if(c&&c.pv&&!ICONS[r])pvReg(Object.assign({},c,{r:r}))});var seenU={},mx=0;(x.items||[]).forEach(function(it){var m=/^o(\d+)$/.exec(it.u||'');if(m)mx=Math.max(mx,+m[1])});x.uid=Math.max(x.uid||1,mx+1);(x.items||[]).forEach(function(it){if(seenU[it.u])it.u='o'+(x.uid++);seenU[it.u]=1});(x.items||[]).forEach(function(it){var n=ALIAS[it.r];if(n&&BY[n]){if(x.defs){delete x.defs[it.r];x.defs[n]=JSON.parse(JSON.stringify(BY[n]))}it.r=n}});if(x.defs)Object.keys(x.defs).forEach(function(r){if(ALIAS[r])delete x.defs[r]});return x}
 // Rooms keep a copy of each object they use. When you edit (or revert) a library object, every copy of it on the
 // floor plan switches to the new version: right away in the open room, and when you open any other saved room.
 // Only your own objects and your edited versions are synced, so built-in objects in old rooms are left as they were.
@@ -797,13 +798,13 @@ function libCard(){var v=libV;if(v.set){var S0=setBy(v.set);return S0?setCard(S0
   '<div class="srows">'+row('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h4M3 15h4M9 3v4M15 3v4"/>','Size',fmt(c.w)+' × '+fmt(c.d)+' ft'+(c.h?' · '+fmt(c.h)+' ft tall':''))+
   (c.ceiling?row('<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="2.5"/>','Reach','about '+fmt(c.reach||0)+' ft around'):row('<path d="M4 4h16v16H4z" stroke-dasharray="3 3"/><rect x="8" y="8" width="8" height="8" rx="1"/>','Clearance',clrShort(c)))+
   row('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>','Power',c.p?pvTxt(c)+' · '+fmtW(c.p[1])+(c.p[3]?' · own circuit':''):'None')+row('<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>','Utilities',esc(ut||'None'))+
-  (cnt?row('','On your plan',cnt):'')+'</div>'+(c.no?'<p class="muted">'+esc(c.no)+'</p>':'')+'</div>'}
+  (cnt?row('','On your plan',cnt):'')+'</div>'+(c.no?'<p class="muted">'+esc(c.no)+'</p>':'')+aiLibNote(c)+'</div>'}
 
 /* ---------------- objects: make your own, or save your own version of a library object ---------------- */
-function editObj(r){var c=r?LIB[r]:null,mine=!!(r&&MINE[r]),ov=r?EDITED[r]:null;if(!tok){toast('Sign in to the test app to make your own objects');return}
+function editObj(r,opt){var c=opt&&opt.draft?opt.draft:r?LIB[r]:null,mine=!!(r&&MINE[r]),ov=r?EDITED[r]:null;if(!tok){toast('Sign in to the test app to make your own objects');return}
  // Editing never changes the shared library: a library object is saved as your own version of it, which you can revert.
- var lib=!!(c&&!mine),d=$('#d-obj'),cs=CATS.filter(function(x){return x[0]!=='Rooms & Zones'}).map(function(x){return x[0]});
- var n=c?needs(c):{},p=c&&c.p?c.p:[0,0,20,0],is3=!!(c&&c.p&&pspec(c).ph===3),title=!c?'New object':mine?'Edit my object':'Edit object';
+ var lib=!!(c&&!mine&&!(opt&&opt.draft)),d=$('#d-obj'),cs=CATS.filter(function(x){return x[0]!=='Rooms & Zones'}).map(function(x){return x[0]});
+ var n=c?needs(c):{},p=c&&c.p?c.p:[0,0,20,0],is3=!!(c&&c.p&&pspec(c).ph===3),title=opt&&opt.draft?'Edit details':!c?'New object':mine?'Edit my object':'Edit object';
  var IC=function(p){return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
  var num0=function(v){return v?fmt(v):''},K=c?kOf(c):[0,0,0,0],isC=c?!!c.ceiling:cv();
  var U=function(nm,lab,v,u,extra){return '<label class="fl">'+lab+'<span class="uin" data-u="'+(u||'ft')+'"><input name="'+nm+'" inputmode="decimal" autocomplete="off" value="'+v+'"'+(extra||'')+'></span></label>'};
@@ -840,6 +841,7 @@ function editObj(r){var c=r?LIB[r]:null,mine=!!(r&&MINE[r]),ov=r?EDITED[r]:null;
   var F=function(k){return f.elements[k]},num=function(k){return parseFloat(F(k).value)||0},nd={n:F('n').value.trim(),c:F('c').value,w:num('w'),d:num('d'),h:num('h')||undefined,k:[num('k0'),num('k1'),num('k2'),num('k3')]};var km=c&&kMinOf(c);if(km)nd.k=nd.k.map(function(v,i){return Math.max(v,km[i])});normObj(nd);
   var pv=+F('pv').value,hi=pv===240||pv===3,sameV=c&&c.p&&(c.p[0]>=208)===hi,amp=sameV?c.p[2]:(hi?30:20);if(pv)nd.p=[hi?240:120,num('pw'),amp,pv===3||F('pd').value==='1'?1:0];nd.req={water:F('water').checked,vent:F('vent').checked,gas:F('gas').checked,ceil:num('ceil')};nd.hz=STAG.map(function(q){return q[0]}).filter(function(t){return F('hz_'+t)&&F('hz_'+t).checked});if(F('no').value.trim())nd.no=F('no').value.trim();if(c&&c.cost)nd.cost=c.cost.slice();
   if(F('place').value==='c'){nd.ceiling=true;nd.reach=num('reach');nd.drop=num('drop')}if(c&&c.a)nd.a=c.a.filter(function(x){return x!=='threephase'});if(pv===3){nd.a=(nd.a||[]).concat('threephase')}else if(c&&c.ph)delete nd.ph;if(c&&c.ov)nd.ov=1;if(c&&c.est)nd.est=c.est;if(!nd.n||!(nd.w>0&&nd.d>0)){toast('An object needs a name, width and depth');return}
+  if(opt&&opt.onSave){opt.onSave(nd);return}
   if(lib)nd.base=r;
   var key=mine?r:lib?(ov||('u'+me.id+'-ov-'+r).slice(0,80)):'u'+me.id+'-'+nd.n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)+'-'+Date.now().toString(36).slice(-4);
   api('PUT','/api/objects/'+key,{data:nd}).then(function(){toast((lib?'Saved your version':'Saved')+': '+nd.n);return loadLib()}).then(function(){if(!c)openCats['My objects']=true;after(lib?r:key)}).catch(function(e){toast(e.message)})};
@@ -876,7 +878,7 @@ function editIt(u){var it=byU(u);if(!it)return;var c0=defOf0(it),c=defOf(it),d=$
   if(!relayout()){P=JSON.parse(before);toast('That doesn\'t fit in the room');render();return}
   hist.push(before);if(hist.length>60)hist.shift();fut=[];if(P.pw)buildPower();persist();render();if(v==='reset')toast('Back to the library size and '+(ceil?'reach':'clearance'))};
  kMinWire(d);modal(d)}
-$('#b-newobj').onclick=function(){editObj(null)};
+$('#b-newobj').onclick=function(){aiNew()};
 $('#b-undo').onclick=function(){undo()};$('#b-redo').onclick=function(){redo()};
 
 /* ---------------- saving rooms ---------------- */
