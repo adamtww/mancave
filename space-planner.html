@@ -2995,10 +2995,11 @@ function exBuild(){var T=EX.T,W=P.room.w,D=P.room.d,H=P.room.h||10,S=new T.Scene
   var tx=function(base,dots,sz,rep){var t=exTex(T,function(gg,s2){gg.fillStyle=base;gg.fillRect(0,0,s2,s2);for(var i=0;i<s2*s2/14;i++){gg.fillStyle=dots[i%dots.length];gg.fillRect(Math.random()*s2,Math.random()*s2,sz,sz)}},256,[1,1]);t.repeat.set(rep[0],rep[1]);return t},
    flat=function(x,z,w,d,y,mat){var m=new T.Mesh(new T.PlaneGeometry(w,d),mat);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);S.add(m)};
   flat(W/2,D/2,1100,1100,-.5,bas(0xffffff,tx('#8b9a6c',['#7f8e60','#96a578','#86955f'],2,[140,140])));
+  // asphalt all the way round, 20 ft out from the walls, like an industrial lot
+  flat(W/2,D/2,W+40,D+40,-.38,bas(0xffffff,tx('#3f4144',['#36383b','#484a4d','#3b3d40','#505255'],2,[(W+40)/6,(D+40)/6])));
   flat(W/2,D/2,W+8,D+8,-.25,bas(0xffffff,tx('#c2bfb7',['#b3b0a8','#cdcac2'],2,[(W+8)/8,(D+8)/8])));
   EO.forEach(function(d){var g=eGeo(d),n=g.n,mid={x:(g.a.x+g.b.x)/2,y:(g.a.y+g.b.y)/2},hor=d.s==='n'||d.s==='s',len=d.k==='roll'?40:12,wid=d.k==='roll'?d.len+10:d.len+3,c={x:mid.x-n.x*(len/2+.5),y:mid.y-n.y*(len/2+.5)};
-   if(d.k==='roll'){flat(c.x,c.y,hor?wid:len,hor?len:wid,-.12,bas(0xffffff,tx('#56595d',['#4b4e52','#616468','#5a5d61'],2,[wid/6,len/6])));
-    [-1,1].forEach(function(q){var lx=c.x+(hor?q*(wid/2-.3):0),lz=c.y+(hor?0:q*(wid/2-.3));flat(lx,lz,hor?.3:len,hor?len:.3,-.08,bas(0xe8e2c9))})}
+   if(d.k==='roll')flat(c.x,c.y,hor?wid:len,hor?len:wid,-.32,bas(0xffffff,tx('#3f4144',['#36383b','#484a4d','#3b3d40','#505255'],2,[wid/6,len/6])));
    else flat(c.x,c.y,hor?wid:len,hor?len:wid,-.12,bas(0xffffff,tx('#cbc8c0',['#bdbab2','#d6d3cb'],2,[wid/4,len/4])))});
   var R0=Math.max(W,D)/2,cx0=W/2,cz0=D/2;
   for(var bi=0;bi<12;bi++){var ang=bi/12*Math.PI*2+rng()*.3,dist=R0+140+rng()*160,bw2=30+rng()*60,bd2=30+rng()*50,bh=12+rng()*22,sh=[0xa9adb2,0xbfc3c7,0x9ea2a7,0x9ea2a7,0xb4b8bd,0xa4a8ad].map(function(v){return bas(v)}),
