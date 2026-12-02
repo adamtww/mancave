@@ -168,19 +168,33 @@ function agText(){var R=agRows(),A=AG(),o=['SPACE REQUIREMENTS — '+(P.name||'p
  var Q=agQs();if(Q.length){o.push('');o.push('QUESTIONS FOR YOU');Q.forEach(function(q,i){o.push((i+1)+'. '+q)})}
  if(A.notes){o.push('');o.push('OTHER NOTES');o.push(A.notes)}return o.join('\n').trim()}
 function agZoom(r){return r<=3?13:r<=7?12:r<=15?11:r<=30?10:r<=60?9:8}
-function agPdf(){var R=agRows(),A=AG(),Q=agQs(),fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);
- var kv=function(s){return '<div class="blk"><h2>'+esc(s.t)+'</h2>'+s.r.map(function(r){return '<div class="kv"><b>'+esc(r.lab)+'</b><span>'+esc(r.val)+'</span></div>'}).join('')+'</div>'};
- var html='<div class="top"><div><h1>'+esc(P.name||'Plan')+' · report for agent</h1><div class="br">'+esc(agBrief(R.F,R.pl))+'</div></div>'+(A.loc&&GEO.ready?'<div class="map">'+agMapSvg(A.loc,460,300)+'</div>':'')+'</div>'+
-  '<div class="cols">'+R.S.map(kv).join('')+
-  '<div class="blk fl"><h2>To check with the landlord or city</h2><ul>'+R.flags.map(function(q){return '<li><b>'+esc(q[0])+'.</b> '+esc(q[1])+'</li>'}).join('')+'</ul></div>'+
-  (A.notes?'<div class="blk"><h2>Other notes</h2><p>'+esc(A.notes).replace(/\n/g,'<br>')+'</p></div>':'')+'</div>'+
-  (Q.length?'<div class="blk qb"><h2>Questions for you</h2><ol class="qs">'+Q.map(function(q){return '<li>'+esc(q)+'</li>'}).join('')+'</ol></div>':'');
- var css='@page{margin:12mm}body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#2b2a27;margin:0;font-size:10.5px}.top{display:grid;grid-template-columns:1fr 230px;gap:14px;align-items:start}'+
-  'h1{font-size:16px;margin:0 0 6px}.br{border-left:3px solid #2f7de1;background:#f4f8ff;padding:7px 10px;border-radius:4px;line-height:1.45}.map svg{width:230px;height:auto;border:1px solid #e6e3dc;border-radius:6px;display:block}'+
-  '.cols{columns:2;column-gap:20px;margin-top:10px}.blk{break-inside:avoid;margin-bottom:8px}h2{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#57534b;margin:0 0 3px;border-bottom:1px solid #e6e3dc;padding-bottom:2px}'+
-  '.kv{display:flex;gap:6px;padding:1.5px 0}.kv b{flex:none;width:96px;font-weight:400;color:#77736b}.fl{background:#fff8e6;border:1px solid #f3dfa6;border-radius:5px;padding:6px 9px}.fl h2{border:0}'+
-  'ul,ol{margin:2px 0 0;padding-left:16px}li{margin:1.5px 0}p{margin:2px 0}.qs{columns:2;column-gap:20px}.qb{break-inside:auto}.qs li{break-inside:avoid}';
- var dc=fr.contentDocument;dc.open();dc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc((P.name||'Plan')+' — report for agent')+'</title><style>'+css+'</style></head><body>'+html+'</body></html>');dc.close();
+function agPdf(){var R=agRows(),A=AG(),fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);
+ var COL={where:'#8a867c',space:'#2f7de1',power:'#d69e00',util:'#3d93bb',access:'#e5533d',floor:'#7a5af5'},sid={},g=function(lab){for(var i=0;i<R.S.length;i++)for(var j=0;j<R.S[i].r.length;j++)if(R.S[i].r[j].lab===lab)return R.S[i].r[j].val;return ''};
+ R.F.forEach(function(s){sid[s.t]=s.id});
+ var named=P.name&&!/^untitled/i.test(P.name),title=named?P.name:'Flex / light industrial space',today=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}),
+  mv=g('Move in by'),mvp=/^(.*), (\d{4})$/.exec(mv),sz=g('Square footage'),rent=g('Rent budget'),ht=g('Clear height'),
+  facts=[['Size',sz.replace(/ sq ft$/,''),sz?'sq ft':''],['Area',A.loc?A.loc.r+' mi':'',A.loc?'around '+A.loc.label.split(',')[0]:''],['Budget',rent.replace(/^Up to /,'').replace(/ \/ mo$/,''),rent?'per month, max':''],
+   ['Move in',mvp?mvp[1]:mv,mvp?mvp[2]:''],['Clear height',ht.replace(' or more','+'),ht?'to the lowest beam':'']].filter(function(f){return f[1]});
+ var sec=function(s){return '<div class="sec"><h3><i style="background:'+(COL[sid[s.t]]||'#8a867c')+'"></i>'+esc(s.t)+'</h3><table>'+s.r.map(function(r){return '<tr><th>'+esc(r.lab)+'</th><td>'+esc(r.val)+'</td></tr>'}).join('')+'</table></div>'};
+ agQs();var n=0,G=AGQ.map(function(gr){return [gr[0],gr[1].filter(function(q){return A.q[q[0]]!==false}).map(function(q){return q[1]})]});if(A.qx.filter(Boolean).length)G.push(['Your own',A.qx.filter(Boolean)]);
+ var nq=G.reduce(function(s,gr){return s+gr[1].length},0),qh=G.filter(function(gr){return gr[1].length}).map(function(gr){var o='<div class="qg"><h4>'+esc(gr[0])+'</h4><ol start="'+(n+1)+'">'+gr[1].map(function(q){return '<li>'+esc(q)+'</li>'}).join('')+'</ol></div>';n+=gr[1].length;return o}).join('');
+ var html='<div class="hd"><div><div class="eyebrow">SPACE REQUIREMENTS</div><h1>'+esc(title)+'</h1><div class="meta">Prepared '+esc(today)+(A.loc?' · '+esc(A.loc.label):'')+'</div></div>'+(A.loc&&GEO.ready?'<div class="map">'+agMapSvg(A.loc,460,300)+'</div>':'')+'</div>'+
+  (facts.length?'<div class="facts" style="grid-template-columns:repeat('+facts.length+',1fr)">'+facts.map(function(f){return '<div><small>'+f[0]+'</small><b>'+esc(f[1])+'</b><span>'+esc(f[2])+'</span></div>'}).join('')+'</div>':'')+
+  '<div class="grid">'+R.S.map(sec).join('')+
+  (R.flags.length?'<div class="box warn"><h3>To check with the landlord or city</h3><ul>'+R.flags.map(function(q){return '<li><b>'+esc(q[0])+'.</b> '+esc(q[1])+'</li>'}).join('')+'</ul></div>':'')+
+  (A.notes?'<div class="box note"><h3>Other notes</h3><p>'+esc(A.notes).replace(/\n/g,'<br>')+'</p></div>':'')+'</div>'+
+  (nq?'<div class="qh">Questions for you <span>'+nq+' question'+(nq>1?'s':'')+'</span></div><div class="qcols">'+qh+'</div>':'');
+ var css='@page{size:Letter;margin:11mm 12mm}*{box-sizing:border-box}body{font-family:"Segoe UI",Roboto,-apple-system,Helvetica,sans-serif;color:#26251f;margin:0;font-size:10px;line-height:1.4;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1,h3,h4{margin:0}p{margin:0}'+
+  '.hd{display:grid;grid-template-columns:1fr 210px;gap:16px;align-items:start;padding-bottom:10px;border-bottom:2px solid #26251f}.eyebrow{font-size:9px;letter-spacing:.14em;font-weight:700;color:#2f7de1}h1{font-size:21px;letter-spacing:-.01em;margin:3px 0 4px}.meta{color:#77736b;font-size:9.5px}'+
+  '.map svg{width:210px;height:auto;display:block;border-radius:6px;border:1px solid #e3dfd5}'+
+  '.facts{display:grid;margin:9px 0 10px;border:1px solid #e3dfd5;border-radius:8px;overflow:hidden}.facts div{padding:7px 10px;border-left:1px solid #e3dfd5}.facts div:first-child{border-left:0}'+
+  '.facts small{display:block;font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:#8a867c;font-weight:700}.facts b{display:block;font-size:14px;margin-top:1px}.facts span{font-size:8.5px;color:#8a867c}'+
+  '.grid{columns:2;column-gap:22px}.sec{break-inside:avoid;margin-bottom:9px}.sec h3{font-size:9.5px;text-transform:uppercase;letter-spacing:.09em;display:flex;align-items:center;gap:7px;padding-bottom:4px;border-bottom:1px solid #26251f;margin-bottom:2px}'+
+  '.sec h3 i{width:9px;height:9px;border-radius:2px;display:inline-block}table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:500;color:#77736b;width:38%;vertical-align:top;padding:3px 8px 3px 0;border-bottom:1px solid #eeebe4}td{padding:3px 0;border-bottom:1px solid #eeebe4;font-weight:600;vertical-align:top}'+
+  '.box{break-inside:avoid;border-radius:7px;padding:8px 11px;margin-bottom:11px}.box h3{font-size:9.5px;text-transform:uppercase;letter-spacing:.09em;margin-bottom:4px}.warn{background:#fff7e3;border:1px solid #f1dc9f}.note{background:#f5f3ee}'+
+  'ul{margin:0;padding-left:14px}li{margin:2px 0}.qh{font-size:12px;font-weight:600;margin:6px 0 6px;padding-top:8px;border-top:2px solid #26251f;display:flex;justify-content:space-between;align-items:baseline;break-after:avoid}.qh span{font-size:9px;color:#8a867c;font-weight:500}'+
+  '.qcols{columns:2;column-gap:22px}.qg{break-inside:avoid;margin-bottom:6px}.qg h4{font-size:8.5px;text-transform:uppercase;letter-spacing:.1em;color:#2f7de1;margin:0 0 2px}.qg ol{margin:0;padding-left:18px;font-size:9.5px;line-height:1.35}.qg li{margin:1px 0}';
+ var dc=fr.contentDocument;dc.open();dc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(title+' — space requirements')+'</title><style>'+css+'</style></head><body>'+html+'</body></html>');dc.close();
  setTimeout(function(){try{fr.contentWindow.focus();fr.contentWindow.print()}catch(_){toast('Printing isn\'t available here')}setTimeout(function(){fr.remove()},60000)},250)}
 // ---- the search area: ZIP or city, a radius in miles, and a map, all from files shipped with the app ----
 var GEO={ready:false,loading:null,zips:null,places:null,lines:null};
