@@ -587,7 +587,12 @@ dialog.aid{width:min(560px,94vw)}.aif{display:flex;flex-direction:column;gap:12p
 .agseg{display:flex;border:1px solid #d9d6ce;border-radius:9px;overflow:hidden;background:#fff;margin:14px 0 8px}
 .agseg button{flex:1;border:0;border-left:1px solid #d9d6ce;background:none;font:inherit;font-size:13px;font-weight:600;color:#2b2a27;padding:8px 4px;cursor:pointer}
 .agseg button:first-child{border-left:0}.agseg button.on{background:#c99200;color:#fff}
-.agvlab{font-size:11px;font-weight:600;color:#8a867c;margin-top:6px}.agvolt{margin:3px 0 2px}.agvolt button{line-height:1.15;padding:6px 4px}.agvolt small{display:block;font-size:10.5px;font-weight:500;color:#8a867c}.agvolt .on small{color:#fff}
+.agvlab{font-size:11px;font-weight:600;color:#8a867c;margin-top:8px;display:flex;justify-content:space-between}.agvlab span+span{font-weight:500}
+.agphase{margin:3px 0 0}.agphase button{line-height:1.15;padding:7px 4px}.agphase small{display:block;font-size:10.5px;font-weight:500;color:#8a867c}.agphase .on small{color:#fff}
+.agvchk{display:flex;gap:6px;margin-top:3px}.agvchk button{flex:1;display:flex;align-items:center;gap:8px;border:1px solid #d9d6ce;border-radius:9px;padding:7px 9px;background:#fff;font:inherit;font-size:13px;font-weight:600;color:#2b2a27;cursor:pointer;text-align:left;line-height:1.15}
+.agvchk i{flex:none;width:16px;height:16px;border-radius:4px;border:2px solid #cfcabf;background:#fff;position:relative}.agvchk .on{border-color:#c99200;background:#fff9ea}.agvchk .on i{background:#c99200;border-color:#c99200}.agvchk .on i::after{content:'';position:absolute;left:4px;top:0;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.agvchk small{display:block;font-size:10.5px;font-weight:500;color:#8a867c}.agvchk .dis{opacity:.45;cursor:default}
+.agvnote{font-size:11.5px;color:#57534b;background:#fff7e3;border-radius:8px;padding:6px 9px;margin-top:6px;line-height:1.35}.agvolt{margin:3px 0 2px}.agvolt button{line-height:1.15;padding:6px 4px}.agvolt small{display:block;font-size:10.5px;font-weight:500;color:#8a867c}.agvolt .on small{color:#fff}
 .agside{display:flex;flex-direction:column;gap:10px;padding-top:4px}
 .agstep{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px;font-size:12.5px;font-weight:600;color:#2b2a27}
 .agstep button{width:28px;height:28px;border-radius:8px;border:1px solid #d9d6ce;background:#fff;font-size:16px;line-height:1;cursor:pointer;color:#2b2a27}
@@ -4871,9 +4876,9 @@ function agPlan(){var f=function(n){return Math.round(n).toLocaleString()},L=P.i
  var RMS=RM(),ra=RMS.reduce(function(s2,r){return s2+r.w*r.d},0),rn=RMS.map(function(r){return (r.n||'').trim()}).filter(function(n){return n&&!/^room(\s*\d+)?$/i.test(n)}).map(function(n){return n.toLowerCase()});
  o.layout=RMS.length?{val:f(ra)+' sq ft office ('+Math.round(ra/sq*100)+'%), '+f(Math.max(0,sq-ra))+' sq ft warehouse',src:'Built-out rooms in the plan'+(rn.length?': '+agList(rn,5):''),ra:ra,sq:sq,n:RMS.length,names:RMS.map(function(r){return (r.n||'').trim()}).filter(function(n){return n&&!/^room(\s*\d+)?$/i.test(n)})}:{val:'All open warehouse, no office',src:'No rooms in the plan',ra:0,sq:sq,n:0,names:[]};
  if(EW().length)o.windows={val:'Some natural light',src:EW().length+' window'+(EW().length>1?'s':'')+' in the plan'};
- var sv=P.pw&&P.pw.circ&&P.pw.circ.length?svcCalc():null,W=0,three=false,big=[],three3=[];L.forEach(function(c){if(!c.p)return;W+=+c.p[1]||0;if(pspec(c).ph===3){three=true;three3.push(agShort(c.n))}if(c.p[0]>=208&&(c.p[3]||(+c.p[1]||0)>=2000))big.push(agShort(c.n))});
+ var sv=P.pw&&P.pw.circ&&P.pw.circ.length?svcCalc():null,W=0,three=false,hv=false,big=[],three3=[];L.forEach(function(c){if(!c.p)return;W+=+c.p[1]||0;if(pspec(c).ph===3){three=true;three3.push(agShort(c.n))}if(c.p[0]>=208&&(c.p[3]||(+c.p[1]||0)>=2000))big.push(agShort(c.n));if(c.p[0]>=440)hv=true});
  var svc=sv?sv.svc:(SVC.filter(function(v){return v>=W*1.25/240})[0]||Math.ceil(W*1.25/240/100)*100);
- if(W)o.service={val:'About '+svc+' A at '+(three?AGVOLT[1]:AGVOLT[0]),src:(Math.round(W/100)/10)+' kW of equipment, with 25% headroom',amp:svc};
+ var pvs=hv?[480]:three?[208,240]:[240,208];if(W)o.service={val:'About '+agSvcTxt(svc,three||hv?3:1,pvs),src:(Math.round(W/100)/10)+' kW of equipment, with 25% headroom',amp:svc,ph:three||hv?3:1,vs:pvs,gear:big};
  o.ph3={val:three?'Needed':'Not needed',src:three?agList(three3,3)+' run on it':''};
  if(big.length)o.bigload={val:agList(big,4),src:'Each needs its own 240 V circuit'};
  var rolls=ED().filter(function(d){return d.k==='roll'}),veh=fl.filter(function(c){return /parking bay|motorcycle|car lift|post .*lift|scissor lift|\bboat\b|\btrailer\b/i.test(c.n)||/\bRV\b/.test(c.n)}),
@@ -4932,7 +4937,7 @@ function agBrief(F,pl){var A=AG(),g=function(k){for(var i=0;i<F.length;i++)for(v
 
 // boilerplate questions for the agent; all on unless you untick them, plus any you add
 var AGQ=[['Cost',[['leasetype','Can you explain the lease types (gross, modified gross, NNN) and what each one adds on top of the rent?'],['allin','What\'s the all-in monthly cost: base rent plus the estimated NNN or CAM charges, as one number?'],['raise','How much does the rent go up each year?'],['deposit','What security deposit is needed, and will the landlord want a personal guarantee?'],['free','Are there any move-in incentives, like free months of rent?'],['utilcost','Are the utilities separately metered, and what do they usually cost here?']]],
- ['Repairs and condition',[['repairs','Who repairs and replaces what: HVAC, roof, parking lot, plumbing and electrical?'],['cond','What shape are the roof, HVAC and electrical service in? Any known problems?'],['ada','Who is responsible for accessibility (ADA) upgrades if they\'re needed?']]],
+ ['Repairs and condition',[['repairs','Who repairs and replaces what: HVAC, roof, parking lot, plumbing and electrical?'],['cond','What shape are the roof, HVAC and electrical service in? Any known problems?'],['elec','What is the exact electrical service to this unit (amps, voltage and single or three-phase), and is it shared with other tenants?'],['ada','Who is responsible for accessibility (ADA) upgrades if they\'re needed?']]],
  ['Building it out',[['ti','Is there a tenant improvement allowance, or do we pay for the build-out (walls, restrooms, power upgrades)?'],['permits','Who handles permits for the build-out, and how long do they usually take here?'],['restore','Do we have to remove our improvements when we leave?']]],
  ['Use and rules',[['useclause','Do the lease\'s use clause and the zoning allow everything we plan to do there?'],['access','Can we get in 24/7, and are there quiet hours or noise rules?'],['outside','Can we park or store things outside (vehicles, a trailer, equipment)?'],['insure','What insurance will we need to carry?']]],
  ['Flexibility',[['renew','Are there options to renew, expand, or buy the building later?'],['exit','Can we end the lease early, or sublease if plans change?']]],
@@ -5061,7 +5066,7 @@ function agLocWire(){var q=$('#ag-loc'),sug=$('#ag-sug'),rad=$('#ag-rad'),A=AG()
  if(A.loc)agMapDraw()}
 
 // ---- scales: some fields are set with a picture (drag or tap); the text under it is what goes in the report ----
-var AGCARD={size:1,height:1,service:1,ph3:1},AGNOTXT={ph3:1,size:1,service:1,height:1},AGVOLT=['240 V single-phase','208 V three-phase','480 V three-phase'],AGDRAG=null,AGINK='#2b2a27',AGMUT='#8a867c';
+var AGCARD={size:1,height:1,service:1,ph3:1},AGNOTXT={ph3:1,size:1,service:1,height:1},AGDRAG=null,AGINK='#2b2a27',AGMUT='#8a867c';
 function agGrid(s){var c=s.f.filter(function(f){return AGCARD[f.k]||f.k==='roll'}),r=s.f.filter(function(f){return !AGCARD[f.k]&&f.k!=='roll'}),cd=function(f){return f.k==='roll'?agRoll(f):agCard(f)};
  if(c.length%2===1&&r.length&&s.id!=='access')return '<div class="agcards">'+c.map(cd).join('')+'<div class="agside">'+r.map(function(f){return agField(f,1)}).join('')+'</div></div>';
  return (c.length?'<div class="agcards">'+c.map(cd).join('')+'</div>':'')+(r.length?'<div class="aggrid">'+r.map(function(f){return agField(f)}).join('')+'</div>':'')}
@@ -5077,16 +5082,16 @@ function agF(n){return Math.round(n).toLocaleString()}
 function agParse(f,v){v=String(v||'');var n=agNums(v);
  if(f.k==='size'){var p=agNums(f.plan)[0]||1000;n=n.filter(function(x){return x>=100});var lo=n[0]||p,hi=n[1]||lo;if(hi<lo){var t=lo;lo=hi;hi=t}return {lo:lo,hi:hi,p:p}}
  if(f.k==='height'){var lw=f.pl&&f.pl.low||0;return {h:n[0]||Math.ceil(lw+1)||12,low:lw,lowN:f.pl&&f.pl.lowN||''}}
- if(f.k==='service'){var am=/(\d+)\s*A\b/.exec(v),vo=/480/.test(v)?2:/208|three|3-phase/i.test(v)?1:/240|single/.test(v)?0:-1,pv=f.pl&&/three/.test(f.plan)?1:0;return {a:am?+am[1]:0,need:f.pl&&f.pl.amp||0,v:vo<0?pv:vo,pv:pv}}
+ if(f.k==='service'){var am=/(\d+)\s*A\b/.exec(v),pp=f.pl||{},ph=/three|3-phase/i.test(v)?3:/single/i.test(v)?1:(pp.ph||1),vs=[240,208,480].filter(function(x){return new RegExp('\\b'+x+'\\s*V').test(v)});if(ph===1)vs=vs.filter(function(x){return x!==480});if(!vs.length)vs=(pp.vs||[240]).slice();return {a:am?+am[1]:0,need:pp.amp||0,ph:ph,vs:vs,pph:pp.ph||1,pvs:pp.vs||[],gear:pp.gear||[]}}
  if(f.k==='ph3')return {o:/nice/i.test(v)?1:/^\s*needed|^yes/i.test(v)?2:/not|^no/i.test(v)?0:-1};
  if(f.k==='roll'){var m=/(\d+(?:\.\d+)?)\s*[×x]\s*(\d+(?:\.\d+)?)/.exec(v),c=/^\s*(\d+)/.exec(v);return {n:/none/i.test(v)||!v?0:c&&!m||c&&m&&c.index<m.index&&+c[1]!==+m[1]?+c[1]:/^\s*two/i.test(v)?2:/^\s*three/i.test(v)?3:1,w:m?+m[1]:12,h:m?+m[2]:12}}
  if(f.k==='park')return {n:/none/i.test(v)?0:n[0]!=null?n[0]:-1};return {}}
 function agPicSum(f,v){var q=agParse(f,v);if(!v)return '';
- if(f.k==='size')return q.lo===q.hi?agF(q.lo)+' sq ft':agF(q.lo)+' – '+agF(q.hi);if(f.k==='height')return q.h+' ft +';if(f.k==='service')return q.a?q.a+' A · '+AGVOLT[q.v].split(' ')[0]+' V':'';
+ if(f.k==='size')return q.lo===q.hi?agF(q.lo)+' sq ft':agF(q.lo)+' – '+agF(q.hi);if(f.k==='height')return q.h+' ft +';if(f.k==='service')return q.a?q.a+' A · '+(q.ph===3?'3-phase · ':'')+q.vs.join(' / ')+' V':'';
  if(f.k==='ph3')return ['Not needed','Nice to have','Needed'][q.o]||'';if(f.k==='roll')return q.n?(q.n>1?q.n+' × ':'')+fmt(q.w)+' × '+fmt(q.h)+' ft':'None';if(f.k==='park')return q.n<0?'':q.n?q.n+' space'+(q.n>1?'s':''):'None';return ''}
 // …and numbers back into the words the report uses
 function agFmt(f,q){if(f.k==='size')return q.lo===q.hi?agF(q.lo)+' sq ft':agF(q.lo)+'–'+agF(q.hi)+' sq ft';if(f.k==='height')return q.h+' ft or more';
- if(f.k==='service')return f.pl&&q.a===f.pl.amp&&q.v===q.pv?f.plan:q.a+' A at '+AGVOLT[q.v];if(f.k==='ph3')return ['Not needed','Nice to have','Needed'][q.o];
+ if(f.k==='service'){var t1=agSvcTxt(q.a,q.ph,q.vs);return f.pl&&('About '+t1)===f.plan&&q.a===f.pl.amp?f.plan:t1}if(f.k==='ph3')return ['Not needed','Nice to have','Needed'][q.o];
  if(f.k==='roll')return q.n?(q.n===1?'One':q.n+', the biggest')+' at least '+fmt(q.w)+' × '+fmt(q.h)+' ft, grade level (drive-in)':'None needed';
  if(f.k==='park')return q.n?q.n+' space'+(q.n>1?'s':''):'None needed';return ''}
 var AGSV=[100,200,300,400,600,800,1200];
@@ -5110,7 +5115,10 @@ function agPic(f,v){var q=agParse(f,v),C={size:'#2f7de1',height:'#2f7de1',servic
   if(q.need){var np=pt(ix(q.need),R);o+='<circle cx="'+np[0]+'" cy="'+np[1]+'" r="4.5" fill="#d63031" stroke="#fff" stroke-width="1.5"/>'}
   if(q.a){var nd=pt(vi,R-16);o+='<line x1="'+cx+'" y1="'+cy+'" x2="'+nd[0]+'" y2="'+nd[1]+'" stroke="'+AGINK+'" stroke-width="3" stroke-linecap="round"/>'}
   return '<svg viewBox="0 0 '+Wd+' 126" class="agdial">'+o+'<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="'+AGINK+'"/>'+(q.need?'<text x="'+cx+'" y="'+(cy+19)+'" font-size="10" text-anchor="middle" fill="#d63031">● your plan needs about '+q.need+' A</text>':'')+'</svg>'+
-  '<div class="agvlab">Voltage</div><div class="agseg agvolt">'+AGVOLT.map(function(l,i){var s=l.split(' ');return '<button type="button" data-volt="'+i+'" class="'+(q.v===i?'on':'')+'">'+s[0]+' V<small>'+s[2]+(i===q.pv?' · plan':'')+'</small></button>'}).join('')+'</div>'}
+  '<div class="agvlab">Phase</div><div class="agseg agphase">'+[1,3].map(function(n){return '<button type="button" data-ph1="'+n+'" class="'+(q.ph===n?'on':'')+'">'+(n===1?'Single-phase':'Three-phase')+(n===q.pph?'<small>plan</small>':'')+'</button>'}).join('')+'</div>'+
+  '<div class="agvlab"><span>Voltages that work</span><span>tick all that are OK</span></div><div class="agvchk">'+[240,208,480].map(function(x){var dis=x===480&&q.ph===1,on=q.vs.indexOf(x)>=0&&!dis,sub=x===480?'three-phase only':x===208&&q.ph===1?'less heat / power':q.pvs.indexOf(x)>=0?'plan':'';if(x===240&&q.pvs[0]===240)sub='plan';
+   return '<button type="button" data-vv="'+x+'" class="'+(on?'on':'')+(dis?' dis':'')+'"'+(dis?' disabled':'')+'><i></i><span>'+x+' V'+(sub?'<small>'+sub+'</small>':'')+'</span></button>'}).join('')+'</div>'+
+  (q.ph===1&&q.gear.length?'<div class="agvnote">'+(q.vs.indexOf(208)>=0?'Your 240 V gear ('+esc(agList(q.gear,3))+') also runs on 208 V, a little weaker. Ticking both widens the search.':'Your 240 V gear ('+esc(agList(q.gear,3))+') would also run on 208 V, a little weaker. Tick 208 V to widen the search.')+'</div>':'')}
  if(f.k==='ph3')return '<div class="agseg">'+['No','Nice to have','Yes'].map(function(l,i){return '<button type="button" data-ph="'+i+'" class="'+(q.o===i?'on':'')+'">'+l+'</button>'}).join('')+'</div>';
  if(f.k==='roll'){var W3=300,H3=118,fl3=H3-8,s3=(H3-30)/18,cx3=W3/2,dw=q.w*s3,dh=q.h*s3,x0=cx3-dw/2,t0=fl3-dh,on3=q.n>0;
   o='<rect x="'+x0+'" y="'+t0+'" width="'+dw+'" height="'+dh+'" fill="'+(on3?C:'#fff')+'" fill-opacity="'+(on3?.12:1)+'" stroke="'+(on3?C:AGMUT)+'" stroke-width="2"'+(on3?'':' stroke-dasharray="5 4"')+'/>';
@@ -5132,7 +5140,8 @@ function agPicWire(){document.querySelectorAll('#agdoc [data-pic]').forEach(func
  var pos=function(e){var s=d.querySelector('svg'),b=s.getBoundingClientRect(),vb=s.viewBox.baseVal;return {x:(e.clientX-b.left)/b.width*vb.width,y:(e.clientY-b.top)/b.height*vb.height,s:s}},cur=null,which=null;
  d.addEventListener('click',function(e){var b=e.target.closest('button'),g=e.target.closest('[data-car]'),q=agParse(f,agVal(agFieldK(k)));
   if(b&&b.dataset.ph!=null)agPicSet(f,{o:+b.dataset.ph},1);
-  else if(b&&b.dataset.volt!=null){if(!q.a)q.a=q.need||200;q.v=+b.dataset.volt;agPicSet(f,q,1)}
+  else if(b&&b.dataset.ph1){if(!q.a)q.a=q.need||200;q.ph=+b.dataset.ph1;if(q.ph===1)q.vs=q.vs.filter(function(x){return x!==480});if(!q.vs.length)q.vs=[240,208];agPicSet(f,q,1)}
+  else if(b&&b.dataset.vv){if(!q.a)q.a=q.need||200;var x=+b.dataset.vv,k2=q.vs.indexOf(x);if(k2>=0){if(q.vs.length>1)q.vs.splice(k2,1)}else q.vs.push(x);q.vs.sort(function(a,b){return (a===240?0:a===208?1:2)-(b===240?0:b===208?1:2)});agPicSet(f,q,1)}
   else if(b&&b.dataset.rn){q.n=Math.max(0,Math.min(9,q.n+ +b.dataset.rn));agPicSet(f,q,1)}
   else if(g){var i=+g.dataset.car;q.n=q.n===i+1?i:i+1;agPicSet(f,q,1)}});
  if(!/^(size|height|service|roll)$/.test(k))return;
@@ -5161,6 +5170,7 @@ function agOW(f){var p=f.pl||{},sq=p.sq||1,ra=p.ra||0,pc=Math.round(ra/sq*100),w
   '<div class="agowl"><span><i class="o"></i>Office <b>'+F(ra)+' sq ft</b></span><span><i class="w"></i>Warehouse <b>'+F(wa)+' sq ft</b></span></div>'+
   (nm.length?'<div class="agowc">'+nm.map(function(n){return '<em>'+esc(n)+'</em>'}).join('')+(p.n>nm.length?'<em class="x">+'+(p.n-nm.length)+' more</em>':'')+'</div>':'')+
   '<small class="agowf">'+(p.n?'From the rooms in your plan.':'No rooms in your plan, so it\'s all open warehouse.')+' Change them in Build.</small></div></div>'}
+function agSvcTxt(a,ph,vs){return a+' A, '+(ph===3?'three-phase':'single-phase')+', '+vs.map(function(x){return x+' V'}).join(' or ')}
 
 /* ================= Space Planner =================
    Rooms start at 7 x 7 ft. Objects are added from the library and the room lays itself out:
