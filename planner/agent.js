@@ -32,7 +32,7 @@ function agPlan(){var f=function(n){return Math.round(n).toLocaleString()},L=P.i
  var WALL={n:'North wall',s:'South wall',e:'East wall',w:'West wall'},NUM=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine'],
   dl=rolls.map(function(d){return {w:+fmt(d.len),h:+fmt(eH(d)),wall:WALL[d.s]||''}}).sort(function(a,b){return b.w*b.h-a.w*a.h}),sz=function(d){return d.w+' × '+d.h+' ft'};
  o.roll=dl.length?{val:(NUM[dl.length]||dl.length)+' grade-level (drive-in) roll-up door'+(dl.length>1?'s':'')+(dl.length===1?', at least '+sz(dl[0]):': '+agList(dl.map(sz),9)),src:veh.length?'Vehicles inside need to drive in':'',doors:dl}:
-  {val:'None in the plan',src:veh.length?'Your plan has vehicles inside. Add a roll-up door in Build so the agent knows what size.':'Add one in Build if anything needs to drive in.',check:!!veh.length,doors:[]};
+  {val:'None in the plan',src:veh.length?'Your plan has vehicles inside. Add a roll-up door in Build so the agent knows what size.':'Add one in Build if anything needs to drive in.',doors:[]};
  if(veh.length)o.veh={val:agList(veh.map(function(c){return c.n.replace(/^Parking bay — /,'').replace(/ \(.*\)/,'')}),4),src:'In the plan'};
  var wc=nm(/toilet|urinal/i,fl),sh=nm(/shower|tub/i,fl),wet=fl.filter(function(c){return needs(c).water&&!/toilet|urinal|shower|tub|sink —|vanity|pedestal sink|bidet/i.test(c.n)}),
   gas=L.filter(function(c){return /\bgas\b|propane/i.test(c.n)&&!/shield|cylinder|bottle|compressed|gas cage/i.test(c.n)}),
@@ -44,7 +44,7 @@ function agPlan(){var f=function(n){return Math.round(n).toLocaleString()},L=P.i
  RM().forEach(function(r){if(/bath|rest|wash ?room|\bwc\b|toilet/i.test(r.n||'')&&!RR[r.id])RR[r.id]={n:r.n,t:1,s:0,empty:1}});
  var rr=Object.keys(RR).map(function(k){return RR[k]}).concat(loose.filter(function(x){return x.t})),nr=rr.filter(function(x){return x.t}).length,ns=rr.filter(function(x){return x.s}).length+loose.filter(function(x){return x.s&&!x.t}).length;
  o.rest=nr?{val:nr+' restroom'+(nr>1?'s':'')+(ns?', '+(nr===1?'with a shower':ns+' with a shower'):''),src:rr.filter(function(x){return x.t}).map(function(x){return x.n+(x.empty?'':' ('+(x.t>1?x.t+' toilets':'toilet')+(x.s?', shower':'')+')')}).join(', ')}:
-  {val:'None in the plan',src:'Most buildings have at least one. Add a toilet in Build, or check with the agent.',check:true};
+  {val:'None in the plan',src:'Most buildings come with at least one. Add a toilet in Build if you need a certain number.'};
  o.water=wet.length?{val:(wet.length===1?'One fixture':'About '+wet.length+' fixtures')+' out in the warehouse',src:agList(wet.map(function(c){return agShort(c.n)}),4)+'. Not just the restrooms.',n:wet.length}:{val:'Restrooms only',src:'Nothing else in the plan needs water'};
  var hotw=nm(/shower|bathtub|dishwasher|three.compartment|3.compartment|type i hood|fryer/i,fl).filter(function(c){return !/hot tub/i.test(c.n)});
  if(hotw.length)o.hot={val:'A bigger water heater',src:'For the '+agList(hotw.map(function(c){return agShort(c.n).toLowerCase()}),3)};
