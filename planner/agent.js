@@ -71,7 +71,7 @@ function agForm(pl){var S=[['where','Where, when and budget','#8a867c',[{k:'loc'
    {k:'rent',lab:'Rent budget',t:'sel',need:1,full:1,opts:['Choose a budget','Up to $5,000 / mo','Up to $10,000 / mo','Up to $15,000 / mo','Up to $20,000 / mo','Up to $25,000 / mo','Up to $30,000 / mo']}]],
   ['space','Space','#2f7de1',['size','height','layout']],['power','Power','#e0a400',['service','bigload']],['util','Utilities','#5aa7c9',['rest','water','hot','gas','exhaust']],
   ['access','Access and parking','#e5533d',['roll',{k:'park',lab:'Guest parking',t:'sel',need:1,opts:['Choose','None needed'].concat(Array.from({length:20},function(_,i){return (i+1)+' space'+(i?'s':'')})).concat(['More than 20'])}]],['floor','Floor','#7a5af5',['slab','heavy','drain','cut','flok']],
-  ['use','Use','#c2410c',[{k:'$use',t:'use',full:1},{k:'hours',lab:'Busiest hours',t:'text',need:1,ph:'Evenings and weekends'}]],['qs','Questions to ask the agent','#2f7de1',[{k:'$qs',t:'qs',full:1}]],['note','Notes','#8a867c',[{k:'notes',lab:'Anything else the agent should know',t:'area',full:1,ph:'Lots of natural light or windows, a fenced yard for the trailer, would consider buying…'}]]],
+  ['use','Use','#c2410c',[{k:'$use',t:'use',full:1}]],['qs','Questions to ask the agent','#2f7de1',[{k:'$qs',t:'qs',full:1}]],['note','Notes','#8a867c',[{k:'notes',lab:'Anything else the agent should know',t:'area',full:1,ph:'Lots of natural light or windows, a fenced yard for the trailer, would consider buying…'}]]],
   LAB={size:'Square footage',height:'Clear height',layout:'Office / warehouse',windows:'Windows',service:'Electrical service',ph3:'Three-phase power',bigload:'Big 240 V loads',roll:'Ground-level roll-up doors',veh:'Vehicles inside',rest:'Restrooms',water:'Water on the floor',hot:'Hot water',gas:'Natural gas',exhaust:'Vent to outside',slab:'Slab thickness',heavy:'Floor load',drain:'Floor drains',cut:'Plumbing lines',flok:'Concrete slab'},
   DEF={size:'must',height:'must',layout:'nice',windows:'nice',service:'must',ph3:'must',roll:'must',rest:'must',water:'nice',gas:'nice',exhaust:'must',slab:'must',park:'nice'};
  return S.map(function(s){return {id:s[0],t:s[1],col:s[2],f:s[3].map(function(x){if(typeof x!=='string')return Object.assign({def:DEF[x.k]||''},x);var p=pl[x];if(!p)return null;
@@ -163,7 +163,7 @@ function agRows(){var pl=agPlan(),F=agForm(pl),out=[];F.forEach(function(s){if(s
  return {F:F,pl:pl,S:out,flags:fl}}
 function agText(){var R=agRows(),A=AG(),o=['SPACE REQUIREMENTS — '+(P.name||'plan'),'',agBrief(R.F,R.pl),''];
  R.S.forEach(function(s){o.push(s.t.toUpperCase());s.r.forEach(function(r){o.push('• '+r.lab+': '+r.val)});if(s.t==='Where and when'&&A.loc)o.push('  Map: https://www.openstreetmap.org/?mlat='+A.loc.lat.toFixed(4)+'&mlon='+A.loc.lng.toFixed(4)+'#map='+agZoom(A.loc.r)+'/'+A.loc.lat.toFixed(4)+'/'+A.loc.lng.toFixed(4));o.push('')});
- if(A.hours){o.push('Busiest hours: '+A.hours);o.push('')}
+
  o.push('TO CHECK WITH THE LANDLORD OR CITY');R.flags.forEach(function(q){o.push('• '+q[0]+': '+q[1])});
  var Q=agQs();if(Q.length){o.push('');o.push('QUESTIONS FOR YOU');Q.forEach(function(q,i){o.push((i+1)+'. '+q)})}
  if(A.notes){o.push('');o.push('OTHER NOTES');o.push(A.notes)}return o.join('\n').trim()}
@@ -171,7 +171,7 @@ function agZoom(r){return r<=3?13:r<=7?12:r<=15?11:r<=30?10:r<=60?9:8}
 function agPdf(){var R=agRows(),A=AG(),Q=agQs(),fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);
  var kv=function(s){return '<div class="blk"><h2>'+esc(s.t)+'</h2>'+s.r.map(function(r){return '<div class="kv"><b>'+esc(r.lab)+'</b><span>'+esc(r.val)+'</span></div>'}).join('')+'</div>'};
  var html='<div class="top"><div><h1>'+esc(P.name||'Plan')+' · report for agent</h1><div class="br">'+esc(agBrief(R.F,R.pl))+'</div></div>'+(A.loc&&GEO.ready?'<div class="map">'+agMapSvg(A.loc,460,300)+'</div>':'')+'</div>'+
-  '<div class="cols">'+R.S.map(kv).join('')+(A.hours?'<div class="blk"><h2>Hours</h2><div class="kv"><b>Busiest hours</b><span>'+esc(A.hours)+'</span></div></div>':'')+
+  '<div class="cols">'+R.S.map(kv).join('')+
   '<div class="blk fl"><h2>To check with the landlord or city</h2><ul>'+R.flags.map(function(q){return '<li><b>'+esc(q[0])+'.</b> '+esc(q[1])+'</li>'}).join('')+'</ul></div>'+
   (A.notes?'<div class="blk"><h2>Other notes</h2><p>'+esc(A.notes).replace(/\n/g,'<br>')+'</p></div>':'')+'</div>'+
   (Q.length?'<div class="blk qb"><h2>Questions for you</h2><ol class="qs">'+Q.map(function(q){return '<li>'+esc(q)+'</li>'}).join('')+'</ol></div>':'');
