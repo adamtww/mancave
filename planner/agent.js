@@ -211,7 +211,7 @@ function agLocWire(){var q=$('#ag-loc'),sug=$('#ag-sug'),rad=$('#ag-rad'),A=AG()
  if(A.loc)agMapDraw()}
 
 // ---- scales: some fields are set with a picture (drag or tap); the text under it is what goes in the report ----
-var AGCARD={size:1,height:1,service:1,ph3:1},AGNOTXT={ph3:1},AGDRAG=null,AGINK='#2b2a27',AGMUT='#8a867c';
+var AGCARD={size:1,height:1,service:1,ph3:1},AGNOTXT={ph3:1,size:1},AGDRAG=null,AGINK='#2b2a27',AGMUT='#8a867c';
 function agGrid(s){var c=s.f.filter(function(f){return AGCARD[f.k]||f.k==='roll'}),r=s.f.filter(function(f){return !AGCARD[f.k]&&f.k!=='roll'});
  return (c.length?'<div class="agcards">'+c.map(function(f){return f.k==='roll'?agRoll(f):agCard(f)}).join('')+'</div>':'')+(r.length?'<div class="aggrid">'+r.map(function(f){return agField(f)}).join('')+'</div>':'')}
 function agCard(f){var A=AG(),v=agVal(f),ed=f.t==='plan'&&A.v[f.k]!=null,dr=agDrift(f),cls='agf agcd'+(f.need&&!v?' need':'')+(agChk(f)?' chk':'');
