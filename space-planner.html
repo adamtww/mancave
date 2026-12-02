@@ -4990,13 +4990,13 @@ function agDoc(){var pl=agPlan(),F=agForm(pl),T=agTodo(F);
   '<div class="agprog"><b id="ag-pn">'+T.done+' of '+T.n+' answered</b><div class="agbar"><i id="ag-pb" style="width:'+Math.round(100*T.done/Math.max(1,T.n))+'%"></i></div><span id="ag-pl">'+(T.t.length?T.t.length+' need you':'All set')+'</span></div>'+
   '<div class="agtwo"><div class="agcol">'+agPair(F.map(function(s){var need=s.f.filter(function(f){return f.need&&!agVal(f)}).length,qn=s.id==='qs'?agQs().length:0;
    return '<section class="agsec" data-s="'+s.id+'"><h3><i style="background:'+s.col+'"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+AGI[s.id]+'</svg></i>'+s.t+(s.id==='qs'?'<em class="agsn agqn">'+qn+' included</em>':'<em class="agsn"'+(need?'':' hidden')+'>'+need+' to answer</em>')+(s.id==='qs'?'<button type="button" class="lnk agqt" data-qopen="'+(AG().qopen?0:1)+'">'+(AG().qopen?'Hide':'Show')+'</button>':'')+'</h3>'+(s.id==='where'?agWhere(s):s.id==='use'?agUseBlock(s):s.id==='qs'?'<div class="agqwrap">'+agQsField()+'</div>':s.id==='note'?'<div class="agnb">'+s.f.map(function(f){return agField(f,1)}).join('')+'</div>':agGrid(s))+'</section>'}),F)+'</div>'+
-  '<aside class="agrail"><div class="card"><span class="lab">The short version</span><p class="agbrief" id="ag-brief">'+esc(agBrief(F,pl))+'</p></div>'+
+  '<aside class="agrail">'+
   '<div class="card"><span class="lab" id="ag-tl">'+(T.t.length?'To finish · '+T.t.length+' left':'Ready to send')+'</span><ul class="agtodo" id="ag-todo">'+agTodoH(T)+'</ul></div>'+
   '<button type="button" class="btn pri" id="ag-copy">Copy for email</button><button type="button" class="btn" id="ag-pdf">Download PDF</button></aside></div></div>'}
 function agTodoH(T){return T.t.length?T.t.map(function(x){return '<li class="'+x.c+'"><button type="button" data-go="'+x.k+'"><i></i>'+esc(x.lab)+'</button></li>'}).join(''):'<li class="ok"><i></i>Everything is answered</li>'}
 // light refresh while typing: the brief, the progress and the list, without redrawing the form
-function agLive(){var pl=agPlan(),F=agForm(pl),T=agTodo(F),g=function(id){return document.getElementById(id)};if(!g('ag-brief'))return;
- g('ag-brief').textContent=agBrief(F,pl);g('ag-pn').textContent=T.done+' of '+T.n+' answered';g('ag-pb').style.width=Math.round(100*T.done/Math.max(1,T.n))+'%';g('ag-pl').textContent=T.t.length?T.t.length+' need you':'All set';
+function agLive(){var pl=agPlan(),F=agForm(pl),T=agTodo(F),g=function(id){return document.getElementById(id)};if(!g('ag-pn'))return;
+ g('ag-pn').textContent=T.done+' of '+T.n+' answered';g('ag-pb').style.width=Math.round(100*T.done/Math.max(1,T.n))+'%';g('ag-pl').textContent=T.t.length?T.t.length+' need you':'All set';
  g('ag-tl').textContent=T.t.length?'To finish · '+T.t.length+' left':'Ready to send';g('ag-todo').innerHTML=agTodoH(T);agTodoWire();
  F.forEach(function(s){var need=0;s.f.forEach(function(f){var el=document.querySelector('#agdoc .agf[data-f="'+f.k+'"]');if(!el)return;var v=agVal(f);if(f.need&&!v)need++;el.classList.toggle('need',!!(f.need&&!v));
    el.classList.toggle('chk',agChk(f));if(AGCARD[f.k]&&!AGDRAG)agPicDraw(f,v)});var em=document.querySelector('#agdoc .agsec[data-s="'+s.id+'"] .agsn');if(em){em.hidden=!need;em.textContent=need+' to answer'}})}
