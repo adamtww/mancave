@@ -6,7 +6,7 @@
      use: {key: true/false} for the Use tick boxes            loc: {label, lat, lng, r} the search area
      move, term, rent, lease, park, hours, notes
    The area map is drawn here from files shipped with the app (geo/), so searching and the map send nothing anywhere. */
-function AG(){var a=P.ag||(P.ag={});a.rows=a.rows||{};a.v=a.v||{};a.use=a.use||{};if(a.v.roll!=null){delete a.v.roll;if(a.vb)delete a.vb.roll}return a}
+function AG(){var a=P.ag||(P.ag={});a.rows=a.rows||{};a.v=a.v||{};a.use=a.use||{};['roll','layout'].forEach(function(k){if(a.v[k]!=null){delete a.v[k];if(a.vb)delete a.vb[k]}});return a}
 function agShort(n){return String(n||'').replace(/ —.*| \(.*\)/,'')}
 function agList(a,max){a=a.filter(function(v,i){return a.indexOf(v)===i});return a.length>max?a.slice(0,max).join(', ')+' and '+(a.length-max)+' more':a.join(', ')}
 var AGI={qs:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>',space:'<rect x="4" y="4" width="16" height="16" rx="2"/>',power:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',access:'<path d="M3 21V5h18v16"/><path d="M3 9h18M3 13h18M3 17h18"/>',
@@ -20,7 +20,7 @@ function agPlan(){var f=function(n){return Math.round(n).toLocaleString()},L=P.i
  o.size={val:f(sq)+' sq ft',src:'The plan is '+f(sq)+' sq ft. Give a range so the agent has room to look.'};
  if(ht)o.height={val:Math.max(10,Math.ceil(ht+1))+' ft or more',src:'Set by the '+agShort(why).toLowerCase(),low:Math.round(ht*10)/10,lowN:agShort(why)};
  var RMS=RM(),ra=RMS.reduce(function(s2,r){return s2+r.w*r.d},0),rn=RMS.map(function(r){return (r.n||'').trim()}).filter(function(n){return n&&!/^room(\s*\d+)?$/i.test(n)}).map(function(n){return n.toLowerCase()});
- o.layout=RMS.length?{val:f(ra)+' sq ft office ('+Math.round(ra/sq*100)+'%), '+f(Math.max(0,sq-ra))+' sq ft warehouse',src:'Built-out rooms in the plan'+(rn.length?': '+agList(rn,5):'')}:{val:'All open warehouse, no office',src:'No rooms in the plan'};
+ o.layout=RMS.length?{val:f(ra)+' sq ft office ('+Math.round(ra/sq*100)+'%), '+f(Math.max(0,sq-ra))+' sq ft warehouse',src:'Built-out rooms in the plan'+(rn.length?': '+agList(rn,5):''),ra:ra,sq:sq,n:RMS.length,names:RMS.map(function(r){return (r.n||'').trim()}).filter(function(n){return n&&!/^room(\s*\d+)?$/i.test(n)})}:{val:'All open warehouse, no office',src:'No rooms in the plan',ra:0,sq:sq,n:0,names:[]};
  if(EW().length)o.windows={val:'Some natural light',src:EW().length+' window'+(EW().length>1?'s':'')+' in the plan'};
  var sv=P.pw&&P.pw.circ&&P.pw.circ.length?svcCalc():null,W=0,three=false,big=[],three3=[];L.forEach(function(c){if(!c.p)return;W+=+c.p[1]||0;if(pspec(c).ph===3){three=true;three3.push(agShort(c.n))}if(c.p[0]>=208&&(c.p[3]||(+c.p[1]||0)>=2000))big.push(agShort(c.n))});
  var svc=sv?sv.svc:(SVC.filter(function(v){return v>=W*1.25/240})[0]||Math.ceil(W*1.25/240/100)*100);
@@ -97,7 +97,7 @@ function agQsWire(){var A=AG();document.querySelectorAll('#agdoc [data-q]').forE
  var inp=$('#ag-qnew'),add=function(){var v=(inp.value||'').trim();if(!v){inp.focus();return}A.qx.push(v.slice(0,300));persist();agStage(true);var n=$('#ag-qnew');if(n)n.focus()};if(inp){$('#ag-qadd').onclick=add;inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();add()}}}}
 
 // ---- the page ----
-function agField(f,stk){var A=AG(),v=agVal(f),ed=f.t==='plan'&&A.v[f.k]!=null,dr=agDrift(f),cls='agf'+(stk?' stk':'')+(f.full?' full':'')+(f.need&&!v?' need':'')+(agChk(f)?' chk':'');
+function agField(f,stk){if(f.k==='layout')return agOW(f);var A=AG(),v=agVal(f),ed=f.t==='plan'&&A.v[f.k]!=null,dr=agDrift(f),cls='agf'+(stk?' stk':'')+(f.full?' full':'')+(f.need&&!v?' need':'')+(agChk(f)?' chk':'');
  var lab='<label for="ag-'+f.k+'">'+f.lab+(f.t==='plan'?(ed?'<span class="aged">Edited</span>':'<span class="agauto" title="Filled in from the plan"></span>'):'')+'</label>';
  if(f.t==='loc')return '<div class="'+cls+'" data-f="loc">'+lab+agLocBox()+'</div>';
  var odd=f.t==='sel'&&A[f.k]&&f.opts.indexOf(A[f.k])<0,inp=f.t==='sel'?'<select id="ag-'+f.k+'" data-ag="'+f.k+'">'+f.opts.map(function(o,i){return '<option value="'+(i?esc(o):'')+'"'+((A[f.k]||'')===(i?o:'')||(odd&&!i)?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>':
@@ -306,3 +306,9 @@ function agRoll(f){var dl=f.pl&&f.pl.doors||[],cls='agf agcd agroll'+(agChk(f)?'
   '<div class="agrlf"><span>'+esc(dl.length?(f.src?f.src+'. ':'')+'The report asks for doors at least this size.':f.src)+'</span><button type="button" class="lnk" id="ag-tobuild">Change in Build</button></div></div></div>'}
 // Access and Utilities sit side by side
 function agPair(H,F){var o='',i=0;for(;i<H.length;i++){if(F[i].id==='access'&&F[i+1]&&F[i+1].id==='util'){o+='<div class="agpair">'+H[i]+H[i+1]+'</div>';i++}else o+=H[i]}return o}
+// office / warehouse: worked out from the rooms in the plan, shown as a split bar
+function agOW(f){var p=f.pl||{},sq=p.sq||1,ra=p.ra||0,pc=Math.round(ra/sq*100),wa=Math.max(0,sq-ra),F=function(n){return Math.round(n).toLocaleString()},nm=p.names||[];
+ return '<div class="agf full agow" data-f="layout"><label>'+f.lab+'<span class="agauto" title="From the plan"></span></label><div class="agcell"><div class="agowb">'+(ra?'<div class="o" style="width:'+Math.max(pc,7)+'%">'+pc+'%</div>':'')+'<div class="w">'+(100-pc)+'%</div></div>'+
+  '<div class="agowl"><span><i class="o"></i>Office <b>'+F(ra)+' sq ft</b></span><span><i class="w"></i>Warehouse <b>'+F(wa)+' sq ft</b></span></div>'+
+  (nm.length?'<div class="agowc">'+nm.map(function(n){return '<em>'+esc(n)+'</em>'}).join('')+(p.n>nm.length?'<em class="x">+'+(p.n-nm.length)+' more</em>':'')+'</div>':'')+
+  '<small class="agowf">'+(p.n?'From the rooms in your plan.':'No rooms in your plan, so it\'s all open warehouse.')+' Change them in Build.</small></div></div>'}
