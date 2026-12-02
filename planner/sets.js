@@ -57,7 +57,7 @@ function setOrigin(dm,cx,cy){var W=P.room.w,D=P.room.d,h=function(v){return Math
 // drop a set: every piece goes in as a new object in a new group, at the nearest spot (to where it was let go) where the whole set fits
 function setPlace(S,cx,cy){var dm=setDims(S),o=setOrigin(dm,cx,cy),before=snapP(),uid0=P.uid;
  S.p.forEach(function(q){var c=sdef(S,q[0]);if(c&&!P.defs[q[0]])P.defs[q[0]]=JSON.parse(JSON.stringify(c))});
- var cps=S.p.filter(function(q){return sdef(S,q[0])}).map(function(q){return {u:newU(),r:q[0],x:o.x+q[1],y:o.y+q[2],rot:q[3],n:P.uid,placed:1}}),base=gHere(cps),pos=gFits(cps,base)?base:gNear(cps,base,0,0,8);
+ var cps=S.p.filter(function(q){return sdef(S,q[0])}).map(function(q){var nw={u:newU(),r:q[0],x:o.x+q[1],y:o.y+q[2],rot:q[3],n:P.uid,placed:1};if(q[4]!=null)nw.y0=q[4];return nw}),base=gHere(cps),pos=gFits(cps,base)?base:gNear(cps,base,0,0,8);
  if(!pos){var W=P.room.w,D=P.room.d,best=null,bd=1e9;for(var y=0;y+dm.D<=D+1e-6;y+=1)for(var x=0;x+dm.W<=W+1e-6;x+=1){var dd=Math.hypot(x-o.x,y-o.y);if(dd>=bd)continue;var t=gShift(cps,base,x-o.x,y-o.y);if(gFits(cps,t)){bd=dd;best=t}}pos=best}
  if(!pos){P=JSON.parse(before);P.uid=uid0;toast('No room for '+S.n+' here. It needs about '+fmt(Math.ceil(dm.W))+' × '+fmt(Math.ceil(dm.D))+' ft of open floor.');render();return}
  var used={};GR().forEach(function(g){used[g.col]=1});var g=gMake(S.n);if(!used[S.col])g.col=S.col;libV=null;
@@ -84,7 +84,7 @@ function geOpen(m){var pad=GEPAD,src={n:m.n,col:m.col,p:m.p,defs:m.defs},dm=setD
  GE={back:snapP(),hist:hist,fut:fut,V:JSON.parse(JSON.stringify(V)),lv:VW.lv,libt:LIBT,edit:m.edit||null,based:m.src?m.src.id:(m.based||null),from:m.from||'set',sg:selG,n:m.n,col:m.col,no:m.no||'',dirty:false};
  var h=P.room.h||15,mn=m.p.length?16:26;P=blank();P.room={w:Math.max(mn,Math.ceil(dm.W)+2*pad),d:Math.max(mn,Math.ceil(dm.D)+2*pad),h:h};P.dyn=false;P.ge=1;hist=[];fut=[];
  m.p.forEach(function(q){var c=sdef(src,q[0]);if(c)P.defs[q[0]]=JSON.parse(JSON.stringify(c))});var g=gMake(m.n);g.col=m.col;GE.gid=g.id;
- m.p.forEach(function(q){if(!P.defs[q[0]])return;P.items.push({u:newU(),r:q[0],x:pad+q[1],y:pad+q[2],rot:q[3],n:P.uid,placed:1,g:g.id})});
+ m.p.forEach(function(q){if(!P.defs[q[0]])return;var nw={u:newU(),r:q[0],x:pad+q[1],y:pad+q[2],rot:q[3],n:P.uid,placed:1,g:g.id};if(q[4]!=null)nw.y0=q[4];P.items.push(nw)});
  sel=null;selG=null;selF=null;selZ=null;libV=null;gAdd=null;VW.lv='g';LIBT='o';document.body.classList.add('gedit');fitView(true);V.z=.8;V.cx=P.room.w/2;V.cy=P.room.d*.42;renderLib();render()}
 var GECOL=['#2563eb','#16a34a','#9333ea','#ea580c','#0d9488','#db2777','#ca8a04','#dc2626'];
 function geNew(){if(!tok){toast('Sign in to create custom groups');return}geOpen({n:geFree('My group'),col:GECOL[USETS.length%GECOL.length],p:[],defs:{},from:'new'})}
@@ -100,7 +100,7 @@ function geItems(){return GE?P.items.filter(function(it){return it.g===GE.gid}):
 // anything dropped in while editing joins the group
 function geAdopt(){if(!GE)return;if(!gBy(GE.gid)){P.groups=GR();P.groups.push({id:GE.gid,n:GE.n,col:GE.col})}P.items.forEach(function(it){if(!it.g&&canGroup(it))it.g=GE.gid})}
 function geData(){var ms=geItems(),x0=1e9,y0=1e9,defs={};ms.forEach(function(m){x0=Math.min(x0,m.x);y0=Math.min(y0,m.y)});
- var p=ms.slice().sort(function(a,b){return a.y-b.y||a.x-b.x}).map(function(m){var c=defOf(m);if(c&&(!BY[m.r]||MINE[m.r]||EDITED[m.r]||!LIB[m.r]))defs[m.r]=c;return [m.r,Math.round((m.x-x0)*100)/100,Math.round((m.y-y0)*100)/100,m.rot||0]});
+ var p=ms.slice().sort(function(a,b){return a.y-b.y||a.x-b.x}).map(function(m){var c=defOf(m);if(c&&(!BY[m.r]||MINE[m.r]||EDITED[m.r]||!LIB[m.r]))defs[m.r]=c;var q=[m.r,Math.round((m.x-x0)*100)/100,Math.round((m.y-y0)*100)/100,m.rot||0];if(m.y0!=null)q.push(m.y0);return q});
  return {col:GE.col,no:GE.no,p:p,defs:defs}}
 // the name a new (or renamed) custom group can't use: any other custom group's or any ready-made group's, ignoring case and spaces
 function geClash(nm,asNew){var k=function(x){return String(x||'').replace(/\s+/g,' ').trim().toLowerCase()},n=k(nm);if(!n)return null;
