@@ -560,6 +560,12 @@ dialog.aid{width:min(560px,94vw)}.aif{display:flex;flex-direction:column;gap:12p
 .agf small.agrosrc{display:block;margin-top:2px}
 .agpair .aggrid .agf.agro{grid-template-columns:110px minmax(0,1fr)}
 .agsec .agub{grid-template-columns:1fr}.agsec .agub .agusef{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+/* Walls level: one wall face-on, the plan underneath */
+#wv{position:absolute;inset:58px 0 0 0;display:flex;flex-direction:column;background:#fff;z-index:3}
+.wvh{display:flex;align-items:center;gap:10px;padding:4px 14px 8px;border-bottom:1px solid var(--line)}.wvh>div{flex:1;min-width:0}.wvh h3{margin:0;font-size:15px}.wvh small{color:#8a867c;font-size:12px}
+.wvart{flex:1;overflow-x:auto;overflow-y:hidden;touch-action:none;cursor:grab;scrollbar-width:thin}.wvart svg{display:block}.wvit{cursor:grab}
+.wvmap{flex:none;height:clamp(170px,34%,290px);border-top:1px solid var(--line);background:#f7f5f0;display:flex;align-items:center;justify-content:center;padding:6px}.wvmap svg{display:block}
+.wvpw{stroke:#2f7de1;stroke-opacity:.2;stroke-width:1.3;stroke-linecap:round;cursor:pointer}.wvpw:hover{stroke-opacity:.55}.wvpw.cur{stroke-opacity:1}.wvbr{fill:#2f7de1;fill-opacity:.25;pointer-events:none}.wvmi{cursor:pointer}
 /* Report for agent: one form across the whole width */
 .stage .sumtabs{z-index:7;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}.stage .sumtabs::-webkit-scrollbar{display:none}
 .sumtabs button{white-space:nowrap;flex:none}
