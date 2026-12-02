@@ -613,6 +613,8 @@ dialog.aid{width:min(560px,94vw)}.aif{display:flex;flex-direction:column;gap:12p
 .agowl{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:#57534b;margin-top:5px}.agowl b{color:#2b2a27}.agowl i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}.agowl i.o{background:#2f7de1}.agowl i.w{background:#d9d4c8}
 .agowc{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.agowc em{font-style:normal;font-size:11.5px;background:#eef4fd;color:#1d4f91;border-radius:99px;padding:2px 9px}.agowc em.x{background:#f3f1ec;color:#8a867c}
 .agf small.agowf{display:block;margin-top:4px}
+.agneed{display:inline-block;font-size:11px;font-weight:700;color:#1d6b8a;background:#e6f3f9;border-radius:99px;padding:1px 8px;margin-right:6px;vertical-align:1px}
+.agf.agro.chk .agrov{color:#1d4f91}
 .agrov{font-size:13.5px;font-weight:600;color:#2b2a27;padding-top:8px;line-height:1.3}
 .agf small.agrosrc{display:block;margin-top:2px}
 .agpair .aggrid .agf.agro{grid-template-columns:110px minmax(0,1fr)}
@@ -4863,7 +4865,7 @@ function side3d(c){var host=document.querySelector('#side .h3d');if(!host){if(SP
      use: {key: true/false} for the Use tick boxes            loc: {label, lat, lng, r} the search area
      move, term, rent, lease, park, hours, notes
    The area map is drawn here from files shipped with the app (geo/), so searching and the map send nothing anywhere. */
-function AG(){var a=P.ag||(P.ag={});a.rows=a.rows||{};a.v=a.v||{};a.use=a.use||{};['roll','layout','slab','heavy','drain','cut','flok'].forEach(function(k){if(a.v[k]!=null){delete a.v[k];if(a.vb)delete a.vb[k]}});return a}
+function AG(){var a=P.ag||(P.ag={});a.rows=a.rows||{};a.v=a.v||{};a.use=a.use||{};['roll','layout','slab','heavy','drain','cut','flok','rest','water','hot','gas','exhaust'].forEach(function(k){if(a.v[k]!=null){delete a.v[k];if(a.vb)delete a.vb[k]}});return a}
 function agShort(n){return String(n||'').replace(/ —.*| \(.*\)/,'')}
 function agList(a,max){a=a.filter(function(v,i){return a.indexOf(v)===i});return a.length>max?a.slice(0,max).join(', ')+' and '+(a.length-max)+' more':a.join(', ')}
 var AGI={qs:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>',space:'<rect x="4" y="4" width="16" height="16" rx="2"/>',power:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',access:'<path d="M3 21V5h18v16"/><path d="M3 9h18M3 13h18M3 17h18"/>',
@@ -4894,10 +4896,19 @@ function agPlan(){var f=function(n){return Math.round(n).toLocaleString()},L=P.i
  var wc=nm(/toilet|urinal/i,fl),sh=nm(/shower|tub/i,fl),wet=fl.filter(function(c){return needs(c).water&&!/toilet|urinal|shower|tub|sink —|vanity|pedestal sink|bidet/i.test(c.n)}),
   gas=L.filter(function(c){return /\bgas\b|propane/i.test(c.n)&&!/shield|cylinder|bottle|compressed|gas cage/i.test(c.n)}),
   exh=L.filter(function(c){return hasTag(c,'weld')||hasTag(c,'duct')||hasTag(c,'fume')||/spray booth|type i hood|kiln|dust collector/i.test(c.n)});
- o.rest=wc.length||RM().some(function(r){return /bath|rest/i.test(r.n)})?{val:Math.max(1,wc.length)+(sh.length?' with a shower':''),src:'Bathroom fixtures in the plan'}:{val:'None in the plan',src:'Most buildings have at least one. Say how many you need.',check:true};
- if(wet.length)o.water={val:agList(wet.map(function(c){return agShort(c.n)}),4),src:'Objects that need plumbing'};
- o.gas={val:gas.length?agList(gas.map(function(c){return agShort(c.n)}),3):'Not needed',src:gas.length?'Gas appliances in the plan':''};
- o.exhaust={val:exh.length?agList(exh.map(function(c){return agShort(c.n)}),4):'Not needed',src:exh.length?'Fumes, smoke or dust that must be ducted out':''};
+ // restrooms: each room with a toilet is one; a toilet out on the open floor is one of its own
+ var inR=function(it){var c=defOf(it),dm=dims(it),cx=it.x+dm.w/2,cy=it.y+dm.d/2;return RM().filter(function(r){return cx>=r.x&&cx<=r.x+r.w&&cy>=r.y&&cy<=r.y+r.d})[0]||null},RR={},loose=[];
+ P.items.forEach(function(it){var c=defOf(it);if(!c||c.ceiling)return;var isT=/toilet|urinal/i.test(c.n),isS=/shower|bathtub|\btub\b/i.test(c.n)&&!/hot tub/i.test(c.n);if(!isT&&!isS)return;var r=inR(it);
+  if(r){var e=RR[r.id]||(RR[r.id]={n:r.n||'Room',t:0,s:0});if(isT)e.t++;if(isS)e.s++}else loose.push({n:'Open floor',t:isT?1:0,s:isS?1:0})});
+ RM().forEach(function(r){if(/bath|rest|wash ?room|\bwc\b|toilet/i.test(r.n||'')&&!RR[r.id])RR[r.id]={n:r.n,t:1,s:0,empty:1}});
+ var rr=Object.keys(RR).map(function(k){return RR[k]}).concat(loose.filter(function(x){return x.t})),nr=rr.filter(function(x){return x.t}).length,ns=rr.filter(function(x){return x.s}).length+loose.filter(function(x){return x.s&&!x.t}).length;
+ o.rest=nr?{val:nr+' restroom'+(nr>1?'s':'')+(ns?', '+(nr===1?'with a shower':ns+' with a shower'):''),src:rr.filter(function(x){return x.t}).map(function(x){return x.n+(x.empty?'':' ('+(x.t>1?x.t+' toilets':'toilet')+(x.s?', shower':'')+')')}).join(', ')}:
+  {val:'None in the plan',src:'Most buildings have at least one. Add a toilet in Build, or check with the agent.',check:true};
+ o.water=wet.length?{val:(wet.length===1?'One fixture':'About '+wet.length+' fixtures')+' out in the warehouse',src:agList(wet.map(function(c){return agShort(c.n)}),4)+'. Not just the restrooms.',n:wet.length}:{val:'Restrooms only',src:'Nothing else in the plan needs water'};
+ var hotw=nm(/shower|bathtub|dishwasher|three.compartment|3.compartment|type i hood|fryer/i,fl).filter(function(c){return !/hot tub/i.test(c.n)});
+ if(hotw.length)o.hot={val:'A bigger water heater',src:'For the '+agList(hotw.map(function(c){return agShort(c.n).toLowerCase()}),3)};
+ o.gas=gas.length?{val:'Gas service at the building',src:'For the '+agList(gas.map(function(c){return agShort(c.n).toLowerCase()}),3),need:1}:{val:'Not needed',src:''};
+ o.exhaust=exh.length?{val:'Allowed to vent through the wall or roof',src:agList(exh.map(function(c){return agShort(c.n)}),3)+': fumes, smoke or dust',need:1}:{val:'Not needed',src:''};
  var lift=nm(/lift/i,fl).filter(function(c){return c.c==='Workshop'}),anch=nm(/pallet rack|squat rack|power rack|rig\b/i,fl),heavy=nm(/press|pallet rack|safe|hot tub|kiln|lathe|\bmill\b|aquarium/i,fl),
   drn=fl.filter(function(c){return /wash|detail|hose|grow|mop sink|floor drain|pressure washer|dish|fryer|type i hood/i.test(c.n)||c.c==='Grow Room'}),plumb=fl.filter(function(c){return needs(c).water});
  if(lift.length||anch.length)o.slab={val:lift.length?'At least 4–6 in reinforced concrete where the lift goes':'Thick enough to bolt down racks',src:(function(l){return agList(l,3)+(l.length>1?' get':' gets')+' bolted to the floor'})(lift.concat(anch).map(function(c){return agShort(c.n)}))};
@@ -4917,10 +4928,10 @@ var AGU=[['guests','Hosting guests','Bar, lounge or games. A large guest count c
  ['noise','Noise','Drums, machines or music. Check the neighbours and the lease\'s quiet hours.'],['alcohol','Alcohol served or sold','Needs a liquor licence and may affect zoning. Unticked means private use only.']];
 function agForm(pl){var S=[['where','Where, when and budget','#8a867c',[{k:'loc',lab:'Search area',t:'loc',need:1,full:1},{k:'move',lab:'Move in by',t:'date',need:1},{k:'term',lab:'Lease length',t:'sel',opts:['Not sure','1–2 years','3–5 years','5–10 years','Buy instead']},
    {k:'rent',lab:'Rent budget',t:'sel',need:1,full:1,opts:['Choose a budget','Up to $5,000 / mo','Up to $10,000 / mo','Up to $15,000 / mo','Up to $20,000 / mo','Up to $25,000 / mo','Up to $30,000 / mo']}]],
-  ['space','Space','#2f7de1',['size','height','layout']],['power','Power','#e0a400',['service','bigload']],['util','Utilities','#5aa7c9',['rest','water','gas','exhaust']],
+  ['space','Space','#2f7de1',['size','height','layout']],['power','Power','#e0a400',['service','bigload']],['util','Utilities','#5aa7c9',['rest','water','hot','gas','exhaust']],
   ['access','Access and parking','#e5533d',['roll',{k:'park',lab:'Guest parking',t:'sel',need:1,opts:['Choose','None needed'].concat(Array.from({length:20},function(_,i){return (i+1)+' space'+(i?'s':'')})).concat(['More than 20'])}]],['floor','Floor','#7a5af5',['slab','heavy','drain','cut','flok']],
   ['use','Use','#c2410c',[{k:'$use',t:'use',full:1},{k:'hours',lab:'Busiest hours',t:'text',need:1,ph:'Evenings and weekends'}]],['qs','Questions to ask the agent','#2f7de1',[{k:'$qs',t:'qs',full:1}]],['note','Notes','#8a867c',[{k:'notes',lab:'Anything else the agent should know',t:'area',full:1,ph:'Lots of natural light or windows, a fenced yard for the trailer, would consider buying…'}]]],
-  LAB={size:'Square footage',height:'Clear height',layout:'Office / warehouse',windows:'Windows',service:'Electrical service',ph3:'Three-phase power',bigload:'Big 240 V loads',roll:'Ground-level roll-up doors',veh:'Vehicles inside',rest:'Restrooms',water:'Water and drains',gas:'Natural gas',exhaust:'Exhaust to outside',slab:'Slab thickness',heavy:'Floor load',drain:'Floor drains',cut:'Plumbing lines',flok:'Concrete slab'},
+  LAB={size:'Square footage',height:'Clear height',layout:'Office / warehouse',windows:'Windows',service:'Electrical service',ph3:'Three-phase power',bigload:'Big 240 V loads',roll:'Ground-level roll-up doors',veh:'Vehicles inside',rest:'Restrooms',water:'Water on the floor',hot:'Hot water',gas:'Natural gas',exhaust:'Vent to outside',slab:'Slab thickness',heavy:'Floor load',drain:'Floor drains',cut:'Plumbing lines',flok:'Concrete slab'},
   DEF={size:'must',height:'must',layout:'nice',windows:'nice',service:'must',ph3:'must',roll:'must',rest:'must',water:'nice',gas:'nice',exhaust:'must',slab:'must',park:'nice'};
  return S.map(function(s){return {id:s[0],t:s[1],col:s[2],f:s[3].map(function(x){if(typeof x!=='string')return Object.assign({def:DEF[x.k]||''},x);var p=pl[x];if(!p)return null;
   if(x==='ph3'&&p.val==='Not needed'||(x==='gas'||x==='exhaust')&&p.val==='Not needed')return {k:x,lab:LAB[x],t:'plan',plan:p.val,src:p.src,pl:p,def:''};return {k:x,lab:LAB[x],t:'plan',plan:p.val,src:p.src,pl:p,check:p.check,def:DEF[x]||''}}).filter(Boolean)}}).filter(function(s){return s.f.length})}
@@ -4938,7 +4949,7 @@ function agTodo(F){var t=[],n=0,done=0;F.forEach(function(s){s.f.forEach(functio
 function agBrief(F,pl){var A=AG(),g=function(k){for(var i=0;i<F.length;i++)for(var j=0;j<F[i].f.length;j++){var f=F[i].f[j];if(f.k===k){var v=agVal(f);return v&&v!=='None in the plan'&&v!=='Not needed'?v:''}}return ''};
  var w=[],ht=g('height'),rl=g('roll'),sv=g('service'),rs=g('rest'),gs=g('gas'),ph=g('ph3');if(ht)w.push(ht.replace(' or more','+')+' clear height');
  var dl=pl.roll&&pl.roll.doors||[];if(dl.length)w.push(dl.length===1?'a '+dl[0].w+' × '+dl[0].h+' ft grade-level roll-up door':dl.length+' grade-level roll-up doors ('+agList(dl.map(function(d){return d.w+' × '+d.h}),9)+' ft)');
- if(sv)w.push(sv.replace('About ','')+' power');if(rs){var nr=parseInt(rs,10)||1;w.push((nr===1?'a restroom':nr+' restrooms')+(/shower/.test(rs)?' with a shower':''))}if(gs)w.push('natural gas');
+ if(sv)w.push(sv.replace('About ','')+' power');if(rs){var nr=parseInt(rs,10)||1;w.push(nr===1?'a restroom'+(/shower/.test(rs)?' with a shower':''):rs.replace(/, (.*)$/,' ($1)'))}if(gs)w.push('natural gas');
  var term=agVal({k:'term',t:'sel',opts:['Not sure']}),lease='';
  return 'Looking for '+(g('size')||'space')+' of flex / light industrial space'+(A.loc?' '+agLocTxt(A.loc).replace(/^W/,'w'):'')+(w.length?', with '+w.join(', '):'')+'.'+(A.rent?' Budget '+A.rent.replace(/^Up to/,'up to')+(lease?' ('+lease+')':'')+'.':'')+(A.move?' Move in by '+agDate(A.move)+'.':'')+(term&&term!=='Buy instead'?' Lease length '+term+'.':term?' Would consider buying.':'')}
 
@@ -5172,8 +5183,8 @@ function agRoll(f){var dl=f.pl&&f.pl.doors||[],cls='agf agcd agroll'+(agChk(f)?'
 // Access and Utilities sit side by side
 function agPair(H,F){var o='',i=0,PR={power:'util',access:'floor'};for(;i<H.length;i++){if(PR[F[i].id]&&F[i+1]&&F[i+1].id===PR[F[i].id]){o+='<div class="agpair">'+H[i]+H[i+1]+'</div>';i++}else o+=H[i]}return o}
 // office / warehouse: worked out from the rooms in the plan, shown as a split bar
-var AGRO={slab:1,heavy:1,drain:1,cut:1,flok:1};
-function agRO(f){return '<div class="agf agro" data-f="'+f.k+'"><label>'+f.lab+'<span class="agauto" title="From the plan"></span></label><div class="agcell"><div class="agrov">'+esc(f.plan)+'</div>'+(f.src?'<small class="agrosrc">'+esc(f.src)+'</small>':'')+'</div></div>'}
+var AGRO={slab:1,heavy:1,drain:1,cut:1,flok:1,rest:1,water:1,hot:1,gas:1,exhaust:1};
+function agRO(f){return '<div class="agf agro'+(agChk(f)?' chk':'')+'" data-f="'+f.k+'"><label>'+f.lab+'<span class="agauto" title="From the plan"></span></label><div class="agcell"><div class="agrov">'+(f.pl&&f.pl.need?'<span class="agneed">Needed</span>':'')+esc(f.plan)+'</div>'+(f.src?'<small class="agrosrc">'+esc(f.src)+'</small>':'')+'</div></div>'}
 function agOW(f){var p=f.pl||{},sq=p.sq||1,ra=p.ra||0,pc=Math.round(ra/sq*100),wa=Math.max(0,sq-ra),F=function(n){return Math.round(n).toLocaleString()},nm=p.names||[];
  return '<div class="agf full agow" data-f="layout"><label>'+f.lab+'<span class="agauto" title="From the plan"></span></label><div class="agcell"><div class="agowb">'+(ra?'<div class="o" style="width:'+Math.max(pc,7)+'%">'+pc+'%</div>':'')+'<div class="w">'+(100-pc)+'%</div></div>'+
   '<div class="agowl"><span><i class="o"></i>Office <b>'+F(ra)+' sq ft</b></span><span><i class="w"></i>Warehouse <b>'+F(wa)+' sq ft</b></span></div>'+
