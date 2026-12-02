@@ -364,7 +364,7 @@ function tic(k,v){return '<span class="tic" title="'+({o:'Objects',d:'Doors',w:'
 // what's in a room (r) or on the open floor (null), and what's wrong
 function roomStat(r){var H=P.room.h||10,its=P.items.filter(function(it){var b=ibox(it),id=rid({x:b.x+b.w/2-.01,y:b.y+b.d/2-.01,w:.02,d:.02});return r?id===r.id:id==='o'}),
   ground=its.filter(function(it){var c=defOf(it);return c&&!c.ceiling}),hh=r?Math.min(r.h||H,H):H,
-  tall=ground.filter(function(it){var c=defOf(it);return c.h&&c.h>hh+1e-6}).length,bw=badWall().filter(function(it){return its.indexOf(it)>=0}).length,
+  tall=ground.filter(function(it){var c=defOf(it);return c.h&&topOf(c)>hh+1e-6}).length,bw=badWall().filter(function(it){return its.indexOf(it)>=0}).length,
   zs=ZN().filter(function(z){var cx=z.x+z.w/2,cy=z.y+z.d/2,q=roomAt(cx,cy);return r?q===r:!q}),fc=0,A=0;
  zs.forEach(function(z){var L=zLayout(z),a=z.w*z.d;fc+=L.fc*a;A+=a});var lit=zs.length||its.some(function(it){return isLt(defOf(it))});
  var wn=r?['n','e','s','w'].reduce(function(a,sd){return a+winsOn(r,sd).length},0):EW().length,dn=r?doorCount(r):ED().length,t=[];

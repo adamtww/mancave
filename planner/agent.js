@@ -16,7 +16,7 @@ var AGI={qs:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 
 // what the plan says, field by field
 function agPlan(){var f=function(n){return Math.round(n).toLocaleString()},L=P.items.map(function(it){return defOf(it)}).filter(Boolean),fl=L.filter(function(c){return !c.ceiling}),
   nm=function(re,src){return (src||L).filter(function(c){return re.test(c.n)})},has=function(t){return L.filter(function(c){return hasTag(c,t)})},o={};
- var sq=P.room.w*P.room.d,ht=0,why='';fl.forEach(function(c){var n=needs(c),v=Math.max(c.h||0,n.ceil||0);if(v>ht){ht=v;why=c.n}});
+ var sq=P.room.w*P.room.d,ht=0,why='';fl.forEach(function(c){var n=needs(c),v=Math.max(topOf(c),n.ceil||0);if(v>ht){ht=v;why=c.n}});
  o.size={val:f(sq)+' sq ft',src:'The plan is '+f(sq)+' sq ft. Give a range so the agent has room to look.'};
  if(ht)o.height={val:Math.max(10,Math.ceil(ht+1))+' ft or more',src:'Set by the '+agShort(why).toLowerCase(),low:Math.round(ht*10)/10,lowN:agShort(why)};
  var RMS=RM(),ra=RMS.reduce(function(s2,r){return s2+r.w*r.d},0),rn=RMS.map(function(r){return (r.n||'').trim()}).filter(function(n){return n&&!/^room(\s*\d+)?$/i.test(n)}).map(function(n){return n.toLowerCase()});

@@ -552,6 +552,14 @@ Object.assign(ICONS,{
  'ba-freetub':function(W,D){var tw=W-0.6;return iE(-0.25,0,tw/2,D/2-0.05,{fill:PORC})+iE(-0.25,0,tw/2-0.25,D/2-0.3,{fill:WATER})+iC(-0.25-tw/2+0.6,0,0.07,{fill:INK,stroke:'none'})+iC(W/2-0.22,0,0.16,{fill:STEEL})+iL(W/2-0.22,0,W/2-0.6,0,{'stroke-width':0.08})},
  'ba-linen':function(W,D){return bx(-W/2,-D/2,W,D,WHITE,{rx:0.05})+iL(0,-D/2+0.1,0,D/2,{stroke:DARK})+iL(-0.12,D/2-0.06,-0.12,D/2-0.3,{'stroke-width':0.08})+iL(0.12,D/2-0.06,0.12,D/2-0.3,{'stroke-width':0.08})+iC(-W*0.2,-D*0.1,0.22,{fill:BLUE})+iC(W*0.2,-D*0.1,0.22,{fill:'#e9e6df'})},
  'ba-towel':function(W,D){return bx(-W/2+0.08,-D/2,W-0.16,0.12,DARK)+bx(-W/2+0.05,-D/2+0.05,W-0.1,D-0.15,STEEL,{rx:0.12})+iC(-W/2+0.15,0,0.1,{fill:DARK})+iC(W/2-0.15,0,0.1,{fill:DARK})+bx(-W*0.3,-D/2+0.1,W*0.6,D-0.1,'#e8d9c4',{rx:0.05})},
+ 'wl-tv':function(W,D){return bx(-W/2,-D/2,W,D,'#1f2125',{rx:0.04})+bx(-W/2+0.08,D/2-0.1,W-0.16,0.06,'#3b82f6',{stroke:'none'})},
+ 'wl-sign':function(W,D){return bx(-W/2,-D/2,W,D,'#fdf2f8',{rx:0.05})+iL(-W/2+0.2,D/2-0.06,W/2-0.2,D/2-0.06,{stroke:'#ec4899','stroke-width':0.08})},
+ 'wl-split':function(W,D){return bx(-W/2,-D/2,W,D,WHITE,{rx:0.15})+iL(-W/2+0.25,D/2-0.18,W/2-0.25,D/2-0.18,{'stroke-width':0.05})},
+ 'wl-peg':function(W,D){var s='';for(var x=-W/2+0.4;x<W/2;x+=0.5)s+=iC(x,0,0.03,{fill:INK,stroke:'none'});return bx(-W/2,-D/2,W,D,'#e8d5b5')+s},
+ 'wl-shelf':function(W,D){return bx(-W/2,-D/2,W,D,'#efe6d6')+iL(-W/2,D/2-0.12,W/2,D/2-0.12,{'stroke-width':0.04})},
+ 'wl-upper':function(W,D){return bx(-W/2,-D/2,W,D,'#f3eee4')+iL(0,-D/2,0,D/2,{'stroke-width':0.04})},
+ 'wl-fak':function(W,D){return bx(-W/2,-D/2,W,D,WHITE)+bx(-0.06,-D/2+0.06,0.12,D-0.12,'#16a34a',{stroke:'none'})+bx(-0.25,-0.06,0.5,0.12,'#16a34a',{stroke:'none'})},
+ 'wl-aed':function(W,D){return bx(-W/2,-D/2,W,D,'#ecfdf5')+'<path d="M0 '+(D*0.3)+' l-0.28 -0.26 a0.14 0.14 0 0 1 0.28 -0.18 a0.14 0.14 0 0 1 0.28 0.18z" fill="#dc2626"/>'},
  'ba-tankless':function(W,D){return bx(-W/2,-D/2,W,D,WHITE,{rx:0.05})+bx(-W*0.25,D/2-0.12,W*0.5,0.1,'#3d4148')+iC(-W*0.25,0,0.08,{fill:RED})+iC(W*0.25,0,0.08,{fill:'#3a6fb0'})}
 });
 /* place a symbol on an item: rotate so the drawing's front matches the item's front */

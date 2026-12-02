@@ -90,20 +90,43 @@ function kOf(c){return kSafe(c,(c&&Array.isArray(c.k))?c.k:kFrom(c||{}))}
 function clr(c,b,rot){var k=kOf(c);if(!(k[0]||k[1]||k[2]||k[3]))return null;return clrBox(b.x,b.y,b.w,b.d,k,rot%4)}
 function hit(a,b){return a.x<b.x+b.w-1e-6&&b.x<a.x+a.w-1e-6&&a.y<b.y+b.d-1e-6&&b.y<a.y+a.d-1e-6}
 function inside(r,W,D){return r.x>=-1e-6&&r.y>=-1e-6&&r.x+r.w<=W+1e-6&&r.y+r.d<=D+1e-6}
-function ok(b,c,placed,W,D,def){if(!inside(b,W,D)||(c&&!inside(c,W,D)))return false;if(!wallOK(b,c,false))return false;if(def&&placeRule(def,b,c))return false;for(var i=0;i<placed.length;i++){var p=placed[i];if(hit(b,p.b)||(p.c&&hit(b,p.c))||(c&&hit(c,p.b)))return false}return true}
+// wall objects (mt:'wall') hang on a wall at y0 ft off the floor; they only clash with things at the same height
+function isWM(c){return !!(c&&c.mt==='wall')}
+function vRange(c){if(!c)return [0,99];var y0=isWM(c)?(+c.y0||0):0;return [y0,y0+(+c.h||0)]}
+function topOf(c){return vRange(c)[1]}
+function vOver(a,b){var p=vRange(a),q=vRange(b);return p[0]<q[1]-1e-6&&q[0]<p[1]-1e-6}
+// a wall object's back must be flush to a wall (the building's or a room's), and it can't cover a window at its height
+function onWallLine(b){var W=P.room.w,D=P.room.d,e=1e-3;if(b.y<=e||b.x<=e||b.x+b.w>=W-e||b.y+b.d>=D-e)return true;var a=RM();
+ for(var i=0;i<a.length;i++){var r=a[i],inX=b.x>=r.x-WH-e&&b.x+b.w<=r.x+r.w+WH+e,inY=b.y>=r.y-WH-e&&b.y+b.d<=r.y+r.d+WH+e;
+  if(inX&&[r.y+WH,r.y+r.d+WH].some(function(v){return Math.abs(b.y-v)<e})||inX&&[r.y-WH,r.y+r.d-WH].some(function(v){return Math.abs(b.y+b.d-v)<e}))return true;
+  if(inY&&[r.x+WH,r.x+r.w+WH].some(function(v){return Math.abs(b.x-v)<e})||inY&&[r.x-WH,r.x+r.w-WH].some(function(v){return Math.abs(b.x+b.w-v)<e}))return true}return false}
+function wmWinClash(b,c){var vr=vRange(c),hitW=function(host,w){var g=wGeoOf(host,w);if(!g)return false;if(!(vr[0]<wTop(w)-1e-6&&(w.sill||0)<vr[1]-1e-6))return false;
+  var x0=Math.min(g.a.x,g.b.x),x1=Math.max(g.a.x,g.b.x),y0=Math.min(g.a.y,g.b.y),y1=Math.max(g.a.y,g.b.y),hor=w.s==='n'||w.s==='s',z=hor?{x:x0,y:y0-WH-.3,w:x1-x0,d:2*WH+.6}:{x:x0-WH-.3,y:y0,w:2*WH+.6,d:y1-y0};return hit(b,z)};
+ if(EW().some(function(w){return hitW('B',w)}))return true;return RM().some(function(r){return (r.wins||[]).some(function(w){return hitW(r.id,w)})})}
+function wmOK(b,c){return onWallLine(b)&&!wmWinClash(b,c)}
+function ok(b,c,placed,W,D,def){if(!inside(b,W,D)||(c&&!inside(c,W,D)))return false;if(!wallOK(b,c,false))return false;if(def&&placeRule(def,b,c))return false;var wm=isWM(def);if(wm&&!wmOK(b,def))return false;
+ for(var i=0;i<placed.length;i++){var p=placed[i],pw=isWM(p.d);if(hit(b,p.b)&&(!def||!p.d||vOver(def,p.d)))return false;if(p.c&&!wm&&hit(b,p.c))return false;if(c&&!pw&&hit(c,p.b))return false}return true}
 // back 0: it can stand against a wall; no clearance at all: it goes anywhere
-function kind(c){var k=kOf(c);if(!(k[0]||k[1]||k[2]||k[3]))return 'flex';return (k[1]<=1&&k[0]>=k[1])?'wall':'center'}
+function kind(c){if(isWM(c))return 'wall';var k=kOf(c);if(!(k[0]||k[1]||k[2]||k[3]))return 'flex';return (k[1]<=1&&k[0]>=k[1])?'wall':'center'}
 var WALLROT=[0,1,2,3]; // top wall faces down (0), right faces left (1), bottom faces up (2), left faces right (3)
 // spots with the object's back to a wall; its own clear zone (including any small gap behind it) stays inside the room
 function wallSpots(it,W,D){var o=[],k=kOf(defOf(it));for(var s=0;s<4;s++){var rot=WALLROT[s],m=dims(it,rot),b=clrBox(0,0,m.w,m.d,k,rot),L=-b.x,T=-b.y,R=b.w-m.w-L,B=b.d-m.d-T;
   if(s===0||s===2){var y=s===0?T:D-m.d-B;for(var x=L;x+m.w+R<=W+1e-6;x+=.5)o.push({x:x,y:y,rot:rot,t:s===0?x:W+D+(W-x-m.w)})}
   else{var x2=s===1?W-m.w-R:L;for(var y2=T;y2+m.d+B<=D+1e-6;y2+=.5)o.push({x:x2,y:y2,rot:rot,t:s===1?W+y2:2*W+D+(D-y2-m.d)})}}return o}
+// every spot with the object's back on a wall: the building's walls, and both faces of every room wall
+function roomWallSpots(it){var o=[],e=1e-6,W=P.room.w,D=P.room.d;RM().forEach(function(r,ri){var T0=2*(W+D)+ri*1000;
+  [[0,r.y+WH,1],[2,r.y-WH,-1],[2,r.y+r.d-WH,-1],[0,r.y+r.d+WH,1]].forEach(function(q,j){var m=dims(it,q[0]),y=q[2]>0?q[1]:q[1]-m.d,x0=j===0||j===2?r.x+WH:r.x-WH,x1=j===0||j===2?r.x+r.w-WH:r.x+r.w+WH;
+   for(var x=Math.ceil(x0*2)/2;x+m.w<=x1+e;x+=.5)o.push({x:x,y:y,rot:q[0],t:T0+j*250+x})});
+  [[3,r.x+WH,1],[1,r.x-WH,-1],[1,r.x+r.w-WH,-1],[3,r.x+r.w+WH,1]].forEach(function(q,j){var m=dims(it,q[0]),x=q[2]>0?q[1]:q[1]-m.w,y0=j===0||j===2?r.y+WH:r.y-WH,y1=j===0||j===2?r.y+r.d-WH:r.y+r.d+WH;
+   for(var y=Math.ceil(y0*2)/2;y+m.d<=y1+e;y+=.5)o.push({x:x,y:y,rot:q[0],t:T0+(4+j)*250+y})})});
+ return o.filter(function(s){var m=dims(it,s.rot);return s.x>=-e&&s.y>=-e&&s.x+m.w<=W+e&&s.y+m.d<=D+e})}
+function wmSpots(it,W,D){return wallSpots(it,W,D).concat(roomWallSpots(it))}
 function gridSpots(it,W,D){var o=[];[0,1].forEach(function(rot){var m=dims(it,rot);for(var y=0;y+m.d<=D+1e-6;y+=.5)for(var x=0;x+m.w<=W+1e-6;x+=.5)o.push({x:x,y:y,rot:rot})});return o}
 function center(b){return {x:b.x+b.w/2,y:b.y+b.d/2}}
 // lay the whole room out; returns placements or the first object that didn't fit
 // Lay the room out. stable: objects already in the room stay put unless they now clash; only those move, to the nearest free spot.
 function spotFor(it,c,placed,W,D,near){var k=kind(c),same=placed.filter(function(p){return p.cat===c.c}),best=null,
-  cands=k==='center'?gridSpots(it,W,D):wallSpots(it,W,D);if(k==='flex'||(near&&k==='wall'))cands=cands.concat(gridSpots(it,W,D).map(function(s){s.t=1e4;return s}));
+  cands=isWM(c)?wmSpots(it,W,D):k==='center'?gridSpots(it,W,D):wallSpots(it,W,D);if(!isWM(c)&&(k==='flex'||(near&&k==='wall')))cands=cands.concat(gridSpots(it,W,D).map(function(s){s.t=1e4;return s}));
  for(var j=0;j<cands.length;j++){var s=cands[j],mm=dims(it,s.rot),bb={x:s.x,y:s.y,w:mm.w,d:mm.d},c2=clr(c,bb,s.rot);if(!ok(bb,c2,placed,W,D,c))continue;
   var ce=center(bb),sc;
   if(near){sc=Math.hypot(ce.x-near.x,ce.y-near.y)+(s.rot===near.rot?0:1.5)+(k==='wall'&&s.t>=1e4?12:0)}
@@ -143,7 +166,7 @@ function layoutCeil(items,floor,fpos,W,D,stable){var placed=[],out={},order=item
 function layout1(items,W,D,stable){var placed=[],out={},order=items.slice(),moved=[];
  var pr=function(it){var c=defOf(it),m=dims(it,0),k=kOf(c);return (it.pin?1e9:0)+(stable&&it.placed?5e8:0)+({center:3e6,wall:2e6,flex:1e6})[kind(c)]+(m.w+k[2]+k[3])*(m.d+k[0]+k[1])};
  order.sort(function(a,b){return pr(b)-pr(a)||a.n-b.n});
- var put=function(it,c,best){placed.push({u:it.u,b:best.b,c:best.c,cat:c.c});out[it.u]={x:best.x,y:best.y,rot:best.rot}};
+ var put=function(it,c,best){placed.push({u:it.u,b:best.b,c:best.c,cat:c.c,d:c});out[it.u]={x:best.x,y:best.y,rot:best.rot}};
  var at=function(it,c){var m=dims(it,it.rot),b={x:it.x,y:it.y,w:m.w,d:m.d},cc=clr(c,b,it.rot);return ok(b,cc,placed,W,D,c)?{x:it.x,y:it.y,rot:it.rot,b:b,c:cc}:null};
  for(var i=0;i<order.length;i++){var it=order[i],c=defOf(it),best;
   if(it.pin){best=at(it,c);if(!best)return {fail:it,pinned:true};put(it,c,best)}
@@ -578,7 +601,7 @@ function render(){if(GE){geAdopt();geFit()}P.dyn=false;if(VW.lv==='f'&&sel&&byU(
  P.items.forEach(function(it){var el=G.obj.querySelector('[data-u="'+it.u+'"]');if(!el){el=document.createElementNS(NS,'g');el.setAttribute('class','obj'+(isC(it)?' ceil':'')+(isLt(defOf(it))?' lt':''));el.dataset.u=it.u;el.style.cursor='grab';el.style.transform='translate('+it.x+'px,'+it.y+'px)';G.obj.appendChild(el)}
   var key=[it.r,it.rot,sel===it.u,!!it.pin,k.toFixed(4)].join('|');if(el.dataset.k!==key){el.dataset.k=key;el.innerHTML=objInner(it,k)}
   if(!(drag&&drag.u===it.u&&drag.moved)){var turned=el.dataset.rot!=null&&el.dataset.rot!==String(it.rot);el.dataset.rot=it.rot;if(turned){el.style.transition='none';el.style.transform='translate('+it.x+'px,'+it.y+'px)';el.getBoundingClientRect();el.style.transition='';pop(it.u)}else el.style.transform='translate('+it.x+'px,'+it.y+'px)'}seen[it.u]=1;el.classList.toggle('pop',popU===it.u)});
- Array.prototype.slice.call(G.obj.children).forEach(function(el){if(!seen[el.dataset.u])el.remove()});var lowF=[];P.items.forEach(function(it){if(!isFan(defOf(it)))return;var el=G.obj.querySelector('[data-u="'+it.u+'"]'),dd=fanDrop(it),lo=dd>(defOf(it).drop||0)+.01;if(el){G.obj.appendChild(el);el.classList.toggle('flow',lo)}if(lo)lowF.push([it,dd])});var grp0=pwGroup();Array.prototype.forEach.call(G.obj.children,function(el){el.classList.toggle('dim',!!grp0&&!grp0.items[el.dataset.u])});if(selO&&!outBy(selO))selO=null;G.reach.innerHTML=(cv()?drawReach(k):'')+(gv()?(SUM&&SUMP==='safety'?drawSafeSum(k):drawHaz(k)):'');G.ext.innerHTML=drawExt(k)+drawWins(k);var fdr=drawFloors(k);G.floor.innerHTML=fdr.lo;G.floorh.innerHTML=fdr.hi;var zdr=drawZones(k);G.zone.innerHTML=zdr.lo;G.zoneh.innerHTML=zdr.hi;G.rooms.innerHTML=drawRooms(k);if(!(gdrag&&gdrag.moved)){G.grp.innerHTML=drawGroups(k);G.gmask.innerHTML=drawGMask(k)}gBanner();geBar();geEmpty();G.pw.innerHTML=(VW.md==='p'&&P.pw?drawPower(k):drawPlugs(k))+(gv()?drawCeil(k):'')+(cv()&&VW.md!=='p'?lowF.map(function(q){var b=ibox(q[0]);return '<g pointer-events="none"><rect x="'+(b.x+b.w/2-30*k)+'" y="'+(b.y+b.d+4*k)+'" width="'+(60*k)+'" height="'+(16*k)+'" rx="'+(8*k)+'" fill="#1d4f91" opacity=".9"/><text x="'+(b.x+b.w/2)+'" y="'+(b.y+b.d+15.5*k)+'" text-anchor="middle" font-size="'+(10.5*k)+'" font-weight="700" fill="#fff">hangs '+fmt(q[1]+(defOf(q[0]).th||1))+' ft</text></g>'}).join(''):'');G.obj.setAttribute('class',(cv()?'v-ceil ':'')+(VW.lv==='l'?'v-lt ':'')+(VW.lv==='f'&&VW.md!=='p'?'v-fl ':'')+(VW.md==='p'?'v-pow':''));var cn=$('#cnote');if(cn)cn.hidden=!cv();var stg=document.querySelector('.stage');if(stg)stg.classList.toggle('ceil',cv());vbar();if(EX.on&&EX.r){exRebuild();if(exHit(EX.pos.x,EX.pos.z)){var nq=exNear(EX.pos.x,EX.pos.z);if(nq)EX.pos=nq;else{var sp2=exSpawn();EX.pos={x:sp2.x,z:sp2.y}}}}
+ Array.prototype.slice.call(G.obj.children).forEach(function(el){if(!seen[el.dataset.u])el.remove()});P.items.forEach(function(it){if(!isWM(defOf(it)))return;var el=G.obj.querySelector('[data-u="'+it.u+'"]');if(el)G.obj.appendChild(el)});var lowF=[];P.items.forEach(function(it){if(!isFan(defOf(it)))return;var el=G.obj.querySelector('[data-u="'+it.u+'"]'),dd=fanDrop(it),lo=dd>(defOf(it).drop||0)+.01;if(el){G.obj.appendChild(el);el.classList.toggle('flow',lo)}if(lo)lowF.push([it,dd])});var grp0=pwGroup();Array.prototype.forEach.call(G.obj.children,function(el){el.classList.toggle('dim',!!grp0&&!grp0.items[el.dataset.u])});if(selO&&!outBy(selO))selO=null;G.reach.innerHTML=(cv()?drawReach(k):'')+(gv()?(SUM&&SUMP==='safety'?drawSafeSum(k):drawHaz(k)):'');G.ext.innerHTML=drawExt(k)+drawWins(k);var fdr=drawFloors(k);G.floor.innerHTML=fdr.lo;G.floorh.innerHTML=fdr.hi;var zdr=drawZones(k);G.zone.innerHTML=zdr.lo;G.zoneh.innerHTML=zdr.hi;G.rooms.innerHTML=drawRooms(k);if(!(gdrag&&gdrag.moved)){G.grp.innerHTML=drawGroups(k);G.gmask.innerHTML=drawGMask(k)}gBanner();geBar();geEmpty();G.pw.innerHTML=(VW.md==='p'&&P.pw?drawPower(k):drawPlugs(k))+(gv()?drawCeil(k):'')+(cv()&&VW.md!=='p'?lowF.map(function(q){var b=ibox(q[0]);return '<g pointer-events="none"><rect x="'+(b.x+b.w/2-30*k)+'" y="'+(b.y+b.d+4*k)+'" width="'+(60*k)+'" height="'+(16*k)+'" rx="'+(8*k)+'" fill="#1d4f91" opacity=".9"/><text x="'+(b.x+b.w/2)+'" y="'+(b.y+b.d+15.5*k)+'" text-anchor="middle" font-size="'+(10.5*k)+'" font-weight="700" fill="#fff">hangs '+fmt(q[1]+(defOf(q[0]).th||1))+' ft</text></g>'}).join(''):'');G.obj.setAttribute('class',(cv()?'v-ceil ':'')+(VW.lv==='l'?'v-lt ':'')+(VW.lv==='f'&&VW.md!=='p'?'v-fl ':'')+(VW.md==='p'?'v-pow':''));var cn=$('#cnote');if(cn)cn.hidden=!cv();var stg=document.querySelector('.stage');if(stg)stg.classList.toggle('ceil',cv());vbar();if(EX.on&&EX.r){exRebuild();if(exHit(EX.pos.x,EX.pos.z)){var nq=exNear(EX.pos.x,EX.pos.z);if(nq)EX.pos=nq;else{var sp2=exSpawn();EX.pos={x:sp2.x,z:sp2.y}}}}
  $('#rname').value=P.name;side();markLib();$('#b-undo').disabled=!hist.length;$('#b-redo').disabled=!fut.length}
 var howOpen=false;try{howOpen=localStorage.getItem('sp-howto')==='1'}catch(_){}
 // touch screens get touch words; switches if someone picks up a mouse (or a pen/finger) mid-session
@@ -615,6 +638,7 @@ function okC(c,b,obs,W,D){if(!inside(b,W,D))return false;if((P.rooms&&P.rooms.le
 // auto-placed safety items give way: they don't block what you move (they get re-placed after), but they do see each other
 function others(it){var lv=isC(it),au=isAutoS(it);return P.items.filter(function(o){return o!==it&&isC(o)===lv&&(au||!isAutoS(o))}).map(function(o){var mo=dims(o,o.rot),bo={x:o.x,y:o.y,w:mo.w,d:mo.d};return {b:bo,c:clr(defOf(o),bo,o.rot),d:defOf(o)}})}
 function nearestFree(it,x,y,obs,rot,lim){var c=defOf(it),m=dims(it,rot),W=P.room.w,D=P.room.d,best=null,bd=lim!=null?lim+1e-6:1e9;
+ if(isWM(c)){wmSpots(it,W,D).forEach(function(s){if(rot!=null&&s.rot!==rot)return;var dd=Math.hypot(s.x-x,s.y-y);if(dd>=bd)return;var mm=dims(it,s.rot),b={x:s.x,y:s.y,w:mm.w,d:mm.d};if(ok(b,clr(c,b,s.rot),obs,W,D,c)){bd=dd;best={x:s.x,y:s.y,rot:s.rot}}});return best}
  var gx=[],gy=[];for(var g0=0;g0+m.w<=W+1e-6;g0+=.5)gx.push(g0);for(var g1=0;g1+m.d<=D+1e-6;g1+=.5)gy.push(g1);
  if(!c.ceiling&&RM().length){gx=gx.concat(faceStops(m.w,0).filter(function(v){return v>=-1e-6&&v+m.w<=W+1e-6}));gy=gy.concat(faceStops(m.d,1).filter(function(v){return v>=-1e-6&&v+m.d<=D+1e-6}))}
  for(var iy=0;iy<gy.length;iy++)for(var ix=0;ix<gx.length;ix++){var xx=gx[ix],yy=gy[iy],dd=Math.hypot(xx-x,yy-y);if(dd>=bd)continue;var b={x:xx,y:yy,w:m.w,d:m.d};if(c.ceiling?okC(c,b,obs,W,D):ok(b,clr(c,b,rot),obs,W,D,c)){bd=dd;best={x:xx,y:yy}}}
@@ -636,6 +660,10 @@ sv.addEventListener('pointermove',function(e){if(touches[e.pointerId]){touches[e
  if(gdrag){gMove(e);return}
  if(!drag)return;if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<4)return;var it=byU(drag.u);if(!drag.moved){drag.obs=others(it);drag.rot=drag.shown=it.rot;if(VW.md==='p'&&P.pw){drag.moved=true;var kk=1/scale();G.pw.innerHTML=drawPower(kk)+(gv()?drawCeil(kk):'')}}drag.moved=true;
  var p=toFt(e),W=P.room.w,D=P.room.d,thr=Math.max(.75,18/scale()),over=[-p.y,p.x-W,p.y-D,-p.x],side=-1,bo=thr;
+ if(isWM(defOf(it))){var wc=defOf(it),bs=null,bsd=1e9,bf=null,bfd=1e9;wmSpots(it,W,D).forEach(function(s){var mm=dims(it,s.rot),dd=Math.hypot(s.x+mm.w/2-p.x,s.y+mm.d/2-p.y);if(dd<bsd){bsd=dd;bs=s}
+   if(dd<bfd){var b=Object.assign({w:mm.w,d:mm.d},{x:s.x,y:s.y});if(ok(b,clr(wc,b,s.rot),drag.obs,W,D,wc)){bfd=dd;bf=s}}});
+  var sp=bf&&bfd-bsd<3?bf:bs;if(!sp)return;drag.x=sp.x;drag.y=sp.y;drag.rot=sp.rot;drawAs(drag,it,sp.rot);dragTether(drag,it);drag.el.classList.add('drag');drag.el.style.transform='translate('+sp.x+'px,'+sp.y+'px)';
+  drag.spot=sp===bf?{x:sp.x,y:sp.y}:null;drag.turned=false;drag.el.style.opacity=drag.spot?1:.6;ghost(drag.spot?null:bf,it,bf?bf.rot:sp.rot);return}
  for(var q=0;q<4;q++)if(over[q]>bo){bo=over[q];side=q}
  var x,y,rot,m;
  if(side>=0){rot=wallTurn(it,side);m=dims(it,rot);x=side===3?0:side===1?W-m.w:Math.round((p.x-m.w/2)*2)/2;y=side===0?0:side===2?D-m.d:Math.round((p.y-m.d/2)*2)/2}
@@ -804,7 +832,7 @@ function libCard(){var v=libV;if(v.set){var S0=setBy(v.set);return S0?setCard(S0
   return '<div class="card sel lv"><span class="lab">Outlet type</span><div class="hero pw">'+PICON[pkK(v.pk)]+'</div><b class="snm">'+esc(K.n)+'</b>'+hint+'<div class="srows">'+row('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>','Supplies',V)+row('','Circuit',K.ded?'Own circuit, one object':'Shared, up to '+K.cap+' objects')+(K.reach?row('','Cord reach',K.reach+' ft'):'')+row('','Goes',at)+'</div></div>'}
  var c=LIB[v.r];if(!c)return '';var n=needs(c),col=((CATS.filter(function(x){return x[0]===c.c})[0])||[])[1]||'#8a867c',cnt=P.items.filter(function(x){return x.r===v.r}).length,ut=[n.water?'Water':'',n.vent||'',n.gas?'Compressed gas':''].filter(Boolean).join(', ');
  return '<div class="card sel lv"><span class="lab">Library'+(EDITED[v.r]?'<span class="led2">Edited</span>':MINE[v.r]?'<span class="led2 mine">Mine</span>':'')+'</span>'+sideHero(c,col,'lib|'+c.r+'|'+c.w+'|'+c.d+'|'+(c.h||0)+'|'+(c.uv||''))+'<b class="snm">'+esc(c.n)+'</b>'+hint+'<button type="button" class="sb lvedit" data-r="'+esc(c.r)+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14 6 4 4"/></svg>'+(MINE[c.r]?'Edit my object':EDITED[c.r]?'Edit my version':'Edit object')+'</button>'+
-  '<div class="srows">'+row('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h4M3 15h4M9 3v4M15 3v4"/>','Size',fmt(c.w)+' × '+fmt(c.d)+' ft'+(c.h?' · '+fmt(c.h)+' ft tall':''))+
+  '<div class="srows">'+row('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h4M3 15h4M9 3v4M15 3v4"/>','Size',fmt(c.w)+' × '+fmt(c.d)+' ft'+(c.h?' · '+fmt(c.h)+' ft tall':''))+(isWM(c)?row('<path d="M4 3v18"/><rect x="7" y="8" width="11" height="7" rx="1"/><path d="M12 15v6M10 21h4"/>','On the wall',fmt(+c.y0||0)+' to '+fmt(topOf(c))+' ft off the floor'):'')+
   (c.ceiling?row('<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="2.5"/>','Reach','about '+fmt(c.reach||0)+' ft around'):row('<path d="M4 4h16v16H4z" stroke-dasharray="3 3"/><rect x="8" y="8" width="8" height="8" rx="1"/>','Clearance',clrShort(c)))+
   row('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>','Power',c.p?pvTxt(c)+' · '+fmtW(c.p[1])+(c.p[3]?' · own circuit':''):'None')+row('<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>','Utilities',esc(ut||'None'))+
   (cnt?row('','On your plan',cnt):'')+'</div>'+(c.no?'<p class="muted">'+esc(c.no)+'</p>':'')+aiLibNote(c)+'</div>'}

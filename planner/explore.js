@@ -1090,6 +1090,7 @@ function exShape(T,c,w,d,h,M){if(c.m3&&c.m3.length)return exM3(T,c,w,d,h,false);
  var body=exMat(T,shade(col,.55),{r:.6}),bodyL=exMat(T,shade(col,1.35),{r:.7}),dark=M.dark,wood=M.wood,steel=M.steel,white=M.white;
  if(exArcade(T,c,w,d,h,M,k,g)||exBuilt(T,c,w,d,h,M,k,g))return g;
  if(r==='sf-ext'||r==='sf-extk')return exExting(T,g,k,d,r==='sf-extk');
+ if(/^wl-/.test(r)&&exWall(T,g,k,r,w,d,h,M))return g;
  if(r==='sf-eye')return exEyewash(T,g,k,w,d);if(r==='sf-fume')return exFumeX(T,g,k,w,d);if(r==='sf-panel')return exPanel(T,g,k,w,d);
  var scr=function(x,y,z,sw,sh,hex){var m=exMat(T,0x111111,{e:hex,ei:1.4,r:.3});k.box(x,y,z,sw,sh,.06,m)};
  var top=function(th,mat){k.box(0,h-th,0,w,th,d,mat)};
@@ -1348,9 +1349,9 @@ function exBuild(){var T=EX.T,W=P.room.w,D=P.room.d,H=P.room.h||10,S=new T.Scene
  P.items.forEach(function(it){var c=defOf(it);if(!c)return;var m=dims(it,it.rot),w0=it.w||c.w,d0=it.d||c.d,cx=it.x+m.w/2,cz=it.y+m.d/2;
   if(c.ceiling){var cs=exCeilShape(T,c,w0,d0,M);noLampShadow(c,cs.g);var drop=fanDrop(it),H=hAt(cx,cz);cs.g.position.set(cx,H-drop,cz);cs.g.rotation.y=-(it.rot||0)*Math.PI/2;
    if(drop>.4&&!cs.cords){var rod=new T.Mesh(new T.CylinderGeometry(.03,.03,drop),M.dark);rod.position.set(cx,H-drop/2,cz);S.add(rod)}S.add(cs.g);if(cs.spin)EX.spin.push(cs.spin);if(cs.light){var ps=P.pw&&pstat(it),off=!!(ps&&ps.lv==='red');if(off)cs.g.traverse(function(o){if(o.material&&o.material.emissive&&o.material.emissiveIntensity>0&&o.material.emissive.getHex()){o.material=o.material.clone();o.material.emissive.setHex(0);o.material.emissiveIntensity=0}});lights.push({x:cx,z:cz,y:H-drop-.8,col:cs.light,c:c,off:off})}return}
-  var h=c.h||Math.max(2,Math.min(6,Math.min(w0,d0)));EX.curH=hAt(cx,cz);var g=exShape(T,c,w0,d0,h,M);g.position.set(cx,0,cz);g.rotation.y=-(it.rot||0)*Math.PI/2;S.add(g);
+  var h=c.h||Math.max(2,Math.min(6,Math.min(w0,d0)));EX.curH=hAt(cx,cz);var g=exShape(T,c,w0,d0,h,M);g.position.set(cx,isWM(c)?(+c.y0||0)-(EXBAKED[c.r]||0):0,cz);g.rotation.y=-(it.rot||0)*Math.PI/2;S.add(g);
   if(/^a-(car|pickup|evbay)$/.test(c.r)||NOWALK.test(c.r)){var ln=new T.Mesh(new T.PlaneGeometry(m.w,m.d),exMat(T,/^c-/.test(c.r)?0x3c6e9e:0xffffff,{op:/^c-/.test(c.r)?.55:.12,r:.8}));ln.rotation.x=-Math.PI/2;ln.position.set(cx,.02,cz);S.add(ln)}
-  if(!NOWALK.test(c.r)&&h>.6)EX.solid.push({x:it.x,z:it.y,w:m.w,d:m.d})});
+  if(!NOWALK.test(c.r)&&h>.6&&!isWM(c))EX.solid.push({x:it.x,z:it.y,w:m.w,d:m.d})});
  // light-zone fixtures
  if(P.zones&&P.zones.length)zFixAll().forEach(function(f){var cs=exCeilShape(T,f.c,f.rot?f.d:f.w,f.rot?f.w:f.d,M);noLampShadow(f.c,cs.g);var drop=f.c.drop||0,H=hAt(f.x,f.y);cs.g.position.set(f.x,H-drop,f.y);cs.g.rotation.y=-(f.rot||0)*Math.PI/2;
   if(drop>.4&&!cs.cords){var rod=new T.Mesh(new T.CylinderGeometry(.03,.03,drop),M.dark);rod.position.set(f.x,H-drop/2,f.y);S.add(rod)}S.add(cs.g);if(cs.light)lights.push({x:f.x,z:f.y,y:H-drop-.8,col:f.col||cs.light,c:f.c,off:false,zone:f.z,dim:f.dim})});
@@ -1433,3 +1434,20 @@ document.addEventListener('pointerlockchange',function(){var h=$('#explore');if(
 // leaving Explore with Esc goes back to the tab it was opened from (Build or Design)
 function exLeave(){var back=EX.back;setExplore(false);if(back==='b')setBuild(true);else if(back==='s')setSummary(true)}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&EX.on&&!document.pointerLockElement){e.preventDefault();exLeave()}});
+
+// models drawn with their own height baked in (the bottom sits this far up); wall objects are lifted by y0 minus this
+var EXBAKED={'sf-ext':2,'sf-extk':2,'sf-panel':2.6};
+// wall objects: built from 0 to h with the back on the wall (z = -d/2); exBuild lifts them to their mount height
+function exWall(T,g,k,r,w,d,h,M){var bk=-d/2,mat=function(c,o){return exMat(T,c,o||{r:.6})};
+ if(r==='wl-tv'){k.box(0,0,bk+.12,w,h,.12,mat(0x16171a,{r:.35,m:.2}));k.box(0,.06,bk+.245,w-.12,h-.12,.01,exMat(T,0x0b0c0f,{e:0x1d3a63,ei:.9,r:.15}));k.box(0,h*.3,bk+.05,1.2,1,.1,mat(0x2a2b2e));return true}
+ if(r==='wl-sign'){k.box(0,0,bk+.03,w,h,.05,exMat(T,0x222326,{op:.35,r:.2}));var neon=exMat(T,0xff4fb4,{e:0xff4fb4,ei:2.2,r:.3});
+  k.box(0,h*.62,bk+.1,w*.8,.07,.07,neon);k.box(0,h*.32,bk+.1,w*.55,.07,.07,exMat(T,0x3ee6ff,{e:0x3ee6ff,ei:2.2,r:.3}));k.box(-w*.38,h*.32,bk+.1,.07,h*.3,.07,neon);return true}
+ if(r==='wl-split'){var b=k.box(0,0,bk+d/2,w,h,d,mat(0xf4f4f2,{r:.4}));k.box(0,.08,bk+d+.005,w-.2,.08,.02,mat(0x2a2b2e));k.box(w*.36,h*.55,bk+d+.005,.12,.06,.01,exMat(T,0x1a1a1a,{e:0x3cff7a,ei:1.4}));return true}
+ if(r==='wl-peg'){k.box(0,0,bk+.03,w,h,.05,mat(0xc9a77a,{r:.8}));var tl=mat(0x3a3d42,{m:.6,r:.35}),rd=mat(0xc8161d,{r:.4});
+  for(var i=0;i<7;i++){var x=-w/2+.6+i*(w-1.2)/6;k.box(x,h*.35+(i%2)*.4,bk+.12,.1,.9,.06,i%3?tl:rd);k.box(x+.25,h*.55,bk+.1,.4,.08,.08,tl)}return true}
+ if(r==='wl-shelf'){var wd=mat(0x9c6b3c,{r:.7});k.box(0,0,bk+d/2,w,.1,d,wd);[-w/2+.4,w/2-.4].forEach(function(x){k.box(x,-.5,bk+.04,.06,.6,.06,mat(0x2b2b2b,{m:.6}))});
+  [[-1.2,.6,0x7a4a2a],[-.6,.8,0x2f6fb0],[.3,.5,0xd9a520],[1.1,.7,0x4a7a3a]].forEach(function(q){if(Math.abs(q[0])<w/2-.2)k.box(q[0],.1,bk+d/2,.35,q[1],d*.7,mat(q[2]))});return true}
+ if(r==='wl-upper'){var cb=mat(0xf1ece2,{r:.55});k.box(0,0,bk+d/2,w,h,d,cb);var n=Math.max(1,Math.round(w/2));for(var j=0;j<n;j++){var dx=-w/2+(j+.5)*w/n;k.box(dx,.06,bk+d+.01,w/n-.08,h-.12,.02,mat(0xe7e0d2,{r:.5}));k.box(dx+(j%2?-1:1)*(w/n/2-.18),.25,bk+d+.04,.04,.35,.04,M.steel)}return true}
+ if(r==='wl-fak'){k.box(0,0,bk+d/2,w,h,d,mat(0xf8f8f6,{r:.4}));var gr=mat(0x16a34a);k.box(0,h*.25,bk+d+.01,.12,.5,.02,gr);k.box(0,h*.25+.19,bk+d+.01,.5,.12,.02,gr);return true}
+ if(r==='wl-aed'){k.box(0,0,bk+d/2,w,h,d,mat(0x2fa86a,{r:.45}));k.box(0,.12,bk+d+.01,w-.24,h-.24,.02,exMat(T,0xd8f5e6,{op:.55,r:.1}));k.box(0,.3,bk+d/2,.7,.7,.3,mat(0xe9b21a));return true}
+ return false}

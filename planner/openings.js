@@ -133,7 +133,7 @@ function wUp(){window.removeEventListener('pointermove',wMove);window.removeEven
 function wAdd(sp){var before=snapP(),mem=memberOf(),L=wList(sp.h);L.push(sp.w);selW={h:sp.h,i:L.length-1};selE=null;selR=null;selD=null;bCommit(before,mem)}
 // tall things standing against a window (soft note only)
 function wBlocked(host,w){var g=wGeoOf(host,w),hor=w.s==='n'||w.s==='s',band={x:Math.min(g.a.x,g.b.x)-(hor?0:1.2),y:Math.min(g.a.y,g.b.y)-(hor?1.2:0),w:hor?w.len:2.4,d:hor?2.4:w.len};
- return P.items.filter(function(it){var c=defOf(it);if(!c||c.ceiling||!(c.h>w.sill+.3))return false;return hit(ibox(it),band)}).map(function(it){return defOf(it).n})}
+ return P.items.filter(function(it){var c=defOf(it);if(!c||c.ceiling||!(topOf(c)>w.sill+.3)||vRange(c)[0]>=wTop(w))return false;return hit(ibox(it),band)}).map(function(it){return defOf(it).n})}
 function wCard(){var w=selW&&wList(selW.h)[selW.i];if(!w)return '';var host=selW.h,r=host==='B'?null:rBy(host),SN={n:'Top',s:'Bottom',w:'Left',e:'Right'},H2=host==='B'?(P.room.h||10):Math.min(r.h||P.room.h||10,P.room.h||10),
   opt=function(v,cur,lab){return '<option value="'+v+'"'+(Math.abs(v-cur)<1e-6?' selected':'')+'>'+(lab||fmt(v)+' ft')+'</option>'},list=function(a,cur){if(a.indexOf(cur)<0)a.push(cur);return a.sort(function(x,y){return x-y})},
   seg=function(name,cur,opts){return '<div class="seg2 dseg">'+opts.map(function(o){return '<label><input type="radio" name="'+name+'" value="'+o[0]+'"'+(cur===o[0]?' checked':'')+'><span>'+o[1]+'</span></label>'}).join('')+'</div>'},bl=wBlocked(host,w);
