@@ -531,6 +531,17 @@ dialog.aid{width:min(560px,94vw)}.aif{display:flex;flex-direction:column;gap:12p
 .agstep button{width:28px;height:28px;border-radius:8px;border:1px solid #d9d6ce;background:#fff;font-size:16px;line-height:1;cursor:pointer;color:#2b2a27}
 .agstep button:disabled{opacity:.4;cursor:default}
 .agpic .aghint{display:block;text-align:center;margin-top:3px}
+.agpair{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px;align-items:start;margin-bottom:8px}
+.agpair>.agsec{margin:0}
+.agpair .agcards{grid-template-columns:1fr}
+.agpair .aggrid{grid-template-columns:1fr!important}
+.agpair .aggrid .agf{grid-template-columns:120px minmax(0,1fr)}
+.agpair .aggrid .agf:nth-child(2){border-top:1px solid #f3f1ec}
+.agrl{display:flex;flex-direction:column;gap:6px;padding-top:4px}
+.agrli{display:flex;align-items:center;gap:10px;border:1px solid #e6e2d9;border-radius:10px;padding:6px 10px;background:#fff}
+.agrli svg{flex:none}.agrli b{font-size:13.5px;color:#2b2a27;white-space:nowrap}.agrli span{font-size:12.5px;color:#57534b}.agrli small{margin-left:auto;color:#8a867c;font-size:11.5px;white-space:nowrap}
+.agrlnone{border:1px dashed #d9d6ce;border-radius:10px;padding:12px;text-align:center;color:#8a867c;font-size:12.5px}
+.agrlf{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:11.5px;color:#9a958b;margin-top:2px}.agrlf .lnk{white-space:nowrap;font-size:11.5px}
 /* Report for agent: one form across the whole width */
 .stage .sumtabs{z-index:7;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}.stage .sumtabs::-webkit-scrollbar{display:none}
 .sumtabs button{white-space:nowrap;flex:none}
