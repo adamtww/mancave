@@ -24,7 +24,7 @@ function agPlan(){var f=function(n){return Math.round(n).toLocaleString()},L=P.i
  if(EW().length)o.windows={val:'Some natural light',src:EW().length+' window'+(EW().length>1?'s':'')+' in the plan'};
  var sv=P.pw&&P.pw.circ&&P.pw.circ.length?svcCalc():null,W=0,three=false,big=[],three3=[];L.forEach(function(c){if(!c.p)return;W+=+c.p[1]||0;if(pspec(c).ph===3){three=true;three3.push(agShort(c.n))}if(c.p[0]>=208&&(c.p[3]||(+c.p[1]||0)>=2000))big.push(agShort(c.n))});
  var svc=sv?sv.svc:(SVC.filter(function(v){return v>=W*1.25/240})[0]||Math.ceil(W*1.25/240/100)*100);
- if(W)o.service={val:'About '+svc+' A at 240 V',src:(Math.round(W/100)/10)+' kW of equipment, with 25% headroom',amp:svc};
+ if(W)o.service={val:'About '+svc+' A at '+(three?AGVOLT[1]:AGVOLT[0]),src:(Math.round(W/100)/10)+' kW of equipment, with 25% headroom',amp:svc};
  o.ph3={val:three?'Needed':'Not needed',src:three?agList(three3,3)+' run on it':''};
  if(big.length)o.bigload={val:agList(big,4),src:'Each needs its own 240 V circuit'};
  var rolls=ED().filter(function(d){return d.k==='roll'}),veh=fl.filter(function(c){return /parking bay|motorcycle|car lift|post .*lift|scissor lift|\bboat\b|\btrailer\b/i.test(c.n)||/\bRV\b/.test(c.n)}),
@@ -56,7 +56,7 @@ var AGU=[['guests','Hosting guests','Bar, lounge or games. A large guest count c
  ['noise','Noise','Drums, machines or music. Check the neighbours and the lease\'s quiet hours.'],['alcohol','Alcohol served or sold','Needs a liquor licence and may affect zoning. Unticked means private use only.']];
 function agForm(pl){var S=[['where','Where, when and budget','#8a867c',[{k:'loc',lab:'Search area',t:'loc',need:1,full:1},{k:'move',lab:'Move in by',t:'date',need:1},{k:'term',lab:'Lease length',t:'sel',opts:['Not sure','1–2 years','3–5 years','5–10 years','Buy instead']},
    {k:'rent',lab:'Rent budget',t:'sel',need:1,full:1,opts:['Choose a budget','Up to $5,000 / mo','Up to $10,000 / mo','Up to $15,000 / mo','Up to $20,000 / mo','Up to $25,000 / mo','Up to $30,000 / mo']}]],
-  ['space','Space','#2f7de1',['size','height','layout','windows']],['power','Power','#e0a400',['service','ph3','bigload']],
+  ['space','Space','#2f7de1',['size','height','layout','windows']],['power','Power','#e0a400',['service','bigload']],
   ['access','Access and parking','#e5533d',['roll',{k:'park',lab:'Guest parking',t:'sel',need:1,opts:['Choose','None needed'].concat(Array.from({length:20},function(_,i){return (i+1)+' space'+(i?'s':'')})).concat(['More than 20'])}]],['util','Utilities','#5aa7c9',['rest','water','gas','exhaust']],['floor','Floor','#7a5af5',['slab','heavy']],
   ['use','Use','#c2410c',[{k:'$use',t:'use',full:1},{k:'hours',lab:'Busiest hours',t:'text',need:1,ph:'Evenings and weekends'}]],['qs','Questions to ask the agent','#2f7de1',[{k:'$qs',t:'qs',full:1}]],['note','Notes','#8a867c',[{k:'notes',lab:'Anything else the agent should know',t:'area',full:1,ph:'Needs a fenced yard for the trailer, would consider buying…'}]]],
   LAB={size:'Square footage',height:'Clear height',layout:'Office / warehouse',windows:'Windows',service:'Electrical service',ph3:'Three-phase power',bigload:'Big 240 V loads',roll:'Ground-level roll-up doors',veh:'Vehicles inside',rest:'Restrooms',water:'Water and drains',gas:'Natural gas',exhaust:'Exhaust to outside',slab:'Concrete slab',heavy:'Heavy point loads'},
@@ -77,7 +77,7 @@ function agTodo(F){var t=[],n=0,done=0;F.forEach(function(s){s.f.forEach(functio
 function agBrief(F,pl){var A=AG(),g=function(k){for(var i=0;i<F.length;i++)for(var j=0;j<F[i].f.length;j++){var f=F[i].f[j];if(f.k===k){var v=agVal(f);return v&&v!=='None in the plan'&&v!=='Not needed'?v:''}}return ''};
  var w=[],ht=g('height'),rl=g('roll'),sv=g('service'),rs=g('rest'),gs=g('gas'),ph=g('ph3');if(ht)w.push(ht.replace(' or more','+')+' clear height');
  var dl=pl.roll&&pl.roll.doors||[];if(dl.length)w.push(dl.length===1?'a '+dl[0].w+' × '+dl[0].h+' ft grade-level roll-up door':dl.length+' grade-level roll-up doors ('+agList(dl.map(function(d){return d.w+' × '+d.h}),9)+' ft)');
- if(sv)w.push(sv.replace('About ','')+(ph==='Needed'?', 3-phase':'')+' power');if(rs){var nr=parseInt(rs,10)||1;w.push((nr===1?'a restroom':nr+' restrooms')+(/shower/.test(rs)?' with a shower':''))}if(gs)w.push('natural gas');
+ if(sv)w.push(sv.replace('About ','')+' power');if(rs){var nr=parseInt(rs,10)||1;w.push((nr===1?'a restroom':nr+' restrooms')+(/shower/.test(rs)?' with a shower':''))}if(gs)w.push('natural gas');
  var term=agVal({k:'term',t:'sel',opts:['Not sure']}),lease='';
  return 'Looking for '+(g('size')||'space')+' of flex / light industrial space'+(A.loc?' '+agLocTxt(A.loc).replace(/^W/,'w'):'')+(w.length?', with '+w.join(', '):'')+'.'+(A.rent?' Budget '+A.rent.replace(/^Up to/,'up to')+(lease?' ('+lease+')':'')+'.':'')+(A.move?' Move in by '+agDate(A.move)+'.':'')+(term&&term!=='Buy instead'?' Lease length '+term+'.':term?' Would consider buying.':'')}
 
@@ -212,9 +212,10 @@ function agLocWire(){var q=$('#ag-loc'),sug=$('#ag-sug'),rad=$('#ag-rad'),A=AG()
  if(A.loc)agMapDraw()}
 
 // ---- scales: some fields are set with a picture (drag or tap); the text under it is what goes in the report ----
-var AGCARD={size:1,height:1,service:1,ph3:1},AGNOTXT={ph3:1,size:1},AGDRAG=null,AGINK='#2b2a27',AGMUT='#8a867c';
-function agGrid(s){var c=s.f.filter(function(f){return AGCARD[f.k]||f.k==='roll'}),r=s.f.filter(function(f){return !AGCARD[f.k]&&f.k!=='roll'});
- return (c.length?'<div class="agcards">'+c.map(function(f){return f.k==='roll'?agRoll(f):agCard(f)}).join('')+'</div>':'')+(r.length?'<div class="aggrid">'+r.map(function(f){return agField(f)}).join('')+'</div>':'')}
+var AGCARD={size:1,height:1,service:1,ph3:1},AGNOTXT={ph3:1,size:1,service:1},AGVOLT=['240 V single-phase','208 V three-phase','480 V three-phase'],AGDRAG=null,AGINK='#2b2a27',AGMUT='#8a867c';
+function agGrid(s){var c=s.f.filter(function(f){return AGCARD[f.k]||f.k==='roll'}),r=s.f.filter(function(f){return !AGCARD[f.k]&&f.k!=='roll'}),cd=function(f){return f.k==='roll'?agRoll(f):agCard(f)};
+ if(c.length%2===1&&r.length&&s.id!=='access')return '<div class="agcards">'+c.map(cd).join('')+'<div class="agside">'+r.map(function(f){return agField(f,1)}).join('')+'</div></div>';
+ return (c.length?'<div class="agcards">'+c.map(cd).join('')+'</div>':'')+(r.length?'<div class="aggrid">'+r.map(function(f){return agField(f)}).join('')+'</div>':'')}
 function agCard(f){var A=AG(),v=agVal(f),ed=f.t==='plan'&&A.v[f.k]!=null,dr=agDrift(f),cls='agf agcd'+(f.need&&!v?' need':'')+(agChk(f)?' chk':'');
  var dot=f.t==='plan'?(ed?'<span class="aged">Edited</span>':'<span class="agauto" title="Filled in from the plan"></span>'):'';
  var note=f.src||ed?'<small class="agsrc">'+(f.src?esc(f.src):'')+(ed&&!dr?(f.src?' · ':'')+'<button type="button" class="lnk agrs" data-k="'+f.k+'">Use the plan\'s value</button>':'')+'</small>':'';
@@ -227,16 +228,16 @@ function agF(n){return Math.round(n).toLocaleString()}
 function agParse(f,v){v=String(v||'');var n=agNums(v);
  if(f.k==='size'){var p=agNums(f.plan)[0]||1000;n=n.filter(function(x){return x>=100});var lo=n[0]||p,hi=n[1]||lo;if(hi<lo){var t=lo;lo=hi;hi=t}return {lo:lo,hi:hi,p:p}}
  if(f.k==='height'){var lw=f.pl&&f.pl.low||0;return {h:n[0]||Math.ceil(lw+1)||12,low:lw,lowN:f.pl&&f.pl.lowN||''}}
- if(f.k==='service')return {a:n[0]||0,need:f.pl&&f.pl.amp||0};
+ if(f.k==='service'){var am=/(\d+)\s*A\b/.exec(v),vo=/480/.test(v)?2:/208|three|3-phase/i.test(v)?1:/240|single/.test(v)?0:-1,pv=f.pl&&/three/.test(f.plan)?1:0;return {a:am?+am[1]:0,need:f.pl&&f.pl.amp||0,v:vo<0?pv:vo,pv:pv}}
  if(f.k==='ph3')return {o:/nice/i.test(v)?1:/^\s*needed|^yes/i.test(v)?2:/not|^no/i.test(v)?0:-1};
  if(f.k==='roll'){var m=/(\d+(?:\.\d+)?)\s*[×x]\s*(\d+(?:\.\d+)?)/.exec(v),c=/^\s*(\d+)/.exec(v);return {n:/none/i.test(v)||!v?0:c&&!m||c&&m&&c.index<m.index&&+c[1]!==+m[1]?+c[1]:/^\s*two/i.test(v)?2:/^\s*three/i.test(v)?3:1,w:m?+m[1]:12,h:m?+m[2]:12}}
  if(f.k==='park')return {n:/none/i.test(v)?0:n[0]!=null?n[0]:-1};return {}}
 function agPicSum(f,v){var q=agParse(f,v);if(!v)return '';
- if(f.k==='size')return q.lo===q.hi?agF(q.lo)+' sq ft':agF(q.lo)+' – '+agF(q.hi);if(f.k==='height')return q.h+' ft +';if(f.k==='service')return q.a?q.a+' A':'';
+ if(f.k==='size')return q.lo===q.hi?agF(q.lo)+' sq ft':agF(q.lo)+' – '+agF(q.hi);if(f.k==='height')return q.h+' ft +';if(f.k==='service')return q.a?q.a+' A · '+AGVOLT[q.v].split(' ')[0]+' V':'';
  if(f.k==='ph3')return ['Not needed','Nice to have','Needed'][q.o]||'';if(f.k==='roll')return q.n?(q.n>1?q.n+' × ':'')+fmt(q.w)+' × '+fmt(q.h)+' ft':'None';if(f.k==='park')return q.n<0?'':q.n?q.n+' space'+(q.n>1?'s':''):'None';return ''}
 // …and numbers back into the words the report uses
 function agFmt(f,q){if(f.k==='size')return q.lo===q.hi?agF(q.lo)+' sq ft':agF(q.lo)+'–'+agF(q.hi)+' sq ft';if(f.k==='height')return q.h+' ft or more';
- if(f.k==='service')return f.pl&&q.a===f.pl.amp?f.plan:q.a+' A at 240 V';if(f.k==='ph3')return ['Not needed','Nice to have','Needed'][q.o];
+ if(f.k==='service')return f.pl&&q.a===f.pl.amp&&q.v===q.pv?f.plan:q.a+' A at '+AGVOLT[q.v];if(f.k==='ph3')return ['Not needed','Nice to have','Needed'][q.o];
  if(f.k==='roll')return q.n?(q.n===1?'One':q.n+', the biggest')+' at least '+fmt(q.w)+' × '+fmt(q.h)+' ft, grade level (drive-in)':'None needed';
  if(f.k==='park')return q.n?q.n+' space'+(q.n>1?'s':''):'None needed';return ''}
 var AGSV=[100,200,300,400,600,800,1200];
@@ -259,7 +260,8 @@ function agPic(f,v){var q=agParse(f,v),C={size:'#2f7de1',height:'#2f7de1',servic
   var vi=q.a?ix(q.a):0;o=arc(0,AGSV.length-1,'#ece9e2')+(q.a?arc(0,vi,C):'');AGSV.forEach(function(s,i){var p=pt(i,R+16),on=q.a===s;o+='<text x="'+p[0]+'" y="'+(p[1]+3.5)+'" font-size="10" text-anchor="middle" fill="'+(on?AGINK:AGMUT)+'" font-weight="'+(on?700:400)+'">'+s+'</text>'});
   if(q.need){var np=pt(ix(q.need),R);o+='<circle cx="'+np[0]+'" cy="'+np[1]+'" r="4.5" fill="#d63031" stroke="#fff" stroke-width="1.5"/>'}
   if(q.a){var nd=pt(vi,R-16);o+='<line x1="'+cx+'" y1="'+cy+'" x2="'+nd[0]+'" y2="'+nd[1]+'" stroke="'+AGINK+'" stroke-width="3" stroke-linecap="round"/>'}
-  return '<svg viewBox="0 0 '+Wd+' 126" class="agdial">'+o+'<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="'+AGINK+'"/>'+(q.need?'<text x="'+cx+'" y="'+(cy+19)+'" font-size="10" text-anchor="middle" fill="#d63031">● your plan needs about '+q.need+' A</text>':'')+'</svg>'}
+  return '<svg viewBox="0 0 '+Wd+' 126" class="agdial">'+o+'<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="'+AGINK+'"/>'+(q.need?'<text x="'+cx+'" y="'+(cy+19)+'" font-size="10" text-anchor="middle" fill="#d63031">● your plan needs about '+q.need+' A</text>':'')+'</svg>'+
+  '<div class="agvlab">Voltage</div><div class="agseg agvolt">'+AGVOLT.map(function(l,i){var s=l.split(' ');return '<button type="button" data-volt="'+i+'" class="'+(q.v===i?'on':'')+'">'+s[0]+' V<small>'+s[2]+(i===q.pv?' · plan':'')+'</small></button>'}).join('')+'</div>'}
  if(f.k==='ph3')return '<div class="agseg">'+['No','Nice to have','Yes'].map(function(l,i){return '<button type="button" data-ph="'+i+'" class="'+(q.o===i?'on':'')+'">'+l+'</button>'}).join('')+'</div>';
  if(f.k==='roll'){var W3=300,H3=118,fl3=H3-8,s3=(H3-30)/18,cx3=W3/2,dw=q.w*s3,dh=q.h*s3,x0=cx3-dw/2,t0=fl3-dh,on3=q.n>0;
   o='<rect x="'+x0+'" y="'+t0+'" width="'+dw+'" height="'+dh+'" fill="'+(on3?C:'#fff')+'" fill-opacity="'+(on3?.12:1)+'" stroke="'+(on3?C:AGMUT)+'" stroke-width="2"'+(on3?'':' stroke-dasharray="5 4"')+'/>';
@@ -281,6 +283,7 @@ function agPicWire(){document.querySelectorAll('#agdoc [data-pic]').forEach(func
  var pos=function(e){var s=d.querySelector('svg'),b=s.getBoundingClientRect(),vb=s.viewBox.baseVal;return {x:(e.clientX-b.left)/b.width*vb.width,y:(e.clientY-b.top)/b.height*vb.height,s:s}},cur=null,which=null;
  d.addEventListener('click',function(e){var b=e.target.closest('button'),g=e.target.closest('[data-car]'),q=agParse(f,agVal(agFieldK(k)));
   if(b&&b.dataset.ph!=null)agPicSet(f,{o:+b.dataset.ph},1);
+  else if(b&&b.dataset.volt!=null){if(!q.a)q.a=q.need||200;q.v=+b.dataset.volt;agPicSet(f,q,1)}
   else if(b&&b.dataset.rn){q.n=Math.max(0,Math.min(9,q.n+ +b.dataset.rn));agPicSet(f,q,1)}
   else if(g){var i=+g.dataset.car;q.n=q.n===i+1?i:i+1;agPicSet(f,q,1)}});
  if(!/^(size|height|service|roll)$/.test(k))return;
