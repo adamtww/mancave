@@ -295,7 +295,7 @@ function rhWire(r,setH,opt){opt=opt||{};var sv2=$('#rh-svg'),inp=$('#rh-in');if(
  sv2.onkeydown=function(e){if(e.key==='ArrowUp'||e.key==='ArrowRight'){e.preventDefault();setH((r.h||H)+.5)}if(e.key==='ArrowDown'||e.key==='ArrowLeft'){e.preventDefault();setH((r.h||H)-.5)}};
  inp.onchange=function(){var v=parseFloat(inp.value);if(!isNaN(v))setH(v)}}
 /* ---- Building card: size (with a Resize popup like rooms have) and height (side-view gauge) ---- */
-var BMAXH=40;
+var BMAXH=40,BMAXA=20000;
 function up5(v){return Math.ceil(v*2-1e-6)/2}
 // the lowest the building can go, and why
 function bldMin(){var m={v:8,why:''},t=function(v,why){v=up5(v);if(v>m.v){m.v=v;m.why=why}};
@@ -323,9 +323,9 @@ function brsFree(s){var c=contentBox(),W=BRS.w,D=BRS.d,o=BRS.off,lim,who='nothin
  lim=s==='n'?cy:s==='s'?D-(cy+c.d):s==='w'?cx:W-(cx+c.w);return {n:Math.floor(lim*2)/2,who:'what\'s inside'}}
 function brsStep(s,d){if(d<0&&brsFree(s).n<1){rsNote('<b>Can\'t shrink that side.</b> Rooms or objects are in the way.');return false}var nw=BRS.w+((s==='e'||s==='w')?d:0),nd=BRS.d+((s==='n'||s==='s')?d:0);if(nw>300||nd>300){rsNote('<b>300 ft is the largest size.</b>');return false}
  rsNote('');if(s==='w'){BRS.w+=d;BRS.off.x+=d}else if(s==='e')BRS.w+=d;else if(s==='n'){BRS.d+=d;BRS.off.y+=d}else BRS.d+=d;brsDraw();return true}
-function brsSize(w,d){var c=contentBox()||{x:0,y:0,w:0,d:0};w=Math.max(10,Math.min(300,Math.round(w)));d=Math.max(10,Math.min(300,Math.round(d)));
+function brsSize(w,d){var c=contentBox()||{x:0,y:0,w:0,d:0};w=Math.max(10,Math.min(300,Math.round(w)));d=Math.max(10,Math.min(300,Math.round(d)));var cap=w*d>BMAXA;if(cap){if(w!==BRS.w)w=Math.floor(BMAXA/d);else d=Math.floor(BMAXA/w)}
  // keep everything where it is from the top-left; if it no longer fits, slide it in
- var cx=c.x+BRS.off.x,cy=c.y+BRS.off.y,mw=Math.max(c.w,0),md=Math.max(c.d,0);if(w<mw||d<md){w=Math.max(w,Math.ceil(mw));d=Math.max(d,Math.ceil(md));rsNote('<b>Too small for what\'s inside.</b> Set to '+fmt(w)+' × '+fmt(d)+' ft.')}else rsNote('');
+ var cx=c.x+BRS.off.x,cy=c.y+BRS.off.y,mw=Math.max(c.w,0),md=Math.max(c.d,0);if(w<mw||d<md){w=Math.max(w,Math.ceil(mw));d=Math.max(d,Math.ceil(md));rsNote('<b>Too small for what\'s inside.</b> Set to '+fmt(w)+' × '+fmt(d)+' ft.')}else rsNote(cap?'<b>Buildings go up to '+BMAXA.toLocaleString()+' sq ft.</b>':'');
  if(cx+mw>w)BRS.off.x-=cx+mw-w;if(cy+md>d)BRS.off.y-=cy+md-d;BRS.w=w;BRS.d=d;brsDraw()}
 function brsDraw(){var dl=$('#d-rs');if(!dl)return;$('#rs-w').value=fmt(BRS.w);$('#rs-d').value=fmt(BRS.d);$('#rs-a').value=Math.round(BRS.w*BRS.d);$('#rs-dim').textContent=fmt(BRS.w)+' × '+fmt(BRS.d)+' ft';
  ['n','e','s','w'].forEach(function(s){var f=brsFree(s);dl.querySelector('.rsf.'+s).textContent=f.n>=1?fmt(f.n)+' ft spare':'in use'});
@@ -346,14 +346,14 @@ function openBResize(){var dl=$('#d-rs');if(!dl){dl=document.createElement('dial
   '<svg id="rs-plan" class="rsplan" role="img" aria-label="Plan preview"></svg></div>'+
   '<div class="rsrow"><label>Width<span class="sdim"><input id="rs-w" type="number" min="10" max="300" step="1" inputmode="numeric"><i>ft</i></span></label><span class="rsx">×</span>'+
   '<label>Depth<span class="sdim"><input id="rs-d" type="number" min="10" max="300" step="1" inputmode="numeric"><i>ft</i></span></label><span class="rsx">or</span>'+
-  '<label class="rsa2"><span class="lt">Area</span><span class="sdim"><input id="rs-a" type="number" min="100" step="100" inputmode="numeric"><i>sq ft</i></span></label><button class="sb" id="rs-fit">Fit</button></div>'+
+  '<label class="rsa2"><span class="lt">Area</span><span class="sdim"><input id="rs-a" type="number" min="100" max="20000" step="100" inputmode="numeric"><i>sq ft</i></span></label><button class="sb" id="rs-fit">Fit</button></div>'+
   '<div class="rsnote" id="rs-note" role="status"></div>'+
   '<div class="rsbtns"><button class="sb" id="rs-cancel">Cancel</button><button class="sb pri" id="rs-ok">Apply</button></div></div>';
  var t=null,stop=function(){clearInterval(t);t=null};
  dl.querySelectorAll('.rsa').forEach(function(a){a.addEventListener('pointerdown',function(e){e.preventDefault();var s=a.dataset.s,d=+a.dataset.d;brsStep(s,d);stop();var n=0;t=setInterval(function(){if(++n>3&&!brsStep(s,d))stop()},90)});
   ['pointerup','pointerleave','pointercancel'].forEach(function(ev){a.addEventListener(ev,stop)});a.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();brsStep(a.dataset.s,+a.dataset.d)}}});
  var wd=function(){brsSize(parseFloat($('#rs-w').value)||BRS.w,parseFloat($('#rs-d').value)||BRS.d)};$('#rs-w').onchange=wd;$('#rs-d').onchange=wd;
- var fit=function(){var A=parseFloat($('#rs-a').value);if(!(A>=100))return;var r=BRS.w/BRS.d,w=Math.round(Math.sqrt(A*r)),d=Math.round(A/Math.max(1,w));brsSize(w,d)};$('#rs-fit').onclick=fit;$('#rs-a').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();fit()}};
+ var fit=function(){var A=Math.min(BMAXA,parseFloat($('#rs-a').value));if(!(A>=100))return;var r=BRS.w/BRS.d,w=Math.round(Math.sqrt(A*r)),d=Math.round(A/Math.max(1,w));brsSize(w,d)};$('#rs-fit').onclick=fit;$('#rs-a').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();fit()}};
  var close=function(){stop();dl.close();BRS=null};$('#rs-x').onclick=close;$('#rs-cancel').onclick=close;
  $('#rs-ok').onclick=function(){var b=BRS;if(b.w===P.room.w&&b.d===P.room.d&&!b.off.x&&!b.off.y){close();return}push();shiftAll(b.off.x,b.off.y);P.room.w=b.w;P.room.d=b.d;close();persist();render()};
  dl.addEventListener('cancel',function(){stop();BRS=null},{once:true});dl.showModal();brsDraw()}

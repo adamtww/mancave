@@ -240,7 +240,7 @@ function agFmt(f,q){if(f.k==='size')return q.lo===q.hi?agF(q.lo)+' sq ft':agF(q.
  if(f.k==='park')return q.n?q.n+' space'+(q.n>1?'s':''):'None needed';return ''}
 var AGSV=[100,200,300,400,600,800,1200];
 function agPic(f,v){var q=agParse(f,v),C={size:'#2f7de1',height:'#2f7de1',service:'#c99200',ph3:'#c99200',roll:'#e5533d',park:'#e5533d'}[f.k],o='';
- if(f.k==='size'){var M=Math.ceil(Math.max(q.p*2.5,q.hi*1.2,5000)/5000)*5000,W=300,x=function(s){return 16+s/M*(W-32)},y=30,stp=M>20000?10000:5000;
+ if(f.k==='size'){var M=20000;q.lo=Math.min(q.lo,M);q.hi=Math.min(q.hi,M);q.p=Math.min(q.p,M);var W=300,x=function(s){return 16+s/M*(W-32)},y=30,stp=M>20000?10000:5000;
   for(var s=0;s<=M;s+=stp/2)o+='<line x1="'+x(s)+'" y1="'+(y+8)+'" x2="'+x(s)+'" y2="'+(y+12)+'" stroke="'+AGMUT+'"/>'+(s%stp?'':'<text x="'+x(s)+'" y="'+(y+24)+'" font-size="10" text-anchor="middle" fill="'+AGMUT+'">'+(s/1000)+'k</text>');
   var hd=function(s){return '<circle cx="'+x(s)+'" cy="'+y+'" r="9" fill="#fff" stroke="'+C+'" stroke-width="2.5"/><path d="M'+(x(s)-2)+' '+(y-3.5)+'v7M'+(x(s)+2)+' '+(y-3.5)+'v7" stroke="'+C+'" stroke-width="1.5"/>'};
   return '<svg viewBox="0 0 '+W+' 62" data-m="'+M+'"><rect x="16" y="'+(y-3)+'" width="'+(W-32)+'" height="6" rx="3" fill="#ece9e2"/><rect x="'+x(q.lo)+'" y="'+(y-3)+'" width="'+Math.max(0,x(q.hi)-x(q.lo))+'" height="6" fill="'+C+'"/>'+o+

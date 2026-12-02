@@ -202,7 +202,7 @@ function squeezed(items,W,D,w,d){var sx=[],sy=[];items.forEach(function(it){if(!
  var fx=w===W?function(v){return v}:squeezeAxis(sx,W,w),fy=d===D?function(v){return v}:squeezeAxis(sy,D,d);if(!fx||!fy)return null;
  return {fx:fx,fy:fy,items:items.map(function(it){var o=Object.assign({},it);if(!it.placed)return o;var m=dims(it,it.rot);
   o.x=it.x+m.w>=W-1e-6?w-m.w:fx(it.x);o.y=it.y+m.d>=D-1e-6?d-m.d:fy(it.y);o.x=Math.max(0,Math.min(w-m.w,o.x));o.y=Math.max(0,Math.min(d-m.d,o.y));return o})}}
-function setSize(w,d){if(!(w>=2&&d>=2&&w<=300&&d<=300)){toast('Use a size between 2 and 300 ft');return}
+function setSize(w,d){if(!(w>=2&&d>=2&&w<=300&&d<=300)){toast('Use a size between 2 and 300 ft');return}if(w*d>20000){toast('Buildings go up to 20,000 sq ft');return}
  var W=P.room.w,D=P.room.d,sq=squeezed(P.items,W,D,w,d),base=scaled(P.items,W,D,w,d),free=P.items.map(function(it){return Object.assign({},it,{pin:false})}),r,how,mapO=null;
  if(sq){r=layout(sq.items,w,d,true);if(r.pos&&sq.items.every(function(it){var q=r.pos[it.u];return !it.placed||(q&&q.x===it.x&&q.y===it.y)}))mapO=sq;else r={}}
  if(!r||!r.pos)r=layout(base,w,d,true);how=0;
