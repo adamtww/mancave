@@ -622,10 +622,12 @@ dialog.aid{width:min(560px,94vw)}.aif{display:flex;flex-direction:column;gap:12p
 .agsec .agub{grid-template-columns:1fr}.agsec .agub .agusef{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 /* Walls level: one wall face-on, the plan underneath */
 #wv{position:absolute;inset:58px 0 0 0;display:flex;flex-direction:column;background:#fff;z-index:3}
-.wvh{display:flex;align-items:center;gap:10px;padding:4px 14px 8px;border-bottom:1px solid var(--line)}.wvh>div{flex:1;min-width:0}.wvh h3{margin:0;font-size:15px}.wvh small{color:#8a867c;font-size:12px}
-.wvart{flex:1;overflow-x:auto;overflow-y:hidden;touch-action:none;cursor:grab;scrollbar-width:thin}.wvart svg{display:block}.wvit{cursor:grab}
-.wvmap{flex:none;height:clamp(170px,34%,290px);border-top:1px solid var(--line);background:#f7f5f0;display:flex;align-items:center;justify-content:center;padding:6px}.wvmap svg{display:block}
-.wvpw{stroke:#2f7de1;stroke-opacity:.2;stroke-width:1.3;stroke-linecap:round;cursor:pointer}.wvpw:hover{stroke-opacity:.55}.wvpw.cur{stroke-opacity:1}.wvbr{fill:#2f7de1;fill-opacity:.25;pointer-events:none}.wvmi{cursor:pointer}
+.wvtop{flex:1;min-height:0;display:flex;flex-direction:column}
+.wvart{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;touch-action:none;cursor:grab;scrollbar-width:none}.wvart::-webkit-scrollbar{display:none}.wvart svg{display:block}.wvit{cursor:grab}
+.wvh{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;padding:2px 14px 10px 50px;font-size:13px;color:#57534b}.wvh b{font-size:14.5px;color:#26251f}.wvsp{color:#3a3936;font-weight:600}.wvsp::before,.wvdim::before{content:'·';margin-right:10px;color:#c9c4b8}.wvrng{color:#9a958b;font-size:12px}.wvh i{flex:1}.wvh .btn{height:32px;padding:0 12px;font-size:13px}
+.wvbot{flex:none;height:clamp(230px,46%,440px);border-top:1px solid var(--line);background:#f7f5f0;display:flex;padding:8px}
+.wvmap{flex:1;min-width:0;display:flex;align-items:center;justify-content:center}.wvmap svg{display:block;touch-action:manipulation}
+.wvpw{stroke:#2f7de1;stroke-opacity:.2;stroke-width:1.3;stroke-linecap:round;pointer-events:none}.wvpw.hv{stroke-opacity:.55}.wvpw.cur{stroke-opacity:1}.wvbr{fill:#2f7de1;fill-opacity:.25;pointer-events:none}
 /* Report for agent: one form across the whole width */
 .stage .sumtabs{z-index:7;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}.stage .sumtabs::-webkit-scrollbar{display:none}
 .sumtabs button{white-space:nowrap;flex:none}
@@ -5318,16 +5320,14 @@ function wvMap(F,f,k){var W=P.room.w,D=P.room.d,pad=2.6,g='<svg width="'+(W+2*pa
  return g+'</svg>'}
 var wvGeo=null,wvQuiet=false;
 function wvStage(){var st=document.querySelector('.stage'),d=$('#wv'),on=VW.lv==='w'&&st&&!SUM&&!EX.on&&!BLD;$('#sv').style.visibility=on?'hidden':'';
- if(!on){if(d)d.remove();return}if(!d){d=document.createElement('div');d.id='wv';d.innerHTML='<div class="wvh" id="wvh"></div><div class="wvart" id="wvart"></div><div class="wvmap" id="wvmap"></div>';st.appendChild(d);wvWire()}
+ if(!on){if(d)d.remove();return}if(!d){d=document.createElement('div');d.id='wv';d.innerHTML='<div class="wvtop"><div class="wvart" id="wvart"></div><div class="wvh" id="wvh"></div></div><div class="wvbot"><div class="wvmap" id="wvmap"></div></div>';st.appendChild(d);wvWire()}
  var F=wvFaces(),f=wvFace(),art=$('#wvart'),mp=$('#wvmap');if(!f){$('#wvh').innerHTML='';art.innerHTML='<p class="muted" style="padding:20px">No walls yet.</p>';return}
- var H=P.room.h||10,vl=wvLen(f),sc=Math.max(6,Math.min((art.clientWidth-100)/vl,(art.clientHeight-88)/H)),x0=50,top=30,pad=Math.max(0,(art.clientWidth-(f.len*sc+x0+50))/2);
+ var H=P.room.h||10,vl=wvLen(f),sc=Math.max(6,Math.min((art.clientWidth-100)/vl,(art.clientHeight-46)/H)),x0=50,top=30,pad=Math.max(0,(art.clientWidth-(f.len*sc+x0+50))/2);
  WV.off[f.id]=Math.max(0,Math.min(f.len-vl,WV.off[f.id]||0));wvGeo={f:f,x0:x0+pad,top:top,sc:sc};var keep=WV.off[f.id];wvQuiet=true;
- art.innerHTML='<svg id="wvsvg" width="'+(f.len*sc+x0+50+pad*2)+'" height="'+(H*sc+top+36)+'">'+wvSvg(f,x0+pad,top,sc,WV.drag&&WV.drag.moved?WV.drag:null)+'</svg>';art.scrollLeft=keep*sc;requestAnimationFrame(function(){wvQuiet=false});
- if(!(WV.drag&&WV.drag.moved)){var k=Math.min((mp.clientWidth-24)/(P.room.w+5.2),(mp.clientHeight-12)/(P.room.d+5.2),14);mp.innerHTML=wvMap(F,f,k);
-  mp.querySelectorAll('.wvpw').forEach(function(l){l.onclick=function(){if(WV.face!==l.dataset.f){WV.face=l.dataset.f;sel=null;render()}}});
-  mp.querySelectorAll('.wvmi').forEach(function(r){r.onclick=function(){var it=byU(r.dataset.u);if(!it)return;var g=F.filter(function(q){return wvOn(q,it)})[0];if(g)WV.face=g.id;sel=it.u;render()}})}
+ art.innerHTML='<svg id="wvsvg" width="'+(f.len*sc+x0+50+pad*2)+'" height="'+(H*sc+top+14)+'">'+wvSvg(f,x0+pad,top,sc,WV.drag&&WV.drag.moved?WV.drag:null)+'</svg>';art.scrollLeft=keep*sc;requestAnimationFrame(function(){wvQuiet=false});
+ if(!(WV.drag&&WV.drag.moved)){var k=Math.min((mp.clientWidth-10)/(P.room.w+5.2),(mp.clientHeight-10)/(P.room.d+5.2),30);mp.innerHTML=wvMap(F,f,k);wvMapWire(mp,F)}
  wvHead(f)}
-function wvHead(f){var o=WV.off[f.id]||0,vl=wvLen(f),all=WV.fit||f.len<=WVVIEW()+1e-6;$('#wvh').innerHTML='<div><h3>'+esc(f.nm)+' · '+esc(wvSpName(f.sp))+' · '+fmt(f.len)+' ft</h3><small>'+esc(f.sub)+' · '+fmt(f.h)+' ft tall · '+(all?'showing all of it':'showing '+fmt(o)+'–'+fmt(o+vl)+' ft')+'</small></div>'+(f.len>WVVIEW()+1e-6?'<button class="btn" id="wv-fit">'+(WV.fit?'Zoom back in':'Fit whole wall')+'</button>':'');
+function wvHead(f){var o=WV.off[f.id]||0,vl=wvLen(f),all=WV.fit||f.len<=WVVIEW()+1e-6;$('#wvh').innerHTML='<b>'+esc(f.nm)+'</b><span class="wvsp">'+esc(wvSpName(f.sp))+'</span><span class="wvdim">'+fmt(f.len)+' ft long × '+fmt(f.h)+' ft tall</span>'+(all?'':'<span class="wvrng">showing '+fmt(o)+'–'+fmt(o+vl)+' ft · drag the wall to slide</span>')+'<i></i>'+(f.len>WVVIEW()+1e-6?'<button class="btn" id="wv-fit">'+(WV.fit?'Zoom back in':'Fit whole wall')+'</button>':'');
  var b=$('#wv-fit');if(b)b.onclick=function(){WV.fit=!WV.fit;render()}}
 // where the pointer is on the wall, in feet
 function wvHit(e){var s=$('#wvsvg');if(!s||!wvGeo)return null;var b=s.getBoundingClientRect(),H=P.room.h||10,p=(e.clientX-b.left-wvGeo.x0)/wvGeo.sc,y=H-(e.clientY-b.top-wvGeo.top)/wvGeo.sc;var a=$('#wvart').getBoundingClientRect();
@@ -5353,6 +5353,14 @@ function wvLdMove(d,e){if(!isWM(LIB[d.r])){d.chip.classList.remove('over');retur
 function wvLdDrop(d,e){var D=WV.drag;WV.drag=null;if(!D||!wvLdOver(e)||!isWM(LIB[d.r])){render();if(!isWM(LIB[d.r]))toast('Only wall objects go here. Switch to Ground to place floor objects.');return}
  if(D.why||!D.spot){toast(D.why||'No room for it there');render();return}var before=snapP(),it={u:newU(),r:d.r,x:0,y:0,rot:0,n:P.uid,placed:1};P.defs[d.r]=JSON.parse(JSON.stringify(LIB[d.r]));wvSet(it,D.spot);P.items.push(it);
  if(!relayout({nogrow:true})){P=JSON.parse(before);toast('No room for it there');render();return}var po=autoPlug(it.u);hist.push(before);fut=[];sel=it.u;persist();render();plugToast(po)}
+
+// picking on the map is forgiving: a tap goes to the nearest wall face on the side you tapped, or to a wall object right by it
+function wvMapPt(mp,e){var s=mp.querySelector('svg');if(!s)return null;var b=s.getBoundingClientRect(),vb=s.viewBox.baseVal;return {x:vb.x+(e.clientX-b.left)/b.width*vb.width,y:vb.y+(e.clientY-b.top)/b.height*vb.height}}
+function wvNearest(F,p){var best=null,bd=1e9;F.forEach(function(f){var along=f.ax==='x'?p.x:p.y,perp=((f.ax==='x'?p.y:p.x)-f.at)*f.vs;if(perp<-.4)return;var out=along<f.a?f.a-along:along>f.b?along-f.b:0,d=Math.max(perp,0)+out*2;if(d<bd){bd=d;best=f}});return bd<7?best:null}
+function wvNearItem(p){var best=null,bd=1.2;P.items.forEach(function(it){var c=defOf(it);if(!isWM(c))return;var b=ibox(it),dx=Math.max(b.x-p.x,0,p.x-b.x-b.w),dy=Math.max(b.y-p.y,0,p.y-b.y-b.d),d=Math.hypot(dx,dy);if(d<bd){bd=d;best=it}});return best}
+function wvMapWire(mp,F){var svg=mp.querySelector('svg');if(!svg)return;
+ svg.addEventListener('pointermove',function(e){var p=wvMapPt(mp,e),it=p&&wvNearItem(p),f=p&&!it&&wvNearest(F,p);mp.querySelectorAll('.wvpw.hv').forEach(function(l){l.classList.remove('hv')});if(f){var l=mp.querySelector('.wvpw[data-f="'+f.id+'"]');if(l)l.classList.add('hv')}svg.style.cursor=it||f?'pointer':''});
+ svg.addEventListener('click',function(e){var p=wvMapPt(mp,e);if(!p)return;var it=wvNearItem(p);if(it){var g=F.filter(function(q){return wvOn(q,it)})[0];if(g)WV.face=g.id;sel=it.u;render();return}var f=wvNearest(F,p);if(f&&f.id!==WV.face){WV.face=f.id;sel=null;render()}})}
 
 /* ================= Space Planner =================
    Rooms start at 7 x 7 ft. Objects are added from the library and the room lays itself out:
