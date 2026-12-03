@@ -271,7 +271,7 @@ function exBuilt(T,c,w,d,h,M,k,g){var r=c.r;
   if(r==='ba-towel'){var tz3=-d/2+.2;[-1,1].forEach(function(q){k.cyl(q*(w/2-.12),.9,tz3,.045,.045,h-.95,chrome,10);[1.2,h-.3].forEach(function(y){hcyl(q*(w/2-.12),y,tz3-.1,.03,.2,chrome,'z');k.cyl(q*(w/2-.12),y-.05,-d/2+.02,.07,.07,.1,chrome,10).rotation.x=Math.PI/2})});
    var rb=[];for(var ry=1.1;ry<h-.05;ry+=.28)rb.push([0,ry,tz3,w-.24,.06,.06]);inst('box',chrome,rb);k.box(-.15,2.2,tz3+.08,w*.55,1.2,.04,mc(T,0xd9c4a8,{r:.95}));k.box(-.15,2.2,tz3-.08,w*.55,1.2,.04,mc(T,0xd9c4a8,{r:.95}));k.box(-.15,3.36,tz3,w*.55,.08,.2,mc(T,0xd9c4a8,{r:.95}));
    k.box(w/2-.12,.62,tz3,.14,.2,.12,mc(T,0xe8e8e4));k.box(w/2-.12,.7,tz3+.065,.04,.04,.01,lit(0xff5533,1.4));return true}
-  if(r==='ba-tankless'){var y0=.9,uh=h-y0;k.box(0,y0,-.02,w,uh,d-.04,white);k.box(0,y0+.05,d/2-.05,w-.1,uh-.1,.02,mc(T,0xf4f4f2,{r:.4}));k.box(0,y0+uh*.62,d/2-.02,.55,.3,.02,mc(T,0x2a2d33,{r:.3}));k.box(0,y0+uh*.62+.02,d/2-.01,.35,.12,.01,lit(0x38d0ff,1.5));
+  if(r==='ba-tankless'){var y0=3.4,uh=h-y0;k.box(0,y0,-.02,w,uh,d-.04,white);k.box(0,y0+.05,d/2-.05,w-.1,uh-.1,.02,mc(T,0xf4f4f2,{r:.4}));k.box(0,y0+uh*.62,d/2-.02,.55,.3,.02,mc(T,0x2a2d33,{r:.3}));k.box(0,y0+uh*.62+.02,d/2-.01,.35,.12,.01,lit(0x38d0ff,1.5));
    [[-.4,0x2b6fd9],[0,0xa8a8a8],[.4,0xd92b2b]].forEach(function(q){k.cyl(q[0],0,0,.06,.06,y0,mc(T,0xc8743a,{m:.7,r:.3}),10);k.box(q[0],y0-.32,0,.14,.1,.14,mc(T,q[1],{r:.5}))});
    k.cyl(w/2-.2,h,0,.08,.08,1.2,mc(T,0x8a8d90,{m:.5,r:.4}),10);k.box(-.3,y0+uh-.25,d/2-.03,.3,.05,.01,mc(T,0x9aa0a6));return true}
   return false}
@@ -1349,7 +1349,7 @@ function exBuild(){var T=EX.T,W=P.room.w,D=P.room.d,H=P.room.h||10,S=new T.Scene
  P.items.forEach(function(it){var c=defOf(it);if(!c)return;var m=dims(it,it.rot),w0=it.w||c.w,d0=it.d||c.d,cx=it.x+m.w/2,cz=it.y+m.d/2;
   if(c.ceiling){var cs=exCeilShape(T,c,w0,d0,M);noLampShadow(c,cs.g);var drop=fanDrop(it),H=hAt(cx,cz);cs.g.position.set(cx,H-drop,cz);cs.g.rotation.y=-(it.rot||0)*Math.PI/2;
    if(drop>.4&&!cs.cords){var rod=new T.Mesh(new T.CylinderGeometry(.03,.03,drop),M.dark);rod.position.set(cx,H-drop/2,cz);S.add(rod)}S.add(cs.g);if(cs.spin)EX.spin.push(cs.spin);if(cs.light){var ps=P.pw&&pstat(it),off=!!(ps&&ps.lv==='red');if(off)cs.g.traverse(function(o){if(o.material&&o.material.emissive&&o.material.emissiveIntensity>0&&o.material.emissive.getHex()){o.material=o.material.clone();o.material.emissive.setHex(0);o.material.emissiveIntensity=0}});lights.push({x:cx,z:cz,y:H-drop-.8,col:cs.light,c:c,off:off})}return}
-  var h=c.h||Math.max(2,Math.min(6,Math.min(w0,d0)));EX.curH=hAt(cx,cz);var g=exShape(T,c,w0,d0,h,M);g.position.set(cx,isWM(c)?(+c.y0||0)-(EXBAKED[c.r]||0):0,cz);g.rotation.y=-(it.rot||0)*Math.PI/2;S.add(g);
+  var h=c.h||Math.max(2,Math.min(6,Math.min(w0,d0)));if(EXFROMFLOOR[c.r]&&isWM(c))h+=EXBAKED[c.r]||0;EX.curH=hAt(cx,cz);var g=exShape(T,c,w0,d0,h,M);g.position.set(cx,isWM(c)?(+c.y0||0)-(EXBAKED[c.r]||0):0,cz);g.rotation.y=-(it.rot||0)*Math.PI/2;S.add(g);
   if(/^a-(car|pickup|evbay)$/.test(c.r)||NOWALK.test(c.r)){var ln=new T.Mesh(new T.PlaneGeometry(m.w,m.d),exMat(T,/^c-/.test(c.r)?0x3c6e9e:0xffffff,{op:/^c-/.test(c.r)?.55:.12,r:.8}));ln.rotation.x=-Math.PI/2;ln.position.set(cx,.02,cz);S.add(ln)}
   if(!NOWALK.test(c.r)&&h>.6&&!isWM(c))EX.solid.push({x:it.x,z:it.y,w:m.w,d:m.d})});
  // light-zone fixtures
@@ -1436,7 +1436,9 @@ function exLeave(){var back=EX.back;setExplore(false);if(back==='b')setBuild(tru
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&EX.on&&!document.pointerLockElement){e.preventDefault();exLeave()}});
 
 // models drawn with their own height baked in (the bottom sits this far up); wall objects are lifted by y0 minus this
-var EXBAKED={'sf-ext':2,'sf-extk':2,'sf-panel':2.6};
+var EXBAKED={'sf-ext':2,'sf-extk':2,'sf-panel':2.6,'ba-towel':.9,'ba-tankless':3.4,'ba-urinal':1.6,'kc-hand':2.4,'sf-eye':2.5};
+// models drawn from the floor that read h as their top: give them y0+h
+var EXFROMFLOOR={'ba-towel':1,'ba-tankless':1,'ba-urinal':1};
 // wall objects: built from 0 to h with the back on the wall (z = -d/2); exBuild lifts them to their mount height
 function exWall(T,g,k,r,w,d,h,M){var bk=-d/2,mat=function(c,o){return exMat(T,c,o||{r:.6})};
  if(r==='wl-tv'){k.box(0,0,bk+.12,w,h,.12,mat(0x16171a,{r:.35,m:.2}));k.box(0,.06,bk+.245,w-.12,h-.12,.01,exMat(T,0x0b0c0f,{e:0x1d3a63,ei:.9,r:.15}));k.box(0,h*.3,bk+.05,1.2,1,.1,mat(0x2a2b2e));return true}
