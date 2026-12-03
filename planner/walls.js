@@ -59,7 +59,7 @@ function wvSvg(f,x0,top,sc,gh){var H=P.room.h||10,o=wvStuff(f),X=function(p){ret
  g+='<line x1="'+(X(0)-24)+'" y1="'+Y(0)+'" x2="'+(X(f.len)+24)+'" y2="'+Y(0)+'" stroke="#3a3936" stroke-width="3"/>';for(var t=0;t<=H;t+=2)g+='<text x="'+(X(0)-6)+'" y="'+(Y(t)+4)+'" font-size="10.5" text-anchor="end" fill="#8a867c">'+t+'</text>';
  var s6=sc;g+='<g fill="#cfcabf"><circle cx="'+(X(0)-16)+'" cy="'+(Y(6)+s6*.42)+'" r="'+s6*.42+'"/><rect x="'+(X(0)-16-s6*.36)+'" y="'+(Y(6)+s6)+'" width="'+s6*.72+'" height="'+s6*5+'" rx="'+s6*.3+'"/></g>';return g}
 // the plan underneath: every face is a tap target; the one you're on is solid blue, with you standing in front of it
-function wvMap(F,f,k){var W=P.room.w,D=P.room.d,pad=2.6,g='<svg width="'+(W+2*pad)*k+'" height="'+(D+2*pad)*k+'" viewBox="'+(-pad)+' '+(-pad)+' '+(W+2*pad)+' '+(D+2*pad)+'">';
+function wvMap(F,f,k,bw,bh){var W=P.room.w,D=P.room.d,pad=2.6,v=wvMV(bw,bh),g='<svg width="'+bw+'" height="'+bh+'" viewBox="'+v.x+' '+v.y+' '+v.w+' '+v.h+'">';
  g+='<rect x="0" y="0" width="'+W+'" height="'+D+'" fill="#fbfaf7" stroke="#3a3936" stroke-width=".4"/>';RM().forEach(function(r){g+='<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.d+'" fill="'+rCol(r)+'" fill-opacity=".09" stroke="#3a3936" stroke-width=".35"/>'+(r.w>6?'<text x="'+(r.x+r.w/2)+'" y="'+(r.y+r.d/2+.5)+'" font-size="'+Math.min(1.6,r.w/6)+'" text-anchor="middle" fill="#7a6fa8" font-weight="600">'+esc(r.n||'')+'</text>':'')});
  P.items.forEach(function(it){var c=defOf(it);if(!c||c.ceiling)return;var b=ibox(it);if(isWM(c))g+='<rect class="wvmi" data-u="'+it.u+'" x="'+b.x+'" y="'+b.y+'" width="'+Math.max(b.w,.4)+'" height="'+Math.max(b.d,.4)+'" fill="'+(CATCOLOR[c.c]||'#5b7fb0')+'" fill-opacity=".7" stroke="'+(sel===it.u?'#2f7de1':'none')+'" stroke-width=".3"/>';else g+='<rect x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+b.d+'" rx=".15" fill="#e4e0d6" stroke="#bdb7aa" stroke-width=".08" pointer-events="none"/>'});
  F.forEach(function(q){var off=q.vs*(q.ext?.8:.95),l=q.ax==='x'?[q.a+.35,q.at+off,q.b-.35,q.at+off]:[q.at+off,q.a+.35,q.at+off,q.b-.35];g+='<line class="wvpw'+(q===f?' cur':'')+'" data-f="'+q.id+'" x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'"><title>'+esc(q.nm+' · '+q.sub)+'</title></line>'});
@@ -74,7 +74,7 @@ function wvStage(){var st=document.querySelector('.stage'),d=$('#wv'),on=VW.lv==
  wvHead(f);var H=P.room.h||10,vl=wvLen(f),sc=Math.max(6,Math.min((art.clientWidth-100)/vl,(art.clientHeight-88)/H)),x0=50,top=30,pad=Math.max(0,(art.clientWidth-(f.len*sc+x0+50))/2);
  WV.off[f.id]=Math.max(0,Math.min(f.len-vl,WV.off[f.id]||0));wvGeo={f:f,x0:x0+pad,top:top,sc:sc};var keep=WV.off[f.id];wvQuiet=true;
  art.innerHTML='<svg id="wvsvg" width="'+(f.len*sc+x0+50+pad*2)+'" height="'+(H*sc+top+52)+'">'+wvSvg(f,x0+pad,top,sc,WV.drag&&WV.drag.moved?WV.drag:null)+'</svg>';art.scrollLeft=keep*sc;requestAnimationFrame(function(){wvQuiet=false});
- if(!(WV.drag&&WV.drag.moved)){var k=Math.min((mp.clientWidth-10)/(P.room.w+5.2),(mp.clientHeight-10)/(P.room.d+5.2),30);mp.innerHTML=wvMap(F,f,k);wvMapWire(mp,F)}
+ if(!(WV.drag&&WV.drag.moved)){var bw=mp.clientWidth-4,bh=mp.clientHeight-4;mp.innerHTML=wvMap(F,f,0,bw,bh)+'<div class="wvzm"><button type="button" data-z="1" aria-label="Zoom in">+</button><button type="button" data-z="-1" aria-label="Zoom out">−</button><button type="button" data-z="0" aria-label="Show the whole building" title="Show the whole building">⤢</button></div>';wvMapWire(mp,F)}
  wvHead(f)}
 function wvHead(f){var o=WV.off[f.id]||0,vl=wvLen(f),all=WV.fit||f.len<=WVVIEW()+1e-6;$('#wvh').innerHTML='<b>'+esc(f.nm)+'</b><span class="wvsp">'+esc(wvSpName(f.sp))+'</span><span class="wvdim">'+fmt(f.len)+' ft long × '+fmt(f.h)+' ft tall</span>'+(all?'':'<span class="wvrng">showing '+fmt(o)+'–'+fmt(o+vl)+' ft · drag the wall to slide</span>')+'<i></i>'+(f.len>WVVIEW()+1e-6?'<button class="btn" id="wv-fit">'+(WV.fit?'Zoom back in':'Fit whole wall')+'</button>':'');
  var b=$('#wv-fit');if(b)b.onclick=function(){WV.fit=!WV.fit;render()}}
@@ -107,9 +107,19 @@ function wvLdDrop(d,e){var D=WV.drag;WV.drag=null;if(!D||!wvLdOver(e)||!isWM(LIB
 function wvMapPt(mp,e){var s=mp.querySelector('svg');if(!s)return null;var b=s.getBoundingClientRect(),vb=s.viewBox.baseVal;return {x:vb.x+(e.clientX-b.left)/b.width*vb.width,y:vb.y+(e.clientY-b.top)/b.height*vb.height}}
 function wvNearest(F,p){var best=null,bd=1e9;F.forEach(function(f){var along=f.ax==='x'?p.x:p.y,perp=((f.ax==='x'?p.y:p.x)-f.at)*f.vs;if(perp<-.4)return;var out=along<f.a?f.a-along:along>f.b?along-f.b:0,d=Math.max(perp,0)+out*2;if(d<bd){bd=d;best=f}});return bd<7?best:null}
 function wvNearItem(p){var best=null,bd=1.2;P.items.forEach(function(it){var c=defOf(it);if(!isWM(c))return;var b=ibox(it),dx=Math.max(b.x-p.x,0,p.x-b.x-b.w),dy=Math.max(b.y-p.y,0,p.y-b.y-b.d),d=Math.hypot(dx,dy);if(d<bd){bd=d;best=it}});return best}
-function wvMapWire(mp,F){var svg=mp.querySelector('svg');if(!svg)return;
- svg.addEventListener('pointermove',function(e){var p=wvMapPt(mp,e),it=p&&wvNearItem(p),f=p&&!it&&wvNearest(F,p);mp.querySelectorAll('.wvpw.hv').forEach(function(l){l.classList.remove('hv')});if(f){var l=mp.querySelector('.wvpw[data-f="'+f.id+'"]');if(l)l.classList.add('hv')}svg.style.cursor=it||f?'pointer':''});
- svg.addEventListener('click',function(e){var p=wvMapPt(mp,e);if(!p)return;var it=wvNearItem(p);if(it){var g=F.filter(function(q){return wvOn(q,it)})[0];if(g)WV.face=g.id;sel=it.u;render();return}var f=wvNearest(F,p);if(f&&f.id!==WV.face){WV.face=f.id;sel=null;render()}})}
+function wvMapWire(mp,F){var svg=mp.querySelector('svg');if(!svg)return;var pts={},pan=null,moved=false,pinch=null;
+ mp.querySelectorAll('.wvzm button').forEach(function(b){b.onclick=function(){var z=+b.dataset.z;if(z)wvZoom(z>0?1.4:1/1.4);else{WVMV=null;render()}}});
+ svg.addEventListener('wheel',function(e){e.preventDefault();var p=wvMapPt(mp,e);wvZoom(Math.exp(-e.deltaY*.0015),p.x,p.y)},{passive:false});
+ svg.addEventListener('pointerdown',function(e){svg.setPointerCapture(e.pointerId);pts[e.pointerId]={x:e.clientX,y:e.clientY};var ids=Object.keys(pts);
+  if(ids.length===2){var a=pts[ids[0]],b=pts[ids[1]];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),w:WVMV.w};pan=null;moved=true;return}
+  moved=false;pan={sx:e.clientX,sy:e.clientY,x:WVMV.x,y:WVMV.y}});
+ svg.addEventListener('pointermove',function(e){if(pts[e.pointerId])pts[e.pointerId]={x:e.clientX,y:e.clientY};var ids=Object.keys(pts);
+  if(pinch&&ids.length===2){var a=pts[ids[0]],b=pts[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y),r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal,mx=(a.x+b.x)/2,my=(a.y+b.y)/2,cx=vb.x+(mx-r.left)/r.width*vb.width,cy=vb.y+(my-r.top)/r.height*vb.height;wvZoom(WVMV.w/(pinch.w*pinch.d/Math.max(d,1)),cx,cy);return}
+  if(pan){var dx=e.clientX-pan.sx,dy=e.clientY-pan.sy;if(!moved&&Math.hypot(dx,dy)>5)moved=true;if(moved){var r2=svg.getBoundingClientRect(),s=WVMV.w/r2.width;WVMV.x=pan.x-dx*s;WVMV.y=pan.y-dy*s;wvMVset(svg);svg.style.cursor='grabbing'}return}
+  var p=wvMapPt(mp,e),it=p&&wvNearItem(p),f=p&&!it&&wvNearest(F,p);mp.querySelectorAll('.wvpw.hv').forEach(function(l){l.classList.remove('hv')});if(f){var l=mp.querySelector('.wvpw[data-f="'+f.id+'"]');if(l)l.classList.add('hv')}svg.style.cursor=it||f?'pointer':'grab'});
+ var up=function(e){delete pts[e.pointerId];if(Object.keys(pts).length<2)pinch=null;if(!Object.keys(pts).length){var was=pan;pan=null;svg.style.cursor='';
+   if(was&&!moved){var p=wvMapPt(mp,e);if(!p)return;var it=wvNearItem(p);if(it){var g=F.filter(function(q){return wvOn(q,it)})[0];if(g)WV.face=g.id;sel=it.u;render();return}var f=wvNearest(F,p);if(f&&f.id!==WV.face){WV.face=f.id;sel=null;render()}}}};
+ svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',function(e){delete pts[e.pointerId];pan=null;pinch=null})}
 
 // names on the grey floor objects: runs of the same thing share one label ("Bar stool ×4"); inside if it fits, sideways if tall and thin, else above it
 function wvFloorLabels(R,X,Y,sc){var rs=R.slice().sort(function(a,b){return a.p-b.p}),grp=[],out='',used=[],tw=function(s,fs){return s.length*fs*.56};
@@ -140,3 +150,10 @@ var WFRONT={
  'wl-shelf':function(w,h){var b='';[[.2,.35,.75,'#7a4a2a'],[.58,.28,.9,'#2f6fb0'],[.9,.32,.7,'#d9a520'],[1.6,.4,.6,'#4a7a3a'],[2.1,.3,.85,'#9a3b3b'],[2.5,.34,.8,'#3b5a7a'],[3.2,.5,.5,'#8a867c']].forEach(function(q){if(q[0]+q[1]<w-.1)b+=wfR(q[0],h-.1-q[2],q[1],q[2],q[3],{rx:.03})});
   return b+wfR(0,h-.1,w,.1,'#9c6b3c')+wfL(.35,h,.35,h+.4,'#2b2b2b',.05)+wfL(w-.35,h,w-.35,h+.4,'#2b2b2b',.05)},
  'wl-upper':function(w,h){var n=Math.max(1,Math.round(w/2)),s=wfR(0,0,w,h,'#f1ece2',{s:'#cfc6b4'});for(var i=0;i<n;i++){var x=i*w/n;s+=wfR(x+.05,.05,w/n-.1,h-.1,'#e9e1d1',{rx:.03,s:'#cfc6b4',sw:.03})+wfR(x+(i%2?.14:w/n-.2),h-.65,.06,.4,'#8a8f96',{rx:.03})}return s}};
+
+var WVMV=null;
+function wvMV(bw,bh){var W=P.room.w,D=P.room.d,pad=2.6,fw=W+2*pad,fh=D+2*pad,a=bw/bh;if(!WVMV||WVMV.W!==W||WVMV.D!==D){var w=Math.max(fw,fh*a),h=w/a;WVMV={W:W,D:D,x:W/2-w/2,y:D/2-h/2,w:w,full:w}}
+ WVMV.a=a;var w=WVMV.w,h=w/a;return {x:WVMV.x,y:WVMV.y,w:w,h:h}}
+function wvMVset(s){var v=s.querySelector?s:null;if(!WVMV)return;var w=WVMV.w,h=w/WVMV.a;(v||$('#wvmap svg')).setAttribute('viewBox',WVMV.x+' '+WVMV.y+' '+w+' '+h)}
+function wvZoom(f,cx,cy){if(!WVMV)return;var nw=Math.max(6,Math.min(WVMV.full*1.6,WVMV.w/f)),h=WVMV.w/WVMV.a,nh=nw/WVMV.a;if(cx==null){cx=WVMV.x+WVMV.w/2;cy=WVMV.y+h/2}
+ WVMV.x=cx-(cx-WVMV.x)*(nw/WVMV.w);WVMV.y=cy-(cy-WVMV.y)*(nh/h);WVMV.w=nw;wvMVset($('#wvmap svg'))}
