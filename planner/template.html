@@ -562,11 +562,11 @@ dialog.aid{width:min(560px,94vw)}.aif{display:flex;flex-direction:column;gap:12p
 .agsec .agub{grid-template-columns:1fr}.agsec .agub .agusef{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 /* Walls level: one wall face-on, the plan underneath */
 #wv{position:absolute;inset:58px 0 0 0;display:flex;flex-direction:column;background:#fff;z-index:3;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.wvtop{flex:1;min-height:0;display:flex;flex-direction:column}
-.wvart{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;touch-action:none;cursor:grab;scrollbar-width:none}.wvart::-webkit-scrollbar{display:none}.wvart svg{display:block}.wvit{cursor:grab}
+.wvtop{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.wvart{flex:1;min-height:0;overflow:auto;touch-action:none;cursor:grab;scrollbar-width:none}.wvart::-webkit-scrollbar{display:none}.wvart svg{display:block}.wvit{cursor:grab}
 .wvh{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;padding:2px 14px 10px 50px;font-size:13px;color:#57534b}.wvh b{font-size:14.5px;color:#26251f}.wvsp{color:#3a3936;font-weight:600}.wvsp::before,.wvdim::before{content:'·';margin-right:10px;color:#c9c4b8}.wvrng{color:#9a958b;font-size:12px}.wvh i{flex:1}.wvh .btn{height:32px;padding:0 12px;font-size:13px}
 .wvbot{flex:none;height:clamp(230px,46%,440px);border-top:1px solid var(--line);background:#f7f5f0;display:flex;padding:8px}
-.wvmap{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.wvmap svg{touch-action:none;cursor:grab}.wvzm{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}.wvzm button{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:17px;line-height:1;cursor:pointer;color:#3a3936}.wvzm button:hover{border-color:#2f7de1}.wvmap svg{display:block}
+.wvmap{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.wvmap svg{touch-action:none;cursor:grab}.wvzm{position:absolute;right:8px;top:8px;z-index:2;display:flex;flex-direction:column;gap:4px}.wvzm button{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:17px;line-height:1;cursor:pointer;color:#3a3936}.wvzm button:hover{border-color:#2f7de1}.wvmap svg{display:block}
 .wvpw{stroke:#2f7de1;stroke-opacity:.2;stroke-width:1.3;stroke-linecap:round;pointer-events:none}.wvpw.hv{stroke-opacity:.55}.wvpw.cur{stroke-opacity:1}.wvbr{fill:#2f7de1;fill-opacity:.25;pointer-events:none}
 /* Report for agent: one form across the whole width */
 .stage .sumtabs{z-index:7;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}.stage .sumtabs::-webkit-scrollbar{display:none}
