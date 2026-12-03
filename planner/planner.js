@@ -198,9 +198,14 @@ function relayout(opts){opts=opts||{};yieldAuto();var r=layout(P.items,P.room.w,
 function dupItem(u){var it=byU(u);if(!it)return;var before=snapP(),n=JSON.parse(JSON.stringify(it)),m=dims(it,it.rot);n.u=newU();n.n=P.uid;delete n.pin;delete n.g;n.placed=1;
  var obs=others(n),sp=nearestFree(n,it.x+m.w+.5,it.y,obs,it.rot)||nearestFree(n,it.x,it.y+m.d+.5,obs,it.rot);if(!sp){P.uid--;toast('No free spot nearby for a copy');return}
  n.x=sp.x;n.y=sp.y;P.items.push(n);hist.push(before);if(hist.length>60)hist.shift();fut=[];sel=n.u;persist();render()}
+// an object can list accessories (acc); placing it brings them along, near it. From then on they're ordinary objects.
+function accAfter(it){var c=defOf(it),out=[];if(!c||!c.acc)return out;var b=ibox(it),cx=b.x+b.w/2,cy=b.y+b.d/2;
+ c.acc.forEach(function(r){var a=LIB[r];if(!a)return;P.defs[r]=P.defs[r]||JSON.parse(JSON.stringify(a));var nw={u:newU(),r:r,x:0,y:0,rot:0,n:P.uid,placed:1},sp=nearestFree(nw,cx,cy,others(nw),isWM(a)?null:0,isWM(a)?40:20);
+  if(!sp)return;nw.x=sp.x;nw.y=sp.y;nw.rot=sp.rot!=null?sp.rot:0;P.items.push(nw);var keep=snapP();if(!relayout({nogrow:true})){P=JSON.parse(keep);P.items=P.items.filter(function(i){return i.u!==nw.u});return}out.push(nw)});return out}
+function accToast(it,acc){if(!acc.length)return false;toast('Added '+agShort(defOf(it).n)+' and its '+agList(acc.map(function(a){return agShort(defOf(a).n).toLowerCase()}),3)+'. Delete '+(acc.length>1?'them':'it')+' like anything else if you don\'t want '+(acc.length>1?'them':'it')+'.');return true}
 function add(r){var c=LIB[r];if(!c)return;var before=snapP(),it={u:newU(),r:r,x:0,y:0,rot:0,n:P.uid};P.defs[r]=JSON.parse(JSON.stringify(c));P.items.push(it);if(gAdd&&gBy(gAdd)&&canGroup(it))it.g=gAdd;
  if(!relayout()){var msg=lastFail;P=JSON.parse(before);lastFail={msg:msg,r:r};render();return}
- hist.push(before);fut=[];sel=it.u;lastFail=null;persist();render();pop(it.u)}
+ var acc=accAfter(it);hist.push(before);fut=[];sel=it.u;lastFail=null;persist();render();pop(it.u);accToast(it,acc)}
 function remove(u){var au=byU(u);if(isAutoS(au)){toast('That one is placed automatically for safety. Move it instead; it comes back while something needs it.');return}push();P.items=P.items.filter(function(i){return i.u!==u});if(sel===u)sel=null;relayout();persist();render()}
 // Resizing pushes things to fit, in steps: keep everything where it is (walls carry their pieces with them),
 // then nudge only what clashes, then re-place everything near where it was, and only then rearrange from scratch.
@@ -766,7 +771,7 @@ function ldDrop(e){var d=ldrag;if(d.pk)return pkDrop(e);ldCancel();ldClick=Date.
  if(!d.spot){toast(dims(d.it,0).w>P.room.w||dims(d.it,0).d>P.room.d?'It\'s bigger than the room. Make the room bigger first.':lrl?placeMsg(lc,lrl):'No free spot for it there');return}
  var before=snapP(),it={u:newU(),r:d.r,x:d.spot.x,y:d.spot.y,rot:d.rot,n:P.uid,placed:1};P.defs[d.r]=JSON.parse(JSON.stringify(LIB[d.r]));P.items.push(it);if(gAdd&&gBy(gAdd)&&canGroup(it))it.g=gAdd;
  if(!relayout({nogrow:true})){P=JSON.parse(before);toast('No free spot for it there');render();return}
- var po=autoPlug(it.u);hist.push(before);fut=[];lastFail=null;persist();render();pop(it.u);if(lrl)toast(placeMsg(lc,lrl));else if(d.turned)turnedToast(it,0);else plugToast(po)}
+ var acc=accAfter(it),po=autoPlug(it.u);hist.push(before);fut=[];lastFail=null;persist();render();pop(it.u);if(accToast(it,acc));else if(lrl)toast(placeMsg(lc,lrl));else if(d.turned)turnedToast(it,0);else plugToast(po)}
 $('#lib').addEventListener('pointerdown',function(e){var b=e.target.closest('.lcard');if(!b||e.button>0)return;if(ldrag)ldCancel();
  ldrag={r:b.dataset.r,pk:b.dataset.pk,card:b,sx:e.clientX,sy:e.clientY,touch:e.pointerType!=='mouse',started:false};
  if(ldrag.touch)ldrag.timer=setTimeout(function(){if(ldrag&&!ldrag.started){ldStart();ldMove({clientX:ldrag.sx,clientY:ldrag.sy})}},150)});
@@ -855,6 +860,7 @@ function libCard(){var v=libV;if(v.set){var S0=setBy(v.set);return S0?setCard(S0
  var c=LIB[v.r];if(!c)return '';var n=needs(c),col=((CATS.filter(function(x){return x[0]===c.c})[0])||[])[1]||'#8a867c',cnt=P.items.filter(function(x){return x.r===v.r}).length,ut=[n.water?'Water':'',n.vent||'',n.gas?'Compressed gas':''].filter(Boolean).join(', ');
  return '<div class="card sel lv"><span class="lab">Library'+(EDITED[v.r]?'<span class="led2">Edited</span>':MINE[v.r]?'<span class="led2 mine">Mine</span>':'')+'</span>'+sideHero(c,col,'lib|'+c.r+'|'+c.w+'|'+c.d+'|'+(c.h||0)+'|'+(c.uv||''))+'<b class="snm">'+esc(c.n)+'</b>'+hint+'<button type="button" class="sb lvedit" data-r="'+esc(c.r)+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14 6 4 4"/></svg>'+(MINE[c.r]?'Edit my object':EDITED[c.r]?'Edit my version':'Edit object')+'</button>'+
   '<div class="srows">'+row('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h4M3 15h4M9 3v4M15 3v4"/>','Size',fmt(c.w)+' × '+fmt(c.d)+' ft'+(c.h?' · '+fmt(c.h)+' ft tall':''))+
+  (c.acc&&c.acc.length?row('<path d="M12 5v14M5 12h14"/>','Comes with',c.acc.map(function(r){return LIB[r]?esc(agShort(LIB[r].n)):''}).filter(Boolean).join(', ')):'')+
   (c.ceiling?row('<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="2.5"/>','Reach','about '+fmt(c.reach||0)+' ft around'):row('<path d="M4 4h16v16H4z" stroke-dasharray="3 3"/><rect x="8" y="8" width="8" height="8" rx="1"/>','Clearance',clrShort(c)))+
   row('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>','Power',c.p?pvTxt(c)+' · '+fmtW(c.p[1])+(c.p[3]?' · own circuit':''):'None')+row('<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>','Utilities',esc(ut||'None'))+
   (cnt?row('','On your plan',cnt):'')+'</div>'+(c.no?'<p class="muted">'+esc(c.no)+'</p>':'')+aiLibNote(c)+'</div>'}

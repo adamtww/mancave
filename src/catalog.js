@@ -1,6 +1,6 @@
 var CATS=[
  ["Rooms & Zones","#8a8fa8"],["Lounge","#ff8a3d"],["Game Room","#b14bff"],["Music","#6c7cff"],["Kitchen","#ffb000"],["Bedroom","#c07fa8"],["Bathroom","#5aa7c9"],
- ["Gym","#3ddc97"],["Sport","#34c3ff"],["Workshop","#e5533d"],["Office","#3fb5a8"],["Grow Room","#7bd389"],["Storage & Utility","#a39e8f"],["Safety","#dc2626"]];
+ ["Gym","#3ddc97"],["Sport","#34c3ff"],["Workshop","#e5533d"],["Office","#3fb5a8"],["Grow Room","#7bd389"],["Storage & Utility","#a39e8f"],["Accessories","#8d6e63"],["Safety","#dc2626"]];
 /* ceiling categories (objects with ceiling:true live on the ceiling, not the floor) */
 CATS.push(["Lighting – General","#f2b33d"],["Accent & specialty lighting","#ef8f35"],["Sound & comfort","#5b6ee1"]);
 var CEILCATS=["Lighting – General","Accent & specialty lighting","Sound & comfort"];
@@ -68,7 +68,7 @@ var CATALOG=[
  {r:"g-bball",h:9,c:"Game Room",n:"Basketball arcade game",w:4,d:9,cl:4,cf:1,p:[120,500,20,0],est:1,cost:[2000,6000]},
  {r:"g-darts",h:7,c:"Game Room",n:"Darts (board + throw lane)",w:3,d:10,cl:1,cf:1,cost:[150,1200]},
  {r:"g-shuffle",h:2.6,c:"Game Room",n:"Shuffleboard table",w:2,d:22,cl:3,cost:[1500,9000]},
- {r:"g-pool",h:2.6,c:"Game Room",n:"Pool table",w:4.5,d:8.5,cl:4.5,no:"Clearance sized for standard 58\" cues (room ≈ 13.5×17.5 ft).",cost:[1500,12000]},
+ {r:"g-pool",h:2.6,c:"Game Room",n:"Pool table",acc:["ac-cue"],w:4.5,d:8.5,cl:4.5,no:"Clearance sized for standard 58\" cues (room ≈ 13.5×17.5 ft).",cost:[1500,12000]},
  {r:"g-console",h:4.5,c:"Game Room",n:"Console / PC gaming station",w:6,d:4,cl:4,cf:1,p:[120,800,20,0],est:1,cost:[800,4000]},
  // Bar & Lounge
  {r:"b-wall",h:10,c:"Storage & Utility",n:"Wall / partition",bi:1,bmin:0.33,bmax:1,bl:1,w:8,d:0.5,cl:0,p:null,no:"Interior partition. Stretch it to length; drag a corner dot to turn it.",cost:[400,2000]},
@@ -319,6 +319,7 @@ var CATALOG=[
  {r:"sf-eye",h:4,c:"Safety",n:"Eyewash station",w:2,d:1.5,cl:3,cf:1,p:null,cost:[250,1500],no:"Plumbed or self-contained eyewash. Needed within about 10 seconds (around 55 ft) of corrosive chemicals, on the same level with nothing in the way."},
  {r:"sf-fume",h:4,c:"Safety",n:"Welding fume extractor (mobile, with arm)",w:2.5,d:3,cl:0,p:[120,1500,15,0],cost:[2500,6500],no:"Rolls next to the welder and pulls fumes from the arc through a filter. Local exhaust like this meets the welding ventilation rule in low or small rooms."},
  {r:"sf-panel",h:3.4,mt:"wall",y0:2.6,c:"Safety",n:"Main electrical panel",w:2.5,d:0.5,cl:3,cf:1,p:null,cost:[2500,8000],no:"Where the service comes in. Keep 36 in clear in front (30 in wide, 6.5 ft high) with no storage."},
+ {r:"ac-cue",h:4.6,mt:"wall",y0:1.2,c:"Accessories",n:"Wall cue rack",w:2,d:0.4,cl:1,cf:1,p:null,cost:[60,250],no:"Holds 8 cues, the rack, chalk and a brush. Comes with a pool table; hang it on a wall you can reach without leaning over the table."},
  {r:"wl-fak",h:1.3,mt:"wall",y0:4,c:"Safety",n:"First-aid kit (wall cabinet)",w:1.3,d:0.4,cl:1,cf:1,p:null,cost:[60,250],no:"A stocked first-aid cabinet where everyone can see it, usually near the exit or the shop."},
  {r:"wl-aed",h:1.5,mt:"wall",y0:3.5,c:"Safety",n:"AED cabinet",w:1.3,d:0.6,cl:2,cf:1,p:null,cost:[1200,2500],no:"Defibrillator in an alarmed wall cabinet. Mount the handle no higher than 4 ft so anyone can reach it."},
  {r:"wl-tv",h:2.8,mt:"wall",y0:3.5,c:"Lounge",n:"Wall TV (75 in)",w:5.5,d:0.4,cl:0,p:[120,300,15,0],est:1,cost:[700,2500],no:"Flat-mounted TV. Eye level for a seated viewer is about 3.5 ft to the middle of the screen; higher over a bar or fireplace."},

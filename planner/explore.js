@@ -1090,7 +1090,7 @@ function exShape(T,c,w,d,h,M){if(c.m3&&c.m3.length)return exM3(T,c,w,d,h,false);
  var body=exMat(T,shade(col,.55),{r:.6}),bodyL=exMat(T,shade(col,1.35),{r:.7}),dark=M.dark,wood=M.wood,steel=M.steel,white=M.white;
  if(exArcade(T,c,w,d,h,M,k,g)||exBuilt(T,c,w,d,h,M,k,g))return g;
  if(r==='sf-ext'||r==='sf-extk')return exExting(T,g,k,d,r==='sf-extk');
- if(/^wl-/.test(r)&&exWall(T,g,k,r,w,d,h,M))return g;
+ if(/^(wl|ac)-/.test(r)&&exWall(T,g,k,r,w,d,h,M))return g;
  if(r==='sf-eye')return exEyewash(T,g,k,w,d);if(r==='sf-fume')return exFumeX(T,g,k,w,d);if(r==='sf-panel')return exPanel(T,g,k,w,d);
  var scr=function(x,y,z,sw,sh,hex){var m=exMat(T,0x111111,{e:hex,ei:1.4,r:.3});k.box(x,y,z,sw,sh,.06,m)};
  var top=function(th,mat){k.box(0,h-th,0,w,th,d,mat)};
@@ -1448,6 +1448,7 @@ function exWall(T,g,k,r,w,d,h,M){var bk=-d/2,mat=function(c,o){return exMat(T,c,
  if(r==='wl-shelf'){var wd=mat(0x9c6b3c,{r:.7});k.box(0,0,bk+d/2,w,.1,d,wd);[-w/2+.4,w/2-.4].forEach(function(x){k.box(x,-.5,bk+.04,.06,.6,.06,mat(0x2b2b2b,{m:.6}))});
   [[-1.2,.6,0x7a4a2a],[-.6,.8,0x2f6fb0],[.3,.5,0xd9a520],[1.1,.7,0x4a7a3a]].forEach(function(q){if(Math.abs(q[0])<w/2-.2)k.box(q[0],.1,bk+d/2,.35,q[1],d*.7,mat(q[2]))});return true}
  if(r==='wl-upper'){var cb=mat(0xf1ece2,{r:.55});k.box(0,0,bk+d/2,w,h,d,cb);var n=Math.max(1,Math.round(w/2));for(var j=0;j<n;j++){var dx=-w/2+(j+.5)*w/n;k.box(dx,.06,bk+d+.01,w/n-.08,h-.12,.02,mat(0xe7e0d2,{r:.5}));k.box(dx+(j%2?-1:1)*(w/n/2-.18),.25,bk+d+.04,.04,.35,.04,M.steel)}return true}
+ if(r==='ac-cue'){var wd=mat(0xb98a55,{r:.6});k.box(0,0,bk+.03,w,h,.05,wd);k.box(0,h-.55,bk+.18,w-.2,.1,.3,mat(0x7a5530));k.box(0,.25,bk+.15,w-.2,.1,.25,mat(0x7a5530));for(var ci=0;ci<7;ci++){var cx=-w/2+.22+ci*(w-.44)/6;k.box(cx,.3,bk+.2,.05,h-.8,.05,mat(0xe8d4b0));k.box(cx,.3,bk+.2,.07,.9,.07,mat(0x3a2615))}return true}
  if(r==='wl-fak'){k.box(0,0,bk+d/2,w,h,d,mat(0xf8f8f6,{r:.4}));var gr=mat(0x16a34a);k.box(0,h*.25,bk+d+.01,.12,.5,.02,gr);k.box(0,h*.25+.19,bk+d+.01,.5,.12,.02,gr);return true}
  if(r==='wl-aed'){k.box(0,0,bk+d/2,w,h,d,mat(0x2fa86a,{r:.45}));k.box(0,.12,bk+d+.01,w-.24,h-.24,.02,exMat(T,0xd8f5e6,{op:.55,r:.1}));k.box(0,.3,bk+d/2,.7,.7,.3,mat(0xe9b21a));return true}
  return false}

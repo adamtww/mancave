@@ -731,7 +731,7 @@ dialog.aid{width:min(560px,94vw)}.aif{display:flex;flex-direction:column;gap:12p
 <script>
 var CATS=[
  ["Rooms & Zones","#8a8fa8"],["Lounge","#ff8a3d"],["Game Room","#b14bff"],["Music","#6c7cff"],["Kitchen","#ffb000"],["Bedroom","#c07fa8"],["Bathroom","#5aa7c9"],
- ["Gym","#3ddc97"],["Sport","#34c3ff"],["Workshop","#e5533d"],["Office","#3fb5a8"],["Grow Room","#7bd389"],["Storage & Utility","#a39e8f"],["Safety","#dc2626"]];
+ ["Gym","#3ddc97"],["Sport","#34c3ff"],["Workshop","#e5533d"],["Office","#3fb5a8"],["Grow Room","#7bd389"],["Storage & Utility","#a39e8f"],["Accessories","#8d6e63"],["Safety","#dc2626"]];
 /* ceiling categories (objects with ceiling:true live on the ceiling, not the floor) */
 CATS.push(["Lighting – General","#f2b33d"],["Accent & specialty lighting","#ef8f35"],["Sound & comfort","#5b6ee1"]);
 var CEILCATS=["Lighting – General","Accent & specialty lighting","Sound & comfort"];
@@ -799,7 +799,7 @@ var CATALOG=[
  {r:"g-bball",h:9,c:"Game Room",n:"Basketball arcade game",w:4,d:9,cl:4,cf:1,p:[120,500,20,0],est:1,cost:[2000,6000]},
  {r:"g-darts",h:7,c:"Game Room",n:"Darts (board + throw lane)",w:3,d:10,cl:1,cf:1,cost:[150,1200]},
  {r:"g-shuffle",h:2.6,c:"Game Room",n:"Shuffleboard table",w:2,d:22,cl:3,cost:[1500,9000]},
- {r:"g-pool",h:2.6,c:"Game Room",n:"Pool table",w:4.5,d:8.5,cl:4.5,no:"Clearance sized for standard 58\" cues (room ≈ 13.5×17.5 ft).",cost:[1500,12000]},
+ {r:"g-pool",h:2.6,c:"Game Room",n:"Pool table",acc:["ac-cue"],w:4.5,d:8.5,cl:4.5,no:"Clearance sized for standard 58\" cues (room ≈ 13.5×17.5 ft).",cost:[1500,12000]},
  {r:"g-console",h:4.5,c:"Game Room",n:"Console / PC gaming station",w:6,d:4,cl:4,cf:1,p:[120,800,20,0],est:1,cost:[800,4000]},
  // Bar & Lounge
  {r:"b-wall",h:10,c:"Storage & Utility",n:"Wall / partition",bi:1,bmin:0.33,bmax:1,bl:1,w:8,d:0.5,cl:0,p:null,no:"Interior partition. Stretch it to length; drag a corner dot to turn it.",cost:[400,2000]},
@@ -1050,6 +1050,7 @@ var CATALOG=[
  {r:"sf-eye",h:4,c:"Safety",n:"Eyewash station",w:2,d:1.5,cl:3,cf:1,p:null,cost:[250,1500],no:"Plumbed or self-contained eyewash. Needed within about 10 seconds (around 55 ft) of corrosive chemicals, on the same level with nothing in the way."},
  {r:"sf-fume",h:4,c:"Safety",n:"Welding fume extractor (mobile, with arm)",w:2.5,d:3,cl:0,p:[120,1500,15,0],cost:[2500,6500],no:"Rolls next to the welder and pulls fumes from the arc through a filter. Local exhaust like this meets the welding ventilation rule in low or small rooms."},
  {r:"sf-panel",h:3.4,mt:"wall",y0:2.6,c:"Safety",n:"Main electrical panel",w:2.5,d:0.5,cl:3,cf:1,p:null,cost:[2500,8000],no:"Where the service comes in. Keep 36 in clear in front (30 in wide, 6.5 ft high) with no storage."},
+ {r:"ac-cue",h:4.6,mt:"wall",y0:1.2,c:"Accessories",n:"Wall cue rack",w:2,d:0.4,cl:1,cf:1,p:null,cost:[60,250],no:"Holds 8 cues, the rack, chalk and a brush. Comes with a pool table; hang it on a wall you can reach without leaning over the table."},
  {r:"wl-fak",h:1.3,mt:"wall",y0:4,c:"Safety",n:"First-aid kit (wall cabinet)",w:1.3,d:0.4,cl:1,cf:1,p:null,cost:[60,250],no:"A stocked first-aid cabinet where everyone can see it, usually near the exit or the shop."},
  {r:"wl-aed",h:1.5,mt:"wall",y0:3.5,c:"Safety",n:"AED cabinet",w:1.3,d:0.6,cl:2,cf:1,p:null,cost:[1200,2500],no:"Defibrillator in an alarmed wall cabinet. Mount the handle no higher than 4 ft so anyone can reach it."},
  {r:"wl-tv",h:2.8,mt:"wall",y0:3.5,c:"Lounge",n:"Wall TV (75 in)",w:5.5,d:0.4,cl:0,p:[120,300,15,0],est:1,cost:[700,2500],no:"Flat-mounted TV. Eye level for a seated viewer is about 3.5 ft to the middle of the screen; higher over a bar or fireplace."},
@@ -1727,6 +1728,7 @@ Object.assign(ICONS,{
  'ba-freetub':function(W,D){var tw=W-0.6;return iE(-0.25,0,tw/2,D/2-0.05,{fill:PORC})+iE(-0.25,0,tw/2-0.25,D/2-0.3,{fill:WATER})+iC(-0.25-tw/2+0.6,0,0.07,{fill:INK,stroke:'none'})+iC(W/2-0.22,0,0.16,{fill:STEEL})+iL(W/2-0.22,0,W/2-0.6,0,{'stroke-width':0.08})},
  'ba-linen':function(W,D){return bx(-W/2,-D/2,W,D,WHITE,{rx:0.05})+iL(0,-D/2+0.1,0,D/2,{stroke:DARK})+iL(-0.12,D/2-0.06,-0.12,D/2-0.3,{'stroke-width':0.08})+iL(0.12,D/2-0.06,0.12,D/2-0.3,{'stroke-width':0.08})+iC(-W*0.2,-D*0.1,0.22,{fill:BLUE})+iC(W*0.2,-D*0.1,0.22,{fill:'#e9e6df'})},
  'ba-towel':function(W,D){return bx(-W/2+0.08,-D/2,W-0.16,0.12,DARK)+bx(-W/2+0.05,-D/2+0.05,W-0.1,D-0.15,STEEL,{rx:0.12})+iC(-W/2+0.15,0,0.1,{fill:DARK})+iC(W/2-0.15,0,0.1,{fill:DARK})+bx(-W*0.3,-D/2+0.1,W*0.6,D-0.1,'#e8d9c4',{rx:0.05})},
+ 'ac-cue':function(W,D){var s='';for(var x=-W/2+0.25;x<W/2-0.1;x+=0.25)s+=iC(x,0,0.06,{fill:'#7a4a2a',stroke:'none'});return bx(-W/2,-D/2,W,D,'#c8a171')+s},
  'wl-tv':function(W,D){return bx(-W/2,-D/2,W,D,'#1f2125',{rx:0.04})+bx(-W/2+0.08,D/2-0.1,W-0.16,0.06,'#3b82f6',{stroke:'none'})},
  'wl-sign':function(W,D){return bx(-W/2,-D/2,W,D,'#fdf2f8',{rx:0.05})+iL(-W/2+0.2,D/2-0.06,W/2-0.2,D/2-0.06,{stroke:'#ec4899','stroke-width':0.08})},
  'wl-split':function(W,D){return bx(-W/2,-D/2,W,D,WHITE,{rx:0.15})+iL(-W/2+0.25,D/2-0.18,W/2-0.25,D/2-0.18,{'stroke-width':0.05})},
@@ -2835,7 +2837,7 @@ function exShape(T,c,w,d,h,M){if(c.m3&&c.m3.length)return exM3(T,c,w,d,h,false);
  var body=exMat(T,shade(col,.55),{r:.6}),bodyL=exMat(T,shade(col,1.35),{r:.7}),dark=M.dark,wood=M.wood,steel=M.steel,white=M.white;
  if(exArcade(T,c,w,d,h,M,k,g)||exBuilt(T,c,w,d,h,M,k,g))return g;
  if(r==='sf-ext'||r==='sf-extk')return exExting(T,g,k,d,r==='sf-extk');
- if(/^wl-/.test(r)&&exWall(T,g,k,r,w,d,h,M))return g;
+ if(/^(wl|ac)-/.test(r)&&exWall(T,g,k,r,w,d,h,M))return g;
  if(r==='sf-eye')return exEyewash(T,g,k,w,d);if(r==='sf-fume')return exFumeX(T,g,k,w,d);if(r==='sf-panel')return exPanel(T,g,k,w,d);
  var scr=function(x,y,z,sw,sh,hex){var m=exMat(T,0x111111,{e:hex,ei:1.4,r:.3});k.box(x,y,z,sw,sh,.06,m)};
  var top=function(th,mat){k.box(0,h-th,0,w,th,d,mat)};
@@ -3193,6 +3195,7 @@ function exWall(T,g,k,r,w,d,h,M){var bk=-d/2,mat=function(c,o){return exMat(T,c,
  if(r==='wl-shelf'){var wd=mat(0x9c6b3c,{r:.7});k.box(0,0,bk+d/2,w,.1,d,wd);[-w/2+.4,w/2-.4].forEach(function(x){k.box(x,-.5,bk+.04,.06,.6,.06,mat(0x2b2b2b,{m:.6}))});
   [[-1.2,.6,0x7a4a2a],[-.6,.8,0x2f6fb0],[.3,.5,0xd9a520],[1.1,.7,0x4a7a3a]].forEach(function(q){if(Math.abs(q[0])<w/2-.2)k.box(q[0],.1,bk+d/2,.35,q[1],d*.7,mat(q[2]))});return true}
  if(r==='wl-upper'){var cb=mat(0xf1ece2,{r:.55});k.box(0,0,bk+d/2,w,h,d,cb);var n=Math.max(1,Math.round(w/2));for(var j=0;j<n;j++){var dx=-w/2+(j+.5)*w/n;k.box(dx,.06,bk+d+.01,w/n-.08,h-.12,.02,mat(0xe7e0d2,{r:.5}));k.box(dx+(j%2?-1:1)*(w/n/2-.18),.25,bk+d+.04,.04,.35,.04,M.steel)}return true}
+ if(r==='ac-cue'){var wd=mat(0xb98a55,{r:.6});k.box(0,0,bk+.03,w,h,.05,wd);k.box(0,h-.55,bk+.18,w-.2,.1,.3,mat(0x7a5530));k.box(0,.25,bk+.15,w-.2,.1,.25,mat(0x7a5530));for(var ci=0;ci<7;ci++){var cx=-w/2+.22+ci*(w-.44)/6;k.box(cx,.3,bk+.2,.05,h-.8,.05,mat(0xe8d4b0));k.box(cx,.3,bk+.2,.07,.9,.07,mat(0x3a2615))}return true}
  if(r==='wl-fak'){k.box(0,0,bk+d/2,w,h,d,mat(0xf8f8f6,{r:.4}));var gr=mat(0x16a34a);k.box(0,h*.25,bk+d+.01,.12,.5,.02,gr);k.box(0,h*.25+.19,bk+d+.01,.5,.12,.02,gr);return true}
  if(r==='wl-aed'){k.box(0,0,bk+d/2,w,h,d,mat(0x2fa86a,{r:.45}));k.box(0,.12,bk+d+.01,w-.24,h-.24,.02,exMat(T,0xd8f5e6,{op:.55,r:.1}));k.box(0,.3,bk+d/2,.7,.7,.3,mat(0xe9b21a));return true}
  return false}
@@ -5396,6 +5399,7 @@ function wvFloorLabels(R,X,Y,sc){var rs=R.slice().sort(function(a,b){return a.p-
 function wfR(x,y,w,h,f,o){o=o||{};return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(o.rx||0)+'" fill="'+f+'"'+(o.s?' stroke="'+o.s+'" stroke-width="'+(o.sw||.04)+'"':'')+(o.op?' opacity="'+o.op+'"':'')+'/>'}
 function wfL(x1,y1,x2,y2,s,sw){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+s+'" stroke-width="'+(sw||.04)+'" stroke-linecap="round"/>'}
 var WFRONT={
+ 'ac-cue':function(w,h){var s=wfR(0,0,w,h,'#b98a55',{rx:.06,s:'#7a5530'})+wfR(.1,h-.55,w-.2,.12,'#7a5530',{rx:.03})+wfR(.1,.25,w-.2,.12,'#7a5530',{rx:.03});for(var i=0;i<7;i++){var x=.22+i*(w-.44)/6;s+=wfL(x,.3,x,h-.5,'#e8d4b0',.07)+wfL(x,h-1.4,x,h-.5,'#3a2615',.08)}return s+'<path d="M'+(w*.3)+' '+(h-.3)+' l.25 -.22 l.25 .22z" fill="#2f2f2f"/>'+wfR(w*.66,h-.3,.12,.12,'#3b82f6')},
  'sf-ext':function(w,h){var cx=w/2;return wfR(cx-.26,.05,.52,.2,'#c8161d',{rx:.03})+'<text x="'+cx+'" y=".19" font-size=".11" font-weight="700" text-anchor="middle" fill="#fff">FIRE</text>'+wfR(cx-.17,.42,.34,1.12,'#d42a1f',{rx:.12,s:'#8f1710'})+wfR(cx-.06,.33,.12,.12,'#2a2a2a')+wfR(cx-.2,.3,.34,.06,'#3a3a3a',{rx:.02})+'<circle cx="'+(cx-.02)+'" cy=".55" r=".06" fill="#f5f5f0" stroke="#2a2a2a" stroke-width=".02"/>'+'<path d="M'+(cx+.12)+' .38 q .16 .3 .02 .95" fill="none" stroke="#1b1b1b" stroke-width=".05"/>'+wfR(cx-.2,.82,.4,.06,'#555',{rx:.02})},
  'sf-extk':function(w,h){var cx=w/2;return wfR(cx-.26,.05,.52,.2,'#c8161d',{rx:.03})+'<text x="'+cx+'" y=".19" font-size=".11" font-weight="700" text-anchor="middle" fill="#fff">CLASS K</text>'+wfR(cx-.17,.42,.34,1.12,'#c9ccd0',{rx:.12,s:'#80858c'})+wfR(cx-.06,.33,.12,.12,'#2a2a2a')+wfR(cx-.2,.3,.34,.06,'#3a3a3a',{rx:.02})+'<circle cx="'+cx+'" cy=".95" r=".1" fill="#fff" stroke="#2a2a2a" stroke-width=".02"/><text x="'+cx+'" y="1" font-size=".13" font-weight="700" text-anchor="middle" fill="#2a2a2a">K</text>'+wfR(cx-.2,.82,.4,.06,'#555',{rx:.02})},
  'sf-panel':function(w,h){return wfR(0,0,w,h,'#c7cbd0',{rx:.05,s:'#8a9097'})+wfR(.12,.12,w-.24,h-.24,'#d6d9dd',{rx:.03,s:'#a3a8ae',sw:.03})+wfR(w-.34,h/2-.25,.08,.5,'#6b7077',{rx:.03})+wfR(.3,.3,.7,.28,'#fff',{s:'#a3a8ae',sw:.02})+'<path d="M.55 .34 l-.08 .12 h.07 l-.05 .1 l.12 -.14 h-.07 l.05 -.08z" fill="#e0a400"/>'+wfL(w/2,0,w/2,-1.2,'#9aa0a6',.12)},
@@ -5613,9 +5617,14 @@ function relayout(opts){opts=opts||{};yieldAuto();var r=layout(P.items,P.room.w,
 function dupItem(u){var it=byU(u);if(!it)return;var before=snapP(),n=JSON.parse(JSON.stringify(it)),m=dims(it,it.rot);n.u=newU();n.n=P.uid;delete n.pin;delete n.g;n.placed=1;
  var obs=others(n),sp=nearestFree(n,it.x+m.w+.5,it.y,obs,it.rot)||nearestFree(n,it.x,it.y+m.d+.5,obs,it.rot);if(!sp){P.uid--;toast('No free spot nearby for a copy');return}
  n.x=sp.x;n.y=sp.y;P.items.push(n);hist.push(before);if(hist.length>60)hist.shift();fut=[];sel=n.u;persist();render()}
+// an object can list accessories (acc); placing it brings them along, near it. From then on they're ordinary objects.
+function accAfter(it){var c=defOf(it),out=[];if(!c||!c.acc)return out;var b=ibox(it),cx=b.x+b.w/2,cy=b.y+b.d/2;
+ c.acc.forEach(function(r){var a=LIB[r];if(!a)return;P.defs[r]=P.defs[r]||JSON.parse(JSON.stringify(a));var nw={u:newU(),r:r,x:0,y:0,rot:0,n:P.uid,placed:1},sp=nearestFree(nw,cx,cy,others(nw),isWM(a)?null:0,isWM(a)?40:20);
+  if(!sp)return;nw.x=sp.x;nw.y=sp.y;nw.rot=sp.rot!=null?sp.rot:0;P.items.push(nw);var keep=snapP();if(!relayout({nogrow:true})){P=JSON.parse(keep);P.items=P.items.filter(function(i){return i.u!==nw.u});return}out.push(nw)});return out}
+function accToast(it,acc){if(!acc.length)return false;toast('Added '+agShort(defOf(it).n)+' and its '+agList(acc.map(function(a){return agShort(defOf(a).n).toLowerCase()}),3)+'. Delete '+(acc.length>1?'them':'it')+' like anything else if you don\'t want '+(acc.length>1?'them':'it')+'.');return true}
 function add(r){var c=LIB[r];if(!c)return;var before=snapP(),it={u:newU(),r:r,x:0,y:0,rot:0,n:P.uid};P.defs[r]=JSON.parse(JSON.stringify(c));P.items.push(it);if(gAdd&&gBy(gAdd)&&canGroup(it))it.g=gAdd;
  if(!relayout()){var msg=lastFail;P=JSON.parse(before);lastFail={msg:msg,r:r};render();return}
- hist.push(before);fut=[];sel=it.u;lastFail=null;persist();render();pop(it.u)}
+ var acc=accAfter(it);hist.push(before);fut=[];sel=it.u;lastFail=null;persist();render();pop(it.u);accToast(it,acc)}
 function remove(u){var au=byU(u);if(isAutoS(au)){toast('That one is placed automatically for safety. Move it instead; it comes back while something needs it.');return}push();P.items=P.items.filter(function(i){return i.u!==u});if(sel===u)sel=null;relayout();persist();render()}
 // Resizing pushes things to fit, in steps: keep everything where it is (walls carry their pieces with them),
 // then nudge only what clashes, then re-place everything near where it was, and only then rearrange from scratch.
@@ -6181,7 +6190,7 @@ function ldDrop(e){var d=ldrag;if(d.pk)return pkDrop(e);ldCancel();ldClick=Date.
  if(!d.spot){toast(dims(d.it,0).w>P.room.w||dims(d.it,0).d>P.room.d?'It\'s bigger than the room. Make the room bigger first.':lrl?placeMsg(lc,lrl):'No free spot for it there');return}
  var before=snapP(),it={u:newU(),r:d.r,x:d.spot.x,y:d.spot.y,rot:d.rot,n:P.uid,placed:1};P.defs[d.r]=JSON.parse(JSON.stringify(LIB[d.r]));P.items.push(it);if(gAdd&&gBy(gAdd)&&canGroup(it))it.g=gAdd;
  if(!relayout({nogrow:true})){P=JSON.parse(before);toast('No free spot for it there');render();return}
- var po=autoPlug(it.u);hist.push(before);fut=[];lastFail=null;persist();render();pop(it.u);if(lrl)toast(placeMsg(lc,lrl));else if(d.turned)turnedToast(it,0);else plugToast(po)}
+ var acc=accAfter(it),po=autoPlug(it.u);hist.push(before);fut=[];lastFail=null;persist();render();pop(it.u);if(accToast(it,acc));else if(lrl)toast(placeMsg(lc,lrl));else if(d.turned)turnedToast(it,0);else plugToast(po)}
 $('#lib').addEventListener('pointerdown',function(e){var b=e.target.closest('.lcard');if(!b||e.button>0)return;if(ldrag)ldCancel();
  ldrag={r:b.dataset.r,pk:b.dataset.pk,card:b,sx:e.clientX,sy:e.clientY,touch:e.pointerType!=='mouse',started:false};
  if(ldrag.touch)ldrag.timer=setTimeout(function(){if(ldrag&&!ldrag.started){ldStart();ldMove({clientX:ldrag.sx,clientY:ldrag.sy})}},150)});
@@ -6270,6 +6279,7 @@ function libCard(){var v=libV;if(v.set){var S0=setBy(v.set);return S0?setCard(S0
  var c=LIB[v.r];if(!c)return '';var n=needs(c),col=((CATS.filter(function(x){return x[0]===c.c})[0])||[])[1]||'#8a867c',cnt=P.items.filter(function(x){return x.r===v.r}).length,ut=[n.water?'Water':'',n.vent||'',n.gas?'Compressed gas':''].filter(Boolean).join(', ');
  return '<div class="card sel lv"><span class="lab">Library'+(EDITED[v.r]?'<span class="led2">Edited</span>':MINE[v.r]?'<span class="led2 mine">Mine</span>':'')+'</span>'+sideHero(c,col,'lib|'+c.r+'|'+c.w+'|'+c.d+'|'+(c.h||0)+'|'+(c.uv||''))+'<b class="snm">'+esc(c.n)+'</b>'+hint+'<button type="button" class="sb lvedit" data-r="'+esc(c.r)+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14 6 4 4"/></svg>'+(MINE[c.r]?'Edit my object':EDITED[c.r]?'Edit my version':'Edit object')+'</button>'+
   '<div class="srows">'+row('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h4M3 15h4M9 3v4M15 3v4"/>','Size',fmt(c.w)+' × '+fmt(c.d)+' ft'+(c.h?' · '+fmt(c.h)+' ft tall':''))+
+  (c.acc&&c.acc.length?row('<path d="M12 5v14M5 12h14"/>','Comes with',c.acc.map(function(r){return LIB[r]?esc(agShort(LIB[r].n)):''}).filter(Boolean).join(', ')):'')+
   (c.ceiling?row('<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="2.5"/>','Reach','about '+fmt(c.reach||0)+' ft around'):row('<path d="M4 4h16v16H4z" stroke-dasharray="3 3"/><rect x="8" y="8" width="8" height="8" rx="1"/>','Clearance',clrShort(c)))+
   row('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>','Power',c.p?pvTxt(c)+' · '+fmtW(c.p[1])+(c.p[3]?' · own circuit':''):'None')+row('<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>','Utilities',esc(ut||'None'))+
   (cnt?row('','On your plan',cnt):'')+'</div>'+(c.no?'<p class="muted">'+esc(c.no)+'</p>':'')+aiLibNote(c)+'</div>'}
