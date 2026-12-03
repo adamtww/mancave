@@ -94,7 +94,7 @@ function wfLibWire(){document.querySelectorAll('#lib .wft').forEach(function(c){
   if(!s.on){toast('Drag '+nm.toLowerCase()+' onto the wall to put it up');return}var f=wvGeo&&wvGeo.f;if(e.type==='pointerup'&&s.r&&f)wfAdd(f,s.r,m);else{if(s.r===null&&e.type==='pointerup')toast('No open wall there');wvStage()}};
  c.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();var f=wvGeo&&wvGeo.f;if(!f)return;var r=wfFit(f,f.len/2,f.h/2);if(r)wfAdd(f,r,m);else toast('No open wall left on this wall')}}})}
 // ---- right panel: like the Floors card
-function wfSide(){var f=wvGeo&&wvGeo.f;if(!f)return '';var a=selWF&&wfBy(selWF);if(a&&wfOnFace(f).indexOf(a)<0)a=null;
+function wfSide(){var f=typeof wvFace==='function'?wvFace():null;if(!f)return '';var a=selWF&&wfBy(selWF);if(a&&wfOnFace(f).indexOf(a)<0)a=null;
  if(!a){var on=wfOnFace(f),tot=0,lo=0,hi=0;on.forEach(function(x){var ar=wfArea(f,x),M=wmat(x.m);tot+=ar;lo+=ar*M[3];hi+=ar*M[4]});
   return '<div class="card"><span class="lab">Finishes · '+esc(f.nm)+'</span>'+(on.length?'<div class="wflist">'+on.map(function(x){var r=wfRect(f,x);return '<button class="wfli" data-wf="'+x.id+'">'+wfSwatch(x.m,x.c,34,24)+'<b>'+esc(wmat(x.m)[1])+'</b><span>'+fmt(r.w)+' × '+fmt(r.h)+' ft</span></button>'}).join('')+'</div>':'<p class="muted" style="margin:6px 0 0">No finishes on this wall yet; it\'s as built. Drag one from the left onto the wall.</p>')+
    (on.length?'<div class="srows">'+'<div class="srw"><span>Finished</span><b>'+Math.round(tot).toLocaleString()+' sq ft</b></div><div class="srw"><span>Rough cost</span><b>'+money(lo)+'–'+money(hi)+'</b></div></div>':'')+'</div>'}
