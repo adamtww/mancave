@@ -110,3 +110,17 @@ function wfSideWire(){document.querySelectorAll('.wfli').forEach(function(b){b.o
  var re=function(fn){var before=snapP();fn();hist.push(before);fut=[];persist();render()};
  document.querySelectorAll('.wfb').forEach(function(b){b.onclick=function(){if(a.m===b.dataset.wm)return;re(function(){a.m=b.dataset.wm;a.c=wmat(a.m)[5]?(a.c||'#f6f5f0'):null})}});
  document.querySelectorAll('.wfcol').forEach(function(b){b.onclick=function(){if(a.c===b.dataset.c)return;re(function(){a.c=b.dataset.c})}})}
+// ---- Explore: each finish becomes a thin textured panel on its wall, with windows and doors cut out
+var WFTEX={};
+function wfTex(T,m,c){var k=m+'|'+(c||'');if(WFTEX[k])return WFTEX[k];var pt=wfPat('p',m,c,1).match(/width="([\d.]+)" height="([\d.]+)"/),uw=+pt[1],uh=+pt[2],px=64,cv=document.createElement('canvas');cv.width=Math.max(8,Math.round(uw*px));cv.height=Math.max(8,Math.round(uh*px));
+ var g=cv.getContext('2d');g.fillStyle=c||wmat(m)[2];g.fillRect(0,0,cv.width,cv.height);var t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;
+ var img=new Image();img.onload=function(){g.drawImage(img,0,0,cv.width,cv.height);t.needsUpdate=true};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+cv.width+'" height="'+cv.height+'"><defs>'+wfPat('p',m,c,px*(cv.width/(uw*px)))+'</defs><rect width="100%" height="100%" fill="url(#p)"/></svg>');
+ return WFTEX[k]={t:t,uw:uw,uh:uh}}
+// a rectangle minus the openings in it, as smaller rectangles (face coordinates)
+function wfCut(r,ops){var out=[r];ops.forEach(function(o){var nx=[];out.forEach(function(a){var x0=Math.max(a.p,o.p),x1=Math.min(a.p+a.w,o.p+o.len),y0=Math.max(a.y,o.y0),y1=Math.min(a.y+a.h,o.y1);if(x1-x0<1e-6||y1-y0<1e-6){nx.push(a);return}
+  if(x0>a.p)nx.push({p:a.p,y:a.y,w:x0-a.p,h:a.h});if(a.p+a.w>x1)nx.push({p:x1,y:a.y,w:a.p+a.w-x1,h:a.h});if(y0>a.y)nx.push({p:x0,y:a.y,w:x1-x0,h:y0-a.y});if(a.y+a.h>y1)nx.push({p:x0,y:y1,w:x1-x0,h:a.y+a.h-y1})});out=nx});return out.filter(function(a){return a.w>.01&&a.h>.01})}
+function wfExplore(T,S){if(!WF().length)return;var F=wvFaces();F.forEach(function(f){var on=wfOnFace(f);if(!on.length)return;var L=wvLine(f),ops=wvStuff(f).rects.filter(function(o){return o.k==='win'||o.k==='door'});
+ on.forEach(function(a){var tx=wfTex(T,a.m,a.c),mat=exMat(T,0xffffff,{map:tx.t,r:a.m==='tile'||a.m==='frp'?.35:.85});
+  wfCut(wfRect(f,a),ops).forEach(function(q){var geo=new T.PlaneGeometry(q.w,q.h),uv=geo.attributes.uv;for(var i=0;i<uv.count;i++)uv.setXY(i,(q.p+uv.getX(i)*q.w)/tx.uw,(q.y+uv.getY(i)*q.h)/tx.uh);uv.needsUpdate=true;
+   var me=new T.Mesh(geo,mat),tc=wvT(f,q.p,q.w)+q.w/2,y=q.y+q.h/2,o=L+f.vs*.03;me.receiveShadow=true;
+   if(f.ax==='x'){me.position.set(tc,y,o);me.rotation.y=f.vs>0?0:Math.PI}else{me.position.set(o,y,tc);me.rotation.y=f.vs>0?Math.PI/2:-Math.PI/2}S.add(me)})})})}
