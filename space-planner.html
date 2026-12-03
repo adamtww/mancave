@@ -798,10 +798,10 @@ var CATALOG=[
  {r:"g-foos",h:3,c:"Game Room",n:"Foosball table",w:2.5,d:5,cl:3,cost:[300,2000]},
  {r:"g-skee",h:8,c:"Game Room",n:"Skee-Ball lane",w:2.5,d:10,cl:4,cf:1,p:[120,200,20,0],est:1,cost:[4000,9000]},
  {r:"g-bball",h:9,c:"Game Room",n:"Basketball arcade game",w:4,d:9,cl:4,cf:1,p:[120,500,20,0],est:1,cost:[2000,6000]},
- {r:"g-darts",h:7,c:"Game Room",n:"Darts (board + throw lane)",w:3,d:10,cl:1,cf:1,cost:[150,1200]},
- {r:"g-shuffle",h:2.6,c:"Game Room",n:"Shuffleboard table",w:2,d:22,cl:3,cost:[1500,9000]},
+ {r:"g-darts",hide:1,h:7,c:"Game Room",n:"Darts (board + throw lane)",w:3,d:10,cl:1,cf:1,cost:[150,1200]},
+ {r:"g-shuffle",acc:["ac-score"],h:2.6,c:"Game Room",n:"Shuffleboard table",w:2,d:22,cl:3,cost:[1500,9000]},
  {r:"g-pool",h:2.6,c:"Game Room",n:"Pool table",acc:["ac-cue"],w:4.5,d:8.5,cl:4.5,no:"Clearance sized for standard 58\" cues (room ≈ 13.5×17.5 ft).",cost:[1500,12000]},
- {r:"g-console",h:4.5,c:"Game Room",n:"Console / PC gaming station",w:6,d:4,cl:4,cf:1,p:[120,800,20,0],est:1,cost:[800,4000]},
+ {r:"g-console",acc:["ac-ctrl"],h:4.5,c:"Game Room",n:"Console / PC gaming station",w:6,d:4,cl:4,cf:1,p:[120,800,20,0],est:1,cost:[800,4000]},
  // Bar & Lounge
  {r:"b-wall",h:10,c:"Storage & Utility",n:"Wall / partition",bi:1,bmin:0.33,bmax:1,bl:1,w:8,d:0.5,cl:0,p:null,no:"Interior partition. Stretch it to length; drag a corner dot to turn it.",cost:[400,2000]},
  {r:"b-stage",h:2,c:"Music",n:"Stage / platform",bi:1,bmin:4,bmax:20,bl:0,w:12,d:8,cl:2,cf:1,p:[120,1500,20,0],est:1,no:"Raised platform for a band, DJ or presentations. Power covers a couple of stage outlets.",cost:[2000,8000]},
@@ -822,7 +822,7 @@ var CATALOG=[
  {r:"f-dine8",h:2.5,c:"Lounge",n:"Dining table",w:7,d:3.5,cl:3,p:null,no:"84 × 40 in is a common 8-seat size. Clearance is the 36 in needed to pull chairs out.",cost:[1000,5000]},
  {r:"f-round4",h:2.5,c:"Lounge",n:"Round table",w:4,d:4,cl:3,p:null,no:"42–48 in round seats four. Clearance is for pulling chairs out.",cost:[400,2500]},
  // Kitchen residential
- {r:"kr-range",h:3.1,c:"Kitchen",n:"Electric range (home)",w:2.5,d:2.5,cl:3,cf:1,p:[240,8000,50,1],est:1,cost:[700,3000]},
+ {r:"kr-range",acc:["wl-hood"],h:3.1,c:"Kitchen",n:"Electric range (home)",w:2.5,d:2.5,cl:3,cf:1,p:[240,8000,50,1],est:1,cost:[700,3000]},
  {r:"kr-fridge",h:5.8,c:"Kitchen",n:"Refrigerator (home)",w:3,d:3,cl:3,cf:1,p:[120,700,20,1],cost:[1200,4000]},
  {r:"kr-dw",h:2.9,c:"Kitchen",n:"Dishwasher (home)",w:2,d:2,cl:2.5,cf:1,p:[120,1500,20,1],ov:1,cost:[500,1500]},
  {r:"kr-micro",h:3,c:"Kitchen",n:"Base cabinet + microwave",w:3,d:2,cl:3,cf:1,p:[120,1500,20,1],cost:[400,1500],no:"Microwave on a 3 ft run of counter. Microwaves want their own 20 A circuit."},
@@ -830,11 +830,11 @@ var CATALOG=[
  {r:"kr-prep",h:3,c:"Kitchen",n:"Prep counter / base cabinets",bi:1,bmin:2,bmax:3,bl:1,w:6,d:2,cl:3,cf:1,p:[120,1500,20,0],est:1,no:"Countertop outlets. Code calls for at least two 20 A small-appliance circuits serving kitchen counters.",cost:[1500,6000]},
  {r:"kr-sink",h:3,c:"Kitchen",n:"Kitchen sink + disposal",w:3,d:2,cl:3,cf:1,p:[120,800,15,1],est:1,a:["plumbing"],no:"Garbage disposal on its own 15 A circuit.",cost:[500,2000]},
  {r:"kr-freezer",h:5.8,c:"Kitchen",n:"Upright freezer",w:3,d:2.5,cl:3,cf:1,p:[120,600,15,1],no:"About 28–33 in wide. Draws roughly 3–6 A; a dedicated 15 A circuit keeps a tripped breaker elsewhere from thawing it.",cost:[600,1800]},
- {r:"kr-gasrange",h:3.1,c:"Kitchen",n:"Gas range (home)",w:2.5,d:2.5,k:[3.5,0,0,0],p:[120,300,20,1],cost:[800,4000],no:"Needs a gas line and a hood vented outside; 120V only for the igniters and clock."},
+ {r:"kr-gasrange",acc:["wl-hood"],h:3.1,c:"Kitchen",n:"Gas range (home)",w:2.5,d:2.5,k:[3.5,0,0,0],p:[120,300,20,1],cost:[800,4000],no:"Needs a gas line and a hood vented outside; 120V only for the igniters and clock."},
  {r:"kr-wallov",h:7,c:"Kitchen",n:"Wall oven tower (double oven)",w:2.5,d:2.25,k:[3.5,0,0,0],p:[240,8000,40,1],est:1,cost:[2000,6000],no:"Tall cabinet with two ovens stacked; leave counter space next to it for hot pans."},
  {r:"kr-island",h:3,c:"Kitchen",n:"Kitchen island with seating",w:6,d:3.5,k:[3.5,3.5,3.5,3.5],p:[120,1800,20,0],cost:[2000,10000],no:"Counter on all-round cabinets with a seating overhang. 42 in aisles all round; the outlets are a code requirement on islands."},
  {r:"kr-islsink",h:3,c:"Kitchen",n:"Kitchen island with sink",w:7,d:3.5,k:[3.5,3.5,3.5,3.5],p:[120,1500,20,1],a:["plumbing"],cost:[3500,15000],no:"Plumbing has to come up through the floor, so it is easiest on a slab you can trench."},
- {r:"kr-cooktop",h:3,c:"Kitchen",n:"Cooktop on a base cabinet",w:3,d:2,k:[3.5,0,0,0],p:[240,7400,40,1],est:1,cost:[700,4000],no:"Induction or electric cooktop in a counter run. Pair it with a hood."},
+ {r:"kr-cooktop",acc:["wl-hood"],h:3,c:"Kitchen",n:"Cooktop on a base cabinet",w:3,d:2,k:[3.5,0,0,0],p:[240,7400,40,1],est:1,cost:[700,4000],no:"Induction or electric cooktop in a counter run. Pair it with a hood."},
  {r:"kr-tall",h:7,c:"Kitchen",n:"Tall pantry cabinet",w:2.5,d:2,k:[3.5,0,0,0],cost:[400,2000]},
  {r:"kr-chest",h:2.8,c:"Kitchen",n:"Chest freezer",w:4,d:2.5,k:[3,0.25,0,0],p:[120,300,15,1],cost:[300,1200],no:"The lid opens up, so keep shelves off the wall above it."},
  {r:"kr-trash",h:3,c:"Kitchen",n:"Trash / recycling pull-out cabinet",w:1.5,d:2,k:[3.5,0,0,0],cost:[200,800]},
@@ -871,7 +871,7 @@ var CATALOG=[
  {r:"f-bike",h:4.2,c:"Gym",n:"Exercise bike",w:2,d:5,cl:2,p:[120,100,20,0],cost:[400,2500]},
  {r:"f-free",h:4,c:"Gym",n:"Free weights / mat area",w:8,d:8,cl:0,cost:[800,4000]},
  // Court & rink
- {r:"c-pp",h:2.5,c:"Game Room",n:"Ping-pong table",w:5,d:9,cl:6,cost:[400,2500]},
+ {r:"c-pp",acc:["ac-balls"],h:2.5,c:"Game Room",n:"Ping-pong table",w:5,d:9,cl:6,cost:[400,2500]},
  {r:"c-robot",h:3,c:"Court & Rink",n:"Ping-pong robot",w:2,d:2,cl:0,p:[120,100,20,0],ov:1,hide:1,cost:[200,1500],no:"Retired: sits on the table, not the floor."},
  {r:"c-hoop",h:13,c:"Sport",n:"Basketball shooting area (hoop on the wall)",req:{ceil:15},w:12,d:15,cl:0,a:["ceiling"],cost:[1500,5000],no:"Wall- or ceiling-mounted hoop; the floor area is the shooting space in front of it."},
  {r:"c-net",h:12,c:"Sport",n:"Divider / ceiling net",w:45,d:1,cl:0,ov:1,cost:[1000,4000]},
@@ -909,8 +909,8 @@ var CATALOG=[
  {r:"w-sander",h:3.8,c:"Workshop",n:"Spindle / belt sander",w:2,d:2,cl:2,p:[120,600,20,0],est:1,cost:[300,1200]},
  {r:"w-dust",h:6.5,c:"Workshop",n:"Dust collector 2 HP",w:3,d:5,cl:2,p:[240,2400,20,1],est:1,a:["dust"],cost:[1000,3000]},
  {r:"w-cnc",h:4.5,c:"Workshop",n:"CNC router table",w:6,d:10,cl:3,p:[240,3000,20,1],est:1,cost:[8000,25000]},
- {r:"w-comp",h:5.5,c:"Workshop",n:"Shop air compressor",w:3,d:3,cl:2,p:[240,3700,30,1],est:1,cost:[800,2500]},
- {r:"w-bench",h:3,c:"Workshop",n:"Workbench",bi:1,bmin:2,bmax:4,bl:1,w:8,d:3,cl:3,cf:1,p:[120,1000,20,0],cost:[500,2500]},
+ {r:"w-comp",acc:["ac-hose"],h:5.5,c:"Workshop",n:"Shop air compressor",w:3,d:3,cl:2,p:[240,3700,30,1],est:1,cost:[800,2500]},
+ {r:"w-bench",acc:["ac-clamp"],h:3,c:"Workshop",n:"Workbench",bi:1,bmin:2,bmax:4,bl:1,w:8,d:3,cl:3,cf:1,p:[120,1000,20,0],cost:[500,2500]},
  {r:"w-assy",h:3,c:"Workshop",n:"Assembly table",bi:1,bmin:3,bmax:5,bl:0,w:8,d:4,cl:3,cost:[400,1500]},
  {r:"w-lumber",h:7,c:"Workshop",n:"Lumber rack",bi:1,bmin:1,bmax:3,bl:1,w:10,d:2,cl:3,cf:1,cost:[200,1200]},
  {r:"w-wall",h:7,c:"Workshop",n:"Tool wall + charging bench",bi:1,bmin:0.5,bmax:2,bl:1,w:10,d:2,cl:3,cf:1,p:[120,500,20,0],cost:[300,2000]},
@@ -977,7 +977,7 @@ var CATALOG=[
  {r:"mu-upright",h:4.2,c:"Music",n:"Upright piano",w:5,d:2,cl:3,cf:1,cost:[3000,12000],no:"Keep it off outside walls and away from heaters. Front clearance is for the bench."},
  {r:"mu-grand",h:3.3,c:"Music",n:"Baby grand piano",w:5,d:5.5,cl:3,cf:1,cost:[8000,30000],no:"About 5 ft wide and 5–5.5 ft deep; leave room for the bench and the open lid."},
  {r:"mu-keys",h:4,c:"Music",n:"Keyboard / synth station",w:5,d:1.5,cl:2.5,cf:1,p:[120,200,20,0],cost:[300,4000]},
- {r:"mu-guitar",h:4,c:"Music",n:"Guitar & bass rig (amps + stands)",w:6,d:2.5,cl:3,cf:1,p:[120,600,20,0],est:1,cost:[1000,5000]},
+ {r:"mu-guitar",acc:["ac-guitar"],h:4,c:"Music",n:"Guitar & bass rig (amps + stands)",w:6,d:2.5,cl:3,cf:1,p:[120,600,20,0],est:1,cost:[1000,5000]},
  {r:"mu-desk",h:3.5,c:"Music",n:"Recording / mixing desk",w:6,d:3,cl:3,cf:1,p:[120,800,20,0],est:1,cost:[1500,8000],no:"Desk with monitors and interface. Monitor speakers want space from the wall behind."},
  {r:"mu-booth",h:7.2,c:"Music",n:"Vocal isolation booth",w:6,d:4,cl:2.5,cf:1,p:[120,200,20,0],est:1,cost:[3000,12000],no:"Prefab booth; check the ceiling height (7.5–8 ft tall)."},
  {r:"mu-dj",h:3.7,c:"Music",n:"DJ booth",w:6,d:2.5,cl:3,cf:1,p:[120,1500,20,0],est:1,cost:[1000,6000],no:"Controller, monitors and lights."},
@@ -994,8 +994,8 @@ var CATALOG=[
  {r:"a-tire",h:4,c:"Workshop",n:"Tire changer",w:3.5,d:3.5,cl:3,p:[120,1100,20,0],est:1,cost:[1500,6000],no:"Also needs shop air."},
  {r:"a-balance",h:4.5,c:"Workshop",n:"Wheel balancer",w:3,d:3,cl:3,cf:1,p:[120,500,20,0],est:1,cost:[1500,6000]},
  {r:"a-press",h:6,c:"Workshop",n:"Shop press (20-ton)",w:2.5,d:2,cl:3,cf:1,cost:[300,1500]},
- {r:"a-mig1",h:2.5,c:"Workshop",n:"MIG welder — hobby (120V)",w:1.5,d:2.5,cl:4,p:[120,2400,20,1],est:1,a:["hotwork","gas"],cost:[400,1200],no:"Flux-core or MIG with a small gas bottle on a cart."},
- {r:"a-mig2",h:3.5,c:"Workshop",n:"MIG / TIG welder — shop (240V)",w:2,d:3,cl:4,p:[240,7000,50,1],est:1,a:["hotwork","gas"],cost:[1500,6000],no:"Needs a 240V welder outlet (often 50 A) and gas bottles chained to the cart or wall."},
+ {r:"a-mig1",acc:["ac-weld"],h:2.5,c:"Workshop",n:"MIG welder — hobby (120V)",w:1.5,d:2.5,cl:4,p:[120,2400,20,1],est:1,a:["hotwork","gas"],cost:[400,1200],no:"Flux-core or MIG with a small gas bottle on a cart."},
+ {r:"a-mig2",acc:["ac-weld"],h:3.5,c:"Workshop",n:"MIG / TIG welder — shop (240V)",w:2,d:3,cl:4,p:[240,7000,50,1],est:1,a:["hotwork","gas"],cost:[1500,6000],no:"Needs a 240V welder outlet (often 50 A) and gas bottles chained to the cart or wall."},
  {r:"a-blast",h:5.5,c:"Workshop",n:"Sandblast cabinet",w:4,d:3,cl:3,cf:1,p:[120,300,20,0],est:1,a:["dust"],cost:[500,3000],no:"Needs plenty of shop air and a dust collector."},
  {r:"a-parts",h:3.5,c:"Workshop",n:"Parts washer",w:3,d:2,cl:3,cf:1,p:[120,200,20,0],a:["fumes"],cost:[200,1500]},
  {r:"a-hoist",h:6.5,c:"Workshop",n:"Engine hoist + engine stand",w:4,d:7,cl:2,ov:1,cost:[300,1200],no:"Folds up when not in use."},
@@ -1051,6 +1051,67 @@ var CATALOG=[
  {r:"sf-eye",h:1.6,mt:"wall",y0:2.5,c:"Safety",n:"Eyewash station",w:2,d:1.5,cl:3,cf:1,p:null,cost:[250,1500],no:"Plumbed or self-contained eyewash. Needed within about 10 seconds (around 55 ft) of corrosive chemicals, on the same level with nothing in the way."},
  {r:"sf-fume",h:4,c:"Safety",n:"Welding fume extractor (mobile, with arm)",w:2.5,d:3,cl:0,p:[120,1500,15,0],cost:[2500,6500],no:"Rolls next to the welder and pulls fumes from the arc through a filter. Local exhaust like this meets the welding ventilation rule in low or small rooms."},
  {r:"sf-panel",h:3.4,mt:"wall",y0:2.6,c:"Safety",n:"Main electrical panel",w:2.5,d:0.5,cl:3,cf:1,p:null,cost:[2500,8000],no:"Where the service comes in. Keep 36 in clear in front (30 in wide, 6.5 ft high) with no storage."},
+ {r:"g-dartb",h:2.5,mt:"wall",y0:4.4,c:"Game Room",n:"Dartboard cabinet",w:2.5,d:0.4,cl:1,cf:1,p:null,cost:[100, 600],acc:["ac-dartlane","ac-score"],no:"Bullseye at 5 ft 8 in. Comes with its throw lane and a scoreboard; the throw line is 7 ft 9¼ in from the board."},
+ {r:"ac-score",h:1.5,mt:"wall",y0:4.5,c:"Accessories",n:"Scoreboard (chalk / dry-erase)",w:2,d:0.15,cl:1,cf:1,p:null,cost:[30, 150],no:"Comes with darts and shuffleboard."},
+ {r:"wl-jersey",h:3.5,mt:"wall",y0:4,c:"Game Room",n:"Jersey / memorabilia frame",w:3,d:0.3,cl:1,cf:1,p:null,cost:[100, 400]},
+ {r:"ac-balls",h:1.5,mt:"wall",y0:4,c:"Accessories",n:"Paddle & ball rack",w:1.5,d:0.4,cl:1,cf:1,p:null,cost:[20, 80],no:"Comes with a ping-pong table."},
+ {r:"ac-ctrl",h:1.5,mt:"wall",y0:4,c:"Accessories",n:"Controller & headset rack",w:2,d:0.4,cl:1,cf:1,p:null,cost:[20, 80],no:"Comes with a console / PC gaming station."},
+ {r:"wl-bottle",h:3,mt:"wall",y0:4.5,c:"Lounge",n:"Bottle shelves (back-bar display)",w:6,d:0.8,cl:1,cf:1,p:null,cost:[300, 1500],no:"Floating shelves behind the bar. Add LED strips under each shelf for glow."},
+ {r:"wl-opener",h:1.2,mt:"wall",y0:3.5,c:"Lounge",n:"Bottle opener + cap catcher",w:0.6,d:0.3,cl:1,cf:1,p:null,cost:[20, 80]},
+ {r:"wl-ledge",h:0.2,mt:"wall",y0:3.5,c:"Lounge",n:"Drink ledge (wall rail)",w:8,d:1,cl:2.5,cf:1,p:null,cost:[100, 400],no:"A narrow ledge at standing height so guests can set a drink down."},
+ {r:"wl-fire",h:1.8,mt:"wall",y0:3,c:"Lounge",n:"Electric fireplace (wall-mounted)",w:5,d:0.6,cl:2,cf:1,p:[120, 1500, 20, 0],cost:[400, 2000],no:"Plugs into a normal outlet. Keep a TV at least a foot above it."},
+ {r:"wl-mirror",h:5,mt:"wall",y0:1.5,c:"Lounge",n:"Mirror (bar or full-length)",w:3,d:0.1,cl:1,cf:1,p:null,cost:[100, 600]},
+ {r:"wl-art",h:2.5,mt:"wall",y0:4.5,c:"Lounge",n:"Framed art / poster",w:3,d:0.1,cl:1,cf:1,p:null,cost:[50, 500],no:"Hang the centre at about 5 ft."},
+ {r:"wl-clock",h:1.2,mt:"wall",y0:6.5,c:"Lounge",n:"Wall clock",w:1.2,d:0.2,cl:1,cf:1,p:null,cost:[30, 200]},
+ {r:"wl-pulls",h:6,mt:"wall",y0:2.5,c:"Lounge",n:"Pull-down projector screen",w:9,d:0.5,cl:1,cf:1,p:null,cost:[150, 1500],no:"Rolls up into its case when not in use. Needs a projector across the room."},
+ {r:"wl-hood",h:2.5,mt:"wall",y0:5.5,c:"Kitchen",n:"Range hood (home)",w:2.5,d:1.7,cl:0,cf:1,p:[120, 300, 20, 0],cost:[200, 1500],no:"Comes with a range or cooktop and hangs over it, about 30 in above the cooking surface. Best vented outside."},
+ {r:"wl-oshelf",h:2.5,mt:"wall",y0:4.5,c:"Kitchen",n:"Open shelving",w:4,d:1,cl:1,cf:1,p:null,cost:[100, 500]},
+ {r:"wl-knife",h:0.8,mt:"wall",y0:4.5,c:"Kitchen",n:"Knife strip + paper towel holder",w:2,d:0.3,cl:1,cf:1,p:null,cost:[30, 120]},
+ {r:"wl-spice",h:2,mt:"wall",y0:4.5,c:"Kitchen",n:"Spice rack",w:2,d:0.3,cl:1,cf:1,p:null,cost:[30, 150]},
+ {r:"wl-otr",h:1.4,mt:"wall",y0:4.6,c:"Kitchen",n:"Over-the-range microwave",w:2.5,d:1.4,cl:0,cf:1,p:[120, 1100, 20, 1],cost:[250, 700],no:"Mounts above a range in place of a hood. Wants its own 20 A circuit."},
+ {r:"ac-hose",h:1.5,mt:"wall",y0:5,c:"Accessories",n:"Air hose reel",w:1.5,d:0.9,cl:1,cf:1,p:null,cost:[80, 300],no:"Comes with a shop air compressor."},
+ {r:"wl-cord",h:1.3,mt:"wall",y0:5,c:"Workshop",n:"Extension cord reel",w:1.3,d:0.8,cl:1,cf:1,p:null,cost:[80, 250],no:"Mounted high so the cord drops to the bench instead of across the floor."},
+ {r:"ac-clamp",h:1.5,mt:"wall",y0:4,c:"Accessories",n:"Clamp rack",w:4,d:0.6,cl:1,cf:1,p:null,cost:[40, 150],no:"Comes with a workbench."},
+ {r:"wl-vac",h:2,mt:"wall",y0:3,c:"Workshop",n:"Shop vac (wall-mounted)",w:1.5,d:1,cl:1,cf:1,p:[120, 1400, 20, 0],cost:[150, 400]},
+ {r:"wl-toolcab",h:2.5,mt:"wall",y0:4.5,c:"Workshop",n:"Wall tool cabinet",w:3,d:1,cl:2,cf:1,p:null,cost:[200, 800]},
+ {r:"wl-cleat",h:4,mt:"wall",y0:3,c:"Workshop",n:"French-cleat wall",w:8,d:0.5,cl:2,cf:1,p:null,cost:[100, 400],no:"Angled strips that let tool holders hang anywhere and move around. An alternative to pegboard."},
+ {r:"wl-hooks",h:2,mt:"wall",y0:5,c:"Workshop",n:"Bike & ladder hooks",w:6,d:1.5,cl:1,cf:1,p:null,cost:[40, 200]},
+ {r:"wl-foldb",h:0.3,mt:"wall",y0:2.8,c:"Workshop",n:"Fold-down workbench",w:5,d:2,cl:3,cf:1,p:null,cost:[150, 500],no:"Folds flat against the wall when not in use; this is its open size."},
+ {r:"wl-dust",h:4,mt:"wall",y0:2,c:"Workshop",n:"Dust collector (wall-mounted, 1 HP)",w:2,d:1.6,cl:2,cf:1,p:[120, 1300, 20, 1],cost:[300, 900],no:"Good for one or two machines at a time. Needs a 20 A circuit of its own."},
+ {r:"ac-weld",h:2,mt:"wall",y0:4,c:"Accessories",n:"Welding helmet & glove rack",w:1.5,d:0.6,cl:1,cf:1,p:null,cost:[30, 120],no:"Comes with a welder."},
+ {r:"wl-lumber",h:6,mt:"wall",y0:1,c:"Workshop",n:"Lumber rack (cantilever arms)",w:8,d:1.5,cl:2,cf:1,p:null,cost:[150, 500],no:"Wall arms that hold boards flat; keeps the floor clear underneath."},
+ {r:"wl-gymmirror",h:6,mt:"wall",y0:1,c:"Gym",n:"Gym mirror panels",w:8,d:0.1,cl:4,cf:1,p:null,cost:[300, 1200],no:"Lets you check form. Keep heavy lifting a few feet back from the glass."},
+ {r:"wl-dbrack",h:4,mt:"wall",y0:0.5,c:"Gym",n:"Dumbbell & plate rack (wall)",w:4,d:1.2,cl:3,cf:1,p:null,cost:[150, 600]},
+ {r:"wl-pullup",h:0.3,mt:"wall",y0:7.2,c:"Gym",n:"Pull-up bar",w:4,d:2,cl:3,cf:1,p:null,cost:[60, 250],no:"Needs about 8 ft of height to the bar and solid backing in the wall."},
+ {r:"wl-foldrack",h:7.5,mt:"wall",y0:0,c:"Gym",n:"Fold-away squat rack",w:4,d:1,cl:6,cf:1,p:null,cost:[600, 1500],no:"Folds flat to the wall. When open it needs about 6 ft in front to lift."},
+ {r:"wl-anchor",h:0.5,mt:"wall",y0:4,c:"Gym",n:"Band / battle-rope anchor",w:0.5,d:0.3,cl:8,cf:1,p:null,cost:[20, 80],no:"Needs a clear run in front for the rope or band."},
+ {r:"wl-towel",h:2,mt:"wall",y0:3.5,c:"Gym",n:"Towel & wipe station",w:2,d:0.8,cl:1,cf:1,p:null,cost:[50, 200]},
+ {r:"ac-guitar",h:3.5,mt:"wall",y0:3.5,c:"Accessories",n:"Guitar wall hangers (set of 4)",w:5,d:0.8,cl:1,cf:1,p:null,cost:[40, 160],no:"Comes with a guitar & bass rig."},
+ {r:"wl-acoustic",h:4,mt:"wall",y0:3,c:"Music",n:"Acoustic panels (set of 6)",w:6,d:0.2,cl:1,cf:1,p:null,cost:[150, 600],no:"Tames echo. Best at ear height on the walls beside and behind where you play or listen."},
+ {r:"wl-bass",h:4,mt:"wall",y0:3,c:"Music",n:"Bass traps (corner)",w:2,d:1,cl:1,cf:1,p:null,cost:[100, 400],no:"Best in the corners of the room."},
+ {r:"wl-backdrop",h:7,mt:"wall",y0:1,c:"Music",n:"Backdrop roller (pull-down)",w:6,d:0.8,cl:4,cf:1,p:null,cost:[100, 400],no:"Pulls down to the floor for photos and video; rolls up out of the way."},
+ {r:"wl-ring",h:2,mt:"wall",y0:4.5,c:"Music",n:"Ring light (wall arm)",w:1.6,d:1.2,cl:3,cf:1,p:[120, 60, 20, 0],cost:[50, 200]},
+ {r:"wl-monshelf",h:1.2,mt:"wall",y0:4,c:"Music",n:"Studio monitor wall shelves (pair)",w:5,d:1,cl:2,cf:1,p:null,cost:[60, 250]},
+ {r:"wl-medcab",h:2.5,mt:"wall",y0:4,c:"Bathroom",n:"Mirror / medicine cabinet",w:2,d:0.4,cl:1,cf:1,p:null,cost:[100, 500],no:"Goes over the sink."},
+ {r:"wl-grab",h:1.5,mt:"wall",y0:2.8,c:"Bathroom",n:"Grab bars (pair)",w:3,d:0.3,cl:1,cf:1,p:null,cost:[60, 250],no:"Beside and behind a toilet, at 33–36 in, into solid backing."},
+ {r:"wl-disp",h:2,mt:"wall",y0:2,c:"Bathroom",n:"Toilet paper & soap dispensers",w:1.5,d:0.4,cl:1,cf:1,p:null,cost:[30, 150]},
+ {r:"wl-dryer",h:1,mt:"wall",y0:3.4,c:"Bathroom",n:"Hand dryer",w:1,d:0.6,cl:2,cf:1,p:[120, 1500, 20, 1],cost:[150, 600],no:"Comes with a urinal. Needs a 20 A circuit of its own."},
+ {r:"wl-coat",h:1,mt:"wall",y0:5,c:"Storage & Utility",n:"Coat hooks / entry rack",w:4,d:0.8,cl:2,cf:1,p:null,cost:[40, 200]},
+ {r:"wl-exit",h:0.7,mt:"wall",y0:7,c:"Safety",n:"Exit sign",w:1.2,d:0.3,cl:1,cf:1,p:[120, 5, 20, 0],cost:[40, 150],no:"Lit sign over each exit door, with a battery backup."},
+ {r:"wl-elight",h:0.6,mt:"wall",y0:7.2,c:"Safety",n:"Emergency light",w:1.2,d:0.4,cl:1,cf:1,p:[120, 10, 20, 0],cost:[40, 150],no:"Comes on by itself when the power goes out."},
+ {r:"wl-pull",h:0.6,mt:"wall",y0:3.8,c:"Safety",n:"Fire alarm pull station",w:0.5,d:0.2,cl:1,cf:1,p:null,cost:[50, 200],no:"Near each exit, about 4 ft off the floor."},
+ {r:"wl-thermo",h:0.4,mt:"wall",y0:4.6,c:"Storage & Utility",n:"Thermostat",w:0.4,d:0.1,cl:1,cf:1,p:null,cost:[30, 250],no:"On an inside wall away from sun, doors and vents."},
+ {r:"wl-cam",h:0.5,mt:"wall",y0:7.5,c:"Storage & Utility",n:"Security camera",w:0.5,d:0.8,cl:1,cf:1,p:null,cost:[50, 300],no:"Usually powered over its network cable."},
+ {r:"wl-ap",h:0.8,mt:"wall",y0:7.5,c:"Storage & Utility",n:"Wi-Fi access point",w:0.8,d:0.2,cl:1,cf:1,p:null,cost:[100, 300],no:"High and central for the best coverage. Usually powered over its network cable."},
+ {r:"wl-bell",h:0.6,mt:"wall",y0:4,c:"Storage & Utility",n:"Doorbell / intercom",w:0.3,d:0.1,cl:1,cf:1,p:null,cost:[50, 300]},
+ {r:"wl-netrack",h:2,mt:"wall",y0:5,c:"Storage & Utility",n:"Network / AV wall rack",w:2,d:1.6,cl:3,cf:1,p:[120, 600, 20, 0],cost:[150, 600],no:"Small wall-mounted rack for the modem, router and switches."},
+ {r:"wl-subpanel",h:2.2,mt:"wall",y0:4.2,c:"Storage & Utility",n:"Breaker sub-panel",w:1.2,d:0.3,cl:3,cf:1,p:null,cost:[500, 2500],no:"Extra breakers fed from the main panel. Code wants 3 ft clear in front of it."},
+ {r:"wl-filter",h:2.5,mt:"wall",y0:2,c:"Storage & Utility",n:"Whole-house water filter",w:2,d:0.8,cl:2,cf:1,p:null,cost:[200, 1200],no:"Sits on the main water line where it comes in."},
+ {r:"wl-ev",h:1.5,mt:"wall",y0:3.5,c:"Workshop",n:"EV charger (wall-mounted, Level 2)",w:1,d:0.5,cl:1,cf:1,p:[240, 11500, 60, 1],cost:[500, 2000],no:"Needs a 60 A, 240V circuit. Mount it where the cable reaches the car's charge port."},
+ {r:"wl-exfan",h:1.5,mt:"wall",y0:6.5,c:"Grow Room",n:"Exhaust fan (wall)",w:1.5,d:0.8,cl:1,cf:1,p:[120, 150, 20, 0],cost:[80, 400],no:"High on the wall to pull warm, humid air out."},
+ {r:"wl-timer",h:1.5,mt:"wall",y0:4.5,c:"Grow Room",n:"Timer & controller box",w:1.2,d:0.4,cl:1,cf:1,p:[120, 50, 20, 0],cost:[50, 300],no:"Runs the lights, pumps and fans on a schedule."},
+ {r:"wl-hosereel",h:1.5,mt:"wall",y0:2.5,c:"Grow Room",n:"Hose reel",w:1.5,d:1,cl:1,cf:1,p:null,cost:[50, 200]},
+ {r:"ac-dartlane",h:0.1,c:"Accessories",n:"Dart throw lane",w:3,d:10,cl:0,p:null,cost:[30,150],no:"Mat with the throw line. Comes with a dartboard cabinet; put its far end at the wall under the board."},
  {r:"ac-cue",h:4.6,mt:"wall",y0:1.2,c:"Accessories",n:"Wall cue rack",w:2,d:0.4,cl:1,cf:1,p:null,cost:[60,250],no:"Holds 8 cues, the rack, chalk and a brush. Comes with a pool table; hang it on a wall you can reach without leaning over the table."},
  {r:"wl-fak",h:1.3,mt:"wall",y0:4,c:"Safety",n:"First-aid kit (wall cabinet)",w:1.3,d:0.4,cl:1,cf:1,p:null,cost:[60,250],no:"A stocked first-aid cabinet where everyone can see it, usually near the exit or the shop."},
  {r:"wl-aed",h:1.5,mt:"wall",y0:3.5,c:"Safety",n:"AED cabinet",w:1.3,d:0.6,cl:2,cf:1,p:null,cost:[1200,2500],no:"Defibrillator in an alarmed wall cabinet. Mount the handle no higher than 4 ft so anyone can reach it."},
@@ -1104,7 +1165,7 @@ var CATALOG=[
  // Bathroom
  {r:"ba-toilet",h:2.6,c:"Bathroom",n:"Toilet",w:1.7,d:2.4,k:[2,0,0.4,0.4],p:null,a:["plumbing"],cost:[250,900],no:"Code wants at least 15 in from the toilet's centre to any wall or fixture (30 in wide in total) and 21 in clear in front; 30 in in front is more comfortable. Needs a 3 in drain under the slab and a vent."},
  {r:"ba-smart",h:2,c:"Bathroom",n:"Smart toilet / bidet seat",w:1.8,d:2.4,k:[2,0,0.4,0.4],p:[120,1200,20,0],est:1,a:["plumbing"],cost:[1000,6000],no:"Heated seat, warm-water wash and dryer. Needs a GFCI outlet beside the toilet; the 1,200 W is the peak with the water heater on."},
- {r:"ba-urinal",h:2.4,mt:"wall",y0:1.6,c:"Bathroom",n:"Urinal (wall-hung)",w:1.5,d:1.2,k:[2.5,0,0.5,0.5],p:null,a:["plumbing"],cost:[300,1200],no:"Wall-hung, so it needs backing and a drain in the wall. Keep 15 in from its centre to a side wall; a waterless model skips the flush valve."},
+ {r:"ba-urinal",acc:["wl-dryer"],h:2.4,mt:"wall",y0:1.6,c:"Bathroom",n:"Urinal (wall-hung)",w:1.5,d:1.2,k:[2.5,0,0.5,0.5],p:null,a:["plumbing"],cost:[300,1200],no:"Wall-hung, so it needs backing and a drain in the wall. Keep 15 in from its centre to a side wall; a waterless model skips the flush valve."},
  {r:"ba-pedestal",h:3,c:"Bathroom",n:"Pedestal sink",w:2,d:1.6,k:[2.5,0,0.3,0.3],p:[120,1500,20,0],a:["plumbing"],cost:[200,900],no:"The power is the GFCI outlet code needs within 3 ft of a bathroom sink (hair dryer, razor). Bathroom outlets go on a 20 A circuit."},
  {r:"ba-van1",h:6.5,c:"Bathroom",n:"Vanity — single sink + mirror",w:3,d:1.8,k:[2.5,0,0,0],p:[120,1500,20,0],a:["plumbing"],cost:[500,2500],no:"36 in vanity with a cabinet below and a mirror on the wall above. The GFCI outlet beside it goes on a 20 A bathroom circuit."},
  {r:"ba-van2",h:6.5,c:"Bathroom",n:"Vanity — double sink + mirrors",w:6,d:1.8,k:[2.5,0,0,0],p:[120,1800,20,1],a:["plumbing"],cost:[1200,5000],no:"72 in vanity with two sinks about 30–36 in apart, centre to centre. Two people using hair dryers at once is why it gets its own 20 A circuit."},
@@ -2839,6 +2900,7 @@ function exShape(T,c,w,d,h,M){if(c.m3&&c.m3.length)return exM3(T,c,w,d,h,false);
  if(exArcade(T,c,w,d,h,M,k,g)||exBuilt(T,c,w,d,h,M,k,g))return g;
  if(r==='sf-ext'||r==='sf-extk')return exExting(T,g,k,d,r==='sf-extk');
  if(/^(wl|ac)-/.test(r)&&exWall(T,g,k,r,w,d,h,M))return g;
+ if(typeof WSPEC!=='undefined'&&WSPEC[r]&&exSpec(T,g,k,r,w,d,h))return g;if(r==='ac-dartlane'&&exDartLane(T,k,w,d))return g;
  if(r==='sf-eye')return exEyewash(T,g,k,w,d);if(r==='sf-fume')return exFumeX(T,g,k,w,d);if(r==='sf-panel')return exPanel(T,g,k,w,d);
  var scr=function(x,y,z,sw,sh,hex){var m=exMat(T,0x111111,{e:hex,ei:1.4,r:.3});k.box(x,y,z,sw,sh,.06,m)};
  var top=function(th,mat){k.box(0,h-th,0,w,th,d,mat)};
@@ -5439,6 +5501,91 @@ function wvZoomAt(k,cx,cy){var g=wvGeo,art=$('#wvart');if(!g||!art)return;var f=
 function wvZBtns(f){var top=document.querySelector('#wv .wvtop');if(!top)return;var z=$('#wvzv');if(!z){z=document.createElement('div');z.className='wvzm';z.id='wvzv';z.innerHTML='<button type="button" data-z="1" aria-label="Zoom in">+</button><button type="button" data-z="-1" aria-label="Zoom out">−</button><button type="button" data-z="0" aria-label="Fit the whole wall" title="Fit the whole wall">⤢</button>';top.appendChild(z);
   z.querySelectorAll('button').forEach(function(b){b.onclick=function(){var v=+b.dataset.z;if(!wvGeo)return;if(v)wvZoomAt(v>0?1.4:1/1.4);else{WV.z[wvGeo.f.id]=wvGeo.z0;WV.off[wvGeo.f.id]=0;WV.oy[wvGeo.f.id]=null;render()}}})}}
 
+/* ---------- wall-object shape kit: one short description per object draws its plan icon, its front view and its 3D model ----------
+   Each part is in fractions of the object's own size. Front view: x across, y down from the top. dep / z0: how far it sticks out from the wall.
+   ['r',x,y,w,h,colour,dep,z0,round]  a block      ['c',cx,cy,r,colour,dep,z0]  a disc (r is a share of the smaller side)
+   ['t',cx,cy,size,text,colour]       a label (front view only)                    ['e',...] like 'r' but it glows in 3D */
+var WSPEC=(function(){var W='#f4f4f2',S='#c9ccd0',K='#2a2b2e',WD='#9c6b3c',DK='#6b3f22',G='#16a34a',RD='#d42a1f';return {
+ 'g-dartb':[['r',0,0,1,1,DK,.35],['r',.03,.03,.94,.94,'#3b2414',.3],['c',.5,.5,.33,'#1b1b1b',.55],['c',.5,.5,.27,'#c8161d',.6],['c',.5,.5,.21,'#e8e0c8',.65],['c',.5,.5,.12,'#1b1b1b',.7],['c',.5,.5,.05,'#2a8a3a',.75],['c',.5,.5,.02,'#c8161d',.8]],
+ 'ac-score':[['r',0,0,1,1,WD,.6],['r',.06,.08,.88,.84,'#2d3b33',.7],['r',.48,.12,.02,.76,'#e8e8e0',.75],['t',.27,.25,.11,'ME','#e8e8e0'],['t',.73,.25,.11,'YOU','#e8e8e0'],['r',.15,.4,.2,.03,'#e8e8e0',.75],['r',.6,.45,.25,.03,'#e8e8e0',.75],['r',.15,.55,.15,.03,'#e8e8e0',.75]],
+ 'wl-jersey':[['r',0,0,1,1,K,1],['r',.05,.04,.9,.92,'#f3efe6',.6],['r',.25,.15,.5,.65,'#1d4f91',.8],['r',.12,.15,.15,.25,'#1d4f91',.8],['r',.73,.15,.15,.25,'#1d4f91',.8],['t',.5,.5,.2,'23','#fff']],
+ 'ac-balls':[['r',0,0,1,1,WD,.3],['r',.1,.1,.35,.55,RD,.8,.3,.4],['r',.55,.1,.35,.55,'#1b1b1b',.8,.3,.4],['r',.05,.75,.9,.08,DK,1],['c',.25,.88,.08,'#ff9a1f',1],['c',.5,.88,.08,'#fff',1],['c',.75,.88,.08,'#ff9a1f',1]],
+ 'ac-ctrl':[['r',0,0,1,1,K,.3],['r',.08,.15,.36,.3,'#3a3d42',.9],['r',.56,.15,.36,.3,'#3a3d42',.9],['r',.15,.55,.7,.12,'#3a3d42',.6],['r',.2,.7,.25,.25,'#e5e7ea',.9],['r',.55,.7,.25,.25,'#e5e7ea',.9]],
+ 'wl-bottle':[['r',0,0,1,1,'#3b2414',.2],['r',0,.3,1,.04,WD,1],['r',0,.64,1,.04,WD,1],['r',0,.97,1,.03,WD,1],
+   ['r',.04,.08,.04,.22,'#2e7d32',.5,.2],['r',.1,.12,.04,.18,'#b5651d',.5,.2],['r',.16,.06,.04,.24,'#ddd',.5,.2],['r',.22,.1,.04,.2,'#6a1b9a',.5,.2],['r',.3,.08,.04,.22,'#b5651d',.5,.2],['r',.5,.1,.04,.2,'#2e7d32',.5,.2],['r',.62,.06,.04,.24,'#c62828',.5,.2],['r',.8,.1,.04,.2,'#b5651d',.5,.2],
+   ['r',.06,.42,.04,.22,'#b5651d',.5,.2],['r',.18,.44,.04,.2,'#2e7d32',.5,.2],['r',.4,.4,.04,.24,'#ddd',.5,.2],['r',.55,.44,.04,.2,'#b5651d',.5,.2],['r',.7,.42,.04,.22,'#6a1b9a',.5,.2],['r',.86,.44,.04,.2,'#c62828',.5,.2],
+   ['r',.1,.76,.04,.21,'#2e7d32',.5,.2],['r',.3,.78,.04,.19,'#b5651d',.5,.2],['r',.5,.75,.04,.22,'#ddd',.5,.2],['r',.66,.78,.04,.19,'#c62828',.5,.2],['r',.9,.76,.04,.21,'#b5651d',.5,.2]],
+ 'wl-opener':[['r',0,0,1,.45,WD,.4],['r',.3,.12,.4,.2,'#9aa0a6',.8,.4],['r',.05,.5,.9,.5,'#3a3d42',1],['r',.12,.55,.76,.12,'#1b1b1b',.6,.4]],
+ 'wl-ledge':[['r',0,0,1,1,WD,1],['r',.02,.6,.96,.4,DK,.9]],
+ 'wl-fire':[['r',0,0,1,1,K,1],['r',.06,.15,.88,.6,'#121212',.3,.7],['e',.12,.45,.76,.25,'#ff7a1a',.2,.75],['e',.2,.35,.6,.15,'#ffb347',.15,.75],['r',.06,.82,.88,.08,'#3a3d42',.2,.8]],
+ 'wl-mirror':[['r',0,0,1,1,'#b08d57',1],['r',.05,.03,.9,.94,'#cfe3ee',.4,.6],['r',.15,.08,.12,.6,'#e9f4fa',.3,.7]],
+ 'wl-art':[['r',0,0,1,1,'#2b2b2b',1],['r',.07,.07,.86,.86,'#f3efe6',.5,.5],['r',.15,.15,.7,.7,'#e0a400',.3,.7],['c',.38,.42,.18,'#d94f2b',.2,.8],['r',.5,.5,.3,.3,'#1d4f91',.2,.8]],
+ 'wl-clock':[['c',.5,.5,.5,'#2b2b2b',1],['c',.5,.5,.44,'#f7f6f2',.3,.7],['r',.48,.2,.04,.32,'#1b1b1b',.1,1],['r',.48,.48,.24,.04,'#1b1b1b',.1,1]],
+ 'wl-pulls':[['r',0,0,1,.06,'#e8e8e6',1],['r',.03,.06,.94,.88,'#fbfbfa',.15,.4],['r',.03,.06,.94,.04,'#1b1b1b',.16,.4],['r',.03,.92,.94,.03,'#1b1b1b',.2,.4],['r',.47,.95,.06,.05,'#1b1b1b',.2,.4]],
+ 'wl-hood':[['r',.32,0,.36,.55,'#bfc3c8',.45],['r',0,.55,1,.45,'#cfd3d6',1],['r',.05,.9,.9,.08,'#5a5f66',1],['e',.2,.96,.15,.03,'#fff3c4',.9],['e',.65,.96,.15,.03,'#fff3c4',.9]],
+ 'wl-oshelf':[['r',0,.45,1,.06,WD,1],['r',0,.94,1,.06,WD,1],['r',.05,.1,.12,.35,'#f4f4f2',.6,.2],['r',.2,.2,.1,.25,'#5aa7c9',.6,.2],['r',.5,.15,.2,.3,'#e8e0c8',.6,.2],['r',.08,.6,.18,.34,'#ffffff',.7,.15],['r',.35,.65,.1,.29,'#b5651d',.5,.2],['r',.6,.6,.3,.34,'#d6d9dd',.6,.2]],
+ 'wl-knife':[['r',0,0,.55,.3,'#2b2b2b',.2],['r',.05,.3,.04,.6,S,.15,.2],['r',.13,.3,.04,.5,S,.15,.2],['r',.21,.3,.04,.65,S,.15,.2],['r',.29,.3,.04,.55,S,.15,.2],['r',.37,.3,.04,.5,S,.15,.2],['r',.65,.05,.3,.9,'#f7f6f2',1],['r',.62,.4,.36,.08,S,1]],
+ 'wl-spice':[['r',0,0,1,1,WD,.25],['r',0,.3,1,.04,DK,1],['r',0,.63,1,.04,DK,1],['r',0,.96,1,.04,DK,1],['r',.05,.12,.12,.18,'#c0392b',.8,.2],['r',.22,.12,.12,.18,'#e0a400',.8,.2],['r',.4,.12,.12,.18,'#5d4037',.8,.2],['r',.6,.12,.12,.18,'#2e7d32',.8,.2],['r',.8,.12,.12,.18,'#c0392b',.8,.2],['r',.1,.45,.12,.18,'#e0a400',.8,.2],['r',.3,.45,.12,.18,'#2e7d32',.8,.2],['r',.55,.45,.12,.18,'#5d4037',.8,.2],['r',.75,.45,.12,.18,'#c0392b',.8,.2],['r',.05,.78,.12,.18,'#5d4037',.8,.2],['r',.45,.78,.12,.18,'#e0a400',.8,.2],['r',.7,.78,.12,.18,'#2e7d32',.8,.2]],
+ 'wl-otr':[['r',0,0,1,1,'#2b2d31',1],['r',.05,.12,.65,.76,'#111214',.1,.95],['r',.74,.12,.21,.6,'#3a3d42',.05,.98],['e',.78,.18,.13,.08,'#38d0ff',.03,1],['r',.05,.9,.9,.05,'#3a3d42',.2,.8]],
+ 'ac-hose':[['r',.4,0,.2,1,'#3a3d42',.2],['c',.5,.5,.45,'#e0a400',.5,.2],['c',.5,.5,.3,'#c62828',.55,.25],['c',.5,.5,.12,'#3a3d42',.85,.2]],
+ 'wl-cord':[['r',.4,0,.2,1,'#3a3d42',.2],['c',.5,.5,.45,'#ffb000',.5,.2],['c',.5,.5,.32,'#1b1b1b',.55,.25],['c',.5,.5,.1,'#3a3d42',.85,.2]],
+ 'ac-clamp':[['r',0,0,1,.18,WD,1],['r',.05,.18,.04,.6,RD,.6,.3],['r',.15,.18,.04,.7,'#2f6fb0',.6,.3],['r',.25,.18,.04,.6,RD,.6,.3],['r',.35,.18,.04,.8,'#e0a400',.6,.3],['r',.45,.18,.04,.7,'#2f6fb0',.6,.3],['r',.55,.18,.04,.6,RD,.6,.3],['r',.65,.18,.04,.8,'#e0a400',.6,.3],['r',.75,.18,.04,.7,'#2f6fb0',.6,.3],['r',.85,.18,.04,.6,RD,.6,.3]],
+ 'wl-vac':[['r',.1,0,.8,.12,'#3a3d42',.3],['r',.05,.1,.9,.75,'#e0a400',1,0,.3],['r',.15,.2,.7,.2,'#2a2b2e',.3,.8],['r',.4,.85,.2,.15,'#2a2b2e',.6,.2]],
+ 'wl-toolcab':[['r',0,0,1,1,RD,1],['r',.03,.04,.46,.92,'#c8161d',.05,.97],['r',.51,.04,.46,.92,'#c8161d',.05,.97],['r',.42,.45,.04,.15,S,.08,1],['r',.54,.45,.04,.15,S,.08,1]],
+ 'wl-cleat':[['r',0,0,1,1,'#d8b98c',.3],['r',0,.1,1,.04,WD,.6,.3],['r',0,.35,1,.04,WD,.6,.3],['r',0,.6,1,.04,WD,.6,.3],['r',0,.85,1,.04,WD,.6,.3],['r',.1,.14,.15,.18,'#3a3d42',.9,.3],['r',.4,.39,.25,.16,'#2f6fb0',.9,.3],['r',.75,.14,.12,.4,RD,.9,.3],['r',.2,.64,.3,.18,'#e0a400',.9,.3]],
+ 'wl-hooks':[['r',0,0,1,.1,'#3a3d42',.2],['r',.1,.08,.02,.2,S,.6,.1],['r',.42,.08,.02,.2,S,.6,.1],['r',.75,.08,.02,.2,S,.6,.1],['c',.11,.6,.38,'#1b1b1b',.08,.5],['r',.1,.3,.03,.6,'#2f6fb0',.08,.5],['c',.43,.6,.38,'#1b1b1b',.08,.5],['r',.42,.3,.03,.6,'#c62828',.08,.5],['r',.65,.12,.2,.08,'#c9ccd0',.8,.15],['r',.65,.12,.02,.8,'#c9ccd0',.8,.15],['r',.83,.12,.02,.8,'#c9ccd0',.8,.15]],
+ 'wl-foldb':[['r',0,0,1,1,'#c8a171',1],['r',0,.7,.05,.3,'#3a3d42',.9],['r',.95,.7,.05,.3,'#3a3d42',.9]],
+ 'wl-dust':[['r',.1,0,.8,.35,'#3a3d42',1,0,.2],['c',.5,.18,.18,'#2a2b2e',1.05],['r',.15,.35,.7,.55,'#e8e8e6',.8,.1,.3],['r',.2,.88,.6,.1,'#2a2b2e',.6,.2]],
+ 'ac-weld':[['r',0,0,1,1,'#3a3d42',.15],['r',.15,.05,.7,.45,'#1b1b1b',.9,.1,.4],['r',.3,.18,.4,.1,'#2a8a3a',.1,1],['r',.1,.6,.3,.35,'#b5651d',.5,.15],['r',.6,.6,.3,.35,'#b5651d',.5,.15]],
+ 'wl-lumber':[['r',0,0,.04,1,'#3a3d42',.2],['r',.48,0,.04,1,'#3a3d42',.2],['r',.96,0,.04,1,'#3a3d42',.2],['r',0,.15,1,.08,'#d8b98c',1,0],['r',0,.42,1,.08,'#c8a171',1],['r',0,.7,1,.08,'#d8b98c',1],['r',0,.95,1,.05,'#c8a171',1]],
+ 'wl-gymmirror':[['r',0,0,1,1,'#6b7077',1],['r',.01,.01,.32,.98,'#cfe3ee',.6,.4],['r',.34,.01,.32,.98,'#cfe3ee',.6,.4],['r',.67,.01,.32,.98,'#cfe3ee',.6,.4],['r',.05,.05,.04,.6,'#e9f4fa',.3,.7]],
+ 'wl-dbrack':[['r',0,0,.04,1,'#2a2b2e',.6],['r',.96,0,.04,1,'#2a2b2e',.6],['r',0,.3,1,.04,'#2a2b2e',1],['r',0,.65,1,.04,'#2a2b2e',1],['r',.1,.18,.12,.12,'#1b1b1b',.9],['r',.3,.18,.12,.12,'#1b1b1b',.9],['r',.5,.16,.14,.14,'#1b1b1b',.9],['r',.72,.15,.16,.15,'#1b1b1b',.9],['c',.2,.88,.12,'#1b1b1b',.6,.2],['c',.5,.86,.14,'#1b1b1b',.6,.2],['c',.8,.84,.16,'#1b1b1b',.6,.2]],
+ 'wl-pullup':[['r',0,0,.04,1,'#2a2b2e',1],['r',.96,0,.04,1,'#2a2b2e',1],['r',0,.4,1,.3,S,.1,.9]],
+ 'wl-foldrack':[['r',0,0,.08,1,'#2a2b2e',1],['r',.92,0,.08,1,'#2a2b2e',1],['r',0,0,1,.04,'#2a2b2e',1],['r',.05,.45,.9,.02,S,.4,.6],['r',-.15,.42,1.3,.02,'#9aa0a6',.2,.7],['c',-.08,.43,.08,'#1b1b1b',.15,.75],['c',1.08,.43,.08,'#1b1b1b',.15,.75]],
+ 'wl-anchor':[['r',.1,.1,.8,.8,'#3a3d42',.4],['c',.5,.5,.25,S,1,.2]],
+ 'wl-towel':[['r',0,0,1,1,'#e5e7ea',.6],['r',.05,.1,.4,.5,'#5aa7c9',1,.1],['r',.55,.1,.15,.4,'#3ddc97',.8,.2],['r',.75,.1,.15,.4,'#3ddc97',.8,.2],['r',.05,.7,.9,.25,'#c9ccd0',.9]],
+ 'ac-guitar':[['r',.1,.05,.04,.08,'#3a3d42',.4],['r',.35,.05,.04,.08,'#3a3d42',.4],['r',.6,.05,.04,.08,'#3a3d42',.4],['r',.85,.05,.04,.08,'#3a3d42',.4],
+   ['r',.11,.1,.02,.45,'#5d4037',.15,.4],['c',.12,.7,.14,'#d94f2b',.3,.3],['c',.12,.82,.17,'#d94f2b',.3,.3],['r',.36,.1,.02,.45,'#3b2414',.15,.4],['c',.37,.72,.14,'#1d4f91',.3,.3],['c',.37,.84,.16,'#1d4f91',.3,.3],['r',.61,.1,.02,.42,'#5d4037',.15,.4],['c',.62,.7,.15,'#c8a171',.35,.3],['c',.62,.84,.19,'#c8a171',.35,.3],['r',.86,.1,.02,.45,'#3b2414',.15,.4],['c',.87,.72,.14,'#1b1b1b',.3,.3],['c',.87,.84,.16,'#1b1b1b',.3,.3]],
+ 'wl-acoustic':[['r',0,0,.32,.48,'#4a5b6c',1],['r',.34,0,.32,.48,'#6c7cff',1],['r',.68,0,.32,.48,'#4a5b6c',1],['r',0,.52,.32,.48,'#6c7cff',1],['r',.34,.52,.32,.48,'#4a5b6c',1],['r',.68,.52,.32,.48,'#6c7cff',1]],
+ 'wl-bass':[['r',0,0,1,1,'#3b3f4a',1,0,.05],['r',.08,.04,.84,.92,'#4a5060',.2,.8]],
+ 'wl-backdrop':[['r',0,0,1,.5,'#2a2b2e',1,0,.3],['r',.05,.45,.9,.55,'#e8e6e0',.3,.3],['r',.02,.1,.04,.3,'#3a3d42',1],['r',.94,.1,.04,.3,'#3a3d42',1]],
+ 'wl-ring':[['r',.45,.45,.1,.55,'#2a2b2e',.5],['c',.5,.4,.45,'#f7f6f2',.4,.5],['c',.5,.4,.36,'#2a2b2e',.42,.5],['r',.44,.34,.12,.14,'#1b1b1b',.6,.5]],
+ 'wl-monshelf':[['r',0,.82,.35,.08,'#2a2b2e',1],['r',.65,.82,.35,.08,'#2a2b2e',1],['r',.05,0,.25,.82,'#1b1b1b',.8,.1],['c',.175,.25,.1,'#3a3d42',.85,.1],['c',.175,.6,.14,'#3a3d42',.85,.1],['r',.7,0,.25,.82,'#1b1b1b',.8,.1],['c',.825,.25,.1,'#3a3d42',.85,.1],['c',.825,.6,.14,'#3a3d42',.85,.1]],
+ 'wl-medcab':[['r',0,0,1,1,'#e8e6e0',1],['r',.05,.04,.9,.92,'#cfe3ee',.1,.9],['r',.12,.1,.1,.5,'#e9f4fa',.05,.95]],
+ 'wl-grab':[['r',0,.1,1,.12,S,1],['r',0,.05,.05,.22,'#9aa0a6',.4],['r',.95,.05,.05,.22,'#9aa0a6',.4],['r',.05,.45,.12,.55,S,1],['r',.03,.42,.16,.06,'#9aa0a6',.4],['r',.03,.94,.16,.06,'#9aa0a6',.4]],
+ 'wl-disp':[['r',.05,0,.6,.45,'#f4f4f2',1,0,.2],['r',.1,.3,.5,.08,'#9aa0a6',.4,.6],['r',.6,.55,.35,.45,'#e5e7ea',.8,0,.2],['r',.7,.85,.15,.08,'#3a3d42',.3,.8]],
+ 'wl-dryer':[['r',0,0,1,1,'#c9ccd0',1,0,.2],['r',.1,.1,.8,.4,'#9aa0a6',.05,.95],['r',.3,.8,.4,.15,'#3a3d42',1.2,0]],
+ 'wl-coat':[['r',0,0,1,.3,WD,.3],['r',.1,.3,.04,.35,'#2b2b2b',1,.1],['r',.35,.3,.04,.35,'#2b2b2b',1,.1],['r',.6,.3,.04,.35,'#2b2b2b',1,.1],['r',.85,.3,.04,.35,'#2b2b2b',1,.1],['r',.05,.35,.2,.65,'#3b5a7a',.8,.2],['r',.55,.35,.2,.6,'#9a3b3b',.8,.2]],
+ 'wl-exit':[['r',0,0,1,1,'#f4f4f2',1],['e',.06,.12,.88,.76,'#d42a1f',.1,.95],['t',.5,.65,.5,'EXIT','#fff']],
+ 'wl-elight':[['r',0,.3,1,.7,'#f4f4f2',1],['e',.05,.05,.35,.3,'#fff6cf',.9,.1],['e',.6,.05,.35,.3,'#fff6cf',.9,.1],['r',.42,.5,.16,.15,RD,.05,.95]],
+ 'wl-pull':[['r',0,0,1,1,'#d42a1f',1,0,.1],['t',.5,.22,.18,'FIRE','#fff'],['r',.25,.4,.5,.35,'#b8160e',.4,.8],['r',.3,.48,.4,.1,'#fff',.1,1]],
+ 'wl-thermo':[['r',0,0,1,1,'#f4f4f2',1,0,.2],['c',.5,.5,.32,'#2a2b2e',.2,.8],['t',.5,.6,.3,'72','#7ee0ff']],
+ 'wl-cam':[['r',.3,0,.4,.25,'#f4f4f2',.3],['r',.42,.2,.16,.25,'#f4f4f2',.5],['r',.15,.4,.7,.45,'#f4f4f2',1,.1,.4],['c',.5,.62,.16,'#1b1b1b',.05,.95]],
+ 'wl-ap':[['c',.5,.5,.5,'#f4f4f2',1],['c',.5,.5,.08,'#3cd070',.1,.95]],
+ 'wl-bell':[['r',0,0,1,1,'#2a2b2e',1,0,.3],['c',.5,.3,.2,'#1b1b1b',.1,.95],['c',.5,.72,.22,'#7ee0ff',.1,.95]],
+ 'wl-netrack':[['r',0,0,1,1,'#2a2b2e',1],['r',.05,.05,.9,.9,'#1b1b1b',.05,.95],['r',.1,.12,.8,.12,'#3a3d42',.06,.96],['e',.15,.16,.3,.04,'#3cd070',.02,1],['r',.1,.3,.8,.12,'#3a3d42',.06,.96],['e',.15,.34,.5,.04,'#ffb000',.02,1],['r',.1,.48,.8,.2,'#3a3d42',.06,.96]],
+ 'wl-subpanel':[['r',0,0,1,1,'#c7cbd0',1],['r',.08,.06,.84,.88,'#d6d9dd',.1,.9],['r',.82,.4,.06,.2,'#6b7077',.1,1]],
+ 'wl-filter':[['r',0,.05,1,.08,'#3a3d42',.3],['r',.08,.13,.22,.8,'#cfe3ee',1,.1,.3],['r',.39,.13,.22,.8,'#e8e8e6',1,.1,.3],['r',.7,.13,.22,.8,'#5aa7c9',1,.1,.3],['r',.05,.02,.9,.05,'#c8743a',.5,.4]],
+ 'wl-ev':[['r',0,0,1,.7,'#f4f4f2',1,0,.15],['e',.25,.1,.5,.06,'#3cd070',.05,.95],['r',.2,.25,.6,.3,'#1b1b1b',.05,.95],['r',.4,.7,.2,.3,'#1b1b1b',.6,.2]],
+ 'wl-exfan':[['r',0,0,1,1,'#c9ccd0',1],['c',.5,.5,.42,'#2a2b2e',.2,.8],['r',.1,.48,.8,.04,'#9aa0a6',.1,.98],['r',.48,.1,.04,.8,'#9aa0a6',.1,.98]],
+ 'wl-timer':[['r',0,0,1,1,'#e5e7ea',1],['r',.15,.12,.7,.3,'#1b1b1b',.05,.95],['e',.2,.18,.4,.1,'#3cd070',.03,.98],['c',.3,.7,.1,'#3a3d42',.15,.9],['c',.7,.7,.1,'#3a3d42',.15,.9]],
+ 'wl-hosereel':[['r',.4,0,.2,1,'#2e7d32',.2],['c',.5,.5,.45,'#2e7d32',.5,.2],['c',.5,.5,.3,'#43a047',.55,.25],['c',.5,.5,.1,'#1b5e20',.85,.2]]
+}})();
+function wsFront(sp){return function(w,h){var m=Math.min(w,h),s='';sp.forEach(function(p){if(p[0]==='t'){s+='<text x="'+(p[1]*w)+'" y="'+(p[2]*h)+'" font-size="'+(p[3]*h)+'" font-weight="700" text-anchor="middle" fill="'+p[5]+'" font-family="system-ui,sans-serif">'+p[4]+'</text>';return}
+  if(p[0]==='c'){s+='<circle cx="'+(p[1]*w)+'" cy="'+(p[2]*h)+'" r="'+(p[3]*m)+'" fill="'+p[4]+'"/>';return}
+  var rr=p[8]?p[8]*Math.min(p[3]*w,p[4]*h)/2:0;s+=wfR(p[1]*w,p[2]*h,p[3]*w,p[4]*h,p[5],{rx:rr})});return s}}
+function wsPlan(sp){return function(W,D){var pr=sp.filter(function(p){return p[0]!=='t'}).map(function(p){var c=p[0]==='c';return {x:c?p[1]-p[3]:p[1],w:c?2*p[3]:p[3],dep:(c?p[5]:p[6])||1,z0:(c?p[6]:p[7])||0,col:c?p[4]:p[5]}}).sort(function(a,b){return (b.z0+b.dep)-(a.z0+a.dep)}),
+  s='<rect x="'+(-W/2)+'" y="'+(-D/2)+'" width="'+W+'" height="'+D+'" fill="'+(pr[0]?pr[0].col:'#ccc')+'" opacity=".35"/>';
+  pr.forEach(function(q){var x=Math.max(-W/2,-W/2+q.x*W),x1=Math.min(W/2,-W/2+(q.x+q.w)*W);if(x1<=x)return;s+='<rect x="'+x+'" y="'+(-D/2+q.z0*D)+'" width="'+(x1-x)+'" height="'+Math.max(.04,Math.min(1,q.dep)*D)+'" fill="'+q.col+'" stroke="rgba(0,0,0,.25)" stroke-width=".02"/>'});return s}}
+function exSpec(T,g,k,r,w,d,h){var sp=WSPEC[r];if(!sp)return false;var bk=-d/2,m=Math.min(w,h);
+ sp.forEach(function(p){if(p[0]==='t')return;if(p[0]==='c'){var rad=p[3]*m,dep=(p[5]||1)*d,z0=(p[6]||0)*d,cy=h-p[2]*h,cyl=k.cyl(p[1]*w-w/2,0,0,rad,rad,dep,exMat(T,parseInt(p[4].slice(1),16),{r:.55}),24);cyl.rotation.x=Math.PI/2;cyl.position.set(p[1]*w-w/2,cy,bk+z0+dep/2);return}
+  var bw=p[3]*w,bh=p[4]*h,dep=(p[6]||1)*d,z0=(p[7]||0)*d,col=parseInt(p[5].slice(1),16),mt=p[0]==='e'?exMat(T,col,{e:col,ei:1.6,r:.4}):exMat(T,col,{r:.6});
+  k.box(p[1]*w+bw/2-w/2,h-(p[2]+p[4])*h,bk+z0+dep/2,bw,bh,dep,mt)});return true}
+// the throw lane that comes with a dartboard: a mat with the throw line, on the floor
+function exDartLane(T,k,w,d){k.box(0,0,0,w,.03,d,exMat(T,0x24262a,{r:.9}));k.box(0,.03,-d/2+7.77,w,.01,.12,exMat(T,0xf2f2ee,{r:.6}));return true}
+Object.keys(WSPEC).forEach(function(r){var sp=WSPEC[r];if(!sp)return;if(!WFRONT[r])WFRONT[r]=wsFront(sp);if(typeof ICONS!=='undefined'&&!ICONS[r])ICONS[r]=wsPlan(sp)});
+if(typeof ICONS!=='undefined'&&!ICONS['ac-dartlane'])ICONS['ac-dartlane']=function(W,D){return '<rect x="'+(-W/2)+'" y="'+(-D/2)+'" width="'+W+'" height="'+D+'" fill="#3a3d42" rx=".1"/><rect x="'+(-W/2)+'" y="'+(-D/2+Math.min(D-.3,7.77))+'" width="'+W+'" height=".12" fill="#f2f2ee"/><text x="0" y="'+(D/2-.6)+'" font-size=".5" text-anchor="middle" fill="#d0d0cc">THROW</text>'};
+
 /* ================= Space Planner =================
    Rooms start at 7 x 7 ft. Objects are added from the library and the room lays itself out:
    anchors (all-round clearance) in the middle, wall pieces (front clearance) along the walls,
@@ -5630,7 +5777,7 @@ function dupItem(u){var it=byU(u);if(!it)return;var before=snapP(),n=JSON.parse(
 function accAfter(it){var c=defOf(it),out=[];if(!c||!c.acc)return out;var b=ibox(it),cx=b.x+b.w/2,cy=b.y+b.d/2;
  c.acc.forEach(function(r){var a=LIB[r];if(!a)return;P.defs[r]=P.defs[r]||JSON.parse(JSON.stringify(a));var nw={u:newU(),r:r,x:0,y:0,rot:0,n:P.uid,placed:1},sp=nearestFree(nw,cx,cy,others(nw),isWM(a)?null:0,isWM(a)?40:20);
   if(!sp)return;nw.x=sp.x;nw.y=sp.y;nw.rot=sp.rot!=null?sp.rot:0;P.items.push(nw);var keep=snapP();if(!relayout({nogrow:true})){P=JSON.parse(keep);P.items=P.items.filter(function(i){return i.u!==nw.u});return}out.push(nw)});return out}
-function accToast(it,acc){if(!acc.length)return false;toast('Added '+agShort(defOf(it).n)+' and its '+agList(acc.map(function(a){return agShort(defOf(a).n).toLowerCase()}),3)+'. Delete '+(acc.length>1?'them':'it')+' like anything else if you don\'t want '+(acc.length>1?'them':'it')+'.');return true}
+function accToast(it,acc){if(!acc.length)return false;toast('Added '+agShort(defOf(it).n)+' and its '+(function(n){return n.length>1?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n[0]})(acc.map(function(a){return agShort(defOf(a).n).toLowerCase()}))+'. Delete '+(acc.length>1?'them':'it')+' like anything else if you don\'t want '+(acc.length>1?'them':'it')+'.');return true}
 function add(r){var c=LIB[r];if(!c)return;var before=snapP(),it={u:newU(),r:r,x:0,y:0,rot:0,n:P.uid};P.defs[r]=JSON.parse(JSON.stringify(c));P.items.push(it);if(gAdd&&gBy(gAdd)&&canGroup(it))it.g=gAdd;
  if(!relayout()){var msg=lastFail;P=JSON.parse(before);lastFail={msg:msg,r:r};render();return}
  var acc=accAfter(it);hist.push(before);fut=[];sel=it.u;lastFail=null;persist();render();pop(it.u);accToast(it,acc)}

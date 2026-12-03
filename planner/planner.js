@@ -203,7 +203,7 @@ function dupItem(u){var it=byU(u);if(!it)return;var before=snapP(),n=JSON.parse(
 function accAfter(it){var c=defOf(it),out=[];if(!c||!c.acc)return out;var b=ibox(it),cx=b.x+b.w/2,cy=b.y+b.d/2;
  c.acc.forEach(function(r){var a=LIB[r];if(!a)return;P.defs[r]=P.defs[r]||JSON.parse(JSON.stringify(a));var nw={u:newU(),r:r,x:0,y:0,rot:0,n:P.uid,placed:1},sp=nearestFree(nw,cx,cy,others(nw),isWM(a)?null:0,isWM(a)?40:20);
   if(!sp)return;nw.x=sp.x;nw.y=sp.y;nw.rot=sp.rot!=null?sp.rot:0;P.items.push(nw);var keep=snapP();if(!relayout({nogrow:true})){P=JSON.parse(keep);P.items=P.items.filter(function(i){return i.u!==nw.u});return}out.push(nw)});return out}
-function accToast(it,acc){if(!acc.length)return false;toast('Added '+agShort(defOf(it).n)+' and its '+agList(acc.map(function(a){return agShort(defOf(a).n).toLowerCase()}),3)+'. Delete '+(acc.length>1?'them':'it')+' like anything else if you don\'t want '+(acc.length>1?'them':'it')+'.');return true}
+function accToast(it,acc){if(!acc.length)return false;toast('Added '+agShort(defOf(it).n)+' and its '+(function(n){return n.length>1?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n[0]})(acc.map(function(a){return agShort(defOf(a).n).toLowerCase()}))+'. Delete '+(acc.length>1?'them':'it')+' like anything else if you don\'t want '+(acc.length>1?'them':'it')+'.');return true}
 function add(r){var c=LIB[r];if(!c)return;var before=snapP(),it={u:newU(),r:r,x:0,y:0,rot:0,n:P.uid};P.defs[r]=JSON.parse(JSON.stringify(c));P.items.push(it);if(gAdd&&gBy(gAdd)&&canGroup(it))it.g=gAdd;
  if(!relayout()){var msg=lastFail;P=JSON.parse(before);lastFail={msg:msg,r:r};render();return}
  var acc=accAfter(it);hist.push(before);fut=[];sel=it.u;lastFail=null;persist();render();pop(it.u);accToast(it,acc)}

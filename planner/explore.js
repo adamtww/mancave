@@ -1091,6 +1091,7 @@ function exShape(T,c,w,d,h,M){if(c.m3&&c.m3.length)return exM3(T,c,w,d,h,false);
  if(exArcade(T,c,w,d,h,M,k,g)||exBuilt(T,c,w,d,h,M,k,g))return g;
  if(r==='sf-ext'||r==='sf-extk')return exExting(T,g,k,d,r==='sf-extk');
  if(/^(wl|ac)-/.test(r)&&exWall(T,g,k,r,w,d,h,M))return g;
+ if(typeof WSPEC!=='undefined'&&WSPEC[r]&&exSpec(T,g,k,r,w,d,h))return g;if(r==='ac-dartlane'&&exDartLane(T,k,w,d))return g;
  if(r==='sf-eye')return exEyewash(T,g,k,w,d);if(r==='sf-fume')return exFumeX(T,g,k,w,d);if(r==='sf-panel')return exPanel(T,g,k,w,d);
  var scr=function(x,y,z,sw,sh,hex){var m=exMat(T,0x111111,{e:hex,ei:1.4,r:.3});k.box(x,y,z,sw,sh,.06,m)};
  var top=function(th,mat){k.box(0,h-th,0,w,th,d,mat)};
