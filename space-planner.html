@@ -630,7 +630,14 @@ dialog.aid{width:min(560px,94vw)}.aif{display:flex;flex-direction:column;gap:12p
 .wvh{position:relative;flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;padding:2px 14px 10px 50px;font-size:13px;color:#57534b}.wvh b{font-size:14.5px;color:#26251f}.wvsp{color:#3a3936;font-weight:600}.wvsp::before,.wvdim::before{content:'·';margin-right:10px;color:#c9c4b8}.wvrng{color:#9a958b;font-size:12px}.wvh i{flex:1}.wvh .btn{height:32px;padding:0 12px;font-size:13px}
 .wvbot{flex:none;height:clamp(230px,46%,440px);border-top:1px solid var(--line);background:#f7f5f0;display:flex;padding:8px}
 .wvmap{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.wvmap svg{touch-action:none;cursor:grab}.wvzm{position:absolute;right:8px;top:8px;z-index:2;display:flex;flex-direction:column;gap:4px}.wvzm button{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:17px;line-height:1;cursor:pointer;color:#3a3936}.wvzm button:hover{border-color:#2f7de1}.wvmap svg{display:block}
-.wvpw{stroke:#2f7de1;stroke-opacity:.2;stroke-width:1.3;stroke-linecap:round;pointer-events:none}.wvpw.hv{stroke-opacity:.55}.wvpw.cur{stroke-opacity:1}.wvbr{fill:#2f7de1;fill-opacity:.25;pointer-events:none}
+.wvpw{stroke:#2f7de1;stroke-opacity:.2;stroke-width:1.3;stroke-linecap:round;pointer-events:none}.wvpw.hv{stroke-opacity:.55}.wvpw.cur{stroke-opacity:1}
+#wv.pick .wvtop{display:none}#wv.pick .wvbot{flex:1;height:auto;border-top:0;background:linear-gradient(180deg,#fbfaf7,#f3f0e8)}#wv:not(.pick) .wvbot{display:none}
+.wvpick{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;pointer-events:none;background:rgba(38,37,31,.88);color:#fff;border-radius:999px;padding:7px 16px;font-size:13px;white-space:nowrap;display:flex;gap:8px;align-items:baseline}.wvpick b{font-size:13.5px}.wvpick span{color:#e9e6de}
+.wvtag{cursor:pointer}.wvtag rect{fill:#fff;stroke:#cfcabf}.wvtag text{fill:#57534b;font-weight:600}.wvtag:hover rect,.wvtag.cur rect{fill:#2f7de1;stroke:#2f7de1}.wvtag:hover text,.wvtag.cur text{fill:#fff}
+.wvprev{position:absolute;z-index:5;width:228px;background:#fff;border:1px solid #e3dfd5;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.16);padding:8px;pointer-events:none}.wvprev b{font-size:13px;display:block}.wvprev span{font-size:11.5px;color:#8a867c;display:block}.wvprev svg{display:block;margin-top:4px}
+.wvthumb{position:absolute;right:12px;top:12px;z-index:4;width:192px;background:#fff;border:1px solid #e3dfd5;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.12);padding:6px 8px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;font:inherit;transition:transform .15s,box-shadow .15s}
+.wvthumb:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.16)}.wvthumb span{font-size:12px;font-weight:700;color:#1d4f91;padding:4px 0 7px}
+#wv:not(.pick) #wvzv{top:auto;bottom:12px}.wvbr{fill:#2f7de1;fill-opacity:.25;pointer-events:none}
 /* Report for agent: one form across the whole width */
 .stage .sumtabs{z-index:7;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}.stage .sumtabs::-webkit-scrollbar{display:none}
 .sumtabs button{white-space:nowrap;flex:none}
@@ -5348,7 +5355,7 @@ function agSvcTxt(a,ph,vs){return a+' A, '+(ph===3?'three-phase':'single-phase')
 // ---------------- Walls level: one wall face-on, with the plan underneath to pick walls ----------------
 // A wall face is the part of a wall you see from one space. Where a room meets an outside wall, that wall splits;
 // a room wall has two faces, one from each side. Wall objects are placed by dragging them along the wall and up or down.
-var WVBAND=3,WV={face:null,off:{},oy:{},z:{},drag:null,win:null,wd:null},WVVIEW=function(){return innerWidth<600?10:16};
+var WVBAND=3,WV={mode:'map',face:null,off:{},oy:{},z:{},drag:null,win:null,wd:null},WVVIEW=function(){return innerWidth<600?10:16};
 function wvDir(f){return f.ax==='x'?(f.vs>0?'North':'South'):(f.vs>0?'West':'East')}
 function wvRot(f){return f.ax==='x'?(f.vs>0?0:2):(f.vs>0?3:1)}
 function wvLine(f){return f.ext?f.at:f.at+f.vs*WH}
@@ -5457,25 +5464,72 @@ function wvSvg(f,x0,top,sc,gh){var H=wvHv(f),o=wvStuff(f),blk=gh&&gh.why&&gh.blk
  g+='<line x1="'+(X(0)-24)+'" y1="'+Y(0)+'" x2="'+(X(f.len)+24)+'" y2="'+Y(0)+'" stroke="#3a3936" stroke-width="3"/>';for(var t=0;t<=H;t+=2)g+='<text x="'+(X(0)-6)+'" y="'+(Y(t)+4)+'" font-size="10.5" text-anchor="end" fill="#8a867c">'+t+'</text>';
  var s6=sc;g+='<g fill="#cfcabf"><circle cx="'+(X(0)-16)+'" cy="'+(Y(6)+s6*.42)+'" r="'+s6*.42+'"/><rect x="'+(X(0)-16-s6*.36)+'" y="'+(Y(6)+s6)+'" width="'+s6*.72+'" height="'+s6*5+'" rx="'+s6*.3+'"/></g>';g+=wfTop(f,X,Y,sc);return g}
 // the plan underneath: every face is a tap target; the one you're on is solid blue, with you standing in front of it
-function wvMap(F,f,k,bw,bh){var W=P.room.w,D=P.room.d,pad=2.6,v=wvMV(bw,bh),g='<svg width="'+bw+'" height="'+bh+'" viewBox="'+v.x+' '+v.y+' '+v.w+' '+v.h+'">';
+function wvMap(F,f,k,bw,bh){var W=P.room.w,D=P.room.d,pad=2.6,v=wvMV(bw,bh),KPX=bw/v.w,g='<svg width="'+bw+'" height="'+bh+'" viewBox="'+v.x+' '+v.y+' '+v.w+' '+v.h+'">';
  g+='<rect x="0" y="0" width="'+W+'" height="'+D+'" fill="#fbfaf7" stroke="#3a3936" stroke-width=".4"/>';RM().forEach(function(r){g+='<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.d+'" fill="'+rCol(r)+'" fill-opacity=".09" stroke="#3a3936" stroke-width=".35"/>'+(r.w>6?'<text x="'+(r.x+r.w/2)+'" y="'+(r.y+r.d/2+.5)+'" font-size="'+Math.min(1.6,r.w/6)+'" text-anchor="middle" fill="#7a6fa8" font-weight="600">'+esc(r.n||'')+'</text>':'')});
  P.items.forEach(function(it){var c=defOf(it);if(!c||c.ceiling)return;var b=ibox(it);if(isWM(c))g+='<rect class="wvmi" data-u="'+it.u+'" x="'+b.x+'" y="'+b.y+'" width="'+Math.max(b.w,.4)+'" height="'+Math.max(b.d,.4)+'" fill="'+(CATCOLOR[c.c]||'#5b7fb0')+'" fill-opacity=".7" stroke="'+(sel===it.u?'#2f7de1':'none')+'" stroke-width=".3"/>';else g+='<rect x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+b.d+'" rx=".15" fill="#e4e0d6" stroke="#bdb7aa" stroke-width=".08" pointer-events="none"/>'});
  F.forEach(function(q){var off=q.vs*(q.ext?.8:.95),l=q.ax==='x'?[q.a+.35,q.at+off,q.b-.35,q.at+off]:[q.at+off,q.a+.35,q.at+off,q.b-.35];g+='<line class="wvpw'+(q===f?' cur':'')+'" data-f="'+q.id+'" x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'"><title>'+esc(q.nm+' · '+q.sub)+'</title></line>'});
  if(f){var o=WV.off[f.id]||0,t0=wvT(f,o,wvLen(f)),off=f.vs*(f.ext?.8:.95),bw=1.9;g+=f.ax==='x'?'<rect class="wvbr" x="'+t0+'" y="'+(f.at+off-bw/2)+'" width="'+wvLen(f)+'" height="'+bw+'" rx="'+bw/2+'"/>':'<rect class="wvbr" x="'+(f.at+off-bw/2)+'" y="'+t0+'" width="'+bw+'" height="'+wvLen(f)+'" rx="'+bw/2+'"/>';
   var cx=f.ax==='x'?(f.a+f.b)/2:f.at+f.vs*4,cy=f.ax==='x'?f.at+f.vs*4:(f.a+f.b)/2,ex=f.ax==='x'?cx:cx-f.vs*2.2,ey=f.ax==='x'?cy-f.vs*2.2:cy;
   g+='<g pointer-events="none"><circle cx="'+cx+'" cy="'+cy+'" r="1" fill="#2f7de1"/><line x1="'+cx+'" y1="'+cy+'" x2="'+ex+'" y2="'+ey+'" stroke="#2f7de1" stroke-width=".5" stroke-linecap="round"/></g>'}
+ if(WV.mode!=='wall'){var kpx=KPX;F.forEach(function(q){var t=wvTagTxt(q),fs=12/kpx,th=21/kpx,tw=(t.length*6.6+16)/kpx;if(tw>q.len*.95){t=wvTagTxt(q,1);tw=(t.length*6.6+16)/kpx}var off=(q.ext?17:15)/kpx,mx=(q.ax==='x'?(q.a+q.b)/2:q.at+q.vs*off),my=(q.ax==='x'?q.at+q.vs*off:(q.a+q.b)/2),on=q===f;
+  g+='<g class="wvtag'+(on?' cur':'')+'" data-f="'+q.id+'"><rect x="'+(mx-tw/2)+'" y="'+(my-th/2)+'" width="'+tw+'" height="'+th+'" rx="'+th/2+'" stroke-width="'+(1/kpx)+'"/><text x="'+mx+'" y="'+(my+fs*.36)+'" font-size="'+fs+'" text-anchor="middle">'+esc(t)+'</text></g>'})}
  WF().forEach(function(a){var o=a.at+a.vs*.55,c=a.c||wmat(a.m)[2];g+=a.ax==='x'?'<line x1="'+a.t+'" x2="'+(a.t+a.w)+'" y1="'+o+'" y2="'+o+'" stroke="'+c+'" stroke-width=".55" stroke-opacity=".95" pointer-events="none"/>':'<line y1="'+a.t+'" y2="'+(a.t+a.w)+'" x1="'+o+'" x2="'+o+'" stroke="'+c+'" stroke-width=".55" stroke-opacity=".95" pointer-events="none"/>'});
  return g+'</svg>'}
 var wvGeo=null,wvQuiet=false;
+// ---- two views: pick a wall on the big map, or work on one wall with the map as a corner card ----
+function WVTOP(){return 92}
+function wvTagTxt(q,short){var d=q.nm.match(/^(North|South|East|West)/),side=/side\)$/.test(q.nm),c=side?q.nm.match(/\(([a-z])/)[1].toUpperCase():d?d[1]:'';if(short)return side?c+' side':d?d[1].charAt(0):q.nm.slice(0,4);if(side)return q.nm.replace(/ \(([a-z])[a-z]+ side\)$/,function(m,x){return ' · '+x.toUpperCase()});var n=q.nm.replace(/ wall$/,'');return q.sp==='o'?n:wvSpName(q.sp)+' · '+n}
+function wvPickHead(pick){var h=$('#wvpick');if(!pick){if(h)h.remove();var pv=$('#wvprev');if(pv)pv.remove();return}var bot=document.querySelector('#wv .wvbot');if(!bot)return;
+ if(!h){h=document.createElement('div');h.id='wvpick';h.className='wvpick';bot.appendChild(h)}h.innerHTML='<b>Pick a wall</b><span>'+(matchMedia('(hover:none)').matches?'Tap a wall to see it, tap again to open it':'Click any wall to look at it face-on')+'</span>'}
+// a tap on the map: on a touch screen the first tap previews, the second opens; with a mouse, a click opens
+function wvPickTap(id,e){var touch=e&&e.pointerType==='touch';if(touch&&WVPV!==id){var f=wvFaces().filter(function(q){return q.id===id})[0];wvPrev(f,e,true);return}wvOpen(id)}
+var WVPV=null;
+function wvPrev(f,e,stay){var bot=document.querySelector('#wv .wvbot'),pv=$('#wvprev');if(!f||!bot){if(pv&&!pv.dataset.stay)pv.remove();if(!f)WVPV=null;return}
+ if(!pv){pv=document.createElement('div');pv.id='wvprev';pv.className='wvprev';bot.appendChild(pv)}if(stay)pv.dataset.stay='1';
+ if(WVPV!==f.id){WVPV=f.id;var o=wvStuff(f),H=wvHv(f),sc=Math.min(196/f.len,74/H),x0=(212-f.len*sc)/2,X=function(t){return x0+t*sc},Y=function(y){return 82-y*sc},g='<rect x="'+X(0)+'" y="'+Y(f.h)+'" width="'+f.len*sc+'" height="'+f.h*sc+'" fill="#e9eaec" stroke="#3a3936"/>';
+  wfOnFace(f).forEach(function(a){var r=wfRect(f,a);g+='<rect x="'+X(r.p)+'" y="'+Y(r.y+r.h)+'" width="'+r.w*sc+'" height="'+r.h*sc+'" fill="'+(a.c||wmat(a.m)[2])+'"/>'});
+  o.rects.forEach(function(r){g+='<rect x="'+X(r.p)+'" y="'+Y(r.y1)+'" width="'+r.len*sc+'" height="'+(r.y1-r.y0)*sc+'" fill="'+(r.k==='win'?'#cfe6f3':r.k==='floor'?'#e4e0d6':'#efe9dc')+'" stroke="'+(r.k==='floor'?'#bdb7aa':'#8a867c')+'" stroke-width=".8"/>'});
+  o.its.forEach(function(q){var c=defOf(q.it),y0=+(q.it.y0!=null?q.it.y0:c.y0)||0;g+='<rect x="'+X(q.p)+'" y="'+Y(y0+(+c.h||1))+'" width="'+q.len*sc+'" height="'+(+c.h||1)*sc+'" rx="1.5" fill="'+(CATCOLOR[c.c]||'#5b7fb0')+'" opacity=".8"/>'});
+  g+='<line x1="'+(X(0)-4)+'" x2="'+(X(f.len)+4)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="#3a3936" stroke-width="2"/>';
+  pv.innerHTML='<b>'+esc(f.nm)+'</b><span>'+esc(wvSpName(f.sp))+' · '+fmt(f.len)+' × '+fmt(f.h)+' ft · '+(e&&e.pointerType==='touch'?'tap again to open':'click to open')+'</span><svg width="212" height="88">'+g+'</svg>'}
+ if(e){var r=bot.getBoundingClientRect(),x=e.clientX-r.left+16,y=e.clientY-r.top+16;if(x+240>r.width)x-=262;if(y+140>r.height)y-=150;pv.style.left=Math.max(6,x)+'px';pv.style.top=Math.max(6,y)+'px'}}
+// where a wall's middle is on screen, inside #wv
+function wvFacePx(f){var s=document.querySelector('#wvmap svg'),d=$('#wv');if(!s||!d||!f)return null;var vb=s.viewBox.baseVal,b=s.getBoundingClientRect(),r=d.getBoundingClientRect(),mx=f.ax==='x'?(f.a+f.b)/2:f.at,my=f.ax==='x'?f.at:(f.a+f.b)/2;
+ return {x:b.left-r.left+(mx-vb.x)/vb.width*b.width,y:b.top-r.top+(my-vb.y)/vb.height*b.height}}
+function wvAnimOK(){return !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)&&!!Element.prototype.animate}
+// open a wall: the map zooms into it and the wall grows out of that spot
+function wvOpen(id){var F=wvFaces(),f=F.filter(function(q){return q.id===id})[0];if(!f)return;var d=$('#wv'),pt=wvFacePx(f),ghost=null;WVPV=null;
+ if(d&&pt&&wvAnimOK()){var s=document.querySelector('#wv .wvbot');if(s){ghost=s.cloneNode(true);ghost.className='wvbot wvghost';ghost.style.cssText='position:absolute;inset:0;height:auto;z-index:6;pointer-events:none';d.appendChild(ghost)}}
+ WV.face=id;WV.mode='wall';WVMV=null;WV.win=null;if(!sel||!byU(sel))sel=null;render();
+ if(ghost){var o=pt.x+'px '+pt.y+'px';ghost.style.transformOrigin=o;ghost.animate([{transform:'scale(1)',opacity:1},{transform:'scale(2.4)',opacity:0}],{duration:380,easing:'cubic-bezier(.2,.7,.2,1)'}).onfinish=function(){ghost.remove()};
+  var top=document.querySelector('#wv .wvtop');if(top){top.style.transformOrigin=o;top.animate([{transform:'scale(.35)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.7,.2,1)'})}}}
+// back to the map: the wall shrinks into its spot and the building zooms back out around it
+function wvBack(){var d=$('#wv'),top=document.querySelector('#wv .wvtop'),f=wvFace(),ghost=null;
+ if(d&&top&&wvAnimOK()){ghost=top.cloneNode(true);ghost.style.cssText='position:absolute;inset:0;z-index:6;pointer-events:none;background:#fff';ghost.querySelectorAll('[id]').forEach(function(x){x.removeAttribute('id')});d.appendChild(ghost)}
+ WV.mode='map';WVMV=null;sel=null;WV.win=null;selWF=null;render();
+ var pt=f&&wvFacePx(f),bot=document.querySelector('#wv .wvbot');if(ghost){if(pt){var o=pt.x+'px '+pt.y+'px';ghost.style.transformOrigin=o;if(bot){bot.style.transformOrigin=o;bot.animate([{transform:'scale(2.4)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.7,.2,1)'})}}
+  ghost.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.35)',opacity:0}],{duration:340,easing:'cubic-bezier(.2,.7,.2,1)'}).onfinish=function(){ghost.remove()}}}
+// the corner card in the wall view: the whole building, the wall you're on, you
+function wvThumb(F,f){var top=document.querySelector('#wv .wvtop');if(!top)return;var c=$('#wvthumb');if(!c){c=document.createElement('button');c.type='button';c.id='wvthumb';c.className='wvthumb';c.title='Back to all the walls';c.onclick=function(e){e.stopPropagation();wvBack()};top.appendChild(c)}
+ var W=P.room.w,D=P.room.d,pad=3,bw=176,bh=118,k=Math.min(bw/(W+2*pad),bh/(D+2*pad)),g='<svg width="'+bw+'" height="'+bh+'" viewBox="'+(W/2-bw/k/2)+' '+(D/2-bh/k/2)+' '+bw/k+' '+bh/k+'"><rect width="'+W+'" height="'+D+'" fill="#fbfaf7" stroke="#3a3936" stroke-width="'+(1.2/k)+'"/>';
+ RM().forEach(function(r){g+='<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.d+'" fill="'+rCol(r)+'" fill-opacity=".12" stroke="#3a3936" stroke-width="'+(.9/k)+'"/>'});
+ P.items.forEach(function(it){var c=defOf(it);if(!c||c.ceiling||isWM(c))return;var b=ibox(it);g+='<rect x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+b.d+'" fill="#e4e0d6"/>'});
+ if(f){var off=f.vs*(f.ext?.8:.95)*1.6,l=f.ax==='x'?[f.a,f.at+off,f.b,f.at+off]:[f.at+off,f.a,f.at+off,f.b],mx=f.ax==='x'?(f.a+f.b)/2:f.at,my=f.ax==='x'?f.at:(f.a+f.b)/2,dd=Math.min(Math.max(W,D)*.18,Math.max(4,f.len*.45)),ex=mx+(f.ax==='y'?f.vs*dd:0),ey=my+(f.ax==='x'?f.vs*dd:0),hw=f.len/2;
+  g+='<path d="M'+ex+' '+ey+' L'+(f.ax==='x'?(mx-hw)+' '+(my+off):(mx+off)+' '+(my-hw))+' L'+(f.ax==='x'?(mx+hw)+' '+(my+off):(mx+off)+' '+(my+hw))+'Z" fill="#2f7de1" fill-opacity=".16"/>';
+  g+='<line x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'" stroke="#2f7de1" stroke-width="'+(4/k)+'" stroke-linecap="round"/><circle cx="'+ex+'" cy="'+ey+'" r="'+(5/k)+'" fill="#2f7de1" stroke="#fff" stroke-width="'+(1.5/k)+'"/>'}
+ c.style.height=(bh+32)+'px';c.innerHTML=g+'</svg><span>⤢ Pick another wall</span>'}
+
 function wvStage(){var st=document.querySelector('.stage'),d=$('#wv'),on=VW.lv==='w'&&st&&!SUM&&!EX.on&&!BLD;$('#sv').style.visibility=on?'hidden':'';
  if(!on){if(d)d.remove();return}if(!d){d=document.createElement('div');d.id='wv';d.innerHTML='<div class="wvtop"><div class="wvart" id="wvart"></div><div class="wvh" id="wvh"></div></div><div class="wvbot"><div class="wvmap" id="wvmap"></div></div>';st.appendChild(d);wvWire()}
- var F=wvFaces(),f=wvFace(),art=$('#wvart'),mp=$('#wvmap');if(!f){$('#wvh').innerHTML='';art.innerHTML='<p class="muted" style="padding:20px">No walls yet.</p>';return}
- wvHead(f);var H=wvHv(f),aw=art.clientWidth,ah=art.clientHeight,sc0=Math.max(6,Math.min((aw-100)/Math.min(f.len,WVVIEW()),(ah-88)/H)),scF=Math.min((aw-100)/f.len,(ah-88)/H),z=WV.z[f.id]||1,sc=Math.max(Math.min(scF,sc0),Math.min(sc0*z,sc0*5)),x0=50,top=30,pad=Math.max(0,(aw-(f.len*sc+x0+50))/2),
+ var pick=WV.mode!=='wall';d.classList.toggle('pick',pick);
+ var F=wvFaces(),f=wvFace(),art=$('#wvart'),mp=$('#wvmap');wvPickHead(pick);
+ if(pick){if(!(WV.drag&&WV.drag.moved)){var bw0=mp.clientWidth-4,bh0=mp.clientHeight-4;mp.innerHTML=wvMap(F,f,0,bw0,bh0)+'<div class="wvzm"><button type="button" data-z="1" aria-label="Zoom in">+</button><button type="button" data-z="-1" aria-label="Zoom out">−</button><button type="button" data-z="0" aria-label="Show the whole building" title="Show the whole building">⤢</button></div>';wvMapWire(mp,F)}return}if(!f){$('#wvh').innerHTML='';art.innerHTML='<p class="muted" style="padding:20px">No walls yet.</p>';return}
+ wvHead(f);wvThumb(F,f);var H=wvHv(f),aw=art.clientWidth,ah=art.clientHeight,TOP=WVTOP(),sc0=Math.max(6,Math.min((aw-100)/Math.min(f.len,WVVIEW()),(ah-58-TOP)/H)),scF=Math.min((aw-100)/f.len,(ah-58-TOP)/H),z=WV.z[f.id]||1,sc=Math.max(Math.min(scF,sc0),Math.min(sc0*z,sc0*5)),x0=50,top=TOP,pad=Math.max(0,(aw-(f.len*sc+x0+50))/2),pad=Math.max(0,Math.min(pad,(aw-(f.len*sc+x0+50)-210)/2+0)),
   svh=H*sc+top+52,vl=Math.min(f.len,(aw-100)/sc);
  wvGeo={f:f,x0:x0+pad,top:top,sc:sc,H:H,vl:vl,z0:Math.min(scF,sc0)/sc0,svh:svh};WV.off[f.id]=Math.max(0,Math.min(f.len-vl,WV.off[f.id]||0));var keep=WV.off[f.id];wvQuiet=true;
  art.innerHTML='<svg id="wvsvg" width="'+(f.len*sc+x0+50+pad*2)+'" height="'+svh+'">'+wvSvg(f,x0+pad,top,sc,WV.drag&&WV.drag.moved?WV.drag:null)+'</svg>';art.scrollLeft=keep*sc;
  art.scrollTop=WV.oy[f.id]==null?svh:WV.oy[f.id]*sc;requestAnimationFrame(function(){wvQuiet=false});wvZBtns(f);
- if(!(WV.drag&&WV.drag.moved)){var bw=mp.clientWidth-4,bh=mp.clientHeight-4;mp.innerHTML=wvMap(F,f,0,bw,bh)+'<div class="wvzm"><button type="button" data-z="1" aria-label="Zoom in">+</button><button type="button" data-z="-1" aria-label="Zoom out">−</button><button type="button" data-z="0" aria-label="Show the whole building" title="Show the whole building">⤢</button></div>';wvMapWire(mp,F)}
+ if(false){var bw=mp.clientWidth-4,bh=mp.clientHeight-4;mp.innerHTML=wvMap(F,f,0,bw,bh)+'<div class="wvzm"><button type="button" data-z="1" aria-label="Zoom in">+</button><button type="button" data-z="-1" aria-label="Zoom out">−</button><button type="button" data-z="0" aria-label="Show the whole building" title="Show the whole building">⤢</button></div>';wvMapWire(mp,F)}
  wvHead(f)}
 function wvHead(f){var o=WV.off[f.id]||0,vl=wvLen(f),all=vl>=f.len-1e-6;$('#wvh').innerHTML='<b>'+esc(f.nm)+'</b><span class="wvsp">'+esc(wvSpName(f.sp))+'</span><span class="wvdim">'+fmt(f.len)+' ft long × '+fmt(f.h)+' ft tall</span>'+(all?'':'<span class="wvrng">showing '+fmt(o)+'–'+fmt(o+vl)+' ft · drag the wall to slide</span>')+(WV.drag&&WV.drag.moved&&WV.drag.why&&WV.drag.why.indexOf('. ')>0?'<span class="wvwhy">'+esc(WV.drag.why)+'.</span>':'');}
 // where the pointer is on the wall, in feet
@@ -5531,7 +5585,8 @@ function wvMapWire(mp,F){var svg=mp.querySelector('svg');if(!svg)return;var pts=
   if(pan){var dx=e.clientX-pan.sx,dy=e.clientY-pan.sy;if(!moved&&Math.hypot(dx,dy)>5)moved=true;if(moved){var r2=svg.getBoundingClientRect(),s=WVMV.w/r2.width;WVMV.x=pan.x-dx*s;WVMV.y=pan.y-dy*s;wvMVset(svg);svg.style.cursor='grabbing'}return}
   var p=wvMapPt(mp,e),it=p&&wvNearItem(p),f=p&&!it&&wvNearest(F,p);mp.querySelectorAll('.wvpw.hv').forEach(function(l){l.classList.remove('hv')});if(f){var l=mp.querySelector('.wvpw[data-f="'+f.id+'"]');if(l)l.classList.add('hv')}svg.style.cursor=it||f?'pointer':'grab'});
  var up=function(e){delete pts[e.pointerId];if(Object.keys(pts).length<2)pinch=null;if(!Object.keys(pts).length){var was=pan;pan=null;svg.style.cursor='';
-   if(was&&!moved){var p=wvMapPt(mp,e);if(!p)return;var it=wvNearItem(p);if(it){var g=F.filter(function(q){return wvOn(q,it)})[0];if(g)WV.face=g.id;sel=it.u;render();return}var f=wvNearest(F,p);if(f&&f.id!==WV.face){WV.face=f.id;sel=null;render()}}}};
+   if(was&&!moved){var hit0=document.elementFromPoint(e.clientX,e.clientY),tg=hit0&&hit0.closest&&hit0.closest('.wvtag');var p=wvMapPt(mp,e);if(!p&&!tg)return;if(tg){wvPickTap(tg.dataset.f,e);return}var it=wvNearItem(p);if(it){var g=F.filter(function(q){return wvOn(q,it)})[0];if(g){sel=it.u;wvOpen(g.id);return}}var f=wvNearest(F,p);if(f)wvPickTap(f.id,e)}}};
+ svg.addEventListener('pointermove',function(e){if(WV.mode==='wall'||e.buttons||e.pointerType==='touch')return;var tg=e.target.closest&&e.target.closest('.wvtag'),p=wvMapPt(mp,e),f=tg?wvFaces().filter(function(q){return q.id===tg.dataset.f})[0]:p&&wvNearest(F,p);wvPrev(f,e)});svg.addEventListener('pointerleave',function(){wvPrev(null)});
  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',function(e){delete pts[e.pointerId];pan=null;pinch=null})}
 
 // names on the grey floor objects: runs of the same thing share one label ("Bar stool ×4"); inside if it fits, sideways if tall and thin, else above it
@@ -5670,6 +5725,9 @@ function exSpec(T,g,k,r,w,d,h){var sp=WSPEC[r];if(!sp)return false;var bk=-d/2,m
 function exDartLane(T,k,w,d){k.box(0,0,0,w,.03,d,exMat(T,0x24262a,{r:.9}));k.box(0,.03,-d/2+7.77,w,.01,.12,exMat(T,0xf2f2ee,{r:.6}));return true}
 Object.keys(WSPEC).forEach(function(r){var sp=WSPEC[r];if(!sp)return;if(!WFRONT[r])WFRONT[r]=wsFront(sp);if(typeof ICONS!=='undefined'&&!ICONS[r])ICONS[r]=wsPlan(sp)});
 if(typeof ICONS!=='undefined'&&!ICONS['ac-dartlane'])ICONS['ac-dartlane']=function(W,D){return '<rect x="'+(-W/2)+'" y="'+(-D/2)+'" width="'+W+'" height="'+D+'" fill="#3a3d42" rx=".1"/><rect x="'+(-W/2)+'" y="'+(-D/2+Math.min(D-.3,7.77))+'" width="'+W+'" height=".12" fill="#f2f2ee"/><text x="0" y="'+(D/2-.6)+'" font-size=".5" text-anchor="middle" fill="#d0d0cc">THROW</text>'};
+
+// Esc in the wall view, with nothing selected, goes back to the map
+addEventListener('keydown',function(e){if(e.key!=='Escape'||VW.lv!=='w'||WV.mode!=='wall'||sel||selWF||WV.win||BLD||SUM||(typeof EX!=='undefined'&&EX.on))return;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;wvBack()});
 /* ---------------- wall finishes (Walls level, Finishes tab) ----------------
    Works like floor surfaces, turned up onto the wall. A finish is a rectangle of one material on one face of a wall:
    P.wfin = [{id, ax:'x'|'y', at (the wall's line), vs (which side you see it from: +1 / -1), t (start along the axis, ft), w, y (bottom, ft), h, m, c (paint colour or null)}].
