@@ -14,7 +14,7 @@ function gBy(id){var g=null;GR().forEach(function(x){if(x.id===id)g=x});return g
 function gMem(id){return P.items.filter(function(it){return it.g===id})}
 function gOf(it){return it&&it.g?gBy(it.g):null}
 // floors and light zones aren't objects; safety items and auto-placed ones stay where safety puts them
-function canGroup(it){var c=it&&defOf(it);return !!c&&!isAutoS(it)&&c.c!=='Safety'}
+function canGroup(it){var c=it&&defOf(it);return !!c&&!isAutoS(it)&&c.c!=='Safety'&&!isWM(c)}
 function trimGroups(){P.items.forEach(function(it){if(it.g&&(!gBy(it.g)||!canGroup(it)))delete it.g});
  if(P.groups)P.groups=P.groups.filter(function(g){return gMem(g.id).length>0});if(selG&&!gBy(selG))selG=null;if(gAdd&&!gBy(gAdd))gAdd=null}
 function gTint(col){return col+'1f'}
@@ -117,7 +117,7 @@ function gJoin(it,id){var g=gBy(id);if(!g||!canGroup(it))return;push();it.g=id;p
 function gLeave(it){var g=gOf(it);if(!g)return;push();delete it.g;persist();render();toast('Took it out of '+g.n)}
 function gRename(id,v){var g=gBy(id);v=(v||'').trim();if(!g||!v||v===g.n)return;push();g.n=v;persist()}
 // tap-to-add mode: tapping an object puts it in (or takes it out of) this group
-function gTap(it){var g=gBy(gAdd);if(!g)return false;if(!canGroup(it)){toast('Safety items stay out of groups so they can stay where safety needs them');return true}
+function gTap(it){var g=gBy(gAdd);if(!g)return false;if(!canGroup(it)){toast(isWM(defOf(it))?'Wall objects stay out of groups. Hang them from the Walls view.':'Safety items stay out of groups so they can stay where safety needs them');return true}
  push();if(it.g===g.id){delete it.g;toast('Took '+defOf(it).n+' out of '+g.n)}else{var was=gOf(it);it.g=g.id;toast(was?'Moved '+defOf(it).n+' from '+was.n+' to '+g.n:'Added '+defOf(it).n+' to '+g.n)}persist();render();return true}
 // turn the whole arrangement a quarter turn about its middle
 function gTurn(id,dir){var ms=gMem(id);if(!ms.length)return;var bb=gBox(ms),cx=bb.x+bb.w/2,cy=bb.y+bb.d/2,pos={};
