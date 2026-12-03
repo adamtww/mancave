@@ -1,7 +1,7 @@
 // ---------------- Walls level: one wall face-on, with the plan underneath to pick walls ----------------
 // A wall face is the part of a wall you see from one space. Where a room meets an outside wall, that wall splits;
 // a room wall has two faces, one from each side. Wall objects are placed by dragging them along the wall and up or down.
-var WV={face:null,off:{},oy:{},z:{},drag:null,win:null,wd:null},WVVIEW=function(){return innerWidth<600?10:16};
+var WVBAND=3,WV={face:null,off:{},oy:{},z:{},drag:null,win:null,wd:null},WVVIEW=function(){return innerWidth<600?10:16};
 function wvDir(f){return f.ax==='x'?(f.vs>0?'North':'South'):(f.vs>0?'West':'East')}
 function wvRot(f){return f.ax==='x'?(f.vs>0?0:2):(f.vs>0?3:1)}
 function wvLine(f){return f.ext?f.at:f.at+f.vs*WH}
@@ -24,11 +24,11 @@ function wvT(f,p,len){return wvFlip(f)?f.b-p-len:f.a+p}
 // wall objects hanging on this face
 function wvOn(f,it){var c=defOf(it);if(!isWM(c)||(it.rot%4)!==wvRot(f))return false;var b=ibox(it),L=wvLine(f),R=wvRot(f),e=.02;
  var back=R===0?b.y:R===2?b.y+b.d:R===3?b.x:b.x+b.w;if(Math.abs(back-L)>e)return false;var t0=f.ax==='x'?b.x:b.y,t1=t0+(f.ax==='x'?b.w:b.d);return t0>=f.a-e&&t1<=f.b+e}
-function wvStuff(f){var o={its:[],rects:[]},L=wvLine(f),side=function(lo,hi){return f.vs>0?(lo>=L-.05&&lo<=L+1.6):(hi<=L+.05&&hi>=L-1.6)};
+function wvStuff(f){var o={its:[],rects:[]},L=wvLine(f),side=function(lo,hi){return f.vs>0?(lo>=L-.05&&lo<=L+WVBAND):(hi<=L+.05&&hi>=L-WVBAND)},out=function(lo,hi){return Math.max(0,f.vs>0?lo-L:L-hi)};
  P.items.forEach(function(it){var c=defOf(it);if(!c||c.ceiling)return;var b=ibox(it);
   if(isWM(c)){if(wvOn(f,it)){var R=wvRot(f),len=R%2?b.d:b.w,t0=f.ax==='x'?b.x:b.y,vr=vRange(c);o.its.push({it:it,c:c,p:wvPos(f,t0,len),len:len,y0:vr[0],y1:vr[1]})}return}
   var lo=f.ax==='x'?b.y:b.x,hi=lo+(f.ax==='x'?b.d:b.w),t0=f.ax==='x'?b.x:b.y,t1=t0+(f.ax==='x'?b.w:b.d);if(!side(lo,hi)||t1<=f.a||t0>=f.b)return;
-  var a=Math.max(t0,f.a),bb=Math.min(t1,f.b);o.rects.push({k:'floor',n:agShort(c.n),p:wvPos(f,a,bb-a),len:bb-a,y0:0,y1:topOf(c)})});
+  var a=Math.max(t0,f.a),bb=Math.min(t1,f.b),ds=out(lo,hi);o.rects.push({k:'floor',u:it.u,dist:ds,n:agShort(c.n)+(ds>=1?' · '+fmt(Math.round(ds*2)/2)+' ft out':''),p:wvPos(f,a,bb-a),len:bb-a,y0:0,y1:topOf(c)})});
  var seg=function(g,y0,y1,k,roll,ex){if(!g)return;var lx=f.ax==='x'?g.a.y:g.a.x;if(Math.abs(lx-f.at)>.05)return;var t0=f.ax==='x'?Math.min(g.a.x,g.b.x):Math.min(g.a.y,g.b.y),t1=f.ax==='x'?Math.max(g.a.x,g.b.x):Math.max(g.a.y,g.b.y);
   if(t1<=f.a||t0>=f.b)return;var a=Math.max(t0,f.a),b=Math.min(t1,f.b);o.rects.push(Object.assign({k:k,roll:roll,p:wvPos(f,a,b-a),len:b-a,y0:y0,y1:y1},ex||{}))};
  EW().forEach(function(w,i){seg(wGeoOf('B',w),w.sill||0,wTop(w),'win',0,{h:'B',i:i,w:w})});RM().forEach(function(r){(r.wins||[]).forEach(function(w,i){seg(wGeoOf(r.id,w),w.sill||0,wTop(w),'win',0,{h:r.id,i:i,w:w})});(r.doors||[]).forEach(function(d){seg(dGeo(r,d),0,6.8,'door')})});
@@ -36,11 +36,16 @@ function wvStuff(f){var o={its:[],rects:[]},L=wvLine(f),side=function(lo,hi){ret
 function wvFace(){var F=wvFaces();if(!F.length)return null;var f=WV.face&&F.filter(function(x){return x.id===WV.face})[0];if(!f){f=F.filter(function(x){return x.sp==='o'&&x.ext&&x.ax==='x'&&x.vs>0})[0]||F[0];WV.face=f.id}return f}
 function wvLen(f){return wvGeo&&wvGeo.f.id===f.id?wvGeo.vl:Math.min(f.len,WVVIEW())}
 // would this wall object fit at p along face f, y0 off the floor? returns the plan spot, or why not
-function wvTry(it,f,p,y0){var c0=defOf0(it),old=it.y0,R=wvRot(f),m=dims(it,R),len=R%2?m.d:m.w,dep=R%2?m.w:m.d,L=wvLine(f),t=wvT(f,p,len);
+function wvTry(it,f,p,y0){var blk=null,c0=defOf0(it),old=it.y0,R=wvRot(f),m=dims(it,R),len=R%2?m.d:m.w,dep=R%2?m.w:m.d,L=wvLine(f),t=wvT(f,p,len);
  var x=f.ax==='x'?t:(R===3?L:L-dep),y=f.ax==='x'?(R===0?L:L-dep):t;it.y0=y0;var c=defOf(it),b={x:x,y:y,w:m.w,d:m.d},why='';
  if(p<-1e-6||p+len>f.len+1e-6)why='Off the end of the wall';else if(y0<-1e-6||y0+(+c.h||0)>f.h+1e-6)why=y0<0?'Below the floor':'Above the top of this wall';
- else if(!ok(b,clr(c,b,R),others(it),P.room.w,P.room.d,c))why=wmWinClash(b,c)?'Covers a window':!wallOK(b,null,false)?'Blocks a door':'Something else is there at that height';
- if(old===undefined)delete it.y0;else it.y0=old;return {x:x,y:y,rot:R,y0:y0,why:why,len:len}}
+ else if(!ok(b,clr(c,b,R),others(it),P.room.w,P.room.d,c)){if(wmWinClash(b,c))why='Covers a window';else if(!wallOK(b,null,false))why='Blocks a door';else{var bl=wvBlock(it,b,c,R);why=bl?bl.why:'Something else is there at that height';blk=bl&&bl.u}}
+ var cb=clr(c,b,R);if(old===undefined)delete it.y0;else it.y0=old;return {x:x,y:y,rot:R,y0:y0,why:why,len:len,blk:blk,b:b,cb:cb}}
+// which one object is in the way of wall object it at plan box b, and how
+function wvBlock(it,b,c,R){var cb=clr(c,b,R),W=P.room.w,D=P.room.d;if(!ok(b,cb,[],W,D,c))return null;var out=null,vr=vRange(c),front=+(kOf(c)[0]||0);
+ P.items.some(function(o){if(o===it||isC(o)||(!isAutoS(it)&&isAutoS(o)))return false;var d=defOf(o);if(!d)return false;var mo=dims(o,o.rot),bo={x:o.x,y:o.y,w:mo.w,d:mo.d};
+  if(ok(b,cb,[{b:bo,c:clr(d,bo,o.rot),d:d}],W,D,c))return false;var n=agShort(d.n),ov=vRange(d);if(/^[A-Z][a-z]/.test(n))n=n.charAt(0).toLowerCase()+n.slice(1);var vo=vr[0]<ov[1]&&ov[0]<vr[1];
+  out={u:o.u,why:hit(b,bo)&&vo?'Hits the '+n:cb&&hit(cb,bo)?'The '+n+' is in the space in front of it. '+agShort(c.n)+' needs '+fmt(front)+' ft clear to use it':'Too close to the '+n};return true});return out}
 function wvSet(it,s){it.x=s.x;it.y=s.y;it.rot=s.rot;var d=+defOf0(it).y0||0;if(Math.abs(s.y0-d)<1e-6)delete it.y0;else it.y0=s.y0;it.placed=1}
 // drawing one face
 // ---- windows on the wall: they belong to the building (Build adds and removes them) but can be moved, resized and restyled here ----
@@ -81,19 +86,27 @@ function wvWinWire(){var f=wvGeo&&wvGeo.f,W=WV.win,w=W&&wList(W.h)[W.i];if(!f||!
  var re=function(k,v){var before=snapP(),mem=memberOf();w[k]=v;bCommit(before,mem)};
  document.querySelectorAll('input[name=wvty]').forEach(function(x){x.onchange=function(){re('ty',x.value)}});document.querySelectorAll('input[name=wvgt]').forEach(function(x){x.onchange=function(){re('gt',x.value)}});
  var tb=$('#wv-tob');if(tb)tb.onclick=function(){var s={h:W.h,i:W.i};WV.win=null;setBuild(true);selW=s;render()}}
-function wvSvg(f,x0,top,sc,gh){var H=wvHv(f),o=wvStuff(f),X=function(p){return x0+p*sc},Y=function(h){return top+(H-h)*sc},g='',k=function(c){return CATCOLOR[c.c]||'#5b7fb0'};
+// a floor object drawn on face f wherever it is, for showing what's in the way
+function wvProj(f,u){var it=byU(u);if(!it)return null;var c=defOf(it),b=ibox(it),t0=f.ax==='x'?b.x:b.y,t1=t0+(f.ax==='x'?b.w:b.d),lo=f.ax==='x'?b.y:b.x,hi=lo+(f.ax==='x'?b.d:b.w),L=wvLine(f);if(t1<=f.a||t0>=f.b)return null;
+ var a=Math.max(t0,f.a),bb=Math.min(t1,f.b),ds=Math.max(0,f.vs>0?lo-L:L-hi);return {k:'floor',u:u,dist:ds,n:agShort(c.n)+' · '+fmt(Math.round(ds*2)/2)+' ft out',p:wvPos(f,a,bb-a),len:bb-a,y0:0,y1:topOf(c)}}
+// on the map under the wall: the dragged object's clear space, and what's in the way
+function wvMapOv(D){var s=document.querySelector('#wvmap svg');if(!s)return;var old=s.querySelector('#wvmov');if(old)old.remove();if(!D||!D.moved||!D.spot||!D.spot.b)return;
+ var bad=!!D.why,col=bad?'#d63031':'#2f7de1',r=function(b,f,o,sw,dash){return b?'<rect x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+b.d+'" fill="'+f+'" fill-opacity="'+o+'" stroke="'+col+'" stroke-width="'+sw+'"'+(dash?' stroke-dasharray=".4 .25"':'')+'/>':''},
+  g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='wvmov';g.setAttribute('pointer-events','none');
+ var h=r(D.spot.cb,col,.15,.12,1)+r(D.spot.b,col,.55,.12);if(D.blk){var bi=byU(D.blk);if(bi){var bb=ibox(bi);h+='<rect x="'+bb.x+'" y="'+bb.y+'" width="'+bb.w+'" height="'+bb.d+'" fill="#d63031" fill-opacity=".45" stroke="#d63031" stroke-width=".18"/>'}}g.innerHTML=h;s.appendChild(g)}
+function wvSvg(f,x0,top,sc,gh){var H=wvHv(f),o=wvStuff(f),blk=gh&&gh.why&&gh.blk,_b=blk&&!o.rects.some(function(r){return r.u===blk})&&!o.its.some(function(q){return q.it.u===blk})&&wvProj(f,blk);if(_b)o.rects.push(_b);var X=function(p){return x0+p*sc},Y=function(h){return top+(H-h)*sc},g='',k=function(c){return CATCOLOR[c.c]||'#5b7fb0'};
  g+='<rect x="'+X(0)+'" y="'+Y(f.h)+'" width="'+f.len*sc+'" height="'+f.h*sc+'" fill="#fbfaf7" stroke="#3a3936" stroke-width="2"/>';
  if(f.ceil>f.h+.01&&f.sp==='o')g+='<text x="'+(X(f.len)-4)+'" y="'+(Y(f.h)-6)+'" font-size="10.5" fill="#8a867c" text-anchor="end">open above · ceiling at '+fmt(f.ceil)+' ft</text>';
  for(var h=2;h<f.h;h+=2)g+='<line x1="'+X(0)+'" y1="'+Y(h)+'" x2="'+X(f.len)+'" y2="'+Y(h)+'" stroke="#efece5"/>';
  o.rects.forEach(function(r){var x=X(r.p),y=Y(r.y1),w=r.len*sc,hh=(r.y1-r.y0)*sc;
   if(r.k==='win'){var D=WV.wd&&WV.wd.moved&&WV.wd.h===r.h&&WV.wd.i===r.i?WV.wd:null;if(D){x=X(D.c.p);y=Y(D.c.sill+D.c.h);w=D.c.len*sc;hh=D.c.h*sc}g+=wvWinSvg(r,x,y,w,hh,sc,wvWinSel(r)||!!D,D&&D.why,D?D.c:null)}
   else if(r.k==='door')g+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" fill="#fbfaf7" stroke="#8a867c" stroke-width="1.5" stroke-dasharray="6 3"/><text x="'+(x+w/2)+'" y="'+(y-5)+'" font-size="10.5" text-anchor="middle" fill="#8a867c">'+(r.roll?'roll-up door':'door')+'</text>';
-  else g+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" rx="3" fill="#e4e0d6" stroke="#bdb7aa"><title>'+esc(r.n)+'</title></rect>'});
+  else{var isB=blk&&r.u===blk;g+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" rx="3" fill="'+(isB?'#f7d4d0':'#e4e0d6')+'" stroke="'+(isB?'#d63031':'#bdb7aa')+'" stroke-width="'+(isB?2.4:1)+'"'+(!isB&&r.dist>1.5?' opacity=".5"':'')+(isB&&r.dist>1.5?' stroke-dasharray="6 3"':'')+'><title>'+esc(r.n)+'</title></rect>'+(isB?'<text x="'+(x+w/2)+'" y="'+(y+14)+'" font-size="11" font-weight="700" text-anchor="middle" fill="#d63031">in the way</text>':'')}});
  g+=wvFloorLabels(o.rects.filter(function(r){return r.k==='floor'}),X,Y,sc);
  o.its.concat(gh&&gh.add?[gh.add]:[]).forEach(function(q){var it=q.it,dr=gh&&gh.u===it.u,p=dr?gh.p:q.p,y0=dr?gh.y0:q.y0,c=q.c,len=q.len,hh=(+c.h||0),x=X(p),y=Y(y0+hh),w=len*sc,hp=hh*sc,on=sel===it.u||dr,bad=dr&&gh.why,col=k(c);
-  var art=WFRONT[it.r];g+='<g class="wvit" data-u="'+it.u+'"'+(dr?' opacity=".92"':'')+'><title>'+esc(c.n)+'</title>'+(art?'<g transform="translate('+x+','+y+') scale('+sc+')">'+art(len,hh)+'</g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hp+'" rx="2" fill="transparent" stroke="'+(bad?'#d63031':on?'#2f7de1':'none')+'" stroke-width="'+(on||bad?2.6:0)+'"/>':'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hp+'" rx="3" fill="'+col+'2e" stroke="'+(bad?'#d63031':on?'#2f7de1':col)+'" stroke-width="'+(on||bad?2.6:1.6)+'"/>')+(!art&&w>48&&hp>15?'<text x="'+(x+w/2)+'" y="'+(y+hp/2+4)+'" font-size="11" font-weight="600" text-anchor="middle" fill="#2b2a27" pointer-events="none">'+esc(agShort(c.n).replace(/ \(.*/,''))+'</text>':'')+'</g>';
+  var art=WFRONT[it.r];if(blk&&it.u===blk)bad=true;g+='<g class="wvit" data-u="'+it.u+'"'+(dr?' opacity=".92"':'')+'><title>'+esc(c.n)+'</title>'+(art?'<g transform="translate('+x+','+y+') scale('+sc+')">'+art(len,hh)+'</g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hp+'" rx="2" fill="transparent" stroke="'+(bad?'#d63031':on?'#2f7de1':'none')+'" stroke-width="'+(on||bad?2.6:0)+'"/>':'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hp+'" rx="3" fill="'+col+'2e" stroke="'+(bad?'#d63031':on?'#2f7de1':col)+'" stroke-width="'+(on||bad?2.6:1.6)+'"/>')+(!art&&w>48&&hp>15?'<text x="'+(x+w/2)+'" y="'+(y+hp/2+4)+'" font-size="11" font-weight="600" text-anchor="middle" fill="#2b2a27" pointer-events="none">'+esc(agShort(c.n).replace(/ \(.*/,''))+'</text>':'')+'</g>';
   if(on)g+='<g pointer-events="none"><g transform="translate('+(x+w/2)+','+(y-15)+')"><rect x="-42" y="-11" width="84" height="22" rx="11" fill="'+(bad?'#d63031':'#1d4f91')+'"/><text y="4" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">'+fmt(y0)+'–'+fmt(y0+hh)+' ft</text></g><line x1="'+(x+w/2)+'" y1="'+(y+hp)+'" x2="'+(x+w/2)+'" y2="'+Y(0)+'" stroke="#2f7de1" stroke-dasharray="3 3"/></g>'});
- if(gh&&gh.why)g+='<text x="'+X(f.len/2)+'" y="'+(Y(f.h)-8)+'" font-size="12.5" font-weight="700" fill="#d63031" text-anchor="middle">'+esc(gh.why)+'</text>';
+ if(gh&&gh.why)g+='<text x="'+X(Math.min(f.len,(WV.off[f.id]||0)+wvLen(f)/2))+'" y="'+(Y(f.h)-8)+'" font-size="12.5" font-weight="700" fill="#d63031" text-anchor="middle">'+esc(gh.why.split('. ')[0])+'</text>';
  g+='<line x1="'+(X(0)-24)+'" y1="'+Y(0)+'" x2="'+(X(f.len)+24)+'" y2="'+Y(0)+'" stroke="#3a3936" stroke-width="3"/>';for(var t=0;t<=H;t+=2)g+='<text x="'+(X(0)-6)+'" y="'+(Y(t)+4)+'" font-size="10.5" text-anchor="end" fill="#8a867c">'+t+'</text>';
  var s6=sc;g+='<g fill="#cfcabf"><circle cx="'+(X(0)-16)+'" cy="'+(Y(6)+s6*.42)+'" r="'+s6*.42+'"/><rect x="'+(X(0)-16-s6*.36)+'" y="'+(Y(6)+s6)+'" width="'+s6*.72+'" height="'+s6*5+'" rx="'+s6*.3+'"/></g>';return g}
 // the plan underneath: every face is a tap target; the one you're on is solid blue, with you standing in front of it
@@ -116,13 +129,13 @@ function wvStage(){var st=document.querySelector('.stage'),d=$('#wv'),on=VW.lv==
  art.scrollTop=WV.oy[f.id]==null?svh:WV.oy[f.id]*sc;requestAnimationFrame(function(){wvQuiet=false});wvZBtns(f);
  if(!(WV.drag&&WV.drag.moved)){var bw=mp.clientWidth-4,bh=mp.clientHeight-4;mp.innerHTML=wvMap(F,f,0,bw,bh)+'<div class="wvzm"><button type="button" data-z="1" aria-label="Zoom in">+</button><button type="button" data-z="-1" aria-label="Zoom out">−</button><button type="button" data-z="0" aria-label="Show the whole building" title="Show the whole building">⤢</button></div>';wvMapWire(mp,F)}
  wvHead(f)}
-function wvHead(f){var o=WV.off[f.id]||0,vl=wvLen(f),all=vl>=f.len-1e-6;$('#wvh').innerHTML='<b>'+esc(f.nm)+'</b><span class="wvsp">'+esc(wvSpName(f.sp))+'</span><span class="wvdim">'+fmt(f.len)+' ft long × '+fmt(f.h)+' ft tall</span>'+(all?'':'<span class="wvrng">showing '+fmt(o)+'–'+fmt(o+vl)+' ft · drag the wall to slide</span>')+'';}
+function wvHead(f){var o=WV.off[f.id]||0,vl=wvLen(f),all=vl>=f.len-1e-6;$('#wvh').innerHTML='<b>'+esc(f.nm)+'</b><span class="wvsp">'+esc(wvSpName(f.sp))+'</span><span class="wvdim">'+fmt(f.len)+' ft long × '+fmt(f.h)+' ft tall</span>'+(all?'':'<span class="wvrng">showing '+fmt(o)+'–'+fmt(o+vl)+' ft · drag the wall to slide</span>')+(WV.drag&&WV.drag.moved&&WV.drag.why&&WV.drag.why.indexOf('. ')>0?'<span class="wvwhy">'+esc(WV.drag.why)+'.</span>':'');}
 // where the pointer is on the wall, in feet
 function wvHit(e){var s=$('#wvsvg');if(!s||!wvGeo)return null;var b=s.getBoundingClientRect(),H=wvGeo.H,p=(e.clientX-b.left-wvGeo.x0)/wvGeo.sc,y=H-(e.clientY-b.top-wvGeo.top)/wvGeo.sc;var a=$('#wvart').getBoundingClientRect();
  if(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom)return null;return {p:p,y:y}}
 function wvMove(D,e){var f=wvGeo.f,h=wvHit(e);if(!h)return;var it=D.it,c=defOf(it),R=wvRot(f),m=dims(it,R),len=R%2?m.d:m.w,hh=+c.h||0,H=P.room.h||10;
- var p=Math.max(0,Math.min(f.len-len,Math.round((h.p-D.dp)*2)/2)),y0=Math.max(0,Math.min(Math.max(0,f.h-hh),Math.round((h.y-D.dy-hh)*2)/2));var s=wvTry(it,f,p,y0);D.p=p;D.y0=y0;D.why=s.why;D.spot=s;D.u=it.u;
- if(D.isNew)D.add={it:it,c:c,p:p,y0:y0,len:len};wvStage();var a=$('#wvart').getBoundingClientRect();D.edge=e.clientX<a.left+50?-1:e.clientX>a.right-50?1:0}
+ var p=Math.max(0,Math.min(f.len-len,Math.round((h.p-D.dp)*2)/2)),y0=Math.max(0,Math.min(Math.max(0,f.h-hh),Math.round((h.y-D.dy-hh)*2)/2));var s=wvTry(it,f,p,y0);D.p=p;D.y0=y0;D.why=s.why;D.blk=s.blk;D.spot=s;D.u=it.u;
+ if(D.isNew)D.add={it:it,c:c,p:p,y0:y0,len:len};wvStage();wvMapOv(D);var a=$('#wvart').getBoundingClientRect();D.edge=e.clientX<a.left+50?-1:e.clientX>a.right-50?1:0}
 function wvWire(){var art=$('#wvart');
  art.addEventListener('pointerdown',function(e){if(e.button>0)return;var g=e.target.closest('.wvit'),f=wvGeo&&wvGeo.f;if(!f)return;
   var wg=e.target.closest('.wvwin');if(!g&&wg&&!WVP[e.pointerId]){var hh=wg.dataset.wh==='B'?'B':wg.dataset.wh,wi=+wg.dataset.wi,cur=wvWinCur(f,hh,wi),pt=wvHit(e);if(!cur||!pt)return;e.preventDefault();
@@ -140,7 +153,7 @@ function wvWire(){var art=$('#wvart');
  art.addEventListener('pointerup',function(){var D=WV.wd;if(!D)return;WV.wd=null;sel=null;WV.win={h:D.h,i:D.i};if(!D.moved){render();return}if(D.why){toast(D.why+', so it went back');render();return}wvWinApply(wvGeo.f,D.h,D.i,D.c)});
  art.addEventListener('pointermove',function(e){var D=WV.drag;if(!D||D.isNew)return;if(!D.moved&&Math.hypot(e.clientX-D.sx,e.clientY-D.sy)<4)return;D.moved=true;wvMove(D,e)});
  art.addEventListener('pointerup',function(){var D=WV.drag;if(!D||D.isNew)return;WV.drag=null;var it=D.it;if(!D.moved){sel=it.u;WV.win=null;render();return}
-  if(D.why||!D.spot){toast(D.why+', so it went back');render();return}WV.win=null;var before=snapP();wvSet(it,D.spot);if(!relayout({nogrow:true})){P=JSON.parse(before);toast('No room for it there');render();return}hist.push(before);fut=[];sel=it.u;persist();render()});
+  if(D.why||!D.spot){toast(D.why?(D.why.length>40?D.why+'. It went back.':D.why+', so it went back'):'No room for it there');render();return}WV.win=null;var before=snapP();wvSet(it,D.spot);if(!relayout({nogrow:true})){P=JSON.parse(before);toast('No room for it there');render();return}hist.push(before);fut=[];sel=it.u;persist();render()});
  // zoom: wheel or pinch on the wall, or the + − ⤢ buttons; the spot under the pointer stays put
  art.addEventListener('wheel',function(e){if(!wvGeo)return;e.preventDefault();wvZoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
  art.addEventListener('pointermove',function(e){if(!WVP[e.pointerId])return;WVP[e.pointerId]={x:e.clientX,y:e.clientY};var ids=Object.keys(WVP);if(WVPin&&ids.length===2&&wvGeo){var a=WVP[ids[0]],b=WVP[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y),want=WVPin.z*d/WVPin.d;wvZoomAt(want/(WV.z[wvGeo.f.id]||1),(a.x+b.x)/2,(a.y+b.y)/2)}});
