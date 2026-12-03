@@ -502,7 +502,8 @@ dialog#d-obj.wide{max-width:min(1000px,96vw);width:min(1000px,96vw)}
 .oepv{position:relative;height:200px;border-radius:12px;background:#f5f4f0;overflow:hidden}.oepv canvas{display:block;width:100%!important;height:100%!important;cursor:grab;touch-action:none}
 .oepl{position:relative;height:110px;border-radius:12px;background:#f5f4f0}.oepl svg{width:100%;height:100%;padding:22px 12px 8px;box-sizing:border-box}
 .oepv>span,.oepl>span{position:absolute;left:10px;top:8px;font-size:11px;font-weight:600;color:#8a867c;text-transform:uppercase;letter-spacing:.04em;z-index:1;pointer-events:none}
-.oe2 .oeplc{align-self:flex-end;width:min(100%,460px)}
+.oe2 .oeplc{align-self:flex-end;width:min(100%,600px);max-width:600px}
+.oed .y0f,.oed.iswall .ceilf{display:none}.oed.iswall .y0f{display:flex}
 .oe2 .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .oepw{display:grid;grid-template-columns:148px 104px minmax(0,1fr);gap:8px;align-items:end}.oepw .seg2 label span{white-space:nowrap}
 .oeus{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:10px;align-items:start}
@@ -6290,7 +6291,7 @@ function editObj(r,opt){var c=opt&&opt.draft?opt.draft:r?LIB[r]:null,mine=!!(r&&
  var lib=!!(c&&!mine&&!(opt&&opt.draft)),d=$('#d-obj'),cs=CATS.filter(function(x){return x[0]!=='Rooms & Zones'}).map(function(x){return x[0]});
  var n=c?needs(c):{},p=c&&c.p?c.p:[0,0,20,0],is3=!!(c&&c.p&&pspec(c).ph===3),title=opt&&opt.draft?'Edit details':!c?'New object':mine?'Edit my object':'Edit object';
  var IC=function(p){return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
- var num0=function(v){return v?fmt(v):''},K=c?kOf(c):[0,0,0,0],isC=c?!!c.ceiling:cv();
+ var num0=function(v){return v?fmt(v):''},K=c?kOf(c):[0,0,0,0],isC=c?!!c.ceiling:cv(),isW=c?!isC&&isWM(c):!isC&&VW.lv==='w';
  var U=function(nm,lab,v,u,extra){return '<label class="fl">'+lab+'<span class="uin" data-u="'+(u||'ft')+'"><input name="'+nm+'" inputmode="decimal" autocomplete="off" value="'+v+'"'+(extra||'')+'></span></label>'};
  var TG=function(nm,lab,on){return '<label class="tg"><input type="checkbox" name="'+nm+'"'+(on?' checked':'')+'><span>'+lab+'</span></label>'};
  var cd=function(cls,col,ico,t,body,grow,aside){return '<section class="cd '+cls+'" style="--hc:'+col+(grow?';flex:1':'')+'"><h3>'+IC(ico)+t+(aside||'')+'</h3>'+body+'</section>'};
@@ -6306,9 +6307,10 @@ function editObj(r,opt){var c=opt&&opt.draft?opt.draft:r?LIB[r]:null,mine=!!(r&&
    '<div class="g2 oenm"><label class="fl">Name<input name="n" required autocomplete="off" value="'+esc(c?c.n:'')+'"></label>'+
    '<label class="fl">Category<select name="c">'+cs.map(function(x){return '<option'+(c&&c.c===x?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></label></div>'+
    '<div class="seg2 oeplc" role="radiogroup" aria-label="Placement">'+
-    '<label><input type="radio" name="place" value="f"'+(isC?'':' checked')+'>'+IC('<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>')+'<span>Sits on the floor</span></label>'+
+    '<label><input type="radio" name="place" value="f"'+(isC||isW?'':' checked')+'>'+IC('<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>')+'<span>Sits on the floor</span></label>'+
+    '<label><input type="radio" name="place" value="w"'+(isW?' checked':'')+'>'+IC('<path d="M4 3v18"/><rect x="8" y="7" width="11" height="8" rx="1"/><path d="M4 11h4"/>')+'<span>Hangs on a wall</span></label>'+
     '<label><input type="radio" name="place" value="c"'+(isC?' checked':'')+'>'+IC('<path d="M12 2v4"/><path d="M7 11a5 5 0 0 1 10 0z"/><path d="M10 15a2 2 0 0 0 4 0"/>')+'<span>Hangs from the ceiling</span></label></div>'+
-   cd('','#2f7de1','<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h4M3 15h4M9 3v4M15 3v4"/>','Size','<div class="g4">'+U('w','Width',c?fmt(c.w):'','ft',' required')+U('d','Depth',c?fmt(c.d):'','ft',' required')+U('h','Height',num0(c&&c.h))+U('ceil','Min. ceiling',n.ceil>0?fmt(n.ceil):'')+'</div>')+
+   cd('','#2f7de1','<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h4M3 15h4M9 3v4M15 3v4"/>','Size','<div class="g4">'+U('w','Width',c?fmt(c.w):'','ft',' required')+U('d','Depth',c?fmt(c.d):'','ft',' required')+U('h','Height',num0(c&&c.h))+U('y0','Off the floor',isW?fmt(+(c&&c.y0)||0):'4').replace('class="fl"','class="fl y0f" title="How high its bottom edge sits"')+U('ceil','Min. ceiling',n.ceil>0?fmt(n.ceil):'').replace('class="fl"','class="fl ceilf"')+'</div>')+
    cd('','#e0a400','<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>','Power','<div class="oepw"><label class="fl">Voltage<select name="pv"><option value="0">none</option><option value="120"'+(p[0]===120?' selected':'')+'>120V</option><option value="240"'+(p[0]>=208&&!is3?' selected':'')+'>240V</option><option value="3"'+(is3?' selected':'')+'>240V 3-phase</option></select></label>'+U('pw','Watts',p[1]||'','W')+
     '<div class="fl">Circuit<div class="seg2 pdseg" role="radiogroup" aria-label="Circuit">'+
     '<label><input type="radio" name="pd" value="0"'+(p[3]?'':' checked')+'>'+IC('<path d="M8 3v6M16 3v6"/><path d="M5 9h14v3a7 7 0 0 1-14 0z"/><path d="M12 19v2"/>')+'<span>Can share</span></label>'+
@@ -6318,7 +6320,7 @@ function editObj(r,opt){var c=opt&&opt.draft?opt.draft:r?LIB[r]:null,mine=!!(r&&
    cd('','#8a867c','<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6"/>','Notes','<textarea name="no" placeholder="Anything worth remembering about it">'+esc(c&&c.no||'')+'</textarea>')+
   '</div></div>'+
   '<div class="row" style="justify-content:space-between"><span class="row">'+(mine?'<button class="btn red" value="del" formnovalidate>Delete</button>':'')+(ov?'<button class="btn" value="revert" formnovalidate>Revert to original</button>':'')+'</span><span class="row"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn pri" value="save">Save</button></span></div></form>';
- var fm=d.querySelector('form'),syncC=function(){fm.classList.toggle('isceil',fm.elements.place.value==='c')},syncP=function(){var on=+fm.elements.pv.value>0,t3=fm.elements.pv.value==='3';if(t3)fm.querySelector('input[name=pd][value="1"]').checked=true;fm.querySelector('.pdseg').classList.toggle('lock',t3);fm.elements.pw.disabled=!on;fm.querySelectorAll('input[name=pd]').forEach(function(x){x.disabled=!on});fm.querySelector('.pdseg').classList.toggle('off',!on)};
+ var fm=d.querySelector('form'),syncC=function(){fm.classList.toggle('isceil',fm.elements.place.value==='c');fm.classList.toggle('iswall',fm.elements.place.value==='w')},syncP=function(){var on=+fm.elements.pv.value>0,t3=fm.elements.pv.value==='3';if(t3)fm.querySelector('input[name=pd][value="1"]').checked=true;fm.querySelector('.pdseg').classList.toggle('lock',t3);fm.elements.pw.disabled=!on;fm.querySelectorAll('input[name=pd]').forEach(function(x){x.disabled=!on});fm.querySelector('.pdseg').classList.toggle('off',!on)};
  fm.querySelectorAll('input[name=place]').forEach(function(x){x.onchange=syncC});fm.elements.pv.onchange=syncP;syncC();syncP();
  fm.elements.n.oninput=function(){fm.querySelector('.cobj span').textContent=this.value||'Object'};
  var after=function(){syncDefs(true);renderLib()};
@@ -6327,7 +6329,7 @@ function editObj(r,opt){var c=opt&&opt.draft?opt.draft:r?LIB[r]:null,mine=!!(r&&
   if(v==='revert'){if(!confirm('Revert '+c.n+' to the original? Your changes to it will be lost.'))return;api('DELETE','/api/objects/'+ov).then(function(){return loadLib()}).then(function(){toast('Reverted to the original: '+LIB[r].n);after(r)}).catch(function(e){toast(e.message)});return}
   var F=function(k){return f.elements[k]},num=function(k){return parseFloat(F(k).value)||0},nd={n:F('n').value.trim(),c:F('c').value,w:num('w'),d:num('d'),h:num('h')||undefined,k:[num('k0'),num('k1'),num('k2'),num('k3')]};var km=c&&kMinOf(c);if(km)nd.k=nd.k.map(function(v,i){return Math.max(v,km[i])});normObj(nd);
   var pv=+F('pv').value,hi=pv===240||pv===3,sameV=c&&c.p&&(c.p[0]>=208)===hi,amp=sameV?c.p[2]:(hi?30:20);if(pv)nd.p=[hi?240:120,num('pw'),amp,pv===3||F('pd').value==='1'?1:0];nd.req={water:F('water').checked,vent:F('vent').checked,gas:F('gas').checked,ceil:num('ceil')};nd.hz=STAG.map(function(q){return q[0]}).filter(function(t){return F('hz_'+t)&&F('hz_'+t).checked});if(F('no').value.trim())nd.no=F('no').value.trim();if(c&&c.cost)nd.cost=c.cost.slice();
-  if(F('place').value==='c'){nd.ceiling=true;nd.reach=num('reach');nd.drop=num('drop')}if(c&&c.a)nd.a=c.a.filter(function(x){return x!=='threephase'});if(pv===3){nd.a=(nd.a||[]).concat('threephase')}else if(c&&c.ph)delete nd.ph;if(c&&c.ov)nd.ov=1;if(c&&c.est)nd.est=c.est;if(!nd.n||!(nd.w>0&&nd.d>0)){toast('An object needs a name, width and depth');return}
+  if(F('place').value==='c'){nd.ceiling=true;nd.reach=num('reach');nd.drop=num('drop')}if(F('place').value==='w'){nd.mt='wall';nd.y0=num('y0');delete nd.req.ceil}if(c&&c.a)nd.a=c.a.filter(function(x){return x!=='threephase'});if(pv===3){nd.a=(nd.a||[]).concat('threephase')}else if(c&&c.ph)delete nd.ph;if(c&&c.ov)nd.ov=1;if(c&&c.est)nd.est=c.est;if(!nd.n||!(nd.w>0&&nd.d>0)){toast('An object needs a name, width and depth');return}
   if(opt&&opt.onSave){opt.onSave(nd);return}
   if(lib)nd.base=r;
   var key=mine?r:lib?(ov||('u'+me.id+'-ov-'+r).slice(0,80)):'u'+me.id+'-'+nd.n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)+'-'+Date.now().toString(36).slice(-4);
@@ -6341,11 +6343,11 @@ function oeWire(d,c,opt){var fm=d.querySelector('form'),box=fm.querySelector('#o
   box.querySelectorAll('.oehc').forEach(function(b){b.onclick=function(){var x=fm.elements['hz_'+b.dataset.t];if(x)x.checked=false;chips()}});
   box.querySelector('.oeha').onclick=function(){pk.hidden=!pk.hidden;chips()}};
  pk.addEventListener('change',chips);chips();
- var cur=function(){var F=fm.elements,num=function(k){return parseFloat(F[k].value)||0},w=num('w')||(c?c.w:3),dd=num('d')||(c?c.d:3),o=Object.assign({},c||{r:'oe-new',n:'',c:F.c.value},{w:w,d:dd,h:num('h')||undefined,c:F.c.value,ceiling:F.place.value==='c'});if(!o.ceiling){delete o.reach;delete o.drop}return o};
+ var cur=function(){var F=fm.elements,num=function(k){return parseFloat(F[k].value)||0},w=num('w')||(c?c.w:3),dd=num('d')||(c?c.d:3),o=Object.assign({},c||{r:'oe-new',n:'',c:F.c.value},{w:w,d:dd,h:num('h')||undefined,c:F.c.value,ceiling:F.place.value==='c'});if(!o.ceiling){delete o.reach;delete o.drop}if(F.place.value==='w'){o.mt='wall';o.y0=num('y0')}else{delete o.mt;delete o.y0}return o};
  var draw=function(){var o=cur(),col=((CATS.filter(function(x){return x[0]===o.c})[0])||[])[1]||'#8a867c',pl=fm.querySelector('#oe-pl'),pv=fm.querySelector('#oe-3d');
   if(o.pv&&o.pv.length)ICONS['oe-prev']=function(W,D){return pvSvg(o,W,D)};var art=libArt(Object.assign({},o,{r:o.pv&&o.pv.length?'oe-prev':o.r}),col);pl.innerHTML='<span>Plan</span>'+art;
   if(stop)stop();stop=null;pv.querySelectorAll('canvas').forEach(function(x){x.remove()});objPreview3(pv,o).then(function(s){if(!d.open){s();return}stop=s})};
- fm.addEventListener('input',function(e){if(/^(w|d|h)$/.test(e.target.name)){clearTimeout(tm);tm=setTimeout(draw,350)}});
+ fm.addEventListener('input',function(e){if(/^(w|d|h|y0)$/.test(e.target.name)){clearTimeout(tm);tm=setTimeout(draw,350)}});
  fm.addEventListener('change',function(e){if(e.target.name==='place'||e.target.name==='c')draw()});
  var oc=d.onclose;d.onclose=function(){if(stop)stop();stop=null;if(oc)oc.apply(this,arguments)};
  setTimeout(draw,30)}
