@@ -1086,7 +1086,8 @@ function exExting(T,g,k,d,K){var red=exMat(T,K?0xc9ccd1:0xc8161d,{r:K?.25:.35,m:
  else{x.font='bold 34px sans-serif';x.fillText('FIRE',128,62);x.fillText('EXTINGUISHER',128,104);x.beginPath();x.moveTo(98,128);x.lineTo(158,128);x.lineTo(158,150);x.lineTo(176,150);x.lineTo(128,190);x.lineTo(80,150);x.lineTo(98,150);x.closePath();x.fill()}
  var tx=new T.CanvasTexture(cvs);tx.colorSpace=T.SRGBColorSpace;var sg=add(new T.PlaneGeometry(.78,.61),exMat(T,0xffffff,{r:.6}),0,vy+.95,wall+.012);sg.material=sg.material.clone();sg.material.map=tx;sg.material.needsUpdate=true;sg.castShadow=false;
  return g}
-function exShape(T,c,w,d,h,M){if(c.m3&&c.m3.length)return exM3(T,c,w,d,h,false);var g=new T.Group(),k=Kit(T,g),col=CATCOLOR[c.c]||'#9a958b',n=c.n,r=c.r;
+function exShape(T,c,w,d,h,M){var g=exShape0(T,c,w,d,h,M);try{if(g&&!(c.m3&&c.m3.length))for(var zi=0;zi<4&&exDeZ(T,g);zi++);}catch(_){}return g}
+function exShape0(T,c,w,d,h,M){if(c.m3&&c.m3.length)return exM3(T,c,w,d,h,false);var g=new T.Group(),k=Kit(T,g),col=CATCOLOR[c.c]||'#9a958b',n=c.n,r=c.r;
  var body=exMat(T,shade(col,.55),{r:.6}),bodyL=exMat(T,shade(col,1.35),{r:.7}),dark=M.dark,wood=M.wood,steel=M.steel,white=M.white;
  if(exArcade(T,c,w,d,h,M,k,g)||exBuilt(T,c,w,d,h,M,k,g))return g;
  if(r==='sf-ext'||r==='sf-extk')return exExting(T,g,k,d,r==='sf-extk');
@@ -1174,7 +1175,8 @@ function lightPattern(T,g,cx,cz,y,ang){if(!g.fx||!g.fx.length||typeof document==
 // light fixtures are the light source: the room light sits right above them, so a lamp casting a shadow throws a huge silhouette on the floor
 // nothing on the ceiling casts shadows: the room lights sit up there with it, so fans, lamps, heaters and speakers throw huge silhouettes across the floor
 function noLampShadow(c,g){if(c&&(c.ceiling||/^cl-/.test(c.r)))g.traverse(function(o){o.castShadow=false})}
-function exCeilShape(T,c,w,d,M){if(c.m3&&c.m3.length)return exM3(T,c,w,d,0,true);var g=new T.Group(),k=Kit(T,g),r=c.r,lamp=/^cl-/.test(r),drop=c.drop||0,
+function exCeilShape(T,c,w,d,M){var o=exCeilShape0(T,c,w,d,M);try{if(o&&o.g&&!(c.m3&&c.m3.length))for(var zi=0;zi<4&&exDeZ(T,o.g);zi++);}catch(_){}return o}
+function exCeilShape0(T,c,w,d,M){if(c.m3&&c.m3.length)return exM3(T,c,w,d,0,true);var g=new T.Group(),k=Kit(T,g),r=c.r,lamp=/^cl-/.test(r),drop=c.drop||0,
   blk=mc(T,0x1c1c1f,{r:.5}),dk=mc(T,0x2d3036,{m:.4,r:.45}),wht=mc(T,0xeeece6,{r:.5}),chr=mc(T,0xcfd3d6,{m:.85,r:.25}),alu=mc(T,0xb8bcc0,{m:.6,r:.35}),
   lc=r==='cl-growb'||r==='cl-growp'?0xd28cff:r==='cl-black'?0x9a5cff:r==='cl-stage'?0x8fe0ff:0xfff1cf,glow=mc(T,0xffffff,{e:lc,ei:2.2,r:.3}),
   D=new T.Object3D(),inst=function(geo,mat,arr){var m=new T.InstancedMesh(exGeo(T,geo),mat,arr.length);arr.forEach(function(a,i){D.position.set(a[0],a[1],a[2]);D.rotation.set(a[6]||0,a[7]||0,a[8]||0);D.scale.set(a[3],a[4],a[5]);D.updateMatrix();m.setMatrixAt(i,D.matrix)});m.castShadow=true;g.add(m);return m},
@@ -1455,3 +1457,23 @@ function exWall(T,g,k,r,w,d,h,M){var bk=-d/2,mat=function(c,o){return exMat(T,c,
  if(r==='wl-fak'){k.box(0,0,bk+d/2,w,h,d,mat(0xf8f8f6,{r:.4}));var gr=mat(0x16a34a);k.box(0,h*.25,bk+d+.01,.12,.5,.02,gr);k.box(0,h*.25+.19,bk+d+.01,.5,.12,.02,gr);return true}
  if(r==='wl-aed'){k.box(0,0,bk+d/2,w,h,d,mat(0x2fa86a,{r:.45}));k.box(0,.12,bk+d+.01,w-.24,h-.24,.02,exMat(T,0xd8f5e6,{op:.55,r:.1}));k.box(0,.3,bk+d/2,.7,.7,.3,mat(0xe9b21a));return true}
  return false}
+
+/* ---------- no flicker: when two differently coloured surfaces of one model sit in the same plane and overlap, the GPU can't tell
+   which is in front and they shimmer ("z-fighting"). After a model is built, find those and pull the smaller surface forward a hair. */
+var EXDZ=.008;
+function exDeZ(T,g,report){g.updateMatrixWorld(true);var F=[],bk={},hits=0,ax=['x','y','z'],tmp=new T.Box3(),v=new T.Vector3();
+ g.traverse(function(m){if(!m.isMesh||m.isInstancedMesh||!m.geometry)return;var ty=m.geometry.type;if(ty!=='BoxGeometry'&&ty!=='CylinderGeometry')return;
+  var e=m.matrixWorld.elements,R=[[e[0],e[4],e[8]],[e[1],e[5],e[9]],[e[2],e[6],e[10]]],al=true,loc=[-1,-1,-1];
+  for(var i=0;i<3;i++)for(var j=0;j<3;j++){var a=Math.abs(R[i][j]);if(a>1e-4&&Math.abs(a-Math.hypot(R[0][j],R[1][j],R[2][j]))>1e-4)al=false;if(a>1e-4)loc[i]=j}if(!al||loc.indexOf(-1)>=0)return;
+  tmp.setFromObject(m);var b=[tmp.min.x,tmp.min.y,tmp.min.z,tmp.max.x,tmp.max.y,tmp.max.z],mat=m.material,key=mat?((mat.color?mat.color.getHex():0)+'|'+(mat.emissive?mat.emissive.getHex():0)+'|'+(mat.map?mat.map.uuid:'')+'|'+(mat.opacity||1)):'';
+  var axes=[0,1,2];if(ty==='CylinderGeometry'){var ya=[0,1,2].filter(function(i){return loc[i]===1})[0];axes=[ya]}
+  axes.forEach(function(a){var o=[0,1,2].filter(function(i){return i!==a}),ar=(b[o[0]+3]-b[o[0]])*(b[o[1]+3]-b[o[1]]);if(ar<1e-6)return;[-1,1].forEach(function(s){var c=s>0?b[a+3]:b[a];
+   var f={m:m,a:a,s:s,c:c,u0:b[o[0]],u1:b[o[0]+3],v0:b[o[1]],v1:b[o[1]+3],ar:ar,key:key,loc:loc[a],size:b[a+3]-b[a]},k=a+'|'+s+'|'+Math.round(c/.004);F.push(f);(bk[k]=bk[k]||[]).push(f)})})});
+ var near=function(f){var out=[];[-1,0,1].forEach(function(dk){var k=f.a+'|'+f.s+'|'+(Math.round(f.c/.004)+dk);(bk[k]||[]).forEach(function(q){if(q!==f&&Math.abs(q.c-f.c)<.003&&out.indexOf(q)<0)out.push(q)})});return out},
+  over=function(p,q){return Math.min(p.u1,q.u1)-Math.max(p.u0,q.u0)>1e-3&&Math.min(p.v1,q.v1)-Math.max(p.v0,q.v0)>1e-3};
+ // biggest surface stays put; each smaller one sits a step in front of whatever it overlaps
+ F.sort(function(p,q){return q.ar-p.ar||0});var off=new Map(),done={};
+ F.forEach(function(f){var lift=-1;near(f).forEach(function(q){if(q.ar>f.ar||(q.ar===f.ar&&F.indexOf(q)<F.indexOf(f))){if(q.m===f.m||q.key===f.key||!over(f,q))return;lift=Math.max(lift,off.get(q)||0)}});
+  if(lift<0){off.set(f,0);return}hits++;var d=lift+EXDZ;off.set(f,d);if(report)return;var id=f.m.uuid+'|'+f.a+'|'+f.s;if(done[id])return;done[id]=1;
+  var m=f.m,sz=Math.max(f.size,1e-4),k=(sz+d)/sz,sc=m.scale.toArray();sc[f.loc]*=k;m.scale.fromArray(sc);m.getWorldPosition(v);v.setComponent(f.a,v.getComponent(f.a)+f.s*d/2);if(m.parent){m.parent.updateMatrixWorld(true);m.parent.worldToLocal(v)}m.position.copy(v);m.updateMatrixWorld(true)});
+ return hits}
