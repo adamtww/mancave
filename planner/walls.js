@@ -122,9 +122,9 @@ function wvMap(F,f,k,bw,bh){var W=P.room.w,D=P.room.d,v=wvMV(bw,bh),K=bw/v.w,g='
  g+='<rect x="0" y="0" width="'+W+'" height="'+D+'" fill="none" stroke="#2c2b27" stroke-width="'+(7/K)+'"/>';RM().forEach(function(r){g+='<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.d+'" fill="none" stroke="#2c2b27" stroke-width="'+(5/K)+'"/>'});
  // wall objects stay tappable (they open their wall with that object picked)
  P.items.forEach(function(it){var c=defOf(it);if(!c||c.ceiling||!isWM(c))return;var b=ibox(it);g+='<rect class="wvmi" data-u="'+it.u+'" x="'+b.x+'" y="'+b.y+'" width="'+Math.max(b.w,.4)+'" height="'+Math.max(b.d,.4)+'" fill="transparent"/>'});
- // one line per wall face, just inside the wall, a little short of the corners
- F.forEach(function(q){var off=q.vs*(q.ext?5/K:4/K),e=0,l=q.ax==='x'?[q.a+e,q.at+off,q.b-e,q.at+off]:[q.at+off,q.a+e,q.at+off,q.b-e],ln='x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'"';
-  g+='<g class="wvface'+(q===f?' cur':'')+(q.id===WVHOV?' hv':'')+'" data-f="'+q.id+'"><line class="halo" '+ln+' style="--w0:'+(4/K)+'px;--w1:'+(18/K)+'px"/><line class="base" '+ln+' stroke-width="'+(3/K)+'"/></g>'});
+ // one line per wall face, laid over the inner half of the wall itself (invisible until hovered)
+ F.forEach(function(q){var hw=(q.ext?3.5:2.5)/K,off=q.vs*hw/2,e=0,l=q.ax==='x'?[q.a+e,q.at+off,q.b-e,q.at+off]:[q.at+off,q.a+e,q.at+off,q.b-e],ln='x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'"';
+  g+='<g class="wvface'+(f&&q.id===f.id?' cur':'')+(q.id===WVHOV?' hv':'')+'" data-f="'+q.id+'"><line class="halo" '+ln+' style="--w0:'+(4/K)+'px;--w1:'+(18/K)+'px"/><line class="base" '+ln+' stroke-width="'+hw+'"/></g>'});
  // you, in front of the wall you last looked at
  if(f){var d=Math.min(8,wvReach(F,f)+2),cx=f.ax==='x'?(f.a+f.b)/2:f.at+f.vs*d,cy=f.ax==='x'?f.at+f.vs*d:(f.a+f.b)/2;g+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(7/K)+'" fill="#2f7de1" stroke="#fff" stroke-width="'+(2.5/K)+'" pointer-events="none"/>'}
  return g+'</svg>'}
