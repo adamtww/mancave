@@ -106,7 +106,7 @@ function wmWinClash(b,c){var vr=vRange(c),hitW=function(host,w){var g=wGeoOf(hos
   var x0=Math.min(g.a.x,g.b.x),x1=Math.max(g.a.x,g.b.x),y0=Math.min(g.a.y,g.b.y),y1=Math.max(g.a.y,g.b.y),hor=w.s==='n'||w.s==='s',z=hor?{x:x0,y:y0-WH-.3,w:x1-x0,d:2*WH+.6}:{x:x0-WH-.3,y:y0,w:2*WH+.6,d:y1-y0};return hit(b,z)};
  if(EW().some(function(w){return hitW('B',w)}))return true;return RM().some(function(r){return (r.wins||[]).some(function(w){return hitW(r.id,w)})})}
 function wmOK(b,c){return onWallLine(b)&&!wmWinClash(b,c)}
-function ok(b,c,placed,W,D,def){if(!inside(b,W,D)||(c&&!inside(c,W,D)))return false;if(!wallOK(b,c,false))return false;if(def&&placeRule(def,b,c))return false;var wm=isWM(def);if(wm&&!wmOK(b,def))return false;
+function ok(b,c,placed,W,D,def){if(!inside(b,W,D)||(c&&!inside(c,W,D)))return false;if(!wallOK(b,c,false,isWM(def)?vRange(def):null))return false;if(def&&placeRule(def,b,c))return false;var wm=isWM(def);if(wm&&!wmOK(b,def))return false;
  for(var i=0;i<placed.length;i++){var p=placed[i],pw=isWM(p.d);if(hit(b,p.b)&&(!def||!p.d||vOver(def,p.d)))return false;if(p.c&&!wm&&hit(b,p.c))return false;if(c&&!pw&&hit(c,p.b))return false}return true}
 // back 0: it can stand against a wall; no clearance at all: it goes anywhere
 function kind(c){if(isWM(c))return 'wall';var k=kOf(c);if(!(k[0]||k[1]||k[2]||k[3]))return 'flex';return (k[1]<=1&&k[0]>=k[1])?'wall':'center'}

@@ -12,8 +12,9 @@ function eH(d){return d.h||EDEF[d.k].h}
 function eGeo(d){var g=dGeo(BLDG(),d);if(d.k==='roll'){var dep=Math.min(eH(d),d.s==='n'||d.s==='s'?P.room.d:P.room.w),a=g.a,b=g.b,n=g.n;
   g.zone={x:Math.min(a.x,b.x,a.x+n.x*dep),y:Math.min(a.y,b.y,a.y+n.y*dep),w:Math.abs(b.x-a.x)+Math.abs(n.x*dep),d:Math.abs(b.y-a.y)+Math.abs(n.y*dep)}}return g}
 // floor that has to stay clear inside each opening
-function eBoxes(){var o=[];ED().forEach(function(d){var g=eGeo(d);if(d.k==='roll'){o.push(g.zone);return}
-  if(d.sw!==-1)o.push(g.swing);else{var n=g.n,L=g.L;o.push({x:Math.min(g.a.x,g.b.x,g.a.x+n.x*L),y:Math.min(g.a.y,g.b.y,g.a.y+n.y*L),w:Math.abs(g.b.x-g.a.x)+Math.abs(n.x*L),d:Math.abs(g.b.y-g.a.y)+Math.abs(n.y*L)})}});return o}
+// each box carries top: the height of the door opening plus trim, so things hung above a door don't count as blocking it
+function eBoxes(){var o=[];ED().forEach(function(d){var g=eGeo(d),top=eH(d)+.25,T=function(b){return Object.assign({},b,{top:top})};if(d.k==='roll'){o.push(T(g.zone));return}
+  if(d.sw!==-1)o.push(T(g.swing));else{var n=g.n,L=g.L;o.push(T({x:Math.min(g.a.x,g.b.x,g.a.x+n.x*L),y:Math.min(g.a.y,g.b.y,g.a.y+n.y*L),w:Math.abs(g.b.x-g.a.x)+Math.abs(n.x*L),d:Math.abs(g.b.y-g.a.y)+Math.abs(n.y*L)}))}});return o}
 function eHeadroom(d){var H=P.room.h||10;return d.k!=='roll'||eH(d)+2<=H+1e-6}
 function eFits(d,skip){var len=sideLen(BLDG(),d.s);if(d.t<.5-1e-6||d.t+d.len>len-.5+1e-6)return false;
  return !ED().some(function(q,i){return i!==skip&&q.s===d.s&&d.t<q.t+q.len+1-1e-6&&q.t<d.t+d.len+1-1e-6})}

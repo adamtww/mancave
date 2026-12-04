@@ -3478,18 +3478,18 @@ function sideShared(r,sd){var hor=sd==='n'||sd==='s',line=sd==='n'?r.y:sd==='s'?
 function doorCount(r){return ['n','e','s','w'].reduce(function(a,sd){return a+sideGaps(r,sd).length},0)}
 function sideLen(r,s){return s==='n'||s==='s'?r.w:r.d}
 function onEdge(r,s){var W=P.room.w,D=P.room.d;return (s==='n'&&r.y<=1e-6)||(s==='s'&&r.y+r.d>=D-1e-6)||(s==='w'&&r.x<=1e-6)||(s==='e'&&r.x+r.w>=W-1e-6)}
-function doorBoxes(){var o=eBoxes();RM().forEach(function(r){(r.doors||[]).forEach(function(d){var g=dGeo(r,d);o.push(g.swing);if(inside(g.land,P.room.w,P.room.d))o.push(g.land)})});return o}
+function doorBoxes(){var o=eBoxes();RM().forEach(function(r){(r.doors||[]).forEach(function(d){var g=dGeo(r,d),top=(+d.h||6.67)+.25;o.push(Object.assign({},g.swing,{top:top}));if(inside(g.land,P.room.w,P.room.d))o.push(Object.assign({},g.land,{top:top}))})});return o}
 var PREF=null;
 // walls: the footprint sits wholly in one room or wholly in the open floor; clearance stays on the same side; doors stay clear
 // walls have thickness: 3D walls are WT thick, centred on the room's edge line, so floor objects keep WH clear of both faces
 var WT=.4,WH=WT/2;
-function wallOK(b,c,ceil){var a=RM();if(!a.length){if(PREF&&PREF.indexOf('o')<0)return false;if(!ceil){var eb=eBoxes();for(var q=0;q<eb.length;q++)if(hit(b,eb[q]))return false}return true}var r=roomOfBox(ceil?b:{x:b.x-WH,y:b.y-WH,w:b.w+2*WH,d:b.d+2*WH});if(r===null)return false;var id=r==='o'?'o':r.id;if(PREF&&PREF.indexOf(id)<0)return false;
+function wallOK(b,c,ceil,vr){var up=function(q){return vr&&q.top!=null&&vr[0]>=q.top-1e-6};var a=RM();if(!a.length){if(PREF&&PREF.indexOf('o')<0)return false;if(!ceil){var eb=eBoxes();for(var q=0;q<eb.length;q++)if(!up(eb[q])&&hit(b,eb[q]))return false}return true}var r=roomOfBox(ceil?b:{x:b.x-WH,y:b.y-WH,w:b.w+2*WH,d:b.d+2*WH});if(r===null)return false;var id=r==='o'?'o':r.id;if(PREF&&PREF.indexOf(id)<0)return false;
  if(c){if(r==='o'){for(var i=0;i<a.length;i++)if(hit(c,a[i]))return false}else if(!within(c,r))return false}
- if(!ceil){var db=doorBoxes();for(var j=0;j<db.length;j++)if(hit(b,db[j]))return false}return true}
+ if(!ceil){var db=doorBoxes();for(var j=0;j<db.length;j++)if(!up(db[j])&&hit(b,db[j]))return false}return true}
 // x (or y) positions that put an object of size m flush against a wall face
 function faceStops(m,ax){var o=[];RM().forEach(function(r){var a=ax?r.y:r.x,L=ax?r.d:r.w;o.push(a+WH,a+L-WH-m,a-WH-m,a+L+WH)});return o}
 // older layouts placed objects right on the wall line: slide them out of the wall (at most WH each way)
-function wallNudge(){if(!RM().length)return 0;var n=0;P.items.forEach(function(it){var c=defOf(it);if(!c||c.ceiling)return;var b=ibox(it);if(wallOK(b,clr(c,b,it.rot),false))return;
+function wallNudge(){if(!RM().length)return 0;var n=0;P.items.forEach(function(it){var c=defOf(it);if(!c||c.ceiling)return;var b=ibox(it);if(wallOK(b,clr(c,b,it.rot),false,isWM(c)?vRange(c):null))return;
   var obs=others(it),W=P.room.w,D=P.room.d,best=null;[0,-WH,WH].forEach(function(dx){[0,-WH,WH].forEach(function(dy){if(best)return;var nb={x:b.x+dx,y:b.y+dy,w:b.w,d:b.d};if(ok(nb,clr(c,nb,it.rot),obs,W,D,c))best=[dx,dy]})});
   if(best){it.x+=best[0];it.y+=best[1];n++}});return n}
 function crossesWall(b){return RM().length&&roomOfBox(b)===null}
@@ -3499,7 +3499,7 @@ function adjRooms(id){if(id==='o')return RM().map(function(r){return r.id});var 
 function memberOf(){var m={};P.items.forEach(function(it){var b=ibox(it);m[it.u]=rid({x:b.x+b.w/2-.01,y:b.y+b.d/2-.01,w:.02,d:.02})});return m}
 // after a wall change: anything caught goes back into the room it was in, else the room next door, else it's flagged
 function pushFix(mem){var flagged=[];P.items.forEach(function(it){var c=defOf(it);if(!c)return;var b=ibox(it),cl=c.ceiling?null:clr(c,b,it.rot);
-  if(wallOK(b,cl,c.ceiling)&&rid(b)===mem[it.u])return;var tries=[mem[it.u]||'o'].concat(adjRooms(mem[it.u]||'o')),done=false;
+  if(wallOK(b,cl,c.ceiling,isWM(c)?vRange(c):null)&&rid(b)===mem[it.u])return;var tries=[mem[it.u]||'o'].concat(adjRooms(mem[it.u]||'o')),done=false;
   for(var i=0;i<tries.length&&!done;i++){PREF=[tries[i]];var q=nearestFree(it,it.x,it.y,others(it),it.rot);PREF=null;if(q){it.x=q.x;it.y=q.y;done=true}}
   if(!done)flagged.push(it.u)});
  fixZones();return flagged}
@@ -3511,7 +3511,7 @@ function fixZones(){ZN().forEach(function(z){for(var n=0;n<8;n++){var r=RM().fil
   c=c.filter(function(q){return q.w>=2&&q.d>=2}).sort(function(p,q){return q.w*q.d-p.w*p.d});if(!c.length)break;z.x=c[0].x;z.y=c[0].y;z.w=c[0].w;z.d=c[0].d;z.adj={}}})}
 function trimRooms(){var W=P.room.w,D=P.room.d;RM().forEach(function(r){if(r.w>W)r.w=W;if(r.d>D)r.d=D;if(r.x+r.w>W)r.x=Math.max(0,W-r.w);if(r.y+r.d>D)r.y=Math.max(0,D-r.d);
  (r.doors||[]).forEach(function(d){d.t=Math.max(0,Math.min(sideLen(r,d.s)-(d.len||3),d.t))})})}
-function badWall(){if(!RM().length)return [];return P.items.filter(function(it){var c=defOf(it);if(!c)return false;var b=ibox(it);return !wallOK(b,c.ceiling?null:clr(c,b,it.rot),c.ceiling)})}
+function badWall(){if(!RM().length)return [];return P.items.filter(function(it){var c=defOf(it);if(!c)return false;var b=ibox(it);return !wallOK(b,c.ceiling?null:clr(c,b,it.rot),c.ceiling,isWM(c)?vRange(c):null)})}
 // first door: on the longest wall that opens onto the open floor, centred
 function autoDoor(r){var best=null;['s','n','e','w'].forEach(function(s){if(onEdge(r,s))return;var len=sideLen(r,s);if(len<4)return;
   for(var k=0;k<=Math.floor(len-3);k++){var tt=[(len-3)/2+(k%2?1:-1)*Math.ceil(k/2)][0];if(tt<.5||tt>len-3.5)continue;var d={s:s,t:Math.round(tt*2)/2,len:3,sw:1,hg:0},g=dGeo(r,d);
@@ -3997,8 +3997,9 @@ function eH(d){return d.h||EDEF[d.k].h}
 function eGeo(d){var g=dGeo(BLDG(),d);if(d.k==='roll'){var dep=Math.min(eH(d),d.s==='n'||d.s==='s'?P.room.d:P.room.w),a=g.a,b=g.b,n=g.n;
   g.zone={x:Math.min(a.x,b.x,a.x+n.x*dep),y:Math.min(a.y,b.y,a.y+n.y*dep),w:Math.abs(b.x-a.x)+Math.abs(n.x*dep),d:Math.abs(b.y-a.y)+Math.abs(n.y*dep)}}return g}
 // floor that has to stay clear inside each opening
-function eBoxes(){var o=[];ED().forEach(function(d){var g=eGeo(d);if(d.k==='roll'){o.push(g.zone);return}
-  if(d.sw!==-1)o.push(g.swing);else{var n=g.n,L=g.L;o.push({x:Math.min(g.a.x,g.b.x,g.a.x+n.x*L),y:Math.min(g.a.y,g.b.y,g.a.y+n.y*L),w:Math.abs(g.b.x-g.a.x)+Math.abs(n.x*L),d:Math.abs(g.b.y-g.a.y)+Math.abs(n.y*L)})}});return o}
+// each box carries top: the height of the door opening plus trim, so things hung above a door don't count as blocking it
+function eBoxes(){var o=[];ED().forEach(function(d){var g=eGeo(d),top=eH(d)+.25,T=function(b){return Object.assign({},b,{top:top})};if(d.k==='roll'){o.push(T(g.zone));return}
+  if(d.sw!==-1)o.push(T(g.swing));else{var n=g.n,L=g.L;o.push(T({x:Math.min(g.a.x,g.b.x,g.a.x+n.x*L),y:Math.min(g.a.y,g.b.y,g.a.y+n.y*L),w:Math.abs(g.b.x-g.a.x)+Math.abs(n.x*L),d:Math.abs(g.b.y-g.a.y)+Math.abs(n.y*L)}))}});return o}
 function eHeadroom(d){var H=P.room.h||10;return d.k!=='roll'||eH(d)+2<=H+1e-6}
 function eFits(d,skip){var len=sideLen(BLDG(),d.s);if(d.t<.5-1e-6||d.t+d.len>len-.5+1e-6)return false;
  return !ED().some(function(q,i){return i!==skip&&q.s===d.s&&d.t<q.t+q.len+1-1e-6&&q.t<d.t+d.len+1-1e-6})}
@@ -4505,7 +4506,7 @@ function gWhy(ms,pos){var W=P.room.w,D=P.room.d,set={};ms.forEach(function(m){se
  for(var i=0;i<ms.length;i++){var m=ms[i],c=defOf(m),q=pos[m.u],md=dims(m,q.rot),b={x:q.x,y:q.y,w:md.w,d:md.d},cl=c.ceiling,cc=cl?null:clr(c,b,q.rot),o=cl?obs.c:obs.g;
   if(!inside(b,W,D)||(cc&&!inside(cc,W,D)))return c.n+' would end up outside the building'+(cc&&inside(b,W,D)?' (its clearance would)':'');
   if(!cl){var pr=placeRule(c,b,cc);if(pr)return placeMsg(c,pr)}
-  if(!wallOK(b,cc,!!cl))return c.n+(cl?' would cross a wall':' (or its clearance) would cross a wall or block a doorway');
+  if(!wallOK(b,cc,!!cl,!cl&&isWM(c)?vRange(c):null))return c.n+(cl?' would cross a wall':' (or its clearance) would cross a wall or block a doorway');
   for(var j=0;j<o.length;j++){var p=o[j];if(cl){if(hit(b,p.b)&&!stackOK(c,b,p.d,p.b))return c.n+' would overlap the '+p.d.n.toLowerCase()}
    else if(hit(b,p.b)||(p.c&&hit(b,p.c))||(cc&&hit(cc,p.b)))return c.n+' would '+(hit(b,p.b)?'overlap':'crowd')+' the '+p.d.n.toLowerCase()+(hit(b,p.b)?'':' (clearance)')}
   o.push({b:b,c:cc,d:c})}return ''}
@@ -5414,7 +5415,7 @@ function wvLen(f){return wvGeo&&wvGeo.f.id===f.id?wvGeo.vl:Math.min(f.len,WVVIEW
 function wvTry(it,f,p,y0){var blk=null,c0=defOf0(it),old=it.y0,R=wvRot(f),m=dims(it,R),len=R%2?m.d:m.w,dep=R%2?m.w:m.d,L=wvLine(f),t=wvT(f,p,len);
  var x=f.ax==='x'?t:(R===3?L:L-dep),y=f.ax==='x'?(R===0?L:L-dep):t;it.y0=y0;var c=defOf(it),b={x:x,y:y,w:m.w,d:m.d},why='';
  if(p<-1e-6||p+len>f.len+1e-6)why='Off the end of the wall';else if(y0<-1e-6||y0+(+c.h||0)>f.h+1e-6)why=y0<0?'Below the floor':'Above the top of this wall';
- else if(!ok(b,clr(c,b,R),others(it),P.room.w,P.room.d,c)){if(wmWinClash(b,c))why='Covers a window';else if(!wallOK(b,null,false))why='Blocks a door';else{var bl=wvBlock(it,b,c,R);why=bl?bl.why:'Something else is there at that height';blk=bl&&bl.u}}
+ else if(!ok(b,clr(c,b,R),others(it),P.room.w,P.room.d,c)){if(wmWinClash(b,c))why='Covers a window';else if(!wallOK(b,null,false,vRange(c)))why='Blocks a door';else{var bl=wvBlock(it,b,c,R);why=bl?bl.why:'Something else is there at that height';blk=bl&&bl.u}}
  var cb=clr(c,b,R);if(old===undefined)delete it.y0;else it.y0=old;return {x:x,y:y,rot:R,y0:y0,why:why,len:len,blk:blk,b:b,cb:cb}}
 // which one object is in the way of wall object it at plan box b, and how
 function wvBlock(it,b,c,R){var cb=clr(c,b,R),W=P.room.w,D=P.room.d;if(!ok(b,cb,[],W,D,c))return null;var out=null,vr=vRange(c),front=+(kOf(c)[0]||0);
@@ -6002,7 +6003,7 @@ function wmWinClash(b,c){var vr=vRange(c),hitW=function(host,w){var g=wGeoOf(hos
   var x0=Math.min(g.a.x,g.b.x),x1=Math.max(g.a.x,g.b.x),y0=Math.min(g.a.y,g.b.y),y1=Math.max(g.a.y,g.b.y),hor=w.s==='n'||w.s==='s',z=hor?{x:x0,y:y0-WH-.3,w:x1-x0,d:2*WH+.6}:{x:x0-WH-.3,y:y0,w:2*WH+.6,d:y1-y0};return hit(b,z)};
  if(EW().some(function(w){return hitW('B',w)}))return true;return RM().some(function(r){return (r.wins||[]).some(function(w){return hitW(r.id,w)})})}
 function wmOK(b,c){return onWallLine(b)&&!wmWinClash(b,c)}
-function ok(b,c,placed,W,D,def){if(!inside(b,W,D)||(c&&!inside(c,W,D)))return false;if(!wallOK(b,c,false))return false;if(def&&placeRule(def,b,c))return false;var wm=isWM(def);if(wm&&!wmOK(b,def))return false;
+function ok(b,c,placed,W,D,def){if(!inside(b,W,D)||(c&&!inside(c,W,D)))return false;if(!wallOK(b,c,false,isWM(def)?vRange(def):null))return false;if(def&&placeRule(def,b,c))return false;var wm=isWM(def);if(wm&&!wmOK(b,def))return false;
  for(var i=0;i<placed.length;i++){var p=placed[i],pw=isWM(p.d);if(hit(b,p.b)&&(!def||!p.d||vOver(def,p.d)))return false;if(p.c&&!wm&&hit(b,p.c))return false;if(c&&!pw&&hit(c,p.b))return false}return true}
 // back 0: it can stand against a wall; no clearance at all: it goes anywhere
 function kind(c){if(isWM(c))return 'wall';var k=kOf(c);if(!(k[0]||k[1]||k[2]||k[3]))return 'flex';return (k[1]<=1&&k[0]>=k[1])?'wall':'center'}

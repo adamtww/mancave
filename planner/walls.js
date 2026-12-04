@@ -39,7 +39,7 @@ function wvLen(f){return wvGeo&&wvGeo.f.id===f.id?wvGeo.vl:Math.min(f.len,WVVIEW
 function wvTry(it,f,p,y0){var blk=null,c0=defOf0(it),old=it.y0,R=wvRot(f),m=dims(it,R),len=R%2?m.d:m.w,dep=R%2?m.w:m.d,L=wvLine(f),t=wvT(f,p,len);
  var x=f.ax==='x'?t:(R===3?L:L-dep),y=f.ax==='x'?(R===0?L:L-dep):t;it.y0=y0;var c=defOf(it),b={x:x,y:y,w:m.w,d:m.d},why='';
  if(p<-1e-6||p+len>f.len+1e-6)why='Off the end of the wall';else if(y0<-1e-6||y0+(+c.h||0)>f.h+1e-6)why=y0<0?'Below the floor':'Above the top of this wall';
- else if(!ok(b,clr(c,b,R),others(it),P.room.w,P.room.d,c)){if(wmWinClash(b,c))why='Covers a window';else if(!wallOK(b,null,false))why='Blocks a door';else{var bl=wvBlock(it,b,c,R);why=bl?bl.why:'Something else is there at that height';blk=bl&&bl.u}}
+ else if(!ok(b,clr(c,b,R),others(it),P.room.w,P.room.d,c)){if(wmWinClash(b,c))why='Covers a window';else if(!wallOK(b,null,false,vRange(c)))why='Blocks a door';else{var bl=wvBlock(it,b,c,R);why=bl?bl.why:'Something else is there at that height';blk=bl&&bl.u}}
  var cb=clr(c,b,R);if(old===undefined)delete it.y0;else it.y0=old;return {x:x,y:y,rot:R,y0:y0,why:why,len:len,blk:blk,b:b,cb:cb}}
 // which one object is in the way of wall object it at plan box b, and how
 function wvBlock(it,b,c,R){var cb=clr(c,b,R),W=P.room.w,D=P.room.d;if(!ok(b,cb,[],W,D,c))return null;var out=null,vr=vRange(c),front=+(kOf(c)[0]||0);

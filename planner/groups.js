@@ -34,7 +34,7 @@ function gWhy(ms,pos){var W=P.room.w,D=P.room.d,set={};ms.forEach(function(m){se
  for(var i=0;i<ms.length;i++){var m=ms[i],c=defOf(m),q=pos[m.u],md=dims(m,q.rot),b={x:q.x,y:q.y,w:md.w,d:md.d},cl=c.ceiling,cc=cl?null:clr(c,b,q.rot),o=cl?obs.c:obs.g;
   if(!inside(b,W,D)||(cc&&!inside(cc,W,D)))return c.n+' would end up outside the building'+(cc&&inside(b,W,D)?' (its clearance would)':'');
   if(!cl){var pr=placeRule(c,b,cc);if(pr)return placeMsg(c,pr)}
-  if(!wallOK(b,cc,!!cl))return c.n+(cl?' would cross a wall':' (or its clearance) would cross a wall or block a doorway');
+  if(!wallOK(b,cc,!!cl,!cl&&isWM(c)?vRange(c):null))return c.n+(cl?' would cross a wall':' (or its clearance) would cross a wall or block a doorway');
   for(var j=0;j<o.length;j++){var p=o[j];if(cl){if(hit(b,p.b)&&!stackOK(c,b,p.d,p.b))return c.n+' would overlap the '+p.d.n.toLowerCase()}
    else if(hit(b,p.b)||(p.c&&hit(b,p.c))||(cc&&hit(cc,p.b)))return c.n+' would '+(hit(b,p.b)?'overlap':'crowd')+' the '+p.d.n.toLowerCase()+(hit(b,p.b)?'':' (clearance)')}
   o.push({b:b,c:cc,d:c})}return ''}
