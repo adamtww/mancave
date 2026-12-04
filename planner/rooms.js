@@ -58,7 +58,7 @@ function pushFix(mem){var flagged=[];P.items.forEach(function(it){var c=defOf(it
   if(!done)flagged.push(it.u)});
  fixZones();return flagged}
 // light zones stay inside one room or wholly on the open floor; one caught by a wall shrinks to its biggest clear part
-function fixZones(){ZN().forEach(function(z){for(var n=0;n<8;n++){var r=RM().filter(function(q){return hit(z,q)&&!within(z,q)})[0];if(!r)break;
+function fixZones(){ZN().forEach(function(z){if(z.ex){zClip(z);return}for(var n=0;n<8;n++){var r=RM().filter(function(q){return hit(z,q)&&!within(z,q)})[0];if(!r)break;
   var cz={x:z.x+z.w/2,y:z.y+z.d/2},inR=cz.x>r.x&&cz.x<r.x+r.w&&cz.y>r.y&&cz.y<r.y+r.d,c;
   if(inR){var x1=Math.max(z.x,r.x),y1=Math.max(z.y,r.y),x2=Math.min(z.x+z.w,r.x+r.w),y2=Math.min(z.y+z.d,r.y+r.d);c=[{x:x1,y:y1,w:x2-x1,d:y2-y1}]}
   else c=[{x:z.x,y:z.y,w:r.x-z.x,d:z.d},{x:r.x+r.w,y:z.y,w:z.x+z.w-(r.x+r.w),d:z.d},{x:z.x,y:z.y,w:z.w,d:r.y-z.y},{x:z.x,y:r.y+r.d,w:z.w,d:z.y+z.d-(r.y+r.d)}];
@@ -317,7 +317,7 @@ function bldCardWire(){var b=$('#b-rs');if(b)b.onclick=openBResize;var bm=bldMin
  rhWire({h:P.room.h||10},function(v){v=Math.round(v*2)/2;if(v<bm.v){toast('Can\'t go below '+fmt(bm.v)+' ft: '+bm.why);v=bm.v}v=Math.min(BMAXH,v);if(v===(P.room.h||10))return;push();P.room.h=v;RM().forEach(function(r){if(r.h>v)r.h=v});persist();render()},{min:bm.v,max:BMAXH})}
 // everything inside, as one box: the building can't shrink past it
 function contentBox(){var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,add=function(b){x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.w);y1=Math.max(y1,b.y+b.d)};
- RM().forEach(add);P.items.forEach(function(it){add(ibox(it))});ZN().forEach(add);FL().forEach(function(f){add(fBox(f))});return x1<x0?null:{x:x0,y:y0,w:x1-x0,d:y1-y0}}
+ RM().forEach(add);P.items.forEach(function(it){add(ibox(it))});ZN().forEach(function(z){add(fBox(z))});FL().forEach(function(f){add(fBox(f))});return x1<x0?null:{x:x0,y:y0,w:x1-x0,d:y1-y0}}
 var BRS=null;
 function brsFree(s){var c=contentBox(),W=BRS.w,D=BRS.d,o=BRS.off,lim,who='nothing inside';if(!c)c={x:W/2,y:D/2,w:0,d:0};var cx=c.x+o.x,cy=c.y+o.y;
  lim=s==='n'?cy:s==='s'?D-(cy+c.d):s==='w'?cx:W-(cx+c.w);return {n:Math.floor(lim*2)/2,who:'what\'s inside'}}

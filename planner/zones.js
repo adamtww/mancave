@@ -14,17 +14,25 @@ function zFcOpts(v){var o='',seen=false;for(var f=5;f<=300;f+=5){if(f===v)seen=t
 function zAutoF(z){return (z?hAt(z.x+z.w/2,z.y+z.d/2):(P.room.h||10))>=15?'cl-hbr':'cl-shop'}
 function zDef(z){var r=z.f||zAutoF(z),c=(P.defs&&P.defs[r])||LIB[r];if(!c){r=zAutoF(z);c=(P.defs&&P.defs[r])||LIB[r]}return {r:r,c:c}}
 function zLm(c){return ((c&&c.p&&c.p[1])||60)*ZEFF}
-function zOverlap(b,skip){return ZN().some(function(z){return z.id!==skip&&hit(b,z)})||RM().some(function(r){return hit(b,r)&&!within(b,r)})}
+function zOverlap(b,skip){return ZN().some(function(z){return z.id!==skip&&fHit(z,b)})||RM().some(function(r){return hit(b,r)&&!within(b,r)})}
+// shaped zones (like floors): the main rectangle plus ex parts, in half-foot cells. Growing an edge fills open ceiling only:
+// inside the building, in the zone's own room, around other zones
+function zRoom(z){var p=fParts(z)[0];return roomAt(p.x+p.w/2,p.y+p.d/2)}
+function zCellFree(z,X,Y,rm){var px=X/2+.25,py=Y/2+.25;if(px<0||py<0||px>P.room.w||py>P.room.d)return false;if(roomAt(px,py)!==rm)return false;return !ZN().some(function(o){return o!==z&&fIn(o,px,py)})}
+function zClip(z){var rm=zRoom(z),c=fCells(z),k2={},W=P.room.w,D=P.room.d,ch=false;Object.keys(c).forEach(function(k){var a=k.split(','),X=+a[0],Y=+a[1],px=X/2+.25,py=Y/2+.25;if((X+1)/2<=W+1e-6&&(Y+1)/2<=D+1e-6&&roomAt(px,py)===rm)k2[k]=1;else ch=true});if(ch&&fSetCells(z,k2))z.adj={};return ch}
+function zFreeAt(t,skip){var W=P.room.w,D=P.room.d,rm=zRoom(t);return fParts(t).every(function(q){return q.x>=-1e-6&&q.y>=-1e-6&&q.x+q.w<=W+1e-6&&q.y+q.d<=D+1e-6&&!zOverlap(q,skip)&&roomAt(q.x+q.w/2,q.y+q.d/2)===rm})}
 function zObst(){var o=[];P.items.forEach(function(it){var c=defOf(it);if(!c||!c.ceiling)return;var b=ibox(it);o.push(isFan(c)?rodBox(b):b)});return o}
-function zLayout(z){var d=zDef(z),c=d.c,H=hAt(z.x+z.w/2,z.y+z.d/2),A=Math.max(1,z.w*z.d),lm=zLm(c),hm=Math.max(2,H-(c.drop||0)-.5-2.5),S=Math.max(4,1.3*hm),
-  N=Math.max(1,Math.ceil((z.fc||50)*A/(lm*ZCU*ZLLF))),cols,rows;
- {var mc=Math.max(1,Math.ceil(z.w/S)),mr=Math.max(1,Math.ceil(z.d/S)),best=null;
+function zLayout(z){var d=zDef(z),c=d.c,H=hAt(z.x+z.w/2,z.y+z.d/2),A=Math.max(1,z.ex?fArea(z):z.w*z.d),lm=zLm(c),hm=Math.max(2,H-(c.drop||0)-.5-2.5),S=Math.max(4,1.3*hm),
+  N=Math.max(1,Math.ceil((z.fc||50)*A/(lm*ZCU*ZLLF))),cols,rows,bb=z.ex?fBox(z):z,inS=function(x,y){return !z.ex||fIn(z,x,y)};
+ if(z.ex){var sp=Math.min(S,Math.sqrt(A/N));for(var it=0;it<120;it++){cols=Math.max(1,Math.ceil(bb.w/sp-1e-6));rows=Math.max(1,Math.ceil(bb.d/sp-1e-6));var cn=0;for(var jj=0;jj<rows;jj++)for(var ii=0;ii<cols;ii++)if(fIn(z,bb.x+bb.w/cols*(ii+.5),bb.y+bb.d/rows*(jj+.5)))cn++;if(cn>=N)break;sp*=.96}}
+ else{var mc=Math.max(1,Math.ceil(z.w/S)),mr=Math.max(1,Math.ceil(z.d/S)),best=null;
   for(var cc=mc;cc<=mc+40;cc++){var rr=Math.max(mr,Math.ceil(N/cc)),sx0=z.w/cc,sy0=z.d/rr,sc=(cc*rr-N)*2+Math.abs(sx0-sy0)/S*3;if(!best||sc<best.s)best={s:sc,c:cc,r:rr};if(cc*mr>N*1.6+4)break}cols=best.c;rows=best.r}
- var sx=z.w/cols,sy=z.d/rows,lin=c.w>c.d*2,rot=lin&&sy>sx?1:0,fw=rot?c.d:c.w,fd=rot?c.w:c.d,obs=zObst(),pts=[],adj=z.adj||{},
-  clear=function(x,y){var b={x:x-fw/2,y:y-fd/2,w:fw,d:fd};return !obs.some(function(o){return hit(b,o)})};
- for(var j=0;j<rows;j++)for(var i=0;i<cols;i++){var k=j*cols+i,x=z.x+sx*(i+.5),y=z.y+sy*(j+.5),mv=!!adj[k],bl=false;
+ var sx=bb.w/cols,sy=bb.d/rows,lin=c.w>c.d*2,rot=lin&&sy>sx?1:0,fw=rot?c.d:c.w,fd=rot?c.w:c.d,obs=zObst(),pts=[],adj=z.adj||{},
+  clear=function(x,y){var b={x:x-fw/2,y:y-fd/2,w:fw,d:fd};return !obs.some(function(o){return hit(b,o)})},
+  fits=function(x,y){return x-fw/2>=bb.x-1e-6&&x+fw/2<=bb.x+bb.w+1e-6&&y-fd/2>=bb.y-1e-6&&y+fd/2<=bb.y+bb.d+1e-6&&(!z.ex||(fIn(z,x-fw/2+.01,y-fd/2+.01)&&fIn(z,x+fw/2-.01,y-fd/2+.01)&&fIn(z,x-fw/2+.01,y+fd/2-.01)&&fIn(z,x+fw/2-.01,y+fd/2-.01)))};
+ for(var j=0;j<rows;j++)for(var i=0;i<cols;i++){var k=j*cols+i,x=bb.x+sx*(i+.5),y=bb.y+sy*(j+.5),mv=!!adj[k],bl=false;if(!inS(x,y))continue;
   if(mv){x=adj[k][0];y=adj[k][1]}else if(!clear(x,y)){var f=null,lim=Math.min(sx,sy)/2;for(var r=.5;r<=lim&&!f;r+=.5)for(var a=0;a<16&&!f;a++){var xx=Math.round((x+Math.cos(a*Math.PI/8)*r)*2)/2,yy=Math.round((y+Math.sin(a*Math.PI/8)*r)*2)/2;
-    if(xx-fw/2>=z.x&&xx+fw/2<=z.x+z.w&&yy-fd/2>=z.y&&yy+fd/2<=z.y+z.d&&clear(xx,yy))f=[xx,yy]}if(f){x=f[0];y=f[1]}else bl=true}
+    if(fits(xx,yy)&&clear(xx,yy))f=[xx,yy]}if(f){x=f[0];y=f[1]}else bl=true}
   pts.push({i:k,x:x,y:y,w:fw,d:fd,rot:rot,mv:mv,bl:bl})}
  var n=pts.filter(function(p){return !p.bl}).length;
  // more light than the target (spacing or a manual count forced extra fixtures): dim them all evenly to land on it.
@@ -32,7 +40,7 @@ function zLayout(z){var d=zDef(z),c=d.c,H=hAt(z.x+z.w/2,z.y+z.d/2),A=Math.max(1,
  var full=n*lm*ZCU*ZLLF/A,dim=full>0?Math.max(.1,Math.min(1,(z.fc||50)/full)):1;
  return {r:d.r,c:c,cols:cols,rows:rows,sx:sx,sy:sy,S:S,N:N,n:n,lm:lm,fc:full*dim,full:full,dim:dim,W:n*((c.p&&c.p[1])||60),pts:pts,auto:true}}
 function zFixAll(){var o=[];ZN().forEach(function(z){var L=zLayout(z);L.pts.forEach(function(p){if(!p.bl)o.push({z:z,c:L.c,r:L.r,x:p.x,y:p.y,w:p.w,d:p.d,rot:p.rot,col:zK(z)[2],dim:L.dim})})});return o}
-function trimZones(){var W=P.room.w,D=P.room.d;ZN().forEach(function(z){var ch=false;
+function trimZones(){var W=P.room.w,D=P.room.d;ZN().forEach(function(z){if(z.ex){zClip(z);return}var ch=false;
  if(z.x+z.w>W){z.w=Math.max(2,W-z.x);if(z.x+z.w>W){z.x=Math.max(0,W-z.w)}ch=true}if(z.y+z.d>D){z.d=Math.max(2,D-z.y);if(z.y+z.d>D){z.y=Math.max(0,D-z.d)}ch=true}
  if(z.w>W){z.w=W;z.x=0}if(z.d>D){z.d=D;z.y=0}if(ch)z.adj={}})}
 function zIcon(p,c,k,mv){var cx=p.x,cy=p.y,st=mv?'#2f7de1':'#854F0B',sw=(mv?2:1.3)*k;
@@ -41,12 +49,15 @@ function zIcon(p,c,k,mv){var cx=p.x,cy=p.y,st=mv?'#2f7de1':'#854F0B',sw=(mv?2:1.
   (mv?'<circle cx="'+(cx+p.w/2)+'" cy="'+(cy-p.d/2)+'" r="'+(3.2*k)+'" fill="#2f7de1" stroke="#fff" stroke-width="'+k+'"/>':'')}
 function drawZones(k){var hi='';if(gv())return {lo:'',hi:''};var on=VW.lv==='l'&&VW.md!=='p',h='';
  ZN().forEach(function(z){var L=zLayout(z),s=on&&selZ===z.id;
-  h+='<g class="zone'+(on?'':' zoff')+'" data-z="'+z.id+'"><rect class="zb" x="'+z.x+'" y="'+z.y+'" width="'+z.w+'" height="'+z.d+'" fill="#EF9F27" fill-opacity="'+(s?.2:.13)+'" stroke="'+(s?'#2f7de1':'#BA7517')+'" stroke-width="'+((s?2.4:1.6)*k)+'"'+(s?'':' stroke-dasharray="'+(6*k)+' '+(4*k)+'"')+'/>';
+  var zst='stroke="'+(s?'#2f7de1':'#BA7517')+'" stroke-width="'+((s?2.4:1.6)*k)+'"'+(s?'':' stroke-dasharray="'+(6*k)+' '+(4*k)+'"');
+  h+='<g class="zone'+(on?'':' zoff')+'" data-z="'+z.id+'">'+(z.ex?'<path class="zb" d="'+fParts(z).map(function(q){return 'M'+q.x+' '+q.y+'h'+q.w+'v'+q.d+'h'+(-q.w)+'Z'}).join('')+'" fill="#EF9F27" fill-opacity="'+(s?.2:.13)+'"/><path d="'+fOutline(z)+'" fill="none" '+zst+'/>':'<rect class="zb" x="'+z.x+'" y="'+z.y+'" width="'+z.w+'" height="'+z.d+'" fill="#EF9F27" fill-opacity="'+(s?.2:.13)+'" '+zst+'/>');
   L.pts.forEach(function(p){if(p.bl)return;h+='<g class="zfx" data-z="'+z.id+'" data-i="'+p.i+'">'+zIcon(p,L.c,k,p.mv)+'</g>'});
   var lab='Light zone · '+L.n,lw=(lab.length*6.4+16)*k;
   h+='</g>';hi+='<g pointer-events="none"'+(on?'':' opacity=".3"')+'><rect x="'+(z.x+6*k)+'" y="'+(z.y+6*k)+'" width="'+lw+'" height="'+(18*k)+'" rx="'+(9*k)+'" fill="'+(s?'#1d4f91':'#854F0B')+'"/><text x="'+(z.x+14*k)+'" y="'+(z.y+19*k)+'" font-size="'+(11*k)+'" font-weight="700" fill="#fff">'+lab+'</text></g>';if(s)hi+='<g class="zone" data-z="'+z.id+'">';
-  if(s){[['nw',0,0],['n',.5,0],['ne',1,0],['e',1,.5],['se',1,1],['s',.5,1],['sw',0,1],['w',0,.5]].forEach(function(q){var hx=z.x+z.w*q[1],hy=z.y+z.d*q[2],r=7*k;
-   hi+='<rect class="zh" data-z="'+z.id+'" data-h="'+q[0]+'" x="'+(hx-r)+'" y="'+(hy-r)+'" width="'+(2*r)+'" height="'+(2*r)+'" rx="'+(2*k)+'" fill="#fff" stroke="#2f7de1" stroke-width="'+(2*k)+'" style="cursor:'+({n:'ns',s:'ns',e:'ew',w:'ew',nw:'nwse',se:'nwse',ne:'nesw',sw:'nesw'})[q[0]]+'-resize"/>'});hi+='</g>'}});return {lo:h,hi:hi}}
+  // one handle per straight edge, like floors (dragging an edge wraps around rooms and other zones); rectangles keep corners too
+  if(s){var r=7*k,hd=function(id,hx,hy,cur){hi+='<rect class="zh" data-z="'+z.id+'" data-h="'+id+'" x="'+(hx-r)+'" y="'+(hy-r)+'" width="'+(2*r)+'" height="'+(2*r)+'" rx="'+(2*k)+'" fill="#fff" stroke="#2f7de1" stroke-width="'+(2*k)+'" style="cursor:'+cur+'-resize"/>'},RR=fRuns(z);
+   RR.h.forEach(function(q,i){if((q[2]-q[1])/2<1.5&&z.ex)return;hd('h'+i,(q[1]+q[2])/4,q[0]/2,'ns')});RR.v.forEach(function(q,i){if((q[2]-q[1])/2<1.5&&z.ex)return;hd('v'+i,q[0]/2,(q[1]+q[2])/4,'ew')});
+   if(!z.ex)[['nw',0,0],['ne',1,0],['se',1,1],['sw',0,1]].forEach(function(q){hd(q[0],z.x+z.w*q[1],z.y+z.d*q[2],q[0]==='nw'||q[0]==='se'?'nwse':'nesw')});hi+='</g>'}});return {lo:h,hi:hi}}
 function zRedraw(){if(!G.zone)return;var d=drawZones(1/scale());G.zone.innerHTML=d.lo;G.zoneh.innerHTML=d.hi}
 // default zone where it was dropped: up to 16 ft square, inside the room, shrunk until it clears other zones
 function zFit(cx,cy){var W=P.room.w,D=P.room.d;for(var s=16;s>=4;s--){var w=Math.min(s,W),d=Math.min(s,D),x=Math.round(Math.max(0,Math.min(W-w,cx-w/2))),y=Math.round(Math.max(0,Math.min(D-d,cy-d/2))),b={x:x,y:y,w:w,d:d};if(!zOverlap(b))return b}return null}
@@ -55,17 +66,27 @@ function zAdd(cx,cy,f){var b=zFit(cx,cy);if(!b){toast('No open ceiling there for
 // pointer: move, resize, drag one fixture
 function zDown(e){if(VW.lv!=='l'||VW.md==='p'||e.button>0)return;var t=e.target,h=t.closest('.zh'),f=t.closest('.zfx'),g=t.closest('.zone');if(!g)return;var z=zBy(g.dataset.z);if(!z)return;
  e.stopPropagation();e.preventDefault();zd={id:z.id,mode:h?'size':f?'fix':'move',h:h&&h.dataset.h,i:f&&+f.dataset.i,p0:toFt(e),b0:{x:z.x,y:z.y,w:z.w,d:z.d},sx:e.clientX,sy:e.clientY,moved:false,before:snapP()};
+ if(h&&/^[hv]\d/.test(zd.h)){zd.mode='edge';zd.run=fRuns(z)[zd.h[0]][+zd.h.slice(1)];zd.c0=fCells(z);zd.rm=zRoom(z);zd.ex0=z.ex?JSON.parse(JSON.stringify(z.ex)):null}
+ if(zd.mode==='move'&&z.ex)zd.ex0=JSON.parse(JSON.stringify(z.ex));
  if(zd.mode==='fix'){var L=zLayout(z),pt=L.pts.filter(function(p){return p.i===zd.i})[0];zd.f0=[pt.x,pt.y];zd.fw=pt.w;zd.fd=pt.d}
  window.addEventListener('pointermove',zMove);window.addEventListener('pointerup',zUp);window.addEventListener('pointercancel',zUp)}
 function zMove(e){if(!zd)return;if(!zd.moved&&Math.hypot(e.clientX-zd.sx,e.clientY-zd.sy)<4)return;zd.moved=true;var z=zBy(zd.id),p=toFt(e),dx=p.x-zd.p0.x,dy=p.y-zd.p0.y,b0=zd.b0,W=P.room.w,D=P.room.d,nb;
+ if(zd.mode==='edge'){zEdge(z,p);z.adj={};zRedraw();return}
+ if(zd.mode==='move'&&z.ex){var mx=Math.round(b0.x+dx),my=Math.round(b0.y+dy),t={id:z.id,x:mx,y:my,w:b0.w,d:b0.d,ex:zd.ex0};
+  if(zFreeAt(t,z.id)){var sh=mx-z.x,shy=my-z.y;if(z.adj)Object.keys(z.adj).forEach(function(k2){z.adj[k2]=[z.adj[k2][0]+sh,z.adj[k2][1]+shy]});z.x=mx;z.y=my;zRedraw()}return}
  if(zd.mode==='move'){nb={x:Math.round(Math.max(0,Math.min(W-b0.w,b0.x+dx))),y:Math.round(Math.max(0,Math.min(D-b0.d,b0.y+dy))),w:b0.w,d:b0.d}}
  else if(zd.mode==='size'){var x1=b0.x,y1=b0.y,x2=b0.x+b0.w,y2=b0.y+b0.d,hh=zd.h;
   if(/w/.test(hh))x1=Math.round(Math.max(0,Math.min(x2-4,b0.x+dx)));if(/e/.test(hh))x2=Math.round(Math.min(W,Math.max(x1+4,x2+dx)));
   if(/n/.test(hh))y1=Math.round(Math.max(0,Math.min(y2-4,b0.y+dy)));if(/s/.test(hh))y2=Math.round(Math.min(D,Math.max(y1+4,y2+dy)));nb={x:x1,y:y1,w:x2-x1,d:y2-y1}}
- else{var fx=Math.round((zd.f0[0]+dx)*2)/2,fy=Math.round((zd.f0[1]+dy)*2)/2;fx=Math.max(z.x+zd.fw/2,Math.min(z.x+z.w-zd.fw/2,fx));fy=Math.max(z.y+zd.fd/2,Math.min(z.y+z.d-zd.fd/2,fy));z.adj=z.adj||{};z.adj[zd.i]=[fx,fy];zRedraw();return}
+ else{var zb=z.ex?fBox(z):z,fx=Math.round((zd.f0[0]+dx)*2)/2,fy=Math.round((zd.f0[1]+dy)*2)/2;fx=Math.max(zb.x+zd.fw/2,Math.min(zb.x+zb.w-zd.fw/2,fx));fy=Math.max(zb.y+zd.fd/2,Math.min(zb.y+zb.d-zd.fd/2,fy));if(z.ex&&!fIn(z,fx,fy))return;z.adj=z.adj||{};z.adj[zd.i]=[fx,fy];zRedraw();return}
  if(!zOverlap(nb,z.id)){var shift=nb.x-z.x,shy=nb.y-z.y,resized=nb.w!==z.w||nb.d!==z.d;
   if(resized)z.adj={};else if(z.adj)Object.keys(z.adj).forEach(function(k2){z.adj[k2]=[z.adj[k2][0]+shift,z.adj[k2][1]+shy]});
   z.x=nb.x;z.y=nb.y;z.w=nb.w;z.d=nb.d;zRedraw()}}
+// drag one straight edge of a zone: out fills open ceiling it sweeps (wrapping around rooms and other zones), in trims
+function zEdge(z,p){var q=zd.run,hor=zd.h[0]==='h',pos=Math.round((hor?p.y:p.x)*2),L=q[0],out=-q[3],set=Object.assign({},zd.c0),i,j;
+ if(pos===L){fSetCells(z,set);return}var lo=Math.min(L,pos),hi=Math.max(L,pos),grow=(pos-L)*out>0;
+ for(i=lo;i<hi;i++)for(j=q[1];j<q[2];j++){var X=hor?j:i,Y=hor?i:j,kk=X+','+Y;if(grow){if(!set[kk]&&zCellFree(z,X,Y,zd.rm))set[kk]=1}else delete set[kk]}
+ if(!Object.keys(set).length)return;var t={};fSetCells(t,set);var b=fBox(t);if(b.w<2||b.d<2)return;fSetCells(z,set)}
 function zUp(){window.removeEventListener('pointermove',zMove);window.removeEventListener('pointerup',zUp);window.removeEventListener('pointercancel',zUp);var d=zd;zd=null;if(!d)return;
  if(d.moved){if(d.before!==snapP()){hist.push(d.before);if(hist.length>60)hist.shift();fut=[];persist()}selZ=d.id;sel=null;selO=null;libV=null;render();return}
  selZ=d.id;sel=null;selO=null;libV=null;render()}
@@ -75,8 +96,8 @@ var zPick=null,ZI={bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1
 // a fixture that would hang below 7.5 ft here is greyed out in the picker
 function zLow(z,c){return hAt(z.x+z.w/2,z.y+z.d/2)-(c.drop||0)-(c.th||.5)<7.5}
 function zFxCol(){return ((CATS.filter(function(x){return x[0]==='Lighting – General'})[0])||[])[1]||'#f2b33d'}
-function zDup(z){var W=P.room.w,D=P.room.d,tries=[[z.w+1,0],[0,z.d+1],[-z.w-1,0],[0,-z.d-1]],b=null;
- for(var i=0;i<tries.length&&!b;i++){var c={x:z.x+tries[i][0],y:z.y+tries[i][1],w:z.w,d:z.d};if(c.x>=0&&c.y>=0&&c.x+c.w<=W&&c.y+c.d<=D&&!zOverlap(c,null))b=c}
+function zDup(z){var W=P.room.w,D=P.room.d,bx=z.ex?fBox(z):z,tries=[[bx.w+1,0],[0,bx.d+1],[-bx.w-1,0],[0,-bx.d-1]],b=null;
+ for(var i=0;i<tries.length&&!b;i++){var c={x:z.x+tries[i][0],y:z.y+tries[i][1],w:z.w,d:z.d,ex:z.ex};if(z.ex?zFreeAt(c,null):(c.x>=0&&c.y>=0&&c.x+c.w<=W&&c.y+c.d<=D&&!zOverlap(c,null)))b=c}
  if(!b){toast('No open ceiling next to this zone for a copy');return}var before=snapP();P.zid=(P.zid||0)+1;var n=JSON.parse(JSON.stringify(z));n.id='z'+P.zid;n.x=b.x;n.y=b.y;n.adj={};delete n.rc;ZN().push(n);hist.push(before);fut=[];persist();selZ=n.id;render()}
 function zoneCard(){var z=zBy(selZ);if(!z)return '';var L=zLayout(z),tgt=z.fc||50,c=L.c,col=zFxCol(),
   row=function(ic,k,v){return '<div class="srw"><span>'+SVI(ZI[ic])+k+'</span><b>'+v+'</b></div>'},
@@ -84,7 +105,7 @@ function zoneCard(){var z=zBy(selZ);if(!z)return '';var L=zLayout(z),tgt=z.fc||5
   fx=Object.keys(LIB).filter(function(r){return isLt(LIB[r])}),af=LIB[zAutoF(z)]||{},
   tile=function(r){var q=LIB[r],bad=zLow(z,q),on=z.f===r;return '<button class="zft'+(on?' on':'')+(bad?' bad':'')+'" data-f="'+esc(r)+'" title="'+esc(q.n)+(bad?' · hangs too low for this ceiling':'')+'"><span class="zpv">'+libArt(q,col)+'</span><b>'+esc(q.n)+'</b><small>'+(bad?'Too low':(q.p?q.p[1]+' W':''))+'</small></button>'};
  return '<div class="card sel zcardp"><span class="lab">Selected</span><div class="hero">'+zoneLibCard().match(/<svg[\s\S]*?<\/svg>/)[0]+'</div>'+
-  '<b class="snm">Light zone · '+L.n+'</b><p class="zsub">'+L.n+' × '+esc(c.n)+' · '+fmt(z.w)+' × '+fmt(z.d)+' ft</p>'+
+  '<b class="snm">Light zone · '+L.n+'</b><p class="zsub">'+L.n+' × '+esc(c.n)+' · '+(z.ex?fmt(Math.round(fArea(z)))+' sq ft':fmt(z.w)+' × '+fmt(z.d)+' ft')+'</p>'+
   '<div class="sbtns">'+dupBtn('z-dup')+'<button class="sb red" id="z-del">'+SVI(ZI.tr)+'Delete</button></div>'+
   '<div class="zbox">'+
    '<div class="rw"><span>'+SVI(ZI.sun)+'Brightness</span><span class="zfc"><button class="zstf" data-d="-5" aria-label="Dimmer by 5 fc">−</button><span class="zfv"><b>'+tgt+' fc</b>'+(ZFCN[tgt]?'<small>'+ZFCN[tgt]+'</small>':'')+'<select id="z-fc" aria-label="Brightness">'+zFcOpts(tgt)+'</select></span><button class="zstf" data-d="5" aria-label="Brighter by 5 fc">+</button></span></div>'+
@@ -95,7 +116,7 @@ function zoneCard(){var z=zBy(selZ);if(!z)return '';var L=zLayout(z),tgt=z.fc||5
   (low?'<div class="warn">Even dimmed all the way down, these give '+Math.round(L.full*.1)+' fc. Pick a smaller fixture for a dimmer space.</div>':shy?'<div class="warn">This zone only reaches '+Math.round(L.fc)+' fc'+(blk?' ('+blk+' light'+(blk>1?'s are':' is')+' blocked by ceiling objects)':'')+'. Pick a brighter fixture or move what\'s in the way.</div>':'')+
   '<div class="srows">'+row('bolt','Power',fmtW(L.W*L.dim)+(L.dim<.97?' <span class="muted" style="font-weight:400">of '+fmtW(L.W)+'</span>':''))+row('rul','Spacing',fmt(Math.round(L.sx*2)/2)+' × '+fmt(Math.round(L.sy*2)/2)+' ft')+'</div>'+
   (z.adj&&Object.keys(z.adj).length?'<button class="lnk" id="z-reset" style="margin-top:6px">Put moved lights back</button>':'')+
-  '<p class="muted" style="margin-top:8px">Drag the zone to move it and its edges to resize. Drag a single light to line it up.</p></div>'}
+  '<p class="muted" style="margin-top:8px">Drag the zone to move it. Drag an edge to grow or shrink it; it wraps around rooms and other zones. Drag a single light to line it up.</p></div>'}
 function zoneCardWire(){var z=zBy(selZ);if(!z){zPick=null;return}var g=function(id){return document.getElementById(id)};
  if(g('z-del'))g('z-del').onclick=function(){var before=snapP();P.zones=ZN().filter(function(q){return q.id!==z.id});selZ=null;zPick=null;hist.push(before);fut=[];persist();render()};
  if(g('z-dup'))g('z-dup').onclick=function(){zDup(z)};
