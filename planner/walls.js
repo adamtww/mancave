@@ -124,7 +124,11 @@ function wvMap(F,f,k,bw,bh){var W=P.room.w,D=P.room.d,v=wvMV(bw,bh),K=bw/v.w,g='
  P.items.forEach(function(it){var c=defOf(it);if(!c||c.ceiling||!isWM(c))return;var b=ibox(it);g+='<rect class="wvmi" data-u="'+it.u+'" x="'+b.x+'" y="'+b.y+'" width="'+Math.max(b.w,.4)+'" height="'+Math.max(b.d,.4)+'" fill="transparent"/>'});
  // one line per wall face, laid over the inner half of the wall itself (invisible until hovered)
  F.forEach(function(q){var hw=(q.ext?3.5:2.5)/K,off=q.vs*hw/2,e=0,l=q.ax==='x'?[q.a+e,q.at+off,q.b-e,q.at+off]:[q.at+off,q.a+e,q.at+off,q.b-e],ln='x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'"';
-  g+='<g class="wvface'+(f&&q.id===f.id?' cur':'')+(q.id===WVHOV?' hv':'')+'" data-f="'+q.id+'"><line class="halo" '+ln+' style="--w0:'+(4/K)+'px;--w1:'+(18/K)+'px"/><line class="base" '+ln+' stroke-width="'+hw+'"/></g>'});
+  // ripples: three waves roll off the wall into the room (clipped to the room side)
+  var R=40/K,l0=q.ax==='x'?[q.a,q.at,q.b,q.at]:[q.at,q.a,q.at,q.b],ln0='x1="'+l0[0]+'" y1="'+l0[1]+'" x2="'+l0[2]+'" y2="'+l0[3]+'"',lo=q.vs>0?q.at:q.at-R,cid='wvc'+q.id.replace(/[^\w]/g,'_'),
+   cr=q.ax==='x'?'x="'+q.a+'" y="'+lo+'" width="'+(q.b-q.a)+'" height="'+R+'"':'y="'+q.a+'" x="'+lo+'" height="'+(q.b-q.a)+'" width="'+R+'"',hs='style="--w0:'+(4/K)+'px;--w1:'+(70/K)+'px"',halo='';
+  for(var hi=0;hi<3;hi++)halo+='<line class="halo h'+hi+'" '+ln0+' '+hs+'/>';
+  g+='<g class="wvface'+(f&&q.id===f.id?' cur':'')+(q.id===WVHOV?' hv':'')+'" data-f="'+q.id+'"><clipPath id="'+cid+'"><rect '+cr+'/></clipPath><g clip-path="url(#'+cid+')">'+halo+'</g><line class="base" '+ln+' stroke-width="'+hw+'"/></g>'});
  // you, in front of the wall you last looked at
  if(f){var d=Math.min(8,wvReach(F,f)+2),cx=f.ax==='x'?(f.a+f.b)/2:f.at+f.vs*d,cy=f.ax==='x'?f.at+f.vs*d:(f.a+f.b)/2;g+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(7/K)+'" fill="#2f7de1" stroke="#fff" stroke-width="'+(2.5/K)+'" pointer-events="none"/>'}
  return g+'</svg>'}
