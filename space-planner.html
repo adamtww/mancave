@@ -5496,14 +5496,13 @@ var WVREACH=6.2,WVHOV=null;
 function wvReach(F,f){var g=1e9;F.forEach(function(q){if(q===f||q.ax!==f.ax||q.vs!==-f.vs)return;var d=(q.at-f.at)*f.vs;if(d<=.1)return;if(Math.min(f.b,q.b)-Math.max(f.a,q.a)<.5)return;g=Math.min(g,d)});return Math.min(WVREACH,g/2+.05)}
 function wvPickAt(F,p){var best=null,bd=1e9;F.forEach(function(f){var along=f.ax==='x'?p.x:p.y,d=((f.ax==='x'?p.y:p.x)-f.at)*f.vs;if(along<f.a-.5||along>f.b+.5||d<-1||d>wvReach(F,f))return;var dd=Math.max(0,d);if(dd<bd){bd=dd;best=f}});return best}
 // the wall's name in a small tag by the pointer
-function wvTip(f,e){var bot=document.querySelector('#wv .wvbot'),t=$('#wvtip');if(!f||!bot){if(t)t.remove();return}if(!t){t=document.createElement('div');t.id='wvtip';t.className='wvtip';bot.appendChild(t)}
- t.textContent=f.nm+(f.sp==='o'?'':' · '+wvSpName(f.sp));var r=bot.getBoundingClientRect(),x=e.clientX-r.left+14,y=e.clientY-r.top+14;if(x+t.offsetWidth+8>r.width)x-=t.offsetWidth+28;t.style.left=x+'px';t.style.top=y+'px'}
+function wvTip(f,e){var t=$('#wvtip');if(t)t.remove();var pv=$('#wvprev');if(pv)delete pv.dataset.stay;wvPrev(f||null,e)}
 function wvHov(f){var id=f?f.id:null;if(id===WVHOV)return;WVHOV=id;document.querySelectorAll('#wvmap .wvface').forEach(function(g){g.classList.toggle('hv',g.dataset.f===id)});var s=document.querySelector('#wvmap svg');if(s)s.style.cursor=id?'pointer':''}
 var wvGeo=null,wvQuiet=false;
 // ---- two views: pick a wall on the big map, or work on one wall with the map as a corner card ----
 function WVTOP(){return 86}
 function wvTagTxt(q,short){var d=q.nm.match(/^(North|South|East|West)/),side=/side\)$/.test(q.nm),c=side?q.nm.match(/\(([a-z])/)[1].toUpperCase():d?d[1]:'';if(short)return side?c+' side':d?d[1].charAt(0):q.nm.slice(0,4);if(side)return q.nm.replace(/ \(([a-z])[a-z]+ side\)$/,function(m,x){return ' · '+x.toUpperCase()});var n=q.nm.replace(/ wall$/,'');return q.sp==='o'?n:wvSpName(q.sp)+' · '+n}
-function wvPickHead(pick){var h=$('#wvpick');if(!pick){if(h)h.remove();var pv=$('#wvtip');if(pv)pv.remove();WVHOV=null;return}var bot=document.querySelector('#wv .wvbot');if(!bot)return;
+function wvPickHead(pick){var h=$('#wvpick');if(!pick){if(h)h.remove();var pv=$('#wvtip');if(pv)pv.remove();pv=$('#wvprev');if(pv)pv.remove();WVPV=null;WVHOV=null;return}var bot=document.querySelector('#wv .wvbot');if(!bot)return;
  if(!h){h=document.createElement('div');h.id='wvpick';h.className='wvpick';bot.appendChild(h)}h.innerHTML='<b>Pick a wall</b><span>'+(matchMedia('(hover:none)').matches?'Tap a wall to look at it face-on':'Click any wall to look at it face-on')+'</span>'}
 // a tap on the map: on a touch screen the first tap previews, the second opens; with a mouse, a click opens
 function wvPickTap(id,e){var touch=e&&e.pointerType==='touch';if(touch&&WVPV!==id){var f=wvFaces().filter(function(q){return q.id===id})[0];wvPrev(f,e,true);return}wvOpen(id)}
