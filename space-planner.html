@@ -194,7 +194,7 @@ g.obj.dim{opacity:.28}.pg summary{display:flex;align-items:center;gap:8px;paddin
 #g-obj.v-ceil.v-pow g.obj.ceil{opacity:.45;filter:grayscale(1)}
 #g-obj.v-ceil:not(.v-lt) g.obj.lt{opacity:.3;filter:grayscale(.7);pointer-events:none}
 #g-obj.v-lt g.obj.ceil:not(.lt){opacity:.3;filter:grayscale(1);pointer-events:none}
-#g-zone .zone{cursor:move}#g-zone .zfx{cursor:grab}#g-zone .zoff{opacity:.3;pointer-events:none;filter:grayscale(.6)}
+#g-zone .zone{cursor:default}#g-zoneh .zgrip{cursor:move}#g-zone .zfx{cursor:grab}#g-zone .zoff{opacity:.3;pointer-events:none;filter:grayscale(.6)}
 .zlib.pick{border-style:solid;border-color:#2f7de1;box-shadow:0 0 0 2px #2f7de1}
 .zcardp .fl{margin-top:8px}.zcardp select{width:100%}.zin{position:relative;display:block}.zin input{width:100%;box-sizing:border-box;padding-right:30px}.zin i{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;color:#8a867c;font-size:13px}
 .zlay{display:flex;gap:10px;margin-top:4px}.zlay>span{flex:1;display:flex;align-items:center;gap:4px;border:1px solid #d9d6ce;border-radius:10px;padding:4px;background:#fff}
@@ -443,7 +443,7 @@ dialog.rsd{max-width:min(700px,96vw)}.rsw{padding:16px 18px}.rsh{display:flex;ju
 .kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.kgrid .muted{grid-column:1/-1;margin:2px 0 0}
 
 /* floor surfaces */
-#g-floor .floor.on{cursor:move}
+#g-floor .floor.on{cursor:default}
 .flib{display:flex;align-items:center;gap:12px;padding:12px;margin:0 0 12px;border:1.5px solid #e2ddd2;border-radius:12px;background:linear-gradient(180deg,#fffaf2,#fff);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;transition:border-color .15s,box-shadow .15s,opacity .15s}
 .flib:hover{border-color:#cdbf9f;box-shadow:0 2px 8px rgba(0,0,0,.06)}.flib:focus-visible{outline:2px solid #2f7de1;outline-offset:2px}
 .flhd{cursor:default}.flhd:hover{border-color:#e2ddd2;box-shadow:none}.flhd em{color:#8a867c!important;font-weight:600!important}
@@ -3373,7 +3373,8 @@ function drawZones(k){var hi='';if(gv())return {lo:'',hi:''};var on=VW.lv==='l'&
   h+='<g class="zone'+(on?'':' zoff')+'" data-z="'+z.id+'">'+(z.ex?'<path class="zb" d="'+fParts(z).map(function(q){return 'M'+q.x+' '+q.y+'h'+q.w+'v'+q.d+'h'+(-q.w)+'Z'}).join('')+'" fill="#EF9F27" fill-opacity="'+(s?.2:.13)+'"/><path d="'+fOutline(z)+'" fill="none" '+zst+'/>':'<rect class="zb" x="'+z.x+'" y="'+z.y+'" width="'+z.w+'" height="'+z.d+'" fill="#EF9F27" fill-opacity="'+(s?.2:.13)+'" '+zst+'/>');
   L.pts.forEach(function(p){if(p.bl)return;h+='<g class="zfx" data-z="'+z.id+'" data-i="'+p.i+'">'+zIcon(p,L.c,k,p.mv)+'</g>'});
   var lab='Light zone · '+L.n,lw=(lab.length*6.4+16)*k;
-  h+='</g>';hi+='<g pointer-events="none"'+(on?'':' opacity=".3"')+'><rect x="'+(z.x+6*k)+'" y="'+(z.y+6*k)+'" width="'+lw+'" height="'+(18*k)+'" rx="'+(9*k)+'" fill="'+(s?'#1d4f91':'#854F0B')+'"/><text x="'+(z.x+14*k)+'" y="'+(z.y+19*k)+'" font-size="'+(11*k)+'" font-weight="700" fill="#fff">'+lab+'</text></g>';if(s)hi+='<g class="zone" data-z="'+z.id+'">';
+  h+='</g>';if(s){lw+=16*k;hi+='<g class="zone" data-z="'+z.id+'"><g class="zgrip"><title>Drag to move this light zone</title><rect x="'+(z.x+6*k)+'" y="'+(z.y+6*k)+'" width="'+lw+'" height="'+(18*k)+'" rx="'+(9*k)+'" fill="#1d4f91"/>'+mvGlyph(z.x+16*k,z.y+15*k,10*k,'#fff')+'<text x="'+(z.x+25*k)+'" y="'+(z.y+19*k)+'" font-size="'+(11*k)+'" font-weight="700" fill="#fff">'+lab+'</text></g>'}
+  else hi+='<g pointer-events="none"'+(on?'':' opacity=".3"')+'><rect x="'+(z.x+6*k)+'" y="'+(z.y+6*k)+'" width="'+lw+'" height="'+(18*k)+'" rx="'+(9*k)+'" fill="#854F0B"/><text x="'+(z.x+14*k)+'" y="'+(z.y+19*k)+'" font-size="'+(11*k)+'" font-weight="700" fill="#fff">'+lab+'</text></g>';
   // one handle per straight edge, like floors (dragging an edge wraps around rooms and other zones); rectangles keep corners too
   if(s){var r=7*k,hd=function(id,hx,hy,cur){hi+='<rect class="zh" data-z="'+z.id+'" data-h="'+id+'" x="'+(hx-r)+'" y="'+(hy-r)+'" width="'+(2*r)+'" height="'+(2*r)+'" rx="'+(2*k)+'" fill="#fff" stroke="#2f7de1" stroke-width="'+(2*k)+'" style="cursor:'+cur+'-resize"/>'},RR=fRuns(z);
    RR.h.forEach(function(q,i){if((q[2]-q[1])/2<1.5&&z.ex)return;hd('h'+i,(q[1]+q[2])/4,q[0]/2,'ns')});RR.v.forEach(function(q,i){if((q[2]-q[1])/2<1.5&&z.ex)return;hd('v'+i,q[0]/2,(q[1]+q[2])/4,'ew')});
@@ -3384,8 +3385,10 @@ function zFit(cx,cy){var W=P.room.w,D=P.room.d;for(var s=16;s>=4;s--){var w=Math
 function zAdd(cx,cy,f){var b=zFit(cx,cy);if(!b){toast('No open ceiling there for a light zone');return}var before=snapP();P.zid=(P.zid||0)+1;var z={id:'z'+P.zid,x:b.x,y:b.y,w:b.w,d:b.d,f:f||null,fc:50,rc:null,adj:{}};if(f&&!(P.defs&&P.defs[f])&&LIB[f]){P.defs=P.defs||{};P.defs[f]=JSON.parse(JSON.stringify(LIB[f]))}ZN().push(z);
  hist.push(before);fut=[];selZ=z.id;sel=null;selO=null;selF=null;libV=null;persist();render()}
 // pointer: move, resize, drag one fixture
-function zDown(e){if(VW.lv!=='l'||VW.md==='p'||e.button>0)return;var t=e.target,h=t.closest('.zh'),f=t.closest('.zfx'),g=t.closest('.zone');if(!g)return;var z=zBy(g.dataset.z);if(!z)return;
- e.stopPropagation();e.preventDefault();zd={id:z.id,mode:h?'size':f?'fix':'move',h:h&&h.dataset.h,i:f&&+f.dataset.i,p0:toFt(e),b0:{x:z.x,y:z.y,w:z.w,d:z.d},sx:e.clientX,sy:e.clientY,moved:false,before:snapP()};
+function zDown(e){if(VW.lv!=='l'||VW.md==='p'||e.button>0)return;var t=e.target,h=t.closest('.zh'),f=t.closest('.zfx'),gp=t.closest('.zgrip'),g=t.closest('.zone');if(!g)return;var z=zBy(g.dataset.z);if(!z)return;
+ // only the selected zone's handles, name tag (move) and lights take a drag; everything else pans the view
+ if(selZ!==z.id||(!h&&!gp&&!f))return;
+ e.stopPropagation();e.preventDefault();zd={id:z.id,mode:h?'size':gp?'move':'fix',h:h&&h.dataset.h,i:f&&+f.dataset.i,p0:toFt(e),b0:{x:z.x,y:z.y,w:z.w,d:z.d},sx:e.clientX,sy:e.clientY,moved:false,before:snapP()};
  if(h&&/^[hv]\d/.test(zd.h)){zd.mode='edge';zd.run=fRuns(z)[zd.h[0]][+zd.h.slice(1)];zd.c0=fCells(z);zd.rm=zRoom(z);zd.ex0=z.ex?JSON.parse(JSON.stringify(z.ex)):null}
  if(zd.mode==='move'&&z.ex)zd.ex0=JSON.parse(JSON.stringify(z.ex));
  if(zd.mode==='fix'){var L=zLayout(z),pt=L.pts.filter(function(p){return p.i===zd.i})[0];zd.f0=[pt.x,pt.y];zd.fw=pt.w;zd.fd=pt.d}
@@ -3407,6 +3410,7 @@ function zEdge(z,p){var q=zd.run,hor=zd.h[0]==='h',pos=Math.round((hor?p.y:p.x)*
  if(pos===L){fSetCells(z,set);return}var lo=Math.min(L,pos),hi=Math.max(L,pos),grow=(pos-L)*out>0;
  for(i=lo;i<hi;i++)for(j=q[1];j<q[2];j++){var X=hor?j:i,Y=hor?i:j,kk=X+','+Y;if(grow){if(!set[kk]&&zCellFree(z,X,Y,zd.rm))set[kk]=1}else delete set[kk]}
  if(!Object.keys(set).length)return;var t={};fSetCells(t,set);var b=fBox(t);if(b.w<2||b.d<2)return;fSetCells(z,set)}
+function zAt(p){var a=ZN();for(var i=a.length-1;i>=0;i--)if(fIn(a[i],p.x,p.y))return a[i];return null}
 function zUp(){window.removeEventListener('pointermove',zMove);window.removeEventListener('pointerup',zUp);window.removeEventListener('pointercancel',zUp);var d=zd;zd=null;if(!d)return;
  if(d.moved){if(d.before!==snapP()){hist.push(d.before);if(hist.length>60)hist.shift();fut=[];persist()}selZ=d.id;sel=null;selO=null;libV=null;render();return}
  selZ=d.id;sel=null;selO=null;libV=null;render()}
@@ -3436,7 +3440,7 @@ function zoneCard(){var z=zBy(selZ);if(!z)return '';var L=zLayout(z),tgt=z.fc||5
   (low?'<div class="warn">Even dimmed all the way down, these give '+Math.round(L.full*.1)+' fc. Pick a smaller fixture for a dimmer space.</div>':shy?'<div class="warn">This zone only reaches '+Math.round(L.fc)+' fc'+(blk?' ('+blk+' light'+(blk>1?'s are':' is')+' blocked by ceiling objects)':'')+'. Pick a brighter fixture or move what\'s in the way.</div>':'')+
   '<div class="srows">'+row('bolt','Power',fmtW(L.W*L.dim)+(L.dim<.97?' <span class="muted" style="font-weight:400">of '+fmtW(L.W)+'</span>':''))+row('rul','Spacing',fmt(Math.round(L.sx*2)/2)+' × '+fmt(Math.round(L.sy*2)/2)+' ft')+'</div>'+
   (z.adj&&Object.keys(z.adj).length?'<button class="lnk" id="z-reset" style="margin-top:6px">Put moved lights back</button>':'')+
-  '<p class="muted" style="margin-top:8px">Drag the zone to move it. Drag an edge to grow or shrink it; it wraps around rooms and other zones. Drag a single light to line it up.</p></div>'}
+  '<p class="muted" style="margin-top:8px">Drag an edge handle to grow or shrink the zone; it wraps around rooms and other zones. Drag the name tag to move the whole zone, or a light to line it up. Drag anywhere else to look around.</p></div>'}
 function zoneCardWire(){var z=zBy(selZ);if(!z){zPick=null;return}var g=function(id){return document.getElementById(id)};
  if(g('z-del'))g('z-del').onclick=function(){var before=snapP();P.zones=ZN().filter(function(q){return q.id!==z.id});selZ=null;zPick=null;hist.push(before);fut=[];persist();render()};
  if(g('z-dup'))g('z-dup').onclick=function(){zDup(z)};
@@ -3933,13 +3937,15 @@ function fSwatch(id,w,h,pre){var s='<svg width="'+w+'" height="'+h+'" viewBox="0
  if(id==='park')s+='<g stroke="#f2c230" stroke-width="2.5"><line x1="5" y1="0" x2="5" y2="'+h+'"/><line x1="'+(w-5)+'" y1="0" x2="'+(w-5)+'" y2="'+h+'"/></g>';
  if(id==='rink')s+='<rect x="6" y="5" width="'+(w-12)+'" height="'+(h-10)+'" rx="'+(h-10)/2+'" fill="none" stroke="#2a8fa8" stroke-width="2"/><circle cx="'+w/2+'" cy="'+h/2+'" r="'+h/7+'" fill="none" stroke="#2a8fa8" stroke-width="1.4"/>';
  return s+'<rect x=".5" y=".5" width="'+(w-1)+'" height="'+(h-1)+'" rx="6" fill="none" stroke="rgba(0,0,0,.15)"/></svg>'}
+// surfaces only move by their name tag (the move grip); dragging anywhere else pans the view
+function mvGlyph(x,y,u,col){var a=u*.5,b=u*.16;return '<path d="M'+x+' '+(y-a)+'V'+(y+a)+'M'+(x-a)+' '+y+'H'+(x+a)+'M'+(x-b)+' '+(y-a+b)+'L'+x+' '+(y-a)+'L'+(x+b)+' '+(y-a+b)+'M'+(x-b)+' '+(y+a-b)+'L'+x+' '+(y+a)+'L'+(x+b)+' '+(y+a-b)+'M'+(x-a+b)+' '+(y-b)+'L'+(x-a)+' '+y+'L'+(x-a+b)+' '+(y+b)+'M'+(x+a-b)+' '+(y-b)+'L'+(x+a)+' '+y+'L'+(x+a-b)+' '+(y+b)+'" fill="none" stroke="'+(col||'#fff')+'" stroke-width="'+(u*.13)+'" stroke-linecap="round" stroke-linejoin="round"/>'}
 function fOnLv(){return VW.lv==='f'&&VW.md!=='p'&&!BLD}
 function drawFloors(k){var on=fOnLv(),lo='',hi='',used={};FL().forEach(function(f){used[f.m]=1});
  lo='<defs>'+Object.keys(used).map(function(m){return fPat(m,1,'fp-')}).join('')+'</defs>';
  FL().forEach(function(f){var s=on&&selF===f.id,ol=fOutline(f);lo+='<g class="floor'+(s?' on':'')+'" data-f="'+f.id+'">'+'<path d="'+fParts(f).map(function(p){return 'M'+p.x+' '+p.y+'h'+p.w+'v'+p.d+'h'+(-p.w)+'Z'}).join('')+'" fill="url(#fp-'+f.m+')"/>'+'<path d="'+ol+'" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="'+k+'"/>'+fMarks(f,k)+'</g>';
-  if(s){var M=fMat(f.m),t=M[1]+' · '+Math.round(fArea(f))+' sq ft',lw=(t.length*6.4+18)*k;
+  if(s){var M=fMat(f.m),t=M[1]+' · '+Math.round(fArea(f))+' sq ft',lw=(t.length*6.4+34)*k;
    hi+='<path d="'+ol+'" fill="none" stroke="#2f7de1" stroke-width="'+(2.2*k)+'" stroke-dasharray="'+(7*k)+' '+(4*k)+'" pointer-events="none"/>';
-   hi+='<g pointer-events="none"><rect x="'+(f.x+f.w/2-lw/2)+'" y="'+(f.y+6*k)+'" width="'+lw+'" height="'+(19*k)+'" rx="'+(9.5*k)+'" fill="#fff" stroke="#2f7de1" stroke-width="'+(1.2*k)+'"/><text x="'+(f.x+f.w/2)+'" y="'+(f.y+19.5*k)+'" text-anchor="middle" font-size="'+(11*k)+'" font-weight="700" fill="#1d4f91">'+esc(t)+'</text></g>';
+   hi+='<g class="fgrip" data-f="'+f.id+'" style="cursor:move"><title>Drag to move this floor</title><rect x="'+(f.x+f.w/2-lw/2)+'" y="'+(f.y+6*k)+'" width="'+lw+'" height="'+(19*k)+'" rx="'+(9.5*k)+'" fill="#fff" stroke="#2f7de1" stroke-width="'+(1.2*k)+'"/>'+mvGlyph(f.x+f.w/2-lw/2+11*k,f.y+15.5*k,11*k,'#2f7de1')+'<text x="'+(f.x+f.w/2+8*k)+'" y="'+(f.y+19.5*k)+'" text-anchor="middle" font-size="'+(11*k)+'" font-weight="700" fill="#1d4f91">'+esc(t)+'</text></g>';
    // one handle per straight edge (rectangles also keep their corner handles)
    var R=fRuns(f),r=7*k,hd=function(id,hx,hy,cur){hi+='<rect class="fh" data-f="'+f.id+'" data-h="'+id+'" x="'+(hx-r)+'" y="'+(hy-r)+'" width="'+(2*r)+'" height="'+(2*r)+'" rx="'+(2*k)+'" fill="#fff" stroke="#2f7de1" stroke-width="'+(2*k)+'" style="cursor:'+cur+'-resize"/>'};
    R.h.forEach(function(q,i){if((q[2]-q[1])/2<1.5&&f.ex)return;hd('h'+i,(q[1]+q[2])/4,q[0]/2,'ns')});R.v.forEach(function(q,i){if((q[2]-q[1])/2<1.5&&f.ex)return;hd('v'+i,q[0]/2,(q[1]+q[2])/4,'ew')});
@@ -3949,7 +3955,7 @@ function drawFloors(k){var on=fOnLv(),lo='',hi='',used={};FL().forEach(function(
 function fFit(cx,cy){var W=P.room.w,D=P.room.d;for(var s=10;s>=2;s--){var w=Math.min(s,W),d=Math.min(s,D),x=Math.round(Math.max(0,Math.min(W-w,cx-w/2))),y=Math.round(Math.max(0,Math.min(D-d,cy-d/2))),b={x:x,y:y,w:w,d:d};if(!fOverlap(b))return b}return null}
 function fAdd(b,m){var before=snapP();P.fid=(P.fid||0)+1;var f={id:'f'+P.fid,x:b.x,y:b.y,w:b.w,d:b.d,m:m||'wood'};FL().push(f);hist.push(before);fut=[];selF=f.id;selG=null;gAdd=null;sel=null;selO=null;selZ=null;libV=null;persist();render()}
 // pointer: only a selected floor moves or resizes; a tap on an unselected floor selects it (see the pan tap)
-function fDown(e){if(!fOnLv()||e.button>0)return;var h=e.target.closest('.fh'),g=e.target.closest('.floor');var f=fBy((h||g||{dataset:{}}).dataset.f);if(!f||(!h&&selF!==f.id))return;
+function fDown(e){if(!fOnLv()||e.button>0)return;var h=e.target.closest('.fh'),gp=e.target.closest('.fgrip');if(!h&&!gp)return;var f=fBy((h||gp).dataset.f);if(!f||selF!==f.id)return;
  e.stopPropagation();e.preventDefault();fd={id:f.id,mode:h?'size':'move',h:h&&h.dataset.h,p0:toFt(e),b0:{x:f.x,y:f.y,w:f.w,d:f.d},ex0:f.ex?JSON.parse(JSON.stringify(f.ex)):null,sx:e.clientX,sy:e.clientY,moved:false,before:snapP()};
  if(h&&/^[hv]\d/.test(fd.h)){fd.mode='edge';fd.run=fRuns(f)[fd.h[0]][+fd.h.slice(1)];fd.c0=fCells(f);fd.rm=fRoom(f)}
  window.addEventListener('pointermove',fMove);window.addEventListener('pointerup',fUp);window.addEventListener('pointercancel',fUp)}
@@ -3981,7 +3987,7 @@ function floorCard(){var f=fBy(selF);if(!f)return '';var M=fMat(f.m),a=Math.roun
   '<div class="srows">'+row('Cost',money(a*M[3])+'–'+money(a*M[4]))+row('Per sq ft',money(M[3])+'–'+money(M[4]))+row(shp?'Overall':'Size',fmt(bx.w)+' × '+fmt(bx.d)+' ft')+'</div>'+
   '<p class="muted" style="margin-top:8px">'+esc(M[5])+'</p>'+
   (on.length?'<p class="fon">On this floor: <b>'+esc(on.slice(0,6).map(function(it){return defOf(it).n}).join(', '))+(on.length>6?' and '+(on.length-6)+' more':'')+'</b></p>':'')+
-  '<p class="muted" style="margin-top:8px">Drag the floor to move it. Drag any edge handle to push or pull that edge: pulling out fills around other floors. Objects sit on top of it.</p></div>'}
+  '<p class="muted" style="margin-top:8px">Drag an edge handle to push or pull that edge: pulling out fills around other floors. Drag the name tag to move the whole floor. Drag anywhere else to look around. Objects sit on top of it.</p></div>'}
 function floorCardWire(){var f=fBy(selF);if(!f)return;var b=document.getElementById('f-del');if(b)b.onclick=function(){fDel(f.id)};
  document.querySelectorAll('.fmb').forEach(function(x){x.onclick=function(){if(f.m===x.dataset.m)return;var before=snapP();f.m=x.dataset.m;hist.push(before);fut=[];persist();render()}})}
 // objects menu: the card at the top, dragged onto the plan
@@ -5618,7 +5624,7 @@ function wvWire(){var art=$('#wvart');
    var hd=e.target.closest('.wvwh'),edge=hd&&WV.win&&WV.win.h===hh&&WV.win.i===wi?hd.dataset.e:'m';WV.wd={h:hh,i:wi,e:edge,sx:e.clientX,sy:e.clientY,moved:false,p0:pt,o:cur,c:Object.assign({},cur),why:''};art.setPointerCapture(e.pointerId);return}
   if(!g){WVP[e.pointerId]={x:e.clientX,y:e.clientY};var ids=Object.keys(WVP);if(ids.length===2){var a=WVP[ids[0]],b=WVP[ids[1]];WVPin={d:Math.hypot(a.x-b.x,a.y-b.y),z:WV.z[f.id]||1};return}
    e.preventDefault();var x0=e.clientX,y0=e.clientY,s0=art.scrollLeft,t0=art.scrollTop,moved=false;art.setPointerCapture(e.pointerId);var mv=function(ev){if(WVPin)return;if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>4)moved=true;art.scrollLeft=s0-(ev.clientX-x0);art.scrollTop=t0-(ev.clientY-y0)};art.addEventListener('pointermove',mv);
-   art.addEventListener('pointerup',function(){art.removeEventListener('pointermove',mv);if(!moved&&!WVPin&&(sel||WV.win||selWF)){sel=null;WV.win=null;selWF=null;render()}},{once:true});return}
+   art.addEventListener('pointerup',function(){art.removeEventListener('pointermove',mv);var tp=WFTAP;WFTAP=null;if(!moved&&!WVPin&&tp!=null&&VW.wt==='f'){sel=null;WV.win=null;selWF=tp;render();return}if(!moved&&!WVPin&&(sel||WV.win||selWF)){sel=null;WV.win=null;selWF=null;render()}},{once:true});return}
   e.preventDefault();var it=byU(g.dataset.u);if(!it)return;var q=wvStuff(f).its.filter(function(x){return x.it===it})[0],h=wvHit(e);if(!q||!h)return;WV.win=null;
   WV.drag={it:it,sx:e.clientX,sy:e.clientY,moved:false,dp:h.p-q.p,dy:h.y-q.y1,u:it.u};art.setPointerCapture(e.pointerId)});
  art.addEventListener('pointermove',function(e){var D=WV.wd;if(!D)return;if(!D.moved&&Math.hypot(e.clientX-D.sx,e.clientY-D.sy)<4)return;D.moved=true;var f=wvGeo.f,pt=wvHit(e);if(!pt)return;
@@ -5862,7 +5868,7 @@ function wfCol0(m){return wmat(m)[5]?'#f6f5f0':null}
 // ---- drawing on the wall (called from wvSvg): the finishes under everything, openings cut out
 function wfLayer(f,X,Y,sc,rects){var on=wfOnFace(f),fin=VW.wt==='f';if(!on.length&&!wfGhost)return '';var d='',s='',k='wfm'+f.id.replace(/[^a-z0-9]/gi,'');
  d+='<mask id="'+k+'"><rect x="'+(X(0)-2)+'" y="'+(Y(f.h)-2)+'" width="'+(f.len*sc+4)+'" height="'+(f.h*sc+4)+'" fill="#fff"/>'+rects.filter(function(o){return o.k==='win'||o.k==='door'}).map(function(o){return '<rect x="'+X(o.p)+'" y="'+Y(o.y1)+'" width="'+o.len*sc+'" height="'+(o.y1-o.y0)*sc+'" fill="#000"/>'}).join('')+'</mask>';
- on.forEach(function(a,i){var r=wfRect(f,a),pid=k+'p'+i;d+=wfPat(pid,a.m,a.c,sc);s+='<rect class="wfa" data-wf="'+a.id+'" x="'+X(r.p)+'" y="'+Y(r.y+r.h)+'" width="'+r.w*sc+'" height="'+r.h*sc+'" fill="url(#'+pid+')"'+(fin?' style="cursor:move"':' pointer-events="none"')+'/>'});
+ on.forEach(function(a,i){var r=wfRect(f,a),pid=k+'p'+i;d+=wfPat(pid,a.m,a.c,sc);s+='<rect class="wfa" data-wf="'+a.id+'" x="'+X(r.p)+'" y="'+Y(r.y+r.h)+'" width="'+r.w*sc+'" height="'+r.h*sc+'" fill="url(#'+pid+')"'+(fin?' style="cursor:pointer"':' pointer-events="none"')+'/>'});
  if(wfGhost&&wfGhost.f===f.id){var g=wfGhost.r;d+=wfPat(k+'g',wfGhost.m,wfCol0(wfGhost.m),sc);s+='<rect x="'+X(g.p)+'" y="'+Y(g.y+g.h)+'" width="'+g.w*sc+'" height="'+g.h*sc+'" fill="url(#'+k+'g)" opacity=".75" pointer-events="none"/>'}
  var out='<defs>'+d+'</defs><g mask="url(#'+k+')">'+s+'</g>';
  on.forEach(function(a){var r=wfRect(f,a),sl=fin&&selWF===a.id;out+='<rect x="'+X(r.p)+'" y="'+Y(r.y+r.h)+'" width="'+r.w*sc+'" height="'+r.h*sc+'" fill="none" stroke="'+(sl?'#2f7de1':'rgba(0,0,0,.28)')+'" stroke-width="'+(sl?2.4:fin?1:.6)+'" pointer-events="none"/>'});return out}
@@ -5870,10 +5876,13 @@ function wfLayer(f,X,Y,sc,rects){var on=wfOnFace(f),fin=VW.wt==='f';if(!on.lengt
 function wfTop(f,X,Y,sc){if(VW.wt!=='f')return '';var s='',pill=function(cx,y,t){return '<g pointer-events="none"><rect x="'+(cx-36)+'" y="'+y+'" width="72" height="19" rx="9.5" fill="#2f7de1"/><text x="'+cx+'" y="'+(y+13.5)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">'+t+'</text></g>'};
  if(wfGhost&&wfGhost.f===f.id){var g=wfGhost.r;s+='<rect x="'+X(g.p)+'" y="'+Y(g.y+g.h)+'" width="'+g.w*sc+'" height="'+g.h*sc+'" fill="none" stroke="#2f7de1" stroke-width="2" stroke-dasharray="6 4" pointer-events="none"/>'+pill(X(g.p+g.w/2),Y(g.y)+5>Y(0)-24?Y(g.y+g.h)+8:Y(g.y)+5,fmt(g.w)+' × '+fmt(g.h)+' ft');return s}
  var a=selWF&&wfBy(selWF);if(!a||wfOnFace(f).indexOf(a)<0)return '';var r=wfRect(f,a),hd=function(x,y,e,c,hor){return '<rect class="wfhd" data-e="'+e+'" x="'+(x-(hor?12:6))+'" y="'+(y-(hor?6:12))+'" width="'+(hor?24:12)+'" height="'+(hor?12:24)+'" rx="6" fill="#fff" stroke="#2f7de1" stroke-width="2.2" style="cursor:'+c+'"/>'};
- return hd(X(r.p),Y(r.y+r.h/2),'l','ew-resize',0)+hd(X(r.p+r.w),Y(r.y+r.h/2),'r','ew-resize',0)+hd(X(r.p+r.w/2),Y(r.y+r.h),'t','ns-resize',1)+hd(X(r.p+r.w/2),Y(r.y),'b','ns-resize',1)+pill(X(r.p+r.w/2),Y(r.y+r.h)+12,fmt(r.w)+' × '+fmt(r.h)+' ft')}
+ return hd(X(r.p),Y(r.y+r.h/2),'l','ew-resize',0)+hd(X(r.p+r.w),Y(r.y+r.h/2),'r','ew-resize',0)+hd(X(r.p+r.w/2),Y(r.y+r.h),'t','ns-resize',1)+hd(X(r.p+r.w/2),Y(r.y),'b','ns-resize',1)+(function(cx,y,t){var w=t.length*6.6+34;return '<g class="wfgrip" style="cursor:move"><title>Drag to move this finish</title><rect x="'+(cx-w/2)+'" y="'+y+'" width="'+w+'" height="21" rx="10.5" fill="#2f7de1"/>'+mvGlyph(cx-w/2+12,y+10.5,11,'#fff')+'<text x="'+(cx+8)+'" y="'+(y+14.5)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">'+t+'</text></g>'})(X(r.p+r.w/2),Y(r.y+r.h)+12,fmt(r.w)+' × '+fmt(r.h)+' ft')}
 // ---- moving a finish and pulling its edges, on the wall
-function wfDown(e){if(VW.wt!=='f'||!wvGeo)return false;var hd=e.target.closest('.wfhd'),ar=e.target.closest('.wfa'),f=wvGeo.f,pt=wvHit(e);if(!pt||(!hd&&!ar))return false;
- var id=hd?selWF:+ar.dataset.wf,a=wfBy(id);if(!a)return false;e.preventDefault();selWF=id;sel=null;WV.win=null;
+var WFTAP=null;
+function wfDown(e){WFTAP=null;if(VW.wt!=='f'||!wvGeo)return false;var hd=e.target.closest('.wfhd'),gp=e.target.closest('.wfgrip'),ar=e.target.closest('.wfa'),f=wvGeo.f,pt=wvHit(e);if(!pt)return false;
+ // a finish only moves by its size tag (the move grip); dragging on it pans the wall, a tap selects it
+ if(!hd&&!gp){if(ar)WFTAP=+ar.dataset.wf;return false}
+ var id=selWF,a=wfBy(id);if(!a)return false;e.preventDefault();selWF=id;sel=null;WV.win=null;
  wfDrag={id:id,e:hd?hd.dataset.e:'m',p0:pt,o:wfRect(f,a),before:snapP(),moved:false,sx:e.clientX,sy:e.clientY};
  var mv=function(ev){var D=wfDrag;if(!D)return;if(!D.moved&&Math.hypot(ev.clientX-D.sx,ev.clientY-D.sy)<4)return;D.moved=true;var q=wvHit(ev);if(!q)return;wfMove(f,a,D,q)},
   up=function(){removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);var D=wfDrag;wfDrag=null;if(D&&D.moved&&D.before!==snapP()){hist.push(D.before);if(hist.length>60)hist.shift();fut=[];persist()}render()};
@@ -5892,7 +5901,7 @@ function wfAdd(f,r,m){var before=snapP(),a={id:(P.wfid=(P.wfid||0)+1),m:m,c:wfCo
 function wfLibCard(){var st='<svg width="78" height="66" viewBox="0 0 78 66" aria-hidden="true"><defs>'+wfPat('wfl1','brick',null,7)+wfPat('wfl2','shiplap','#f6f5f0',7)+wfPat('wfl3','slat',null,7)+'</defs><rect x="6" y="10" width="30" height="46" rx="4" fill="url(#wfl1)" stroke="rgba(0,0,0,.2)" transform="rotate(-6 21 33)"/><rect x="24" y="8" width="30" height="46" rx="4" fill="url(#wfl2)" stroke="rgba(0,0,0,.2)"/><rect x="42" y="10" width="30" height="46" rx="4" fill="url(#wfl3)" stroke="rgba(0,0,0,.25)" transform="rotate(6 57 33)"/></svg>';
  return '<div class="flib flhd"><div class="flart">'+st+'</div><div><b>Wall finish</b><span>Paint, drywall, shiplap, brick, tile, plywood…</span><em>Drag a finish onto the wall</em></div></div>'+
   '<div class="fmts">'+WMAT.map(function(m){return '<div class="fmt wft" data-wm="'+m[0]+'" role="button" tabindex="0" title="Drag '+esc(m[1])+' onto the wall">'+wfSwatch(m[0],wfCol0(m[0]),120,56)+'<b>'+esc(m[1])+'</b><span>$'+m[3]+'–'+m[4]+' / sq ft</span></div>'}).join('')+'</div>'+
-  '<p class="muted" style="margin:12px 2px">Tap a finish on the wall to change it, or drag its edges. Wall with no finish is as built.</p>'}
+  '<p class="muted" style="margin:12px 2px">Tap a finish on the wall to change it. Drag its edge handles to resize, or its size tag to move it. Wall with no finish is as built.</p>'}
 function wfLibWire(){document.querySelectorAll('#lib .wft').forEach(function(c){var m=c.dataset.wm,nm=wmat(m)[1],d=null;
  c.onpointerdown=function(e){if(e.button>0)return;d={sx:e.clientX,sy:e.clientY,on:false};c.setPointerCapture&&c.setPointerCapture(e.pointerId)};
  c.onpointermove=function(e){if(!d)return;if(!d.on){if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<6)return;d.on=true;c.classList.add('lifted');document.body.classList.add('ldragging');var ch=document.createElement('div');ch.className='ldchip';ch.innerHTML='<div class="lart">'+wfSwatch(m,wfCol0(m),40,40)+'</div><span>'+esc(nm)+'</span>';document.body.appendChild(ch);d.chip=ch}
@@ -5912,7 +5921,7 @@ function wfSide(){var f=typeof wvFace==='function'?wvFace():null;if(!f)return ''
   '<div class="fl">Material<div class="fmg">'+WMAT.map(function(m){return '<button class="fmb wfb'+(m[0]===a.m?' on':'')+'" data-wm="'+m[0]+'" title="'+esc(m[1])+'">'+wfSwatch(m[0],wfCol0(m[0]),52,34)+'<span>'+WSHORT[m[0]]+'</span></button>'}).join('')+'</div></div>'+
   (M[5]?'<div class="fl">Colour<div class="wfcols">'+WCOLS.map(function(c){return '<button class="wfcol'+(a.c===c[0]?' on':'')+'" data-c="'+c[0]+'" title="'+c[1]+'" aria-label="'+c[1]+'" style="background:'+c[0]+'"></button>'}).join('')+'</div></div>':'')+
   '<div class="srows"><div class="srw"><span>Cost</span><b>'+money(ar*M[3])+'–'+money(ar*M[4])+'</b></div><div class="srw"><span>Per sq ft</span><b>'+money(M[3])+'–'+money(M[4])+'</b></div><div class="srw"><span>Size</span><b>'+fmt(r.w)+' × '+fmt(r.h)+' ft</b></div><div class="srw"><span>From the floor</span><b>'+fmt(r.y)+'–'+fmt(r.y+r.h)+' ft</b></div></div>'+
-  '<p class="muted" style="margin-top:8px">'+esc(M[6])+'</p><p class="muted" style="margin-top:8px">Drag the finish to move it. Drag any edge handle to push or pull that edge. Windows and doors cut through it and aren\'t counted in its area.</p></div>'}
+  '<p class="muted" style="margin-top:8px">'+esc(M[6])+'</p><p class="muted" style="margin-top:8px">Drag any edge handle to push or pull that edge. Drag the size tag to move the whole finish. Drag anywhere else to look along the wall. Windows and doors cut through it and aren\'t counted in its area.</p></div>'}
 function wfSideWire(){document.querySelectorAll('.wfli').forEach(function(b){b.onclick=function(){selWF=+b.dataset.wf;render()}});var a=selWF&&wfBy(selWF);if(!a)return;
  var d=$('#wf-del');if(d)d.onclick=function(){wfDel(a.id)};
  var re=function(fn){var before=snapP();fn();hist.push(before);fut=[];persist();render()};
@@ -6626,7 +6635,7 @@ function tEnd(e){delete touches[e.pointerId];if(tpts().length<2)pinch=null}
 sv.addEventListener('pointercancel',function(e){tEnd(e);pan=null;if(gdrag){gdrag=null;render()}sv.style.cursor='';if(odrag){var d=odrag;odrag=null;if(d.moved){P=JSON.parse(d.before);render()}}});
 sv.addEventListener('dblclick',function(e){if(!e.target.closest('g.obj')&&zoomed())fitView()});
 sv.addEventListener('pointerup',function(e){var wasPinch=!!pinch||(e.pointerType==='touch'&&tpts().length>1);tEnd(e);if(wasPinch)return;
- if(pan){var pp=pan;pan=null;sv.style.cursor='';if(!pp.moved){var now=Date.now();if(now-(window.__lastTap||0)<320){window.__lastTap=0;fitView();return}window.__lastTap=now;if(SUM){SUMC=null;render();return}if(gAdd)return;sel=null;selG=null;gAdd=null;selO=null;selZ=null;selR=null;selD=null;selE=null;selW=null;var tf=fOnLv()?fAt(toFt(e)):null;selF=tf?tf.id:null;if(tf)libV=null;render()}return}
+ if(pan){var pp=pan;pan=null;sv.style.cursor='';if(!pp.moved){var now=Date.now();if(now-(window.__lastTap||0)<320){window.__lastTap=0;fitView();return}window.__lastTap=now;if(SUM){SUMC=null;render();return}if(gAdd)return;sel=null;selG=null;gAdd=null;selO=null;selZ=null;selR=null;selD=null;selE=null;selW=null;var tf=fOnLv()?fAt(toFt(e)):null;selF=tf?tf.id:null;if(tf)libV=null;var tz=VW.lv==='l'&&VW.md!=='p'&&!BLD?zAt(toFt(e)):null;if(tz){selZ=tz.id;libV=null}render()}return}
  if(odrag){odUp();return}
  if(gdrag){gUp();return}
  if(!drag)return;var d=drag;drag=null;if(G.teth)G.teth.innerHTML='';d.el.classList.remove('drag');d.el.style.opacity='';ghost(null);var it=byU(d.u);

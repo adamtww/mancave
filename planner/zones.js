@@ -53,7 +53,8 @@ function drawZones(k){var hi='';if(gv())return {lo:'',hi:''};var on=VW.lv==='l'&
   h+='<g class="zone'+(on?'':' zoff')+'" data-z="'+z.id+'">'+(z.ex?'<path class="zb" d="'+fParts(z).map(function(q){return 'M'+q.x+' '+q.y+'h'+q.w+'v'+q.d+'h'+(-q.w)+'Z'}).join('')+'" fill="#EF9F27" fill-opacity="'+(s?.2:.13)+'"/><path d="'+fOutline(z)+'" fill="none" '+zst+'/>':'<rect class="zb" x="'+z.x+'" y="'+z.y+'" width="'+z.w+'" height="'+z.d+'" fill="#EF9F27" fill-opacity="'+(s?.2:.13)+'" '+zst+'/>');
   L.pts.forEach(function(p){if(p.bl)return;h+='<g class="zfx" data-z="'+z.id+'" data-i="'+p.i+'">'+zIcon(p,L.c,k,p.mv)+'</g>'});
   var lab='Light zone · '+L.n,lw=(lab.length*6.4+16)*k;
-  h+='</g>';hi+='<g pointer-events="none"'+(on?'':' opacity=".3"')+'><rect x="'+(z.x+6*k)+'" y="'+(z.y+6*k)+'" width="'+lw+'" height="'+(18*k)+'" rx="'+(9*k)+'" fill="'+(s?'#1d4f91':'#854F0B')+'"/><text x="'+(z.x+14*k)+'" y="'+(z.y+19*k)+'" font-size="'+(11*k)+'" font-weight="700" fill="#fff">'+lab+'</text></g>';if(s)hi+='<g class="zone" data-z="'+z.id+'">';
+  h+='</g>';if(s){lw+=16*k;hi+='<g class="zone" data-z="'+z.id+'"><g class="zgrip"><title>Drag to move this light zone</title><rect x="'+(z.x+6*k)+'" y="'+(z.y+6*k)+'" width="'+lw+'" height="'+(18*k)+'" rx="'+(9*k)+'" fill="#1d4f91"/>'+mvGlyph(z.x+16*k,z.y+15*k,10*k,'#fff')+'<text x="'+(z.x+25*k)+'" y="'+(z.y+19*k)+'" font-size="'+(11*k)+'" font-weight="700" fill="#fff">'+lab+'</text></g>'}
+  else hi+='<g pointer-events="none"'+(on?'':' opacity=".3"')+'><rect x="'+(z.x+6*k)+'" y="'+(z.y+6*k)+'" width="'+lw+'" height="'+(18*k)+'" rx="'+(9*k)+'" fill="#854F0B"/><text x="'+(z.x+14*k)+'" y="'+(z.y+19*k)+'" font-size="'+(11*k)+'" font-weight="700" fill="#fff">'+lab+'</text></g>';
   // one handle per straight edge, like floors (dragging an edge wraps around rooms and other zones); rectangles keep corners too
   if(s){var r=7*k,hd=function(id,hx,hy,cur){hi+='<rect class="zh" data-z="'+z.id+'" data-h="'+id+'" x="'+(hx-r)+'" y="'+(hy-r)+'" width="'+(2*r)+'" height="'+(2*r)+'" rx="'+(2*k)+'" fill="#fff" stroke="#2f7de1" stroke-width="'+(2*k)+'" style="cursor:'+cur+'-resize"/>'},RR=fRuns(z);
    RR.h.forEach(function(q,i){if((q[2]-q[1])/2<1.5&&z.ex)return;hd('h'+i,(q[1]+q[2])/4,q[0]/2,'ns')});RR.v.forEach(function(q,i){if((q[2]-q[1])/2<1.5&&z.ex)return;hd('v'+i,q[0]/2,(q[1]+q[2])/4,'ew')});
@@ -64,8 +65,10 @@ function zFit(cx,cy){var W=P.room.w,D=P.room.d;for(var s=16;s>=4;s--){var w=Math
 function zAdd(cx,cy,f){var b=zFit(cx,cy);if(!b){toast('No open ceiling there for a light zone');return}var before=snapP();P.zid=(P.zid||0)+1;var z={id:'z'+P.zid,x:b.x,y:b.y,w:b.w,d:b.d,f:f||null,fc:50,rc:null,adj:{}};if(f&&!(P.defs&&P.defs[f])&&LIB[f]){P.defs=P.defs||{};P.defs[f]=JSON.parse(JSON.stringify(LIB[f]))}ZN().push(z);
  hist.push(before);fut=[];selZ=z.id;sel=null;selO=null;selF=null;libV=null;persist();render()}
 // pointer: move, resize, drag one fixture
-function zDown(e){if(VW.lv!=='l'||VW.md==='p'||e.button>0)return;var t=e.target,h=t.closest('.zh'),f=t.closest('.zfx'),g=t.closest('.zone');if(!g)return;var z=zBy(g.dataset.z);if(!z)return;
- e.stopPropagation();e.preventDefault();zd={id:z.id,mode:h?'size':f?'fix':'move',h:h&&h.dataset.h,i:f&&+f.dataset.i,p0:toFt(e),b0:{x:z.x,y:z.y,w:z.w,d:z.d},sx:e.clientX,sy:e.clientY,moved:false,before:snapP()};
+function zDown(e){if(VW.lv!=='l'||VW.md==='p'||e.button>0)return;var t=e.target,h=t.closest('.zh'),f=t.closest('.zfx'),gp=t.closest('.zgrip'),g=t.closest('.zone');if(!g)return;var z=zBy(g.dataset.z);if(!z)return;
+ // only the selected zone's handles, name tag (move) and lights take a drag; everything else pans the view
+ if(selZ!==z.id||(!h&&!gp&&!f))return;
+ e.stopPropagation();e.preventDefault();zd={id:z.id,mode:h?'size':gp?'move':'fix',h:h&&h.dataset.h,i:f&&+f.dataset.i,p0:toFt(e),b0:{x:z.x,y:z.y,w:z.w,d:z.d},sx:e.clientX,sy:e.clientY,moved:false,before:snapP()};
  if(h&&/^[hv]\d/.test(zd.h)){zd.mode='edge';zd.run=fRuns(z)[zd.h[0]][+zd.h.slice(1)];zd.c0=fCells(z);zd.rm=zRoom(z);zd.ex0=z.ex?JSON.parse(JSON.stringify(z.ex)):null}
  if(zd.mode==='move'&&z.ex)zd.ex0=JSON.parse(JSON.stringify(z.ex));
  if(zd.mode==='fix'){var L=zLayout(z),pt=L.pts.filter(function(p){return p.i===zd.i})[0];zd.f0=[pt.x,pt.y];zd.fw=pt.w;zd.fd=pt.d}
@@ -87,6 +90,7 @@ function zEdge(z,p){var q=zd.run,hor=zd.h[0]==='h',pos=Math.round((hor?p.y:p.x)*
  if(pos===L){fSetCells(z,set);return}var lo=Math.min(L,pos),hi=Math.max(L,pos),grow=(pos-L)*out>0;
  for(i=lo;i<hi;i++)for(j=q[1];j<q[2];j++){var X=hor?j:i,Y=hor?i:j,kk=X+','+Y;if(grow){if(!set[kk]&&zCellFree(z,X,Y,zd.rm))set[kk]=1}else delete set[kk]}
  if(!Object.keys(set).length)return;var t={};fSetCells(t,set);var b=fBox(t);if(b.w<2||b.d<2)return;fSetCells(z,set)}
+function zAt(p){var a=ZN();for(var i=a.length-1;i>=0;i--)if(fIn(a[i],p.x,p.y))return a[i];return null}
 function zUp(){window.removeEventListener('pointermove',zMove);window.removeEventListener('pointerup',zUp);window.removeEventListener('pointercancel',zUp);var d=zd;zd=null;if(!d)return;
  if(d.moved){if(d.before!==snapP()){hist.push(d.before);if(hist.length>60)hist.shift();fut=[];persist()}selZ=d.id;sel=null;selO=null;libV=null;render();return}
  selZ=d.id;sel=null;selO=null;libV=null;render()}
@@ -116,7 +120,7 @@ function zoneCard(){var z=zBy(selZ);if(!z)return '';var L=zLayout(z),tgt=z.fc||5
   (low?'<div class="warn">Even dimmed all the way down, these give '+Math.round(L.full*.1)+' fc. Pick a smaller fixture for a dimmer space.</div>':shy?'<div class="warn">This zone only reaches '+Math.round(L.fc)+' fc'+(blk?' ('+blk+' light'+(blk>1?'s are':' is')+' blocked by ceiling objects)':'')+'. Pick a brighter fixture or move what\'s in the way.</div>':'')+
   '<div class="srows">'+row('bolt','Power',fmtW(L.W*L.dim)+(L.dim<.97?' <span class="muted" style="font-weight:400">of '+fmtW(L.W)+'</span>':''))+row('rul','Spacing',fmt(Math.round(L.sx*2)/2)+' × '+fmt(Math.round(L.sy*2)/2)+' ft')+'</div>'+
   (z.adj&&Object.keys(z.adj).length?'<button class="lnk" id="z-reset" style="margin-top:6px">Put moved lights back</button>':'')+
-  '<p class="muted" style="margin-top:8px">Drag the zone to move it. Drag an edge to grow or shrink it; it wraps around rooms and other zones. Drag a single light to line it up.</p></div>'}
+  '<p class="muted" style="margin-top:8px">Drag an edge handle to grow or shrink the zone; it wraps around rooms and other zones. Drag the name tag to move the whole zone, or a light to line it up. Drag anywhere else to look around.</p></div>'}
 function zoneCardWire(){var z=zBy(selZ);if(!z){zPick=null;return}var g=function(id){return document.getElementById(id)};
  if(g('z-del'))g('z-del').onclick=function(){var before=snapP();P.zones=ZN().filter(function(q){return q.id!==z.id});selZ=null;zPick=null;hist.push(before);fut=[];persist();render()};
  if(g('z-dup'))g('z-dup').onclick=function(){zDup(z)};

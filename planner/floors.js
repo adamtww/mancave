@@ -67,13 +67,15 @@ function fSwatch(id,w,h,pre){var s='<svg width="'+w+'" height="'+h+'" viewBox="0
  if(id==='park')s+='<g stroke="#f2c230" stroke-width="2.5"><line x1="5" y1="0" x2="5" y2="'+h+'"/><line x1="'+(w-5)+'" y1="0" x2="'+(w-5)+'" y2="'+h+'"/></g>';
  if(id==='rink')s+='<rect x="6" y="5" width="'+(w-12)+'" height="'+(h-10)+'" rx="'+(h-10)/2+'" fill="none" stroke="#2a8fa8" stroke-width="2"/><circle cx="'+w/2+'" cy="'+h/2+'" r="'+h/7+'" fill="none" stroke="#2a8fa8" stroke-width="1.4"/>';
  return s+'<rect x=".5" y=".5" width="'+(w-1)+'" height="'+(h-1)+'" rx="6" fill="none" stroke="rgba(0,0,0,.15)"/></svg>'}
+// surfaces only move by their name tag (the move grip); dragging anywhere else pans the view
+function mvGlyph(x,y,u,col){var a=u*.5,b=u*.16;return '<path d="M'+x+' '+(y-a)+'V'+(y+a)+'M'+(x-a)+' '+y+'H'+(x+a)+'M'+(x-b)+' '+(y-a+b)+'L'+x+' '+(y-a)+'L'+(x+b)+' '+(y-a+b)+'M'+(x-b)+' '+(y+a-b)+'L'+x+' '+(y+a)+'L'+(x+b)+' '+(y+a-b)+'M'+(x-a+b)+' '+(y-b)+'L'+(x-a)+' '+y+'L'+(x-a+b)+' '+(y+b)+'M'+(x+a-b)+' '+(y-b)+'L'+(x+a)+' '+y+'L'+(x+a-b)+' '+(y+b)+'" fill="none" stroke="'+(col||'#fff')+'" stroke-width="'+(u*.13)+'" stroke-linecap="round" stroke-linejoin="round"/>'}
 function fOnLv(){return VW.lv==='f'&&VW.md!=='p'&&!BLD}
 function drawFloors(k){var on=fOnLv(),lo='',hi='',used={};FL().forEach(function(f){used[f.m]=1});
  lo='<defs>'+Object.keys(used).map(function(m){return fPat(m,1,'fp-')}).join('')+'</defs>';
  FL().forEach(function(f){var s=on&&selF===f.id,ol=fOutline(f);lo+='<g class="floor'+(s?' on':'')+'" data-f="'+f.id+'">'+'<path d="'+fParts(f).map(function(p){return 'M'+p.x+' '+p.y+'h'+p.w+'v'+p.d+'h'+(-p.w)+'Z'}).join('')+'" fill="url(#fp-'+f.m+')"/>'+'<path d="'+ol+'" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="'+k+'"/>'+fMarks(f,k)+'</g>';
-  if(s){var M=fMat(f.m),t=M[1]+' · '+Math.round(fArea(f))+' sq ft',lw=(t.length*6.4+18)*k;
+  if(s){var M=fMat(f.m),t=M[1]+' · '+Math.round(fArea(f))+' sq ft',lw=(t.length*6.4+34)*k;
    hi+='<path d="'+ol+'" fill="none" stroke="#2f7de1" stroke-width="'+(2.2*k)+'" stroke-dasharray="'+(7*k)+' '+(4*k)+'" pointer-events="none"/>';
-   hi+='<g pointer-events="none"><rect x="'+(f.x+f.w/2-lw/2)+'" y="'+(f.y+6*k)+'" width="'+lw+'" height="'+(19*k)+'" rx="'+(9.5*k)+'" fill="#fff" stroke="#2f7de1" stroke-width="'+(1.2*k)+'"/><text x="'+(f.x+f.w/2)+'" y="'+(f.y+19.5*k)+'" text-anchor="middle" font-size="'+(11*k)+'" font-weight="700" fill="#1d4f91">'+esc(t)+'</text></g>';
+   hi+='<g class="fgrip" data-f="'+f.id+'" style="cursor:move"><title>Drag to move this floor</title><rect x="'+(f.x+f.w/2-lw/2)+'" y="'+(f.y+6*k)+'" width="'+lw+'" height="'+(19*k)+'" rx="'+(9.5*k)+'" fill="#fff" stroke="#2f7de1" stroke-width="'+(1.2*k)+'"/>'+mvGlyph(f.x+f.w/2-lw/2+11*k,f.y+15.5*k,11*k,'#2f7de1')+'<text x="'+(f.x+f.w/2+8*k)+'" y="'+(f.y+19.5*k)+'" text-anchor="middle" font-size="'+(11*k)+'" font-weight="700" fill="#1d4f91">'+esc(t)+'</text></g>';
    // one handle per straight edge (rectangles also keep their corner handles)
    var R=fRuns(f),r=7*k,hd=function(id,hx,hy,cur){hi+='<rect class="fh" data-f="'+f.id+'" data-h="'+id+'" x="'+(hx-r)+'" y="'+(hy-r)+'" width="'+(2*r)+'" height="'+(2*r)+'" rx="'+(2*k)+'" fill="#fff" stroke="#2f7de1" stroke-width="'+(2*k)+'" style="cursor:'+cur+'-resize"/>'};
    R.h.forEach(function(q,i){if((q[2]-q[1])/2<1.5&&f.ex)return;hd('h'+i,(q[1]+q[2])/4,q[0]/2,'ns')});R.v.forEach(function(q,i){if((q[2]-q[1])/2<1.5&&f.ex)return;hd('v'+i,q[0]/2,(q[1]+q[2])/4,'ew')});
@@ -83,7 +85,7 @@ function drawFloors(k){var on=fOnLv(),lo='',hi='',used={};FL().forEach(function(
 function fFit(cx,cy){var W=P.room.w,D=P.room.d;for(var s=10;s>=2;s--){var w=Math.min(s,W),d=Math.min(s,D),x=Math.round(Math.max(0,Math.min(W-w,cx-w/2))),y=Math.round(Math.max(0,Math.min(D-d,cy-d/2))),b={x:x,y:y,w:w,d:d};if(!fOverlap(b))return b}return null}
 function fAdd(b,m){var before=snapP();P.fid=(P.fid||0)+1;var f={id:'f'+P.fid,x:b.x,y:b.y,w:b.w,d:b.d,m:m||'wood'};FL().push(f);hist.push(before);fut=[];selF=f.id;selG=null;gAdd=null;sel=null;selO=null;selZ=null;libV=null;persist();render()}
 // pointer: only a selected floor moves or resizes; a tap on an unselected floor selects it (see the pan tap)
-function fDown(e){if(!fOnLv()||e.button>0)return;var h=e.target.closest('.fh'),g=e.target.closest('.floor');var f=fBy((h||g||{dataset:{}}).dataset.f);if(!f||(!h&&selF!==f.id))return;
+function fDown(e){if(!fOnLv()||e.button>0)return;var h=e.target.closest('.fh'),gp=e.target.closest('.fgrip');if(!h&&!gp)return;var f=fBy((h||gp).dataset.f);if(!f||selF!==f.id)return;
  e.stopPropagation();e.preventDefault();fd={id:f.id,mode:h?'size':'move',h:h&&h.dataset.h,p0:toFt(e),b0:{x:f.x,y:f.y,w:f.w,d:f.d},ex0:f.ex?JSON.parse(JSON.stringify(f.ex)):null,sx:e.clientX,sy:e.clientY,moved:false,before:snapP()};
  if(h&&/^[hv]\d/.test(fd.h)){fd.mode='edge';fd.run=fRuns(f)[fd.h[0]][+fd.h.slice(1)];fd.c0=fCells(f);fd.rm=fRoom(f)}
  window.addEventListener('pointermove',fMove);window.addEventListener('pointerup',fUp);window.addEventListener('pointercancel',fUp)}
@@ -115,7 +117,7 @@ function floorCard(){var f=fBy(selF);if(!f)return '';var M=fMat(f.m),a=Math.roun
   '<div class="srows">'+row('Cost',money(a*M[3])+'–'+money(a*M[4]))+row('Per sq ft',money(M[3])+'–'+money(M[4]))+row(shp?'Overall':'Size',fmt(bx.w)+' × '+fmt(bx.d)+' ft')+'</div>'+
   '<p class="muted" style="margin-top:8px">'+esc(M[5])+'</p>'+
   (on.length?'<p class="fon">On this floor: <b>'+esc(on.slice(0,6).map(function(it){return defOf(it).n}).join(', '))+(on.length>6?' and '+(on.length-6)+' more':'')+'</b></p>':'')+
-  '<p class="muted" style="margin-top:8px">Drag the floor to move it. Drag any edge handle to push or pull that edge: pulling out fills around other floors. Objects sit on top of it.</p></div>'}
+  '<p class="muted" style="margin-top:8px">Drag an edge handle to push or pull that edge: pulling out fills around other floors. Drag the name tag to move the whole floor. Drag anywhere else to look around. Objects sit on top of it.</p></div>'}
 function floorCardWire(){var f=fBy(selF);if(!f)return;var b=document.getElementById('f-del');if(b)b.onclick=function(){fDel(f.id)};
  document.querySelectorAll('.fmb').forEach(function(x){x.onclick=function(){if(f.m===x.dataset.m)return;var before=snapP();f.m=x.dataset.m;hist.push(before);fut=[];persist();render()}})}
 // objects menu: the card at the top, dragged onto the plan
