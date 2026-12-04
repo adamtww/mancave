@@ -110,23 +110,39 @@ function wvSvg(f,x0,top,sc,gh){var H=wvHv(f),o=wvStuff(f),blk=gh&&gh.why&&gh.blk
  g+='<line x1="'+(X(0)-24)+'" y1="'+Y(0)+'" x2="'+(X(f.len)+24)+'" y2="'+Y(0)+'" stroke="#3a3936" stroke-width="3"/>';for(var t=0;t<=H;t+=2)g+='<text x="'+(X(0)-6)+'" y="'+(Y(t)+4)+'" font-size="10.5" text-anchor="end" fill="#8a867c">'+t+'</text>';
  var s6=sc;g+='<g fill="#cfcabf"><circle cx="'+(X(0)-16)+'" cy="'+(Y(6)+s6*.42)+'" r="'+s6*.42+'"/><rect x="'+(X(0)-16-s6*.36)+'" y="'+(Y(6)+s6)+'" width="'+s6*.72+'" height="'+s6*5+'" rx="'+s6*.3+'"/></g>';g+=wfTop(f,X,Y,sc);return g}
 // the plan underneath: every face is a tap target; the one you're on is solid blue, with you standing in front of it
-function wvMap(F,f,k,bw,bh){var W=P.room.w,D=P.room.d,pad=2.6,v=wvMV(bw,bh),KPX=bw/v.w,g='<svg width="'+bw+'" height="'+bh+'" viewBox="'+v.x+' '+v.y+' '+v.w+' '+v.h+'">';
- g+='<rect x="0" y="0" width="'+W+'" height="'+D+'" fill="#fbfaf7" stroke="#3a3936" stroke-width=".4"/>';RM().forEach(function(r){g+='<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.d+'" fill="'+rCol(r)+'" fill-opacity=".09" stroke="#3a3936" stroke-width=".35"/>'+(r.w>6?'<text x="'+(r.x+r.w/2)+'" y="'+(r.y+r.d/2+.5)+'" font-size="'+Math.min(1.6,r.w/6)+'" text-anchor="middle" fill="#7a6fa8" font-weight="600">'+esc(r.n||'')+'</text>':'')});
- P.items.forEach(function(it){var c=defOf(it);if(!c||c.ceiling)return;var b=ibox(it);if(isWM(c))g+='<rect class="wvmi" data-u="'+it.u+'" x="'+b.x+'" y="'+b.y+'" width="'+Math.max(b.w,.4)+'" height="'+Math.max(b.d,.4)+'" fill="'+(CATCOLOR[c.c]||'#5b7fb0')+'" fill-opacity=".7" stroke="'+(sel===it.u?'#2f7de1':'none')+'" stroke-width=".3"/>';else g+='<rect x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+b.d+'" rx=".15" fill="#e4e0d6" stroke="#bdb7aa" stroke-width=".08" pointer-events="none"/>'});
- F.forEach(function(q){var off=q.vs*(q.ext?.8:.95),l=q.ax==='x'?[q.a+.35,q.at+off,q.b-.35,q.at+off]:[q.at+off,q.a+.35,q.at+off,q.b-.35];g+='<line class="wvpw'+(q===f?' cur':'')+'" data-f="'+q.id+'" x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'"><title>'+esc(q.nm+' · '+q.sub)+'</title></line>'});
- if(f){var o=WV.off[f.id]||0,t0=wvT(f,o,wvLen(f)),off=f.vs*(f.ext?.8:.95),bw=1.9;g+=f.ax==='x'?'<rect class="wvbr" x="'+t0+'" y="'+(f.at+off-bw/2)+'" width="'+wvLen(f)+'" height="'+bw+'" rx="'+bw/2+'"/>':'<rect class="wvbr" x="'+(f.at+off-bw/2)+'" y="'+t0+'" width="'+bw+'" height="'+wvLen(f)+'" rx="'+bw/2+'"/>';
-  var cx=f.ax==='x'?(f.a+f.b)/2:f.at+f.vs*4,cy=f.ax==='x'?f.at+f.vs*4:(f.a+f.b)/2,ex=f.ax==='x'?cx:cx-f.vs*2.2,ey=f.ax==='x'?cy-f.vs*2.2:cy;
-  g+='<g pointer-events="none"><circle cx="'+cx+'" cy="'+cy+'" r="1" fill="#2f7de1"/><line x1="'+cx+'" y1="'+cy+'" x2="'+ex+'" y2="'+ey+'" stroke="#2f7de1" stroke-width=".5" stroke-linecap="round"/></g>'}
- if(WV.mode!=='wall'){var kpx=KPX;F.forEach(function(q){var t=wvTagTxt(q),fs=12/kpx,th=21/kpx,tw=(t.length*6.6+16)/kpx;if(tw>q.len*.95){t=wvTagTxt(q,1);tw=(t.length*6.6+16)/kpx}var off=(q.ext?17:15)/kpx,mx=(q.ax==='x'?(q.a+q.b)/2:q.at+q.vs*off),my=(q.ax==='x'?q.at+q.vs*off:(q.a+q.b)/2),on=q===f;
-  g+='<g class="wvtag'+(on?' cur':'')+'" data-f="'+q.id+'"><rect x="'+(mx-tw/2)+'" y="'+(my-th/2)+'" width="'+tw+'" height="'+th+'" rx="'+th/2+'" stroke-width="'+(1/kpx)+'"/><text x="'+mx+'" y="'+(my+fs*.36)+'" font-size="'+fs+'" text-anchor="middle">'+esc(t)+'</text></g>'})}
- WF().forEach(function(a){var o=a.at+a.vs*.55,c=a.c||wmat(a.m)[2];g+=a.ax==='x'?'<line x1="'+a.t+'" x2="'+(a.t+a.w)+'" y1="'+o+'" y2="'+o+'" stroke="'+c+'" stroke-width=".55" stroke-opacity=".95" pointer-events="none"/>':'<line y1="'+a.t+'" y2="'+(a.t+a.w)+'" x1="'+o+'" x2="'+o+'" stroke="'+c+'" stroke-width=".55" stroke-opacity=".95" pointer-events="none"/>'});
+// the map for picking a wall: the building drawn like the Ground plan but faded right back, the walls strong.
+// Each wall you can pick is a line just inside it; the one you point at turns blue and pulses.
+function wvMap(F,f,k,bw,bh){var W=P.room.w,D=P.room.d,v=wvMV(bw,bh),K=bw/v.w,g='<svg width="'+bw+'" height="'+bh+'" viewBox="'+v.x+' '+v.y+' '+v.w+' '+v.h+'">',pl='<g class="wvplan" opacity=".3">';
+ pl+='<rect x="0" y="0" width="'+W+'" height="'+D+'" fill="#fff"/>';for(var x=10;x<W;x+=10)pl+='<line x1="'+x+'" x2="'+x+'" y1="0" y2="'+D+'" stroke="#e4e0d6" stroke-width="'+(1/K)+'"/>';for(var y=10;y<D;y+=10)pl+='<line x1="0" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="#e4e0d6" stroke-width="'+(1/K)+'"/>';
+ RM().forEach(function(r){pl+='<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.d+'" fill="'+rCol(r)+'" fill-opacity=".22"/>'+(r.w>6?'<text x="'+(r.x+r.w/2)+'" y="'+(r.y+r.d/2)+'" font-size="'+(15/K)+'" text-anchor="middle" dominant-baseline="middle" fill="'+rCol(r)+'" font-weight="700">'+esc(r.n||'')+'</text>':'')});
+ WF().forEach(function(a){var o=a.at+a.vs*.55,c=a.c||wmat(a.m)[2];pl+=a.ax==='x'?'<line x1="'+a.t+'" x2="'+(a.t+a.w)+'" y1="'+o+'" y2="'+o+'" stroke="'+c+'" stroke-width=".55"/>':'<line y1="'+a.t+'" y2="'+(a.t+a.w)+'" x1="'+o+'" x2="'+o+'" stroke="'+c+'" stroke-width=".55"/>'});
+ P.items.forEach(function(it){var c=defOf(it);if(!c||c.ceiling)return;var b=ibox(it),col=CATCOLOR[c.c]||'#5b7fb0';pl+='<rect x="'+b.x+'" y="'+b.y+'" width="'+Math.max(b.w,.4)+'" height="'+Math.max(b.d,.4)+'" rx="'+Math.min(.5,b.w/4,b.d/4)+'" fill="'+col+'" fill-opacity=".25" stroke="'+col+'" stroke-width="'+(1.4/K)+'"/>'+(b.w*K>70&&b.d*K>18?'<text x="'+(b.x+b.w/2)+'" y="'+(b.y+b.d/2)+'" font-size="'+(11/K)+'" text-anchor="middle" dominant-baseline="middle" fill="'+col+'" font-weight="700">'+esc(agShort(c.n))+'</text>':'')});
+ g+=pl+'</g>';
+ // the walls themselves
+ g+='<rect x="0" y="0" width="'+W+'" height="'+D+'" fill="none" stroke="#2c2b27" stroke-width="'+(7/K)+'"/>';RM().forEach(function(r){g+='<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.d+'" fill="none" stroke="#2c2b27" stroke-width="'+(5/K)+'"/>'});
+ // wall objects stay tappable (they open their wall with that object picked)
+ P.items.forEach(function(it){var c=defOf(it);if(!c||c.ceiling||!isWM(c))return;var b=ibox(it);g+='<rect class="wvmi" data-u="'+it.u+'" x="'+b.x+'" y="'+b.y+'" width="'+Math.max(b.w,.4)+'" height="'+Math.max(b.d,.4)+'" fill="transparent"/>'});
+ // one line per wall face, just inside the wall, a little short of the corners
+ F.forEach(function(q){var off=q.vs*(q.ext?5/K:4/K),e=0,l=q.ax==='x'?[q.a+e,q.at+off,q.b-e,q.at+off]:[q.at+off,q.a+e,q.at+off,q.b-e],ln='x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'"';
+  g+='<g class="wvface'+(q===f?' cur':'')+(q.id===WVHOV?' hv':'')+'" data-f="'+q.id+'"><line class="halo" '+ln+' style="--w0:'+(4/K)+'px;--w1:'+(18/K)+'px"/><line class="base" '+ln+' stroke-width="'+(3/K)+'"/></g>'});
+ // you, in front of the wall you last looked at
+ if(f){var d=Math.min(8,wvReach(F,f)+2),cx=f.ax==='x'?(f.a+f.b)/2:f.at+f.vs*d,cy=f.ax==='x'?f.at+f.vs*d:(f.a+f.b)/2;g+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(7/K)+'" fill="#2f7de1" stroke="#fff" stroke-width="'+(2.5/K)+'" pointer-events="none"/>'}
  return g+'</svg>'}
+// how far in front of a wall the pointer can be and still pick it: about 6 ft, but never more than
+// halfway to the wall facing it, so the walls of a small room split it fairly
+var WVREACH=6.2,WVHOV=null;
+function wvReach(F,f){var g=1e9;F.forEach(function(q){if(q===f||q.ax!==f.ax||q.vs!==-f.vs)return;var d=(q.at-f.at)*f.vs;if(d<=.1)return;if(Math.min(f.b,q.b)-Math.max(f.a,q.a)<.5)return;g=Math.min(g,d)});return Math.min(WVREACH,g/2+.05)}
+function wvPickAt(F,p){var best=null,bd=1e9;F.forEach(function(f){var along=f.ax==='x'?p.x:p.y,d=((f.ax==='x'?p.y:p.x)-f.at)*f.vs;if(along<f.a-.5||along>f.b+.5||d<-1||d>wvReach(F,f))return;var dd=Math.max(0,d);if(dd<bd){bd=dd;best=f}});return best}
+// the wall's name in a small tag by the pointer
+function wvTip(f,e){var bot=document.querySelector('#wv .wvbot'),t=$('#wvtip');if(!f||!bot){if(t)t.remove();return}if(!t){t=document.createElement('div');t.id='wvtip';t.className='wvtip';bot.appendChild(t)}
+ t.textContent=f.nm+(f.sp==='o'?'':' · '+wvSpName(f.sp));var r=bot.getBoundingClientRect(),x=e.clientX-r.left+14,y=e.clientY-r.top+14;if(x+t.offsetWidth+8>r.width)x-=t.offsetWidth+28;t.style.left=x+'px';t.style.top=y+'px'}
+function wvHov(f){var id=f?f.id:null;if(id===WVHOV)return;WVHOV=id;document.querySelectorAll('#wvmap .wvface').forEach(function(g){g.classList.toggle('hv',g.dataset.f===id)});var s=document.querySelector('#wvmap svg');if(s)s.style.cursor=id?'pointer':''}
 var wvGeo=null,wvQuiet=false;
 // ---- two views: pick a wall on the big map, or work on one wall with the map as a corner card ----
 function WVTOP(){return 86}
 function wvTagTxt(q,short){var d=q.nm.match(/^(North|South|East|West)/),side=/side\)$/.test(q.nm),c=side?q.nm.match(/\(([a-z])/)[1].toUpperCase():d?d[1]:'';if(short)return side?c+' side':d?d[1].charAt(0):q.nm.slice(0,4);if(side)return q.nm.replace(/ \(([a-z])[a-z]+ side\)$/,function(m,x){return ' · '+x.toUpperCase()});var n=q.nm.replace(/ wall$/,'');return q.sp==='o'?n:wvSpName(q.sp)+' · '+n}
-function wvPickHead(pick){var h=$('#wvpick');if(!pick){if(h)h.remove();var pv=$('#wvprev');if(pv)pv.remove();return}var bot=document.querySelector('#wv .wvbot');if(!bot)return;
- if(!h){h=document.createElement('div');h.id='wvpick';h.className='wvpick';bot.appendChild(h)}h.innerHTML='<b>Pick a wall</b><span>'+(matchMedia('(hover:none)').matches?'Tap a wall to see it, tap again to open it':'Click any wall to look at it face-on')+'</span>'}
+function wvPickHead(pick){var h=$('#wvpick');if(!pick){if(h)h.remove();var pv=$('#wvtip');if(pv)pv.remove();WVHOV=null;return}var bot=document.querySelector('#wv .wvbot');if(!bot)return;
+ if(!h){h=document.createElement('div');h.id='wvpick';h.className='wvpick';bot.appendChild(h)}h.innerHTML='<b>Pick a wall</b><span>'+(matchMedia('(hover:none)').matches?'Tap a wall to look at it face-on':'Click any wall to look at it face-on')+'</span>'}
 // a tap on the map: on a touch screen the first tap previews, the second opens; with a mouse, a click opens
 function wvPickTap(id,e){var touch=e&&e.pointerType==='touch';if(touch&&WVPV!==id){var f=wvFaces().filter(function(q){return q.id===id})[0];wvPrev(f,e,true);return}wvOpen(id)}
 var WVPV=null;
@@ -242,8 +258,8 @@ function wvMapWire(mp,F){var svg=mp.querySelector('svg');if(!svg)return;var pts=
   if(pan){var dx=e.clientX-pan.sx,dy=e.clientY-pan.sy;if(!moved&&Math.hypot(dx,dy)>5)moved=true;if(moved){var r2=svg.getBoundingClientRect(),s=WVMV.w/r2.width;WVMV.x=pan.x-dx*s;WVMV.y=pan.y-dy*s;wvMVset(svg);svg.style.cursor='grabbing'}return}
   var p=wvMapPt(mp,e),it=p&&wvNearItem(p),f=p&&!it&&wvNearest(F,p);mp.querySelectorAll('.wvpw.hv').forEach(function(l){l.classList.remove('hv')});if(f){var l=mp.querySelector('.wvpw[data-f="'+f.id+'"]');if(l)l.classList.add('hv')}svg.style.cursor=it||f?'pointer':'grab'});
  var up=function(e){delete pts[e.pointerId];if(Object.keys(pts).length<2)pinch=null;if(!Object.keys(pts).length){var was=pan;pan=null;svg.style.cursor='';
-   if(was&&!moved){var hit0=document.elementFromPoint(e.clientX,e.clientY),tg=hit0&&hit0.closest&&hit0.closest('.wvtag');var p=wvMapPt(mp,e);if(!p&&!tg)return;if(tg){wvPickTap(tg.dataset.f,e);return}var it=wvNearItem(p);if(it){var g=F.filter(function(q){return wvOn(q,it)})[0];if(g){sel=it.u;wvOpen(g.id);return}}var f=wvNearest(F,p);if(f)wvPickTap(f.id,e)}}};
- svg.addEventListener('pointermove',function(e){if(WV.mode==='wall'||e.buttons||e.pointerType==='touch')return;var tg=e.target.closest&&e.target.closest('.wvtag'),p=wvMapPt(mp,e),f=tg?wvFaces().filter(function(q){return q.id===tg.dataset.f})[0]:p&&wvNearest(F,p);wvPrev(f,e)});svg.addEventListener('pointerleave',function(){wvPrev(null)});
+   if(was&&!moved){var p=wvMapPt(mp,e);if(!p)return;var it=wvNearItem(p);if(it){var g=F.filter(function(q){return wvOn(q,it)})[0];if(g){sel=it.u;wvTip(null);wvOpen(g.id);return}}var f=wvPickAt(F,p);if(f){wvTip(null);wvOpen(f.id)}}}};
+ svg.addEventListener('pointermove',function(e){if(WV.mode==='wall'||e.buttons||e.pointerType==='touch')return;var p=wvMapPt(mp,e),f=p&&wvPickAt(F,p);wvHov(f);wvTip(f,e)});svg.addEventListener('pointerleave',function(){wvHov(null);wvTip(null)});
  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',function(e){delete pts[e.pointerId];pan=null;pinch=null})}
 
 // names on the grey floor objects: runs of the same thing share one label ("Bar stool ×4"); inside if it fits, sideways if tall and thin, else above it
