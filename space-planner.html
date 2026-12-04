@@ -1831,7 +1831,7 @@ var EX={on:false,T:null,r:null,S:null,cam:null,raf:0,keys:{},yaw:0,pitch:0,pos:n
 var EYE=5.4,RAD=0.8,WALK=9,RUN=16;
 var NOWALK=/^(c-half|c-pickle|g-vr|f-turf|g-putt|f-free|c-bowl|c-bowlmini|g-cornhole|g-axe|g-darts|x-tennis|c-net|b-stage|ht-riser)$/;
 function exLoad(){if(EX.T)return Promise.resolve(EX.T);return import('./vendor/three-0.170.0.module.min.js').then(function(m){EX.T=m;return m})}
-function setExplore(on){if(EX.on===on)return;gClear();EX.on=on;document.body.classList.toggle('exploring',on);strip();
+function setExplore(on){if(EX.on===on)return;if(on)EX.wallF=(VW.lv==='w'&&typeof WV!=='undefined'&&WV.mode==='wall'&&!BLD&&!SUM)?wvFace():null;gClear();EX.on=on;document.body.classList.toggle('exploring',on);strip();
  if(!on){exStop();setTimeout(function(){var a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur()},0);return}
  var nw=safeIssues().length;if(nw)setTimeout(function(){toast(nw+' safety warning'+(nw>1?'s':'')+' in this layout. See Summary → Safety.')},900);
  var host=$('#explore');host.innerHTML='<div class="exload">Building the room…</div>';
@@ -3225,6 +3225,19 @@ function exBuild(){var T=EX.T,W=P.room.w,D=P.room.d,H=P.room.h||10,S=new T.Scene
   if(sh){sp.castShadow=true;sp.shadow.mapSize.set(1024,1024);sp.shadow.bias=-.0006;sp.shadow.normalBias=.02;sp.shadow.radius=4;nSh++}S.add(sp);S.add(sp.target)});
  // glowing screens light their surroundings a little
  return S}
+// coming straight from Walls with a wall open: stand back from the middle of that wall, facing it
+function exWallSpawn(){var f=EX.wallF;EX.wallF=null;if(!f)return;var F=wvFaces(),m=(f.a+f.b)/2,H=f.h||P.room.h||10,g=1e9;
+ F.forEach(function(q){if(q.id===f.id||q.ax!==f.ax||q.vs!==-f.vs||m<q.a||m>q.b)return;var d=(q.at-f.at)*f.vs;if(d>.1)g=Math.min(g,d)});
+ if(g>1e8)g=f.ax==='x'?P.room.d:P.room.w;
+ var b=$('#explore').getBoundingClientRect(),asp=b.width/Math.max(1,b.height)||1.5,t=Math.tan(35*Math.PI/180),fit=Math.max(f.len/2/(t*asp),H/2/t)*1.08,
+  d=Math.max(2,Math.min(fit,g-1.5)),at=function(dd){var p=f.at+f.vs*dd;return f.ax==='x'?{x:m,z:p}:{x:p,z:m}},spot=null;
+ // back off as far as the fit distance allows; if furniture is there, step closer, then nudge sideways
+ for(var dd=d;dd>=1.2&&!spot;dd-=.5){var p=at(dd);if(!exHit(p.x,p.z)){spot=p;d=dd}}
+ if(!spot){spot=exNear(at(d).x,at(d).z);if(!spot)return}
+ EX.pos={x:spot.x,z:spot.z};
+ // face the wall: forward is (-sin yaw, -cos yaw)
+ var fx=f.ax==='y'?f.at-spot.x:m-spot.x,fz=f.ax==='x'?f.at-spot.z:m-spot.z;EX.yaw=Math.atan2(-fx,-fz);
+ var dist=Math.max(1,Math.hypot(fx,fz));EX.pitch=Math.max(-.5,Math.min(.55,Math.atan2(H/2-EYE,dist)))}
 function exSpawn(){var W=P.room.w,D=P.room.d,best=null,bs=-1;for(var y=1.5;y<D-1;y+=1)for(var x=1.5;x<W-1;x+=1){if(exHit(x,y))continue;var sc=-Math.hypot(x-W/2,y-(D-2))+(exClear(x,y)*2);if(sc>bs){bs=sc;best={x:x,y:y}}}
  return best||{x:W/2,y:D/2}}
 function exClear(x,z){var m=4;EX.solid.forEach(function(s){var dx=Math.max(s.x-x,0,x-(s.x+s.w)),dz=Math.max(s.z-z,0,z-(s.z+s.d));m=Math.min(m,Math.hypot(dx,dz))});return m}
@@ -3236,7 +3249,7 @@ function exStart(){var T=EX.T,host=$('#explore');host.innerHTML='<canvas id="exc
  var cv=$('#excv'),r=EX.r=new T.WebGLRenderer({canvas:cv,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio||1,TOUCH?1.5:2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.outputColorSpace=T.SRGBColorSpace;
  EX.S=exBuild();
  // nothing in the scene moves while you walk around, so work the shadows out once on entry and reuse them every frame
- r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true;EX.cam=new T.PerspectiveCamera(70,1,.1,600);var sp=exSpawn(),es=eSpawn();if(es&&!exHit(es.x,es.y))sp=es;EX.pos={x:sp.x,z:sp.y};EX.yaw=sp.yaw||0;EX.pitch=-.05;exResume();
+ r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true;EX.cam=new T.PerspectiveCamera(70,1,.1,600);var sp=exSpawn(),es=eSpawn();if(es&&!exHit(es.x,es.y))sp=es;EX.pos={x:sp.x,z:sp.y};EX.yaw=sp.yaw||0;EX.pitch=-.05;exResume();exWallSpawn();
  var size=function(){var b=host.getBoundingClientRect();r.setSize(b.width,b.height,false);EX.cam.aspect=b.width/Math.max(1,b.height);EX.cam.updateProjectionMatrix()};size();EX.size=size;
  // desktop: pointer lock look; touch: joystick + drag look
  cv.onclick=function(){if(!TOUCH&&host.requestPointerLock&&document.pointerLockElement!==host){try{var pr=host.requestPointerLock();if(pr&&pr.catch)pr.catch(function(){})}catch(_){}}};
