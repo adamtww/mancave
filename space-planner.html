@@ -635,7 +635,12 @@ dialog.aid{width:min(560px,94vw)}.aif{display:flex;flex-direction:column;gap:12p
 .wvpick{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;pointer-events:none;background:rgba(38,37,31,.88);color:#fff;border-radius:999px;padding:7px 16px;font-size:13px;white-space:nowrap;display:flex;gap:8px;align-items:baseline}.wvpick b{font-size:13.5px}.wvpick span{color:#e9e6de}
 .wvtag{cursor:pointer}.wvtag rect{fill:#fff;stroke:#cfcabf}.wvtag text{fill:#57534b;font-weight:600}.wvtag:hover rect,.wvtag.cur rect{fill:#2f7de1;stroke:#2f7de1}.wvtag:hover text,.wvtag.cur text{fill:#fff}
 .wvprev{position:absolute;z-index:5;width:228px;background:#fff;border:1px solid #e3dfd5;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.16);padding:8px;pointer-events:none}.wvprev b{font-size:13px;display:block}.wvprev span{font-size:11.5px;color:#8a867c;display:block}.wvprev svg{display:block;margin-top:4px}
-.wvthumb{position:absolute;right:12px;top:12px;z-index:4;width:192px;background:#fff;border:1px solid #e3dfd5;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.12);padding:6px 8px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;font:inherit;transition:transform .15s,box-shadow .15s}
+.wvthumb{width:118px;background:#fff;border:1px solid #e3dfd5;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:5px 6px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;font:inherit;transition:transform .15s,box-shadow .15s}
+#wv:not(.pick) .wvh{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:12px;padding:8px 12px 10px;background:linear-gradient(180deg,#f6f3ec,#f1ede4);border-top:1px solid #e6e1d6;color:#57534b}
+#wv:not(.pick) #wvzv{display:none}
+.wvcap{text-align:center;align-self:start;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding-top:2px}.wvcap b{font-size:17px;letter-spacing:.04em;color:#26251f}.wvcap>span{font-size:12.5px;color:#8a867c}
+.wvstrip{position:relative;width:min(100%,520px);height:26px;margin-top:6px;border-radius:6px;overflow:hidden;cursor:pointer;touch-action:none;background:#d8d9d6}.wvstrip svg{position:absolute;inset:0;width:100%;height:100%}.wvstrip i{position:absolute;top:0;bottom:0;border:2px solid #2f7de1;border-radius:6px;background:rgba(47,125,225,.14)}
+.wvfz{display:flex;border:1px solid #e3dfd5;border-radius:10px;overflow:hidden;background:#fff;align-self:end}.wvfz button{width:36px;height:34px;border:0;background:none;font:inherit;font-size:17px;color:#57534b;cursor:pointer}.wvfz button+button{border-left:1px solid #e3dfd5}.wvfz .pct{width:auto;padding:0 9px;font-size:12px;font-weight:700}.wvfz button:hover{background:#f6f4ef}
 .wvthumb:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.16)}.wvthumb span{font-size:12px;font-weight:700;color:#1d4f91;padding:4px 0 7px}
 #wv:not(.pick) #wvzv{top:auto;bottom:12px}.wvbr{fill:#2f7de1;fill-opacity:.25;pointer-events:none}
 /* Report for agent: one form across the whole width */
@@ -5477,7 +5482,7 @@ function wvMap(F,f,k,bw,bh){var W=P.room.w,D=P.room.d,pad=2.6,v=wvMV(bw,bh),KPX=
  return g+'</svg>'}
 var wvGeo=null,wvQuiet=false;
 // ---- two views: pick a wall on the big map, or work on one wall with the map as a corner card ----
-function WVTOP(){return 92}
+function WVTOP(){return 86}
 function wvTagTxt(q,short){var d=q.nm.match(/^(North|South|East|West)/),side=/side\)$/.test(q.nm),c=side?q.nm.match(/\(([a-z])/)[1].toUpperCase():d?d[1]:'';if(short)return side?c+' side':d?d[1].charAt(0):q.nm.slice(0,4);if(side)return q.nm.replace(/ \(([a-z])[a-z]+ side\)$/,function(m,x){return ' · '+x.toUpperCase()});var n=q.nm.replace(/ wall$/,'');return q.sp==='o'?n:wvSpName(q.sp)+' · '+n}
 function wvPickHead(pick){var h=$('#wvpick');if(!pick){if(h)h.remove();var pv=$('#wvprev');if(pv)pv.remove();return}var bot=document.querySelector('#wv .wvbot');if(!bot)return;
  if(!h){h=document.createElement('div');h.id='wvpick';h.className='wvpick';bot.appendChild(h)}h.innerHTML='<b>Pick a wall</b><span>'+(matchMedia('(hover:none)').matches?'Tap a wall to see it, tap again to open it':'Click any wall to look at it face-on')+'</span>'}
@@ -5510,28 +5515,39 @@ function wvBack(){var d=$('#wv'),top=document.querySelector('#wv .wvtop'),f=wvFa
  var pt=f&&wvFacePx(f),bot=document.querySelector('#wv .wvbot');if(ghost){if(pt){var o=pt.x+'px '+pt.y+'px';ghost.style.transformOrigin=o;if(bot){bot.style.transformOrigin=o;bot.animate([{transform:'scale(2.4)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.7,.2,1)'})}}
   ghost.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.35)',opacity:0}],{duration:340,easing:'cubic-bezier(.2,.7,.2,1)'}).onfinish=function(){ghost.remove()}}}
 // the corner card in the wall view: the whole building, the wall you're on, you
-function wvThumb(F,f){var top=document.querySelector('#wv .wvtop');if(!top)return;var c=$('#wvthumb');if(!c){c=document.createElement('button');c.type='button';c.id='wvthumb';c.className='wvthumb';c.title='Back to all the walls';c.onclick=function(e){e.stopPropagation();wvBack()};top.appendChild(c)}
- var W=P.room.w,D=P.room.d,pad=3,bw=176,bh=118,k=Math.min(bw/(W+2*pad),bh/(D+2*pad)),g='<svg width="'+bw+'" height="'+bh+'" viewBox="'+(W/2-bw/k/2)+' '+(D/2-bh/k/2)+' '+bw/k+' '+bh/k+'"><rect width="'+W+'" height="'+D+'" fill="#fbfaf7" stroke="#3a3936" stroke-width="'+(1.2/k)+'"/>';
+function wvThumb(F,f){var top=$('#wvfmap');if(!top)return;var c=document.createElement('button');c.type='button';c.id='wvthumb';c.className='wvthumb';c.title='Back to all the walls';c.onclick=function(e){e.stopPropagation();wvBack()};top.appendChild(c);
+ var W=P.room.w,D=P.room.d,pad=3,bw=104,bh=70,k=Math.min(bw/(W+2*pad),bh/(D+2*pad)),g='<svg width="'+bw+'" height="'+bh+'" viewBox="'+(W/2-bw/k/2)+' '+(D/2-bh/k/2)+' '+bw/k+' '+bh/k+'"><rect width="'+W+'" height="'+D+'" fill="#fbfaf7" stroke="#3a3936" stroke-width="'+(1.2/k)+'"/>';
  RM().forEach(function(r){g+='<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.d+'" fill="'+rCol(r)+'" fill-opacity=".12" stroke="#3a3936" stroke-width="'+(.9/k)+'"/>'});
  P.items.forEach(function(it){var c=defOf(it);if(!c||c.ceiling||isWM(c))return;var b=ibox(it);g+='<rect x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+b.d+'" fill="#e4e0d6"/>'});
  if(f){var off=f.vs*(f.ext?.8:.95)*1.6,l=f.ax==='x'?[f.a,f.at+off,f.b,f.at+off]:[f.at+off,f.a,f.at+off,f.b],mx=f.ax==='x'?(f.a+f.b)/2:f.at,my=f.ax==='x'?f.at:(f.a+f.b)/2,dd=Math.min(Math.max(W,D)*.18,Math.max(4,f.len*.45)),ex=mx+(f.ax==='y'?f.vs*dd:0),ey=my+(f.ax==='x'?f.vs*dd:0),hw=f.len/2;
   g+='<path d="M'+ex+' '+ey+' L'+(f.ax==='x'?(mx-hw)+' '+(my+off):(mx+off)+' '+(my-hw))+' L'+(f.ax==='x'?(mx+hw)+' '+(my+off):(mx+off)+' '+(my+hw))+'Z" fill="#2f7de1" fill-opacity=".16"/>';
   g+='<line x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'" stroke="#2f7de1" stroke-width="'+(4/k)+'" stroke-linecap="round"/><circle cx="'+ex+'" cy="'+ey+'" r="'+(5/k)+'" fill="#2f7de1" stroke="#fff" stroke-width="'+(1.5/k)+'"/>'}
- c.style.height=(bh+32)+'px';c.innerHTML=g+'</svg><span>⤢ Pick another wall</span>'}
+ c.innerHTML=g+'</svg><span>⤢ All walls</span>'}
 
 function wvStage(){var st=document.querySelector('.stage'),d=$('#wv'),on=VW.lv==='w'&&st&&!SUM&&!EX.on&&!BLD;$('#sv').style.visibility=on?'hidden':'';
  if(!on){if(d)d.remove();return}if(!d){d=document.createElement('div');d.id='wv';d.innerHTML='<div class="wvtop"><div class="wvart" id="wvart"></div><div class="wvh" id="wvh"></div></div><div class="wvbot"><div class="wvmap" id="wvmap"></div></div>';st.appendChild(d);wvWire()}
  var pick=WV.mode!=='wall';d.classList.toggle('pick',pick);
  var F=wvFaces(),f=wvFace(),art=$('#wvart'),mp=$('#wvmap');wvPickHead(pick);
  if(pick){if(!(WV.drag&&WV.drag.moved)){var bw0=mp.clientWidth-4,bh0=mp.clientHeight-4;mp.innerHTML=wvMap(F,f,0,bw0,bh0)+'<div class="wvzm"><button type="button" data-z="1" aria-label="Zoom in">+</button><button type="button" data-z="-1" aria-label="Zoom out">−</button><button type="button" data-z="0" aria-label="Show the whole building" title="Show the whole building">⤢</button></div>';wvMapWire(mp,F)}return}if(!f){$('#wvh').innerHTML='';art.innerHTML='<p class="muted" style="padding:20px">No walls yet.</p>';return}
- wvHead(f);wvThumb(F,f);var H=wvHv(f),aw=art.clientWidth,ah=art.clientHeight,TOP=WVTOP(),sc0=Math.max(6,Math.min((aw-100)/Math.min(f.len,WVVIEW()),(ah-58-TOP)/H)),scF=Math.min((aw-100)/f.len,(ah-58-TOP)/H),z=WV.z[f.id]||1,sc=Math.max(Math.min(scF,sc0),Math.min(sc0*z,sc0*5)),x0=50,top=TOP,pad=Math.max(0,(aw-(f.len*sc+x0+50))/2),pad=Math.max(0,Math.min(pad,(aw-(f.len*sc+x0+50)-210)/2+0)),
+ wvHead(f);var H=wvHv(f),aw=art.clientWidth,ah=art.clientHeight,TOP=WVTOP(),sc0=Math.max(6,Math.min((aw-100)/Math.min(f.len,WVVIEW()),(ah-58-TOP)/H)),scF=Math.min((aw-100)/f.len,(ah-58-TOP)/H),z=WV.z[f.id]||1,sc=Math.max(Math.min(scF,sc0),Math.min(sc0*z,sc0*5)),x0=50,top=TOP,pad=Math.max(0,(aw-(f.len*sc+x0+50))/2),
   svh=H*sc+top+52,vl=Math.min(f.len,(aw-100)/sc);
  wvGeo={f:f,x0:x0+pad,top:top,sc:sc,H:H,vl:vl,z0:Math.min(scF,sc0)/sc0,svh:svh};WV.off[f.id]=Math.max(0,Math.min(f.len-vl,WV.off[f.id]||0));var keep=WV.off[f.id];wvQuiet=true;
  art.innerHTML='<svg id="wvsvg" width="'+(f.len*sc+x0+50+pad*2)+'" height="'+svh+'">'+wvSvg(f,x0+pad,top,sc,WV.drag&&WV.drag.moved?WV.drag:null)+'</svg>';art.scrollLeft=keep*sc;
  art.scrollTop=WV.oy[f.id]==null?svh:WV.oy[f.id]*sc;requestAnimationFrame(function(){wvQuiet=false});wvZBtns(f);
  if(false){var bw=mp.clientWidth-4,bh=mp.clientHeight-4;mp.innerHTML=wvMap(F,f,0,bw,bh)+'<div class="wvzm"><button type="button" data-z="1" aria-label="Zoom in">+</button><button type="button" data-z="-1" aria-label="Zoom out">−</button><button type="button" data-z="0" aria-label="Show the whole building" title="Show the whole building">⤢</button></div>';wvMapWire(mp,F)}
  wvHead(f)}
-function wvHead(f){var o=WV.off[f.id]||0,vl=wvLen(f),all=vl>=f.len-1e-6;$('#wvh').innerHTML='<b>'+esc(f.nm)+'</b><span class="wvsp">'+esc(wvSpName(f.sp))+'</span><span class="wvdim">'+fmt(f.len)+' ft long × '+fmt(f.h)+' ft tall</span>'+(all?'':'<span class="wvrng">showing '+fmt(o)+'–'+fmt(o+vl)+' ft · drag the wall to slide</span>')+(WV.drag&&WV.drag.moved&&WV.drag.why&&WV.drag.why.indexOf('. ')>0?'<span class="wvwhy">'+esc(WV.drag.why)+'.</span>':'');}
+function wvHead(f){var o=WV.off[f.id]||0,vl=wvLen(f),all=vl>=f.len-1e-6,why=WV.drag&&WV.drag.moved&&WV.drag.why&&WV.drag.why.indexOf('. ')>0?'<span class="wvwhy">'+esc(WV.drag.why)+'.</span>':'';
+ $('#wvh').innerHTML='<div class="wvfmap" id="wvfmap"></div><div class="wvcap"><b>'+esc(f.nm.toUpperCase())+'</b><span>'+esc(wvSpName(f.sp))+' · '+fmt(f.len)+' × '+fmt(f.h)+' ft'+(all?'':' · showing '+fmt(o)+'–'+fmt(o+vl)+' ft')+'</span>'+(all?'':'<div class="wvstrip" id="wvstrip" title="Tap or drag to slide along the wall">'+wvStrip(f,o,vl)+'</div>')+'</div>'+
+  '<div class="wvfz"><button type="button" data-fz="-1" aria-label="Zoom out">−</button><button type="button" class="pct" data-fz="0" title="Fit the whole wall">'+(all?'Fit':Math.round(100*(WV.z[f.id]||1))+'%')+'</button><button type="button" data-fz="1" aria-label="Zoom in">+</button></div>'+why;
+ document.querySelectorAll('#wvh [data-fz]').forEach(function(b){b.onclick=function(){var v=+b.dataset.fz;if(!wvGeo)return;if(v)wvZoomAt(v>0?1.4:1/1.4);else{WV.z[wvGeo.f.id]=wvGeo.z0;WV.off[wvGeo.f.id]=0;WV.oy[wvGeo.f.id]=null;render()}}});
+ wvThumb(null,f);var s=$('#wvstrip');if(s){var on=false,jump=function(e){var r=s.getBoundingClientRect(),p=(e.clientX-r.left)/r.width*f.len;WV.off[f.id]=Math.max(0,Math.min(f.len-vl,p-vl/2));wvStage()};
+  s.onpointerdown=function(e){on=true;s.setPointerCapture(e.pointerId);jump(e)};s.onpointermove=function(e){if(on)jump(e)};s.onpointerup=s.onpointercancel=function(){on=false}}}
+// the whole wall in miniature, with a window over the part on screen
+function wvStrip(f,o,vl){var st=wvStuff(f),H=Math.max(f.h,8),g='<rect width="'+f.len+'" height="'+H+'" fill="#d8d9d6"/>';
+ wfOnFace(f).forEach(function(a){var r=wfRect(f,a);g+='<rect x="'+r.p+'" y="'+(H-r.y-r.h)+'" width="'+r.w+'" height="'+r.h+'" fill="'+(a.c||wmat(a.m)[2])+'"/>'});
+ st.rects.forEach(function(r){g+='<rect x="'+r.p+'" y="'+(H-r.y1)+'" width="'+r.len+'" height="'+(r.y1-r.y0)+'" fill="'+(r.k==='win'?'#cfe6f3':r.k==='floor'?'#bcb6a9':'#efe9dc')+'"/>'});
+ st.its.forEach(function(q){var c=defOf(q.it),y0=+(q.it.y0!=null?q.it.y0:c.y0)||0,h=+c.h||1;g+='<rect x="'+q.p+'" y="'+(H-y0-h)+'" width="'+q.len+'" height="'+h+'" fill="'+(CATCOLOR[c.c]||'#5b7fb0')+'"/>'});
+ return '<svg viewBox="0 0 '+f.len+' '+H+'" preserveAspectRatio="none">'+g+'</svg><i style="left:'+(o/f.len*100)+'%;width:'+(vl/f.len*100)+'%"></i>'}
 // where the pointer is on the wall, in feet
 function wvHit(e){var s=$('#wvsvg');if(!s||!wvGeo)return null;var b=s.getBoundingClientRect(),H=wvGeo.H,p=(e.clientX-b.left-wvGeo.x0)/wvGeo.sc,y=H-(e.clientY-b.top-wvGeo.top)/wvGeo.sc;var a=$('#wvart').getBoundingClientRect();
  if(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom)return null;return {p:p,y:y}}
