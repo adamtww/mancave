@@ -5770,9 +5770,13 @@ function wsFront(sp){return function(w,h){var m=Math.min(w,h),s='';sp.forEach(fu
 function wsPlan(sp){return function(W,D){var pr=sp.filter(function(p){return p[0]!=='t'}).map(function(p){var c=p[0]==='c';return {x:c?p[1]-p[3]:p[1],w:c?2*p[3]:p[3],dep:(c?p[5]:p[6])||1,z0:(c?p[6]:p[7])||0,col:c?p[4]:p[5]}}).sort(function(a,b){return (b.z0+b.dep)-(a.z0+a.dep)}),
   s='<rect x="'+(-W/2)+'" y="'+(-D/2)+'" width="'+W+'" height="'+D+'" fill="'+(pr[0]?pr[0].col:'#ccc')+'" opacity=".35"/>';
   pr.forEach(function(q){var x=Math.max(-W/2,-W/2+q.x*W),x1=Math.min(W/2,-W/2+(q.x+q.w)*W);if(x1<=x)return;s+='<rect x="'+x+'" y="'+(-D/2+q.z0*D)+'" width="'+(x1-x)+'" height="'+Math.max(.04,Math.min(1,q.dep)*D)+'" fill="'+q.col+'" stroke="rgba(0,0,0,.25)" stroke-width=".02"/>'});return s}}
-function exSpec(T,g,k,r,w,d,h){var sp=WSPEC[r];if(!sp)return false;var bk=-d/2,m=Math.min(w,h);
- sp.forEach(function(p){if(p[0]==='t')return;if(p[0]==='c'){var rad=p[3]*m,dep=(p[5]||1)*d,z0=(p[6]||0)*d,cy=h-p[2]*h,cyl=k.cyl(p[1]*w-w/2,0,0,rad,rad,dep,exMat(T,parseInt(p[4].slice(1),16),{r:.55}),24);cyl.rotation.x=Math.PI/2;cyl.position.set(p[1]*w-w/2,cy,bk+z0+dep/2);return}
-  var bw=p[3]*w,bh=p[4]*h,dep=(p[6]||1)*d,z0=(p[7]||0)*d,col=parseInt(p[5].slice(1),16),mt=p[0]==='e'?exMat(T,col,{e:col,ei:1.6,r:.4}):exMat(T,col,{r:.6});
+function exSpec(T,g,k,r,w,d,h){var sp=WSPEC[r];if(!sp)return false;var bk=-d/2,m=Math.min(w,h),built=[],eps=Math.max(.015,d*.04);
+ // the flat front drawing paints later parts over earlier ones; in 3D a part sitting wholly inside an earlier, deeper part
+ // would be buried in it, so bring its front just proud of whatever it sits inside
+ var lift=function(x0,x1,y0,y1,z0,dep){var cov=-1e9;built.forEach(function(q){if(q.x0<=x0+1e-6&&q.x1>=x1-1e-6&&q.y0<=y0+1e-6&&q.y1>=y1-1e-6)cov=Math.max(cov,q.f)});
+  if(cov>-1e8&&z0+dep<cov+eps-1e-6)z0=cov+eps-dep;built.push({x0:x0,x1:x1,y0:y0,y1:y1,f:z0+dep});return z0};
+ sp.forEach(function(p){if(p[0]==='t')return;if(p[0]==='c'){var rad=p[3]*m,dep=(p[5]||1)*d,z0=(p[6]||0)*d,cy=h-p[2]*h;z0=lift(p[1]*w-rad,p[1]*w+rad,cy-rad,cy+rad,z0,dep);var cyl=k.cyl(p[1]*w-w/2,0,0,rad,rad,dep,exMat(T,parseInt(p[4].slice(1),16),{r:.55}),24);cyl.rotation.x=Math.PI/2;cyl.position.set(p[1]*w-w/2,cy,bk+z0+dep/2);return}
+  var bw=p[3]*w,bh=p[4]*h,dep=(p[6]||1)*d,z0=(p[7]||0)*d,col=parseInt(p[5].slice(1),16);z0=lift(p[1]*w,p[1]*w+bw,h-(p[2]+p[4])*h,h-p[2]*h,z0,dep);var mt=p[0]==='e'?exMat(T,col,{e:col,ei:1.6,r:.4}):exMat(T,col,{r:.6});
   k.box(p[1]*w+bw/2-w/2,h-(p[2]+p[4])*h,bk+z0+dep/2,bw,bh,dep,mt)});return true}
 // the throw lane that comes with a dartboard: a mat with the throw line, on the floor
 function exDartLane(T,k,w,d){k.box(0,0,0,w,.03,d,exMat(T,0x24262a,{r:.9}));k.box(0,.03,-d/2+7.77,w,.01,.12,exMat(T,0xf2f2ee,{r:.6}));return true}
