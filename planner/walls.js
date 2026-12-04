@@ -170,7 +170,12 @@ function wvOpen(id){var F=wvFaces(),f=F.filter(function(q){return q.id===id})[0]
  if(ghost){var o=pt.x+'px '+pt.y+'px';ghost.style.transformOrigin=o;ghost.animate([{transform:'scale(1)',opacity:1},{transform:'scale(2.4)',opacity:0}],{duration:380,easing:'cubic-bezier(.2,.7,.2,1)'}).onfinish=function(){ghost.remove()};
   var top=document.querySelector('#wv .wvtop');if(top){top.style.transformOrigin=o;top.animate([{transform:'scale(.35)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.7,.2,1)'})}}}
 // back to the map: the wall shrinks into its spot and the building zooms back out around it
-function wvBack(){var d=$('#wv'),top=document.querySelector('#wv .wvtop'),f=wvFace(),ghost=null;
+// switching-walls hints: the pill under the wall name shows for the first 3 switches, the pointer at the map until dismissed
+var WVHINT=(function(){var v=null;try{v=JSON.parse(localStorage.getItem('sp-wvhint')||'null')}catch(_){}return v&&typeof v.n==='number'?v:{n:0,coach:false}})();
+function wvHintSave(){try{localStorage.setItem('sp-wvhint',JSON.stringify(WVHINT))}catch(_){}}
+function wvHintWire(){var t=$('#wvfmap');if(t)t.classList.toggle('coach',!WVHINT.coach);var ok=$('#wvcoachok');if(ok)ok.onclick=function(e){e.stopPropagation();WVHINT.coach=true;wvHintSave();var c=$('#wvcoach');if(c)c.remove();if(t)t.classList.remove('coach')};
+ var h=$('#wvhint');if(h)h.onclick=function(){wvBack()}}
+function wvBack(){WVHINT.n++;WVHINT.coach=true;wvHintSave();var d=$('#wv'),top=document.querySelector('#wv .wvtop'),f=wvFace(),ghost=null;
  if(d&&top&&wvAnimOK()){ghost=top.cloneNode(true);ghost.style.cssText='position:absolute;inset:0;z-index:6;pointer-events:none;background:#fff';ghost.querySelectorAll('[id]').forEach(function(x){x.removeAttribute('id')});d.appendChild(ghost)}
  WV.mode='map';WVMV=null;sel=null;WV.win=null;selWF=null;render();
  var pt=f&&wvFacePx(f),bot=document.querySelector('#wv .wvbot');if(ghost){if(pt){var o=pt.x+'px '+pt.y+'px';ghost.style.transformOrigin=o;if(bot){bot.style.transformOrigin=o;bot.animate([{transform:'scale(2.4)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.7,.2,1)'})}}
@@ -198,10 +203,11 @@ function wvStage(){var st=document.querySelector('.stage'),d=$('#wv'),on=VW.lv==
  if(false){var bw=mp.clientWidth-4,bh=mp.clientHeight-4;mp.innerHTML=wvMap(F,f,0,bw,bh)+'<div class="wvzm"><button type="button" data-z="1" aria-label="Zoom in">+</button><button type="button" data-z="-1" aria-label="Zoom out">−</button><button type="button" data-z="0" aria-label="Show the whole building" title="Show the whole building">⤢</button></div>';wvMapWire(mp,F)}
  wvHead(f)}
 function wvHead(f){var o=WV.off[f.id]||0,vl=wvLen(f),all=vl>=f.len-1e-6,why=WV.drag&&WV.drag.moved&&WV.drag.why&&WV.drag.why.indexOf('. ')>0?'<span class="wvwhy">'+esc(WV.drag.why)+'.</span>':'';
- $('#wvh').innerHTML='<div class="wvfmap" id="wvfmap"></div><div class="wvcap"><b>'+esc(f.nm.toUpperCase())+'</b><span>'+esc(wvSpName(f.sp))+' · '+fmt(f.len)+' × '+fmt(f.h)+' ft'+(all?'':' · showing '+fmt(o)+'–'+fmt(o+vl)+' ft')+'</span>'+(all?'':'<div class="wvstrip" id="wvstrip" title="Tap or drag to slide along the wall">'+wvStrip(f,o,vl)+'</div>')+'</div>'+
+ $('#wvh').innerHTML='<div class="wvfmap" id="wvfmap"></div><div class="wvcap"><b>'+esc(f.nm.toUpperCase())+'</b><span>'+esc(wvSpName(f.sp))+' · '+fmt(f.len)+' × '+fmt(f.h)+' ft'+(all?'':' · showing '+fmt(o)+'–'+fmt(o+vl)+' ft')+'</span>'+(all?'':'<div class="wvstrip" id="wvstrip" title="Tap or drag to slide along the wall">'+wvStrip(f,o,vl)+'</div>')+(WVHINT.n<3?'<button type="button" class="wvhint" id="wvhint">&#8592; Tap the map to switch walls</button>':'')+'</div>'+
+  (WVHINT.coach?'':'<div class="wvcoach" id="wvcoach" role="dialog">Tap here to pick a different wall.<button type="button" id="wvcoachok">Got it</button></div>')+
   '<div class="wvfz"><button type="button" data-fz="-1" aria-label="Zoom out">−</button><button type="button" class="pct" data-fz="0" title="Fit the whole wall">'+(all?'Fit':Math.round(100*(WV.z[f.id]||1))+'%')+'</button><button type="button" data-fz="1" aria-label="Zoom in">+</button></div>'+why;
  document.querySelectorAll('#wvh [data-fz]').forEach(function(b){b.onclick=function(){var v=+b.dataset.fz;if(!wvGeo)return;if(v)wvZoomAt(v>0?1.4:1/1.4);else{WV.z[wvGeo.f.id]=wvGeo.z0;WV.off[wvGeo.f.id]=0;WV.oy[wvGeo.f.id]=null;render()}}});
- wvThumb(null,f);var s=$('#wvstrip');if(s){var on=false,jump=function(e){var r=s.getBoundingClientRect(),p=(e.clientX-r.left)/r.width*f.len;WV.off[f.id]=Math.max(0,Math.min(f.len-vl,p-vl/2));wvStage()};
+ wvThumb(null,f);wvHintWire();var s=$('#wvstrip');if(s){var on=false,jump=function(e){var r=s.getBoundingClientRect(),p=(e.clientX-r.left)/r.width*f.len;WV.off[f.id]=Math.max(0,Math.min(f.len-vl,p-vl/2));wvStage()};
   s.onpointerdown=function(e){on=true;s.setPointerCapture(e.pointerId);jump(e)};s.onpointermove=function(e){if(on)jump(e)};s.onpointerup=s.onpointercancel=function(){on=false}}}
 // the whole wall in miniature, with a window over the part on screen
 function wvStrip(f,o,vl){var st=wvStuff(f),H=Math.max(f.h,8),g='<rect width="'+f.len+'" height="'+H+'" fill="#d8d9d6"/>';
