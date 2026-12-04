@@ -37,7 +37,12 @@ var PREF=null;
 // walls: the footprint sits wholly in one room or wholly in the open floor; clearance stays on the same side; doors stay clear
 // walls have thickness: 3D walls are WT thick, centred on the room's edge line, so floor objects keep WH clear of both faces
 var WT=.4,WH=WT/2;
-function wallOK(b,c,ceil,vr){var up=function(q){return vr&&q.top!=null&&vr[0]>=q.top-1e-6};var a=RM();if(!a.length){if(PREF&&PREF.indexOf('o')<0)return false;if(!ceil){var eb=eBoxes();for(var q=0;q<eb.length;q++)if(!up(eb[q])&&hit(b,eb[q]))return false}return true}var r=roomOfBox(ceil?b:{x:b.x-WH,y:b.y-WH,w:b.w+2*WH,d:b.d+2*WH});if(r===null)return false;var id=r==='o'?'o':r.id;if(PREF&&PREF.indexOf(id)<0)return false;
+// the box grown by a wall's half-thickness, but not past the building's outside walls: a room built against the
+// outside wall shares it, so something flush to that wall is still inside the room
+function wallPad(b){var W=P.room.w,D=P.room.d,x0=Math.max(0,b.x-WH),y0=Math.max(0,b.y-WH),x1=Math.min(W,b.x+b.w+WH),y1=Math.min(D,b.y+b.d+WH);return {x:x0,y:y0,w:Math.max(0,x1-x0),d:Math.max(0,y1-y0)}}
+// does b sit in a door's swing or landing (ignoring doors it hangs above)?
+function doorHit(b,vr){return doorBoxes().some(function(q){return !(vr&&q.top!=null&&vr[0]>=q.top-1e-6)&&hit(b,q)})}
+function wallOK(b,c,ceil,vr){var up=function(q){return vr&&q.top!=null&&vr[0]>=q.top-1e-6};var a=RM();if(!a.length){if(PREF&&PREF.indexOf('o')<0)return false;if(!ceil){var eb=eBoxes();for(var q=0;q<eb.length;q++)if(!up(eb[q])&&hit(b,eb[q]))return false}return true}var r=roomOfBox(ceil?b:wallPad(b));if(r===null)return false;var id=r==='o'?'o':r.id;if(PREF&&PREF.indexOf(id)<0)return false;
  if(c){if(r==='o'){for(var i=0;i<a.length;i++)if(hit(c,a[i]))return false}else if(!within(c,r))return false}
  if(!ceil){var db=doorBoxes();for(var j=0;j<db.length;j++)if(!up(db[j])&&hit(b,db[j]))return false}return true}
 // x (or y) positions that put an object of size m flush against a wall face
