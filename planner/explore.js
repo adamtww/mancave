@@ -1255,7 +1255,11 @@ function exBuild(){var T=EX.T,W=P.room.w,D=P.room.d,H=P.room.h||10,S=new T.Scene
    var c=(a+b)/2,y=(y0+y1)/2;if(sd==='n')m.position.set(c,y,-.25);else if(sd==='s')m.position.set(c,y,D+.25);else if(sd==='w')m.position.set(-.25,y,c);else m.position.set(W+.25,y,c);m.receiveShadow=true;m.castShadow=OUT;S.add(m);skin(sd,a,b,y0,y1);
    if(y0<.01)EX.wallSolid.push(hor?{x:a,z:sd==='n'?-.5:D,w:len,d:.5}:{x:sd==='w'?-.5:W,z:a,w:.5,d:len})};
  EX.wallSolid=[];['n','s','w','e'].forEach(function(sd){var hor=sd==='n'||sd==='s',L=hor?W:D,lo=hor?-.5:0,hi=hor?L+.5:L,cur=lo;
-  EO.filter(function(d){return d.s===sd}).map(function(d){return [d.t,d.t+d.len,0,d.k==='roll'?eH(d):(d.h||6.67)+.25]}).concat(ewinsOn(sd)).sort(function(a,b){return a[0]-b[0]}).forEach(function(o){piece(sd,cur,o[0],0,H);if(o[2]>0)piece(sd,o[0],o[1],0,o[2]);piece(sd,o[0],o[1],Math.min(o[3],H),H);cur=o[1]});piece(sd,cur,hi,0,H)});
+  // cut every opening out of the wall as a rectangle, so openings can sit above one another (stacked windows, a window over a door)
+  var parts=[[lo,hi,0,H]];EO.filter(function(d){return d.s===sd}).map(function(d){return [d.t,d.t+d.len,0,d.k==='roll'?eH(d):(d.h||6.67)+.25]}).concat(ewinsOn(sd)).sort(function(a,b){return a[0]-b[0]}).forEach(function(o){var nx=[];
+   parts.forEach(function(q){if(o[1]<=q[0]+1e-6||o[0]>=q[1]-1e-6||Math.min(o[3],H)<=q[2]+1e-6||o[2]>=q[3]-1e-6){nx.push(q);return}var xa=Math.max(q[0],o[0]),xb=Math.min(q[1],o[1]);
+    if(o[0]>q[0])nx.push([q[0],o[0],q[2],q[3]]);if(o[1]<q[1])nx.push([o[1],q[1],q[2],q[3]]);if(o[2]>q[2])nx.push([xa,xb,q[2],o[2]]);if(Math.min(o[3],H)<q[3])nx.push([xa,xb,Math.min(o[3],H),q[3]])});parts=nx});
+  parts.forEach(function(q){piece(sd,q[0],q[1],q[2],q[3])})});
  // a window in a wall: frame, sill and glass (clear and tinted glass let light through; frosted glows and holds it back)
  var winModel=function(cx,cz,hor,len,y0,y1,dep,w){var fm=exMat(T,0xf2f1ec,{r:.5}),fw=.16,gh=y1-y0,
    gm=w.gt==='frost'?exMat(T,0xf3f6f8,{op:.88,r:.6,e:0xfff6e6,ei:.18}):w.gt==='tint'?exMat(T,0x5f7686,{op:.5,r:.05,m:.3}):exMat(T,0xcfe6f2,{op:.22,r:.03,m:.2}),

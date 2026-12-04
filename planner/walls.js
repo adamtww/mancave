@@ -66,7 +66,7 @@ function wvWinH(h){var r=h==='B'?null:rBy(h),H=P.room.h||10;return r?Math.min(r.
 // would this window fit at c = {p,len,sill,h} on face f? returns why not, or ''
 function wvWinTry(f,h,i,c){var w=wList(h)[i];if(!w)return 'Gone';if(c.len<1.5-1e-6)return 'A window needs to be at least 1 ft 6 in wide';if(c.h<1.5-1e-6)return 'A window needs to be at least 1 ft 6 in tall';
  if(c.sill<-1e-6)return 'The sill can\'t go below the floor';if(c.sill+c.h>wvWinH(h)-.4+1e-6)return 'The top has to stay 5 in under the ceiling';
- var t=wvWinT(f,h,w,c);if(!wFree(h,w.s,t,c.len,{h:h,i:i}))return 'Too close to a door, another window or the corner';
+ var t=wvWinT(f,h,w,c);if(!wFree(h,w.s,t,c.len,{h:h,i:i},[c.sill,c.sill+c.h]))return 'Too close to a door, another window or the corner';
  var keep=JSON.stringify(w),why='';Object.assign(w,{t:t,len:c.len,sill:c.sill,h:c.h});P.items.some(function(it){var d=defOf(it);if(d&&isWM(d)&&wmWinClash(ibox(it),d)){why='Would cover the '+agShort(d.n);return true}});
  Object.assign(w,JSON.parse(keep));return why}
 // the window's t (along its own wall side) for a spot p along this face
@@ -79,13 +79,18 @@ function wvWinCard(){var f=wvGeo&&wvGeo.f,w=WV.win&&wList(WV.win.h)[WV.win.i];if
  return '<div class="card sel"><span class="wvbld">◫ Part of the building</span><b class="snm">Window · '+esc(f.nm)+'</b>'+st('Width','len',c.len)+st('Sill height','sill',c.sill)+st('Top of window','top',c.sill+c.h)+
   '<div class="fl">Type'+seg('wvty',w.ty||'fixed',[['fixed','Fixed'],['slider','Slider']])+'</div><div class="fl">Glass'+seg('wvgt',w.gt||'clear',[['clear','Clear'],['tint','Tinted'],['frost','Frosted']])+'</div>'+
   '<p class="muted" style="margin:6px 0 0">'+((w.ty||'fixed')==='slider'?'Slides open for air.':'Doesn\'t open.')+' '+(w.gt==='frost'?'Lets light in, but you can\'t see through it.':w.gt==='tint'?'Cuts glare and heat.':'Clear view both ways.')+' About '+Math.round(c.len*c.h)+' sq ft of glass.</p>'+
-  '<div class="sbtns"><button class="sb" id="wv-tob">Edit in Build ›</button></div><p class="muted">This is the building\'s window, so moving it here moves it everywhere. Add or remove windows in Build.</p></div>'}
+  '<div class="sbtns">'+dupBtn('wv-dup')+'<button class="sb red" id="wv-del">Delete</button></div><p class="muted">Drag it to move it, or its edge handles to resize. Stack windows by dragging one above another.</p></div>'}
 function wvWinWire(){var f=wvGeo&&wvGeo.f,W=WV.win,w=W&&wList(W.h)[W.i];if(!f||!w)return;
  document.querySelectorAll('[data-ws]').forEach(function(b){b.onclick=function(){var c=wvWinCur(f,W.h,W.i);if(!c)return;var st=.5*(+b.dataset.d),k=b.dataset.ws;
   if(k==='len'){c.p-=st/2;c.len+=st}else if(k==='sill'){c.sill+=st}else c.h+=st;var why=wvWinTry(f,W.h,W.i,c);if(why){toast(why);return}wvWinApply(f,W.h,W.i,c)}});
  var re=function(k,v){var before=snapP(),mem=memberOf();w[k]=v;bCommit(before,mem)};
  document.querySelectorAll('input[name=wvty]').forEach(function(x){x.onchange=function(){re('ty',x.value)}});document.querySelectorAll('input[name=wvgt]').forEach(function(x){x.onchange=function(){re('gt',x.value)}});
- var tb=$('#wv-tob');if(tb)tb.onclick=function(){var s={h:W.h,i:W.i};WV.win=null;setBuild(true);selW=s;render()}}
+ var dl=$('#wv-del');if(dl)dl.onclick=function(){wvWinDel()};var du=$('#wv-dup');if(du)du.onclick=function(){wvWinDup()}}
+function wvWinDel(){var W=WV.win;if(!W||!wList(W.h)[W.i])return;var before=snapP(),mem=memberOf();wList(W.h).splice(W.i,1);WV.win=null;bCommit(before,mem);toast('Window deleted. Undo brings it back.')}
+// another one just like it: next free spot along the same wall at the same height, either side
+function wvWinDup(){var W=WV.win,w=W&&wList(W.h)[W.i];if(!w)return;var L=sideLen(wHost(W.h),w.s),vr=[w.sill||0,wTop(w)],t=null;
+ for(var k=0;k<400&&t==null;k++){[w.t+w.len+1+k/2,w.t-w.len-1-k/2].some(function(c){c=Math.round(c*2)/2;if(c>=.5&&c+w.len<=L-.5&&wFree(W.h,w.s,c,w.len,null,vr)){t=c;return true}})}
+ if(t==null){toast('No room on this wall for another one this size');return}var before=snapP(),mem=memberOf(),c=JSON.parse(JSON.stringify(w));c.t=t;wList(W.h).push(c);WV.win={h:W.h,i:wList(W.h).length-1};bCommit(before,mem)}
 // a floor object drawn on face f wherever it is, for showing what's in the way
 function wvProj(f,u){var it=byU(u);if(!it)return null;var c=defOf(it),b=ibox(it),t0=f.ax==='x'?b.x:b.y,t1=t0+(f.ax==='x'?b.w:b.d),lo=f.ax==='x'?b.y:b.x,hi=lo+(f.ax==='x'?b.d:b.w),L=wvLine(f);if(t1<=f.a||t0>=f.b)return null;
  var a=Math.max(t0,f.a),bb=Math.min(t1,f.b),ds=Math.max(0,f.vs>0?lo-L:L-hi);return {k:'floor',u:u,dist:ds,n:agShort(c.n)+' · '+fmt(Math.round(ds*2)/2)+' ft out',p:wvPos(f,a,bb-a),len:bb-a,y0:0,y1:topOf(c)}}
@@ -103,6 +108,7 @@ function wvSvg(f,x0,top,sc,gh){var H=wvHv(f),o=wvStuff(f),blk=gh&&gh.why&&gh.blk
   else if(r.k==='door')g+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" fill="#fbfaf7" stroke="#8a867c" stroke-width="1.5" stroke-dasharray="6 3"/><text x="'+(x+w/2)+'" y="'+(y-5)+'" font-size="10.5" text-anchor="middle" fill="#8a867c">'+(r.roll?'roll-up door':'door')+'</text>';
   else{var isB=blk&&r.u===blk;g+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" rx="3" fill="'+(isB?'#f7d4d0':'#e4e0d6')+'" stroke="'+(isB?'#d63031':'#bdb7aa')+'" stroke-width="'+(isB?2.4:1)+'"'+(!isB&&r.dist>1.5?' opacity=".5"':'')+(isB&&r.dist>1.5?' stroke-dasharray="6 3"':'')+'><title>'+esc(r.n)+'</title></rect>'+(isB?'<text x="'+(x+w/2)+'" y="'+(y+14)+'" font-size="11" font-weight="700" text-anchor="middle" fill="#d63031">in the way</text>':'')}});
  g+=wvFloorLabels(o.rects.filter(function(r){return r.k==='floor'}),X,Y,sc);
+ if(wvWG&&wvWG.f===f.id){var gc=wvWG.c;g+='<g pointer-events="none" opacity=".9">'+wvWinSvg({w:wvWG.w,h:'_',i:-1,len:gc.len},X(gc.p),Y(gc.sill+gc.h),gc.len*sc,gc.h*sc,sc,true,wvWG.bad,gc)+(wvWG.bad?'<text x="'+(X(gc.p)+gc.len*sc/2)+'" y="'+(Y(gc.sill)+20)+'" font-size="12" font-weight="700" text-anchor="middle" fill="#d63031">'+esc(wvWG.bad)+'</text>':'')+'</g>'}
  o.its.concat(gh&&gh.add?[gh.add]:[]).forEach(function(q){var it=q.it,dr=gh&&gh.u===it.u,p=dr?gh.p:q.p,y0=dr?gh.y0:q.y0,c=q.c,len=q.len,hh=(+c.h||0),x=X(p),y=Y(y0+hh),w=len*sc,hp=hh*sc,on=sel===it.u||dr,bad=dr&&gh.why,col=k(c);
   var art=WFRONT[it.r];if(blk&&it.u===blk)bad=true;g+='<g class="wvit" data-u="'+it.u+'"'+(VW.wt==='f'?' pointer-events="none" opacity=".45"':'')+(dr?' opacity=".92"':'')+'><title>'+esc(c.n)+'</title>'+(art?'<g transform="translate('+x+','+y+') scale('+sc+')">'+art(len,hh)+'</g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hp+'" rx="2" fill="transparent" stroke="'+(bad?'#d63031':on?'#2f7de1':'none')+'" stroke-width="'+(on||bad?2.6:0)+'"/>':'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hp+'" rx="3" fill="'+col+'2e" stroke="'+(bad?'#d63031':on?'#2f7de1':col)+'" stroke-width="'+(on||bad?2.6:1.6)+'"/>')+(!art&&w>48&&hp>15?'<text x="'+(x+w/2)+'" y="'+(y+hp/2+4)+'" font-size="11" font-weight="600" text-anchor="middle" fill="#2b2a27" pointer-events="none">'+esc(agShort(c.n).replace(/ \(.*/,''))+'</text>':'')+'</g>';
   if(on)g+='<g pointer-events="none"><g transform="translate('+(x+w/2)+','+(y-15)+')"><rect x="-42" y="-11" width="84" height="22" rx="11" fill="'+(bad?'#d63031':'#1d4f91')+'"/><text y="4" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">'+fmt(y0)+'–'+fmt(y0+hh)+' ft</text></g><line x1="'+(x+w/2)+'" y1="'+(y+hp)+'" x2="'+(x+w/2)+'" y2="'+Y(0)+'" stroke="#2f7de1" stroke-dasharray="3 3"/></g>'});
@@ -415,4 +421,38 @@ if(typeof ICONS!=='undefined'&&!ICONS['ac-dartlane'])ICONS['ac-dartlane']=functi
 
 // Esc in the wall view, with nothing selected, goes back to the map
 addEventListener('keydown',function(e){if(e.key!=='Escape'||VW.lv!=='w'||WV.mode!=='wall'||sel||selWF||WV.win||BLD||SUM||(typeof EX!=='undefined'&&EX.on))return;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;wvBack()});
+// ---- Windows live in Walls: the Windows block on top of the Walls library; drag one onto the open wall to add it
+var WPRE=[{id:'std',n:'Standard',len:3,h:4,sill:3,ty:'slider',gt:'clear'},{id:'pic',n:'Picture',len:6,h:5,sill:2.5,ty:'fixed',gt:'clear'},{id:'tall',n:'Tall',len:2.5,h:6,sill:1.5,ty:'fixed',gt:'clear'},
+ {id:'hi',n:'High strip',len:6,h:1.5,sill:7.5,ty:'fixed',gt:'clear'},{id:'bath',n:'Bathroom',len:2,h:2,sill:5,ty:'slider',gt:'frost'},{id:'shop',n:'Shop slider',len:4,h:3,sill:4,ty:'slider',gt:'tint'}],wvWG=null;
+function wvWinIcon(p,sz){var k=sz/7,w=p.len*k,h=p.h*k,f=Math.max(2,k*.35),gl=p.gt==='frost'?'#e9eef2':p.gt==='tint'?'#7f97a8':'#cfe6f3',x=(sz-w)/2,y=(sz*.9-h)/2+2;
+ return '<svg width="'+sz+'" height="'+sz*.9+'" viewBox="0 0 '+sz+' '+sz*.9+'" aria-hidden="true"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="1.5" fill="#5c6670"/><rect x="'+(x+f)+'" y="'+(y+f)+'" width="'+(w-2*f)+'" height="'+(h-2*f)+'" fill="'+gl+'"/>'+(p.ty==='slider'?'<rect x="'+(x+w/2-f*.5)+'" y="'+(y+f)+'" width="'+f+'" height="'+(h-2*f)+'" fill="#5c6670"/>':'')+'<rect x="'+(x-f*.5)+'" y="'+(y+h-1)+'" width="'+(w+f)+'" height="'+f+'" fill="#5c6670"/></svg>'}
+function winLibCard(){return '<div class="wlib"><div class="wlhd"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M12 3v18M4 12h16"/></svg><div><b>Windows</b><span>Drag one onto the wall. Change its size, height and glass after.</span></div></div>'+
+  '<div class="wlgrid">'+WPRE.map(function(p){return '<div class="wlt" data-wp="'+p.id+'" role="button" tabindex="0" title="Drag the '+p.n.toLowerCase()+' window onto the wall">'+wvWinIcon(p,46)+'<b>'+p.n+'</b><span>'+fmt(p.len)+' × '+fmt(p.h)+' ft · sill '+fmt(p.sill)+'</span></div>'}).join('')+'</div></div>'}
+// which wall owns face f at plan position t: the building's outside wall, or a room's wall (the room on this side first)
+function wvHostAt(f,t){var W=P.room.w,D=P.room.d,at=f.at,hor=f.ax==='x';
+ if(hor&&Math.abs(at)<1e-6)return {h:'B',sd:'n',o:0};if(hor&&Math.abs(at-D)<1e-6)return {h:'B',sd:'s',o:0};if(!hor&&Math.abs(at)<1e-6)return {h:'B',sd:'w',o:0};if(!hor&&Math.abs(at-W)<1e-6)return {h:'B',sd:'e',o:0};
+ var best=null;RM().forEach(function(r){var sd=null;if(hor){if(Math.abs(r.y-at)<1e-6)sd='n';else if(Math.abs(r.y+r.d-at)<1e-6)sd='s';if(sd&&(t<r.x-1e-6||t>r.x+r.w+1e-6))sd=null}
+  else{if(Math.abs(r.x-at)<1e-6)sd='w';else if(Math.abs(r.x+r.w-at)<1e-6)sd='e';if(sd&&(t<r.y-1e-6||t>r.y+r.d+1e-6))sd=null}
+  if(sd&&(!best||r.id===f.sp))best={h:r.id,sd:sd,o:hor?r.x:r.y}});return best}
+// a new window from preset pre, centred on (p, y) on face f; slides along the wall to the nearest free spot (within 3 ft)
+function wvWinFit(f,pre,p,y){var c={len:pre.len,h:pre.h,p:p-pre.len/2,sill:Math.round((y-pre.h/2)*2)/2},hs=wvHostAt(f,wvT(f,p,0));if(Math.abs(c.sill-pre.sill)<.75)c.sill=pre.sill;
+ if(!hs)return {c:c,why:'No wall to put a window in here'};var H=wvWinH(hs.h);if(pre.h>H-.4)return {c:c,why:'Too tall for this '+fmt(H)+' ft wall'};c.sill=Math.max(0,Math.min(H-.4-pre.h,c.sill));
+ var L=sideLen(wHost(hs.h),hs.sd),want=wvT(f,c.p,c.len)-hs.o,vr=[c.sill,c.sill+c.h],ok=function(t){return wFree(hs.h,hs.sd,t,c.len,null,vr)},t=nearT(L,c.len,want,ok);
+ if(t==null||Math.abs(t-want)>3)return {c:c,why:L<c.len+1?'This wall is too short for it':'Too close to a door, another window or the corner'};
+ var w={s:hs.sd,t:t,len:c.len,h:c.h,sill:c.sill,ty:pre.ty,gt:pre.gt},Lw=wList(hs.h),why='';Lw.push(w);P.items.some(function(it){var d=defOf(it);if(d&&isWM(d)&&wmWinClash(ibox(it),d)){why='Would cover the '+agShort(d.n);return true}});Lw.pop();
+ c.p=wvPos(f,hs.o+t,c.len);return {c:c,why:why,h:hs.h,w:w}}
+function wvWinAdd(r){var before=snapP(),mem=memberOf(),L=wList(r.h);L.push(r.w);WV.win={h:r.h,i:L.length-1};sel=null;selWF=null;bCommit(before,mem)}
+function winLibWire(){document.querySelectorAll('#lib .wlt').forEach(function(c){var pre=WPRE.filter(function(q){return q.id===c.dataset.wp})[0],d=null;if(!pre)return;
+ c.onpointerdown=function(e){if(e.button>0)return;d={sx:e.clientX,sy:e.clientY,on:false};c.setPointerCapture&&c.setPointerCapture(e.pointerId)};
+ c.onpointermove=function(e){if(!d)return;if(!d.on){if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<6)return;d.on=true;c.classList.add('lifted');document.body.classList.add('ldragging');var ch=document.createElement('div');ch.className='ldchip';ch.innerHTML='<div class="lart">'+wvWinIcon(pre,40)+'</div><span>'+pre.n+' window</span>';document.body.appendChild(ch);d.chip=ch}
+  d.chip.style.transform='translate('+(e.clientX+14)+'px,'+(e.clientY+14)+'px)';var f=WV.mode==='wall'&&wvGeo&&wvGeo.f,q=f?wvHit(e):null;d.chip.classList.toggle('over',!!q);
+  d.r=q?wvWinFit(f,pre,q.p,q.y):null;wvWG=d.r?{f:f.id,c:d.r.c,w:{ty:pre.ty,gt:pre.gt},bad:d.r.why}:null;wvStage()};
+ c.onpointerup=c.onpointercancel=function(e){var s=d;d=null;if(!s)return;c.classList.remove('lifted');document.body.classList.remove('ldragging');if(s.chip)s.chip.remove();wvWG=null;
+  if(!s.on){toast(WV.mode==='wall'?'Drag the window onto the wall':'Open a wall first, then drag the window onto it');return}
+  if(e.type==='pointerup'&&s.r&&!s.r.why&&s.r.w)wvWinAdd(s.r);else{if(e.type==='pointerup'){if(s.r&&s.r.why)toast(s.r.why);else if(WV.mode!=='wall')toast('Open a wall first, then drag the window onto it')}wvStage()}};
+ c.onkeydown=function(e){if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();var f=WV.mode==='wall'&&wvGeo&&wvGeo.f;if(!f){toast('Open a wall first');return}var p0=(WV.off[f.id]||0)+wvGeo.vl/2,r=wvWinFit(f,pre,p0,pre.sill+pre.h/2);if(r.why||!r.w){toast(r.why||'No room here');return}wvWinAdd(r)}})}
+// from Build (or anywhere): open the wall a window is on, scrolled to it and selected
+function wvGoWin(h,i){var w=wList(h)[i];if(!w)return;if(EX.on)setExplore(false);if(SUM)setSummary(false);if(BLD)setBuild(false);VW.lv='w';VW.wt='o';try{localStorage.setItem('sp-view',JSON.stringify(VW))}catch(_){}
+ var best=null;wvFaces().forEach(function(f){var r=wvStuff(f).rects.filter(function(x){return x.k==='win'&&x.h===h&&x.i===i})[0];if(r&&(!best||f.sp===h))best={f:f,r:r}});renderLib();
+ if(!best){render();return}WV.off[best.f.id]=Math.max(0,best.r.p+best.r.len/2-WVVIEW()/2);wvOpen(best.f.id);WV.win={h:h,i:i};sel=null;render()}
 /*WFIN*/

@@ -27,7 +27,7 @@ function spotDist(p,r,sd,t,len){var hor=sd==='n'||sd==='s',cx=hor?r.x+t+len/2:(s
 function eSpot(p,k,len,skip){if(k==='roll'&&skip==null&&!rollH())return null;var B=BLDG(),best=null;['n','e','s','w'].forEach(function(sd){var L=sideLen(B,sd);if(L<len+1)return;var hor=sd==='n'||sd==='s',along=hor?p.x:p.y,line=hor?Math.abs(p.y-(sd==='n'?0:B.d)):Math.abs(p.x-(sd==='w'?0:B.w));
   if(skip==null&&(line>6||along<-2||along>L+2))return;
   var mk=function(t){var d={k:k,s:sd,t:t,len:len,h:skip!=null?eH(ED()[skip]):k==='roll'?Math.min(12,rollH()||12):EDEF[k].h,sw:-1,hg:0};if(skip!=null){var o=ED()[skip];d.sw=o.sw;d.hg=o.hg;d.gl=o.gl;d.op=o.op}else if(k==='roll')d.op=1;return d},
-   t=nearT(L,len,along-len/2,function(t){return eFits(mk(t),skip)&&!EW().some(function(w){return w.s===sd&&t<w.t+w.len+.5&&w.t<t+len+.5})});if(t==null)return;
+   t=nearT(L,len,along-len/2,function(t){var c=mk(t);return eFits(c,skip)&&!EW().some(function(w){return w.s===sd&&t<w.t+w.len+.5&&w.t<t+len+.5&&winHitsDoor(w.sill||0,eDoorTop(c))})});if(t==null)return;
   var dist=spotDist(p,B,sd,t,len);if(!best||dist<best.dist)best={dist:dist,d:mk(t)}});return best?best.d:null}
 // openings on one side of a room that sits against the outside wall
 function eGapsOn(r,sd){var B=BLDG(),hor=sd==='n'||sd==='s',out=[];if(!onEdge(r,sd))return out;var o0=hor?r.x:r.y,len=sideLen(r,sd);
@@ -102,11 +102,15 @@ function winsOn(r,sd){var len=sideLen(r,sd),hor=sd==='n'||sd==='s',line=sd==='n'
   var a=(hor?Math.min(g.a.x,g.b.x):Math.min(g.a.y,g.b.y))-o0,b=a+w.len;if(b<=0||a>=len)return;out.push([Math.max(0,a),Math.min(len,b),w.sill,wTop(w)])})});
  if(onEdge(r,sd))EW().forEach(function(w){if(w.s!==sd)return;var a=w.t-o0,b=a+w.len;if(b<=0||a>=len)return;out.push([Math.max(0,a),Math.min(len,b),w.sill,wTop(w)])});return out}
 // is this stretch of wall free of doors and other windows?
-function wFree(host,sd,t,len,skip){var hr=wHost(host),L=sideLen(hr,sd);if(t<.5-1e-6||t+len>L-.5+1e-6)return false;
- var busy=host==='B'?ED().filter(function(d){return d.s===sd}).map(function(d){return [d.t,d.t+d.len]}).concat(EW().filter(function(w,i){return w.s===sd&&!(skip&&skip.h==='B'&&skip.i===i)}).map(function(w){return [w.t,w.t+w.len]}))
-  :sideGaps(hr,sd).map(function(g){return [g[0],g[1]]}).concat(winsOn(hr,sd).filter(function(g,i){var own=(hr.wins||[]).filter(function(w){return w.s===sd});return true}).map(function(g){return [g[0],g[1]]}));
- if(skip&&skip.h!=='B'&&skip.h===host){var me=wList(host)[skip.i];if(me&&me.s===sd)busy=busy.filter(function(g){return !(Math.abs(g[0]-me.t)<1e-6&&Math.abs(g[1]-me.t-me.len)<1e-6)})}
- return !busy.some(function(g){return t<g[1]+.5-1e-6&&g[0]<t+len+.5-1e-6})}
+// spans are [a,b,y0,y1]; vr is the window's [sill,top]. Without vr the window is treated as floor to ceiling (the old rule)
+function eDoorTop(d){return d.k==='roll'?eH(d):eH(d)+.25}
+function wFree(host,sd,t,len,skip,vr){var hr=wHost(host),L=sideLen(hr,sd);if(t<.5-1e-6||t+len>L-.5+1e-6)return false;
+ var busy=host==='B'?ED().filter(function(d){return d.s===sd}).map(function(d){return [d.t,d.t+d.len,0,eDoorTop(d)]}).concat(EW().filter(function(w,i){return w.s===sd&&!(skip&&skip.h==='B'&&skip.i===i)}).map(function(w){return [w.t,w.t+w.len,w.sill||0,wTop(w)]}))
+  :sideGaps(hr,sd).map(function(g){return [g[0],g[1],0,g[2]||7]}).concat(winsOn(hr,sd));
+ if(skip&&skip.h!=='B'&&skip.h===host){var me=wList(host)[skip.i],gone=false;if(me&&me.s===sd)busy=busy.filter(function(g){if(!gone&&Math.abs(g[0]-me.t)<1e-6&&Math.abs(g[1]-me.t-me.len)<1e-6&&Math.abs((g[2]||0)-(me.sill||0))<1e-6){gone=true;return false}return true})}
+ return !busy.some(function(g){return t<g[1]+.5-1e-6&&g[0]<t+len+.5-1e-6&&(!vr||(vr[0]<(g[3]==null?1e9:g[3])+.5-1e-6&&(g[2]||0)<vr[1]+.5-1e-6))})}
+// a window is in a door's way only if its sill is below the top of the door (plus a hand's width): transoms over doors are fine
+function winHitsDoor(sill,top){return sill<top+.5-1e-6}
 function wDefault(host){return host==='B'?{len:3,h:4,sill:3,ty:'slider',gt:'clear'}:{len:6,h:3.5,sill:3.5,ty:'fixed',gt:'clear'}}
 // nearest wall for a window: an outside wall, or a room wall that isn't on the outside
 function wSpot(p,only,size,skip){var best=null,consider=function(host,r,sd){var L=sideLen(r,sd),hor=sd==='n'||sd==='s',along,line;if(host!=='B'&&onEdge(r,sd))return;
@@ -128,14 +132,19 @@ function drawWins(k){var o='',one=function(host,w,i){var g=wGeoOf(host,w),hor=w.
  EW().forEach(function(w,i){one('B',w,i)});RM().forEach(function(r){(r.wins||[]).forEach(function(w,i){one(r.id,w,i)})});return o}
 function wDown(e){if(!BLD||e.button>0)return;var g=e.target.closest('.ewin');if(!g)return;var h=g.dataset.wh==='B'?'B':g.dataset.wh,i=+g.dataset.wi;if(!wList(h)[i])return;e.stopPropagation();e.preventDefault();
  wd={h:h,i:i,sx:e.clientX,sy:e.clientY,moved:false,before:snapP(),mem:memberOf()};window.addEventListener('pointermove',wMove);window.addEventListener('pointerup',wUp);window.addEventListener('pointercancel',wUp)}
-function wMove(e){if(!wd)return;if(!wd.moved&&Math.hypot(e.clientX-wd.sx,e.clientY-wd.sy)<4)return;wd.moved=true;var w=wList(wd.h)[wd.i],sp=wSpot(toFt(e),wd.h,w,{h:wd.h,i:wd.i});if(sp){w.s=sp.w.s;w.t=sp.w.t;eRedraw()}}
+// windows are changed in Walls now: in Build a window can only be tapped (it shows where it is, with a jump to Walls)
+function wMove(e){if(!wd)return;if(!wd.moved&&Math.hypot(e.clientX-wd.sx,e.clientY-wd.sy)<4)return;if(!wd.moved){wd.moved=true;toast('Windows move in Design › Walls. Tap the window to jump there.')}}
 function wUp(){window.removeEventListener('pointermove',wMove);window.removeEventListener('pointerup',wUp);window.removeEventListener('pointercancel',wUp);var s=wd;wd=null;if(!s)return;
- selW={h:s.h,i:s.i};selE=null;selR=null;selD=null;if(s.moved)bCommit(s.before,s.mem);else render()}
+ if(s.moved)return;selW={h:s.h,i:s.i};selE=null;selR=null;selD=null;render()}
 function wAdd(sp){var before=snapP(),mem=memberOf(),L=wList(sp.h);L.push(sp.w);selW={h:sp.h,i:L.length-1};selE=null;selR=null;selD=null;bCommit(before,mem)}
 // tall things standing against a window (soft note only)
 function wBlocked(host,w){var g=wGeoOf(host,w),hor=w.s==='n'||w.s==='s',band={x:Math.min(g.a.x,g.b.x)-(hor?0:1.2),y:Math.min(g.a.y,g.b.y)-(hor?1.2:0),w:hor?w.len:2.4,d:hor?2.4:w.len};
  return P.items.filter(function(it){var c=defOf(it);if(!c||c.ceiling||!(topOf(c)>w.sill+.3)||vRange(c)[0]>=wTop(w))return false;return hit(ibox(it),band)}).map(function(it){return defOf(it).n})}
-function wCard(){var w=selW&&wList(selW.h)[selW.i];if(!w)return '';var host=selW.h,r=host==='B'?null:rBy(host),SN={n:'Top',s:'Bottom',w:'Left',e:'Right'},H2=host==='B'?(P.room.h||10):Math.min(r.h||P.room.h||10,P.room.h||10),
+function wCard(){var w=selW&&wList(selW.h)[selW.i];if(!w)return '';var host=selW.h,r=host==='B'?null:rBy(host),SN={n:'Top',s:'Bottom',w:'Left',e:'Right'},bl=wBlocked(host,w);
+ return '<div class="card sel"><span class="lab">Window · '+(r?esc(r.n)+' · ':'Outside wall · ')+SN[w.s]+'</span><p style="margin:4px 0 8px">'+fmt(w.len)+' ft wide × '+fmt(w.h)+' ft tall, sill '+fmt(w.sill||0)+' ft · '+({fixed:'Fixed',slider:'Slider'})[w.ty||'fixed']+', '+({clear:'clear',tint:'tinted',frost:'frosted'})[w.gt||'clear']+' glass</p>'+
+  (bl.length?'<div class="warn" style="margin-bottom:9px">Blocked by '+esc(bl.slice(0,3).join(', '))+(bl.length>3?' and more':'')+'.</div>':'')+
+  '<div class="sbtns"><button class="sb" id="w-gow">Edit in Walls ›</button></div><p class="muted">Windows are added, moved and changed in Design › Walls, where you see the wall face-on.</p></div>'}
+function wCardOld(){var w=selW&&wList(selW.h)[selW.i];if(!w)return '';var host=selW.h,r=host==='B'?null:rBy(host),SN={n:'Top',s:'Bottom',w:'Left',e:'Right'},H2=host==='B'?(P.room.h||10):Math.min(r.h||P.room.h||10,P.room.h||10),
   opt=function(v,cur,lab){return '<option value="'+v+'"'+(Math.abs(v-cur)<1e-6?' selected':'')+'>'+(lab||fmt(v)+' ft')+'</option>'},list=function(a,cur){if(a.indexOf(cur)<0)a.push(cur);return a.sort(function(x,y){return x-y})},
   seg=function(name,cur,opts){return '<div class="seg2 dseg">'+opts.map(function(o){return '<label><input type="radio" name="'+name+'" value="'+o[0]+'"'+(cur===o[0]?' checked':'')+'><span>'+o[1]+'</span></label>'}).join('')+'</div>'},bl=wBlocked(host,w);
  return '<div class="card sel"><span class="lab">Window · '+(r?esc(r.n)+' · ':'Outside wall · ')+SN[w.s]+'</span>'+
@@ -146,7 +155,8 @@ function wCard(){var w=selW&&wList(selW.h)[selW.i];if(!w)return '';var host=selW
   '<p class="muted" style="margin-top:8px">Top of the glass at '+fmt(wTop(w))+' ft; the wall is '+fmt(H2)+' ft.'+(w.gt==='frost'?' Frosted glass glows but you can\'t see through it.':'')+'</p>'+
   (bl.length?'<div class="warn" style="margin-top:9px">Blocked by '+esc(bl.slice(0,3).join(', '))+(bl.length>3?' and more':'')+'. Fine if you don\'t mind losing the view.</div>':'')+
   '<div class="sbtns">'+dupBtn('w-dup')+'<button class="sb red" id="w-del">Delete</button></div><p class="muted">Drag it along the walls to move it.</p></div>'}
-function wCardWire(){var w=selW&&wList(selW.h)[selW.i];if(!w)return;var host=selW.h,r=host==='B'?null:rBy(host),H2=host==='B'?(P.room.h||10):Math.min(r.h||P.room.h||10,P.room.h||10),
+function wCardWire(){var g=$('#w-gow');if(g)g.onclick=function(){var s=selW;selW=null;wvGoWin(s.h,s.i)}}
+function wCardWireOld(){var w=selW&&wList(selW.h)[selW.i];if(!w)return;var host=selW.h,r=host==='B'?null:rBy(host),H2=host==='B'?(P.room.h||10):Math.min(r.h||P.room.h||10,P.room.h||10),
   upd=function(fn){var before=snapP(),mem=memberOf();fn();bCommit(before,mem)},L=sideLen(wHost(host),w.s);
  $('#w-w').onchange=function(){var v=parseFloat(this.value),t=Math.max(.5,Math.min(L-.5-v,w.t));if(!wFree(host,w.s,t,v,{h:host,i:selW.i})){toast('Not enough clear wall there for '+fmt(v)+' ft');render();return}upd(function(){w.len=v;w.t=t})};
  var hv=function(sill,h){if(sill+h>H2-.4){toast('That reaches above the '+fmt(H2)+' ft wall');render();return false}return true};
@@ -155,7 +165,9 @@ function wCardWire(){var w=selW&&wList(selW.h)[selW.i];if(!w)return;var host=sel
  document.querySelectorAll('input[name=wty]').forEach(function(x){x.onchange=function(){var v=x.value;upd(function(){w.ty=v})}});
  document.querySelectorAll('input[name=wgt]').forEach(function(x){x.onchange=function(){var v=x.value;upd(function(){w.gt=v})}});
  $('#w-del').onclick=function(){upd(function(){wList(host).splice(selW.i,1);selW=null})};$('#w-dup').onclick=dupWin}
-function trimWins(){var B=BLDG(),H=P.room.h||10;EW().forEach(function(w){if(wTop(w)>H-.4){w.h=Math.max(1,up5(H-.4-w.sill)-.5);if(wTop(w)>H-.4){w.sill=Math.max(0,H-.4-w.h)}}});P.ewins=EW().filter(function(w){var L=sideLen(B,w.s);if(w.len>L-1)return false;w.t=Math.max(.5,Math.min(L-.5-w.len,w.t));return true})}
+function trimWins(){var n0=wCount();trimWins0();RM().forEach(function(r){r.wins=(r.wins||[]).filter(function(w){var L=sideLen(r,w.s);if(w.len>L-1)return false;w.t=Math.max(.5,Math.min(L-.5-w.len,w.t));return true})});
+ var lost=n0-wCount();if(lost>0)setTimeout(function(){toast(lost+' window'+(lost>1?'s':'')+' no longer fit'+(lost>1?'':'s')+' on a wall that got shorter and '+(lost>1?'were':'was')+' removed. Undo brings '+(lost>1?'them':'it')+' back.')},0)}
+function trimWins0(){var B=BLDG(),H=P.room.h||10;EW().forEach(function(w){if(wTop(w)>H-.4){w.h=Math.max(1,up5(H-.4-w.sill)-.5);if(wTop(w)>H-.4){w.sill=Math.max(0,H-.4-w.h)}}});P.ewins=EW().filter(function(w){var L=sideLen(B,w.s);if(w.len>L-1)return false;w.t=Math.max(.5,Math.min(L-.5-w.len,w.t));return true})}
 /* ---------------- duplicate ---------------- */
 var DUPI='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
 function dupBtn(id){return '<button class="sb" id="'+id+'" title="Duplicate ('+(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl+')+'D)">'+DUPI+'Duplicate</button>'}
@@ -168,10 +180,10 @@ function dupWin(){var w=selW&&wList(selW.h)[selW.i];if(!w)return;var host=selW.h
  var spot=slotScan(sides,w.s,w.len,w.t+w.len+1,function(sd,t){return wFree(host,sd,t,w.len,null)});if(!spot){toast('No clear wall left for another '+fmt(w.len)+' ft window');return}
  var before=snapP(),mem=memberOf(),c=JSON.parse(JSON.stringify(w));c.s=spot.s;c.t=spot.t;wList(host).push(c);selW={h:host,i:wList(host).length-1};bCommit(before,mem)}
 function dupEdoor(){var d=ED()[selE];if(!d)return;var sides=sideOrder(d.s,function(){return true});sides.L=function(s){return sideLen(BLDG(),s)};
- var spot=slotScan(sides,d.s,d.len,d.t+d.len+1,function(sd,t){var c={k:d.k,s:sd,t:t,len:d.len};return eFits(c,null)&&!EW().some(function(w){return w.s===sd&&t<w.t+w.len+.5&&w.t<t+d.len+.5})});
+ var spot=slotScan(sides,d.s,d.len,d.t+d.len+1,function(sd,t){var c={k:d.k,s:sd,t:t,len:d.len,h:d.h};return eFits(c,null)&&!EW().some(function(w){return w.s===sd&&t<w.t+w.len+.5&&w.t<t+d.len+.5&&winHitsDoor(w.sill||0,eDoorTop(d))})});
  if(!spot){toast('No clear outside wall left for another '+(d.k==='roll'?'roll-up door':'door'));return}
  var before=snapP(),mem=memberOf(),c=JSON.parse(JSON.stringify(d));c.s=spot.s;c.t=spot.t;ED().push(c);selE=ED().length-1;bCommit(before,mem)}
 function dupRoomDoor(){var r=rBy(selR),d=r&&r.doors[selD];if(!d)return;var len=d.len||3,sides=sideOrder(d.s,function(s){return !onEdge(r,s)});sides.L=function(s){return sideLen(r,s)};
- var spot=slotScan(sides,d.s,len,d.t+len+1,function(sd,t){if(t+len>sideLen(r,sd)+1e-6)return false;return !sideGaps(r,sd).concat(winsOn(r,sd)).some(function(g){return t<g[1]+.5&&g[0]<t+len+.5})});
+ var spot=slotScan(sides,d.s,len,d.t+len+1,function(sd,t){if(t+len>sideLen(r,sd)+1e-6)return false;return !sideGaps(r,sd).concat(winsOn(r,sd).filter(function(g){return winHitsDoor(g[2],(d.h||6.67)+.25)})).some(function(g){return t<g[1]+.5&&g[0]<t+len+.5})});
  if(!spot){toast('No clear wall left in '+(r.n||'this room')+' for another door');return}
  var before=snapP(),mem=memberOf(),c=JSON.parse(JSON.stringify(d));c.s=spot.s;c.t=spot.t;r.doors.push(c);selD=r.doors.length-1;bCommit(before,mem)}

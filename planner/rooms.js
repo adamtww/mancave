@@ -77,7 +77,7 @@ function autoDoor(r){var best=null;['s','n','e','w'].forEach(function(s){if(onEd
    if(RM().some(function(q){return q!==r&&hit(g.land,q)}))continue;if(!best||len>best.len){best={len:len,d:d}}break}});
  return best?best.d:{s:'s',t:Math.max(0,(r.w-3)/2),len:3,sw:1,hg:0}}
 function rFit(cx,cy){var W=P.room.w,D=P.room.d;for(var s=0;s<=8;s++){var w=Math.min(12-s,W),d=Math.min(10-s,D),x=Math.round(Math.max(0,Math.min(W-w,cx-w/2))),y=Math.round(Math.max(0,Math.min(D-d,cy-d/2))),b={x:x,y:y,w:w,d:d};
- if(!RM().some(function(r){return hit(b,r)}))return b}return null}
+ if(!RM().some(function(r){return hit(b,r)})&&!winCross(b,null))return b}return null}
 function rAdd(cx,cy){var b=rFit(cx,cy);if(!b){toast('No open floor there for a room');return}var before=snapP(),mem=memberOf();P.rid=(P.rid||0)+1;
  var r={id:'r'+P.rid,n:'Room '+P.rid,x:b.x,y:b.y,w:b.w,d:b.d,h:Math.min(9,P.room.h||15),doors:[],no:''};RM().push(r);r.doors.push(autoDoor(r));
  var fl=pushFix(mem);hist.push(before);fut=[];selR=r.id;selD=null;persist();render();if(fl.length)toast(fl.length+' object'+(fl.length>1?'s':'')+' couldn\'t be moved clear of the new walls')}
@@ -107,9 +107,13 @@ function rDown(e){if(!BLD||e.button>0)return;var t=e.target,hd=t.closest('.rh'),
  e.stopPropagation();e.preventDefault();selE=null;selW=null;rd={id:r.id,mode:hd?'size':dr?'door':'move',h:hd&&hd.dataset.h,di:dr?+dr.dataset.d:null,p0:toFt(e),b0:{x:r.x,y:r.y,w:r.w,d:r.d},sx:e.clientX,sy:e.clientY,moved:false,before:snapP(),mem:memberOf(),
   doors0:JSON.parse(JSON.stringify(r.doors||[])),wins0:JSON.parse(JSON.stringify(r.wins||[])),its:P.items.filter(function(it){var b=ibox(it);return within(b,r)}).map(function(it){return [it,it.x,it.y]}),zs:ZN().filter(function(z){return within(z,r)}).map(function(z){return [z,z.x,z.y,JSON.parse(JSON.stringify(z.adj||{}))]})};
  window.addEventListener('pointermove',rMove);window.addEventListener('pointerup',rUp);window.addEventListener('pointercancel',rUp)}
+// would a room with box b put one of its walls across a window (on the outside wall or another room's wall)? Returns where, or ''
+function winCross(b,self){var cs=[[b.x,b.y],[b.x+b.w,b.y],[b.x,b.y+b.d],[b.x+b.w,b.y+b.d]],out='',SN={n:'the north wall',s:'the south wall',w:'the west wall',e:'the east wall'},chk=function(host,w,nm){if(out)return;var g=wGeoOf(host,w),hor=w.s==='n'||w.s==='s',a=hor?Math.min(g.a.x,g.b.x):Math.min(g.a.y,g.b.y),line=hor?g.a.y:g.a.x;
+  cs.forEach(function(c){var al=hor?c[0]:c[1],ln=hor?c[1]:c[0];if(Math.abs(ln-line)<1e-6&&al>a-.25+1e-6&&al<a+w.len+.25-1e-6)out=nm})};
+ EW().forEach(function(w){chk('B',w,SN[w.s])});RM().forEach(function(q){if(q===self)return;(q.wins||[]).forEach(function(w){chk(q.id,w,(q.n||'a room')+'\'s wall')})});return out}
 function rMove(e){if(!rd)return;if(!rd.moved&&Math.hypot(e.clientX-rd.sx,e.clientY-rd.sy)<4)return;rd.moved=true;var r=rBy(rd.id),p=toFt(e),dx=p.x-rd.p0.x,dy=p.y-rd.p0.y,b0=rd.b0,W=P.room.w,D=P.room.d,nb,others=RM().filter(function(q){return q!==r});
  if(rd.mode==='door'){var d=r.doors[rd.di],best=null,len=d.len||3;r.doors.splice(rd.di,1);
-  ['n','e','s','w'].forEach(function(sd){var L=sideLen(r,sd),hor=sd==='n'||sd==='s',along=hor?p.x-r.x:p.y-r.y,busy=sideGaps(r,sd).concat(winsOn(r,sd));if(L<len)return;
+  ['n','e','s','w'].forEach(function(sd){var L=sideLen(r,sd),hor=sd==='n'||sd==='s',along=hor?p.x-r.x:p.y-r.y,busy=sideGaps(r,sd).concat(winsOn(r,sd).filter(function(g){return winHitsDoor(g[2],(d.h||6.67)+.25)}));if(L<len)return;
    var t=nearT(L+1,len,along-len/2+.5,function(t2){return !busy.some(function(g){return t2-.5<g[1]+.25&&g[0]<t2-.5+len+.25})});if(t==null)return;t-=.5;
    var dist=spotDist(p,r,sd,t,len);if(!best||dist<best.dist)best={s:sd,dist:dist,t:t}});
   r.doors.splice(rd.di,0,d);
@@ -119,7 +123,7 @@ function rMove(e){if(!rd)return;if(!rd.moved&&Math.hypot(e.clientX-rd.sx,e.clien
   if(/w/.test(hh))x1=Math.round(Math.max(0,Math.min(x2-4,b0.x+dx)));if(/e/.test(hh))x2=Math.round(Math.min(W,Math.max(x1+4,x2+dx)));
   if(/n/.test(hh))y1=Math.round(Math.max(0,Math.min(y2-4,b0.y+dy)));if(/s/.test(hh))y2=Math.round(Math.min(D,Math.max(y1+4,y2+dy)));nb={x:x1,y:y1,w:x2-x1,d:y2-y1}}
  // blocked by a neighbour: slide along it, getting as close as the drag asks for on each axis
- var clear=function(b){return !others.some(function(q){return hit(b,q)})};
+ var clear=function(b){if(others.some(function(q){return hit(b,q)}))return false;var wc=winCross(b,r);if(wc){if(!rd.wwarn){rd.wwarn=1;toast('A window on '+wc+' is in the way of that wall. Move it in Design › Walls first.')}return false}return true};
  if(!clear(nb)){var cur={x:r.x,y:r.y,w:r.w,d:r.d},walk=function(from,to,key){var b=JSON.parse(JSON.stringify(from)),st=to[key]>b[key]?1:-1;
    while(Math.abs(to[key]-b[key])>1e-6){var n=JSON.parse(JSON.stringify(b));n[key]+=st;if(key==='x'&&rd.mode==='size'&&/w/.test(rd.h))n.w-=st;if(key==='y'&&rd.mode==='size'&&/n/.test(rd.h))n.d-=st;
     if(!clear(n)||n.w<4||n.d<4)break;b=n}return b};
@@ -145,9 +149,11 @@ function buildLib(){var t=function(id,n,sub,big){return '<div class="btool'+(big
   '<div class="bban"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5"/><path d="M12 10V4a1.5 1.5 0 0 1 3 0v6"/><path d="M15 10V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 13a1.5 1.5 0 0 1 2.4-1.8L9 14"/></svg><div>'+(TOUCH?'Hold and drag':'Drag')+' a piece onto the plan<small>Then tap it to size it or change its details</small></div></div>'+
   t('room','Room',(TOUCH?'Comes with a door. Hold and drag it in, then pull its edges to size it.':'Comes with a door. Drag it in, then pull its edges to size it.'),1)+
   '<div class="bsl">Doors</div><div class="bgr">'+t('door','Door','On a room wall')+t('edoor','Exterior door','On an outside wall')+'</div>'+
-  '<div class="bsl">Windows and openings</div><div class="bgr">'+t('win','Window','Outside or room wall')+t('roll','Roll-up door','Outside wall, keeps a driveway')+'</div>'+
+  '<div class="bsl">Openings</div><div class="bgr">'+t('roll','Roll-up door','Outside wall, keeps a driveway')+'</div>'+
+  '<div class="bwin"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M12 3v18M4 12h16"/></svg><div><b>Windows</b> are added and changed in <b>Design › Walls</b>, where you see each wall face-on.'+(wCount()?' Tap a window on the plan to jump to it.':' <i>No windows yet.</i>')+'<button type="button" class="sb" id="b-gow">Go to Walls ›</button></div></div>'+
   '<p class="bfoot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Objects are locked while you build. Switch to Design to move them.</p>'}
-function buildLibWire(){document.querySelectorAll('#lib .btool').forEach(function(c){var st=null;
+function wCount(){var n=EW().length;RM().forEach(function(r){n+=(r.wins||[]).length});return n}
+function buildLibWire(){var gw=$('#b-gow');if(gw)gw.onclick=function(){setBuild(false);setView('lv','w');renderLib()};document.querySelectorAll('#lib .btool').forEach(function(c){var st=null;
  c.onpointerdown=function(e){if(e.button>0)return;st={sx:e.clientX,sy:e.clientY,on:false};c.setPointerCapture&&c.setPointerCapture(e.pointerId)};
  c.onpointermove=function(e){if(!st)return;if(!st.on){if(Math.hypot(e.clientX-st.sx,e.clientY-st.sy)<6)return;st.on=true;document.body.classList.add('ldragging');var ch=document.createElement('div');ch.className='ldchip';ch.innerHTML='<div class="lart">'+c.querySelector('svg').outerHTML+'</div><span>'+c.querySelector('b').textContent+'</span>';document.body.appendChild(ch);st.chip=ch}
   st.chip.style.transform='translate('+(e.clientX+14)+'px,'+(e.clientY+14)+'px)';var R=sv.getBoundingClientRect(),over=e.clientX>R.left&&e.clientX<R.right&&e.clientY>R.top&&e.clientY<R.bottom,k=1/scale();st.chip.classList.toggle('over',over);
