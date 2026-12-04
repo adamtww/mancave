@@ -117,6 +117,7 @@ function wvMap(F,f,k,bw,bh){var W=P.room.w,D=P.room.d,v=wvMV(bw,bh),K=bw/v.w,g='
  RM().forEach(function(r){pl+='<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.d+'" fill="'+rCol(r)+'" fill-opacity=".22"/>'+(r.w>6?'<text x="'+(r.x+r.w/2)+'" y="'+(r.y+r.d/2)+'" font-size="'+(15/K)+'" text-anchor="middle" dominant-baseline="middle" fill="'+rCol(r)+'" font-weight="700">'+esc(r.n||'')+'</text>':'')});
  WF().forEach(function(a){var o=a.at+a.vs*.55,c=a.c||wmat(a.m)[2];pl+=a.ax==='x'?'<line x1="'+a.t+'" x2="'+(a.t+a.w)+'" y1="'+o+'" y2="'+o+'" stroke="'+c+'" stroke-width=".55"/>':'<line y1="'+a.t+'" y2="'+(a.t+a.w)+'" x1="'+o+'" x2="'+o+'" stroke="'+c+'" stroke-width=".55"/>'});
  P.items.forEach(function(it){var c=defOf(it);if(!c||c.ceiling)return;var b=ibox(it),col=CATCOLOR[c.c]||'#5b7fb0';pl+='<rect x="'+b.x+'" y="'+b.y+'" width="'+Math.max(b.w,.4)+'" height="'+Math.max(b.d,.4)+'" rx="'+Math.min(.5,b.w/4,b.d/4)+'" fill="'+col+'" fill-opacity=".25" stroke="'+col+'" stroke-width="'+(1.4/K)+'"/>'+(b.w*K>70&&b.d*K>18?'<text x="'+(b.x+b.w/2)+'" y="'+(b.y+b.d/2)+'" font-size="'+(11/K)+'" text-anchor="middle" dominant-baseline="middle" fill="'+col+'" font-weight="700">'+esc(agShort(c.n))+'</text>':'')});
+ if(WVGROUND){var s0=$('#sv');if(s0){var cp='';['g-room','g-floor','g-rooms','g-ext','g-obj'].forEach(function(id){var e=s0.querySelector('#'+id);if(e)cp+='<g>'+e.innerHTML.replace(/id="/g,'id="wvg-').replace(/url\(#/g,'url(#wvg-')+'</g>'});pl='<g class="wvplan" opacity="'+WVGOP+'"><rect x="0" y="0" width="'+W+'" height="'+D+'" fill="#fff"/>'+cp}}
  g+=pl+'</g>';
  // the walls themselves
  g+='<rect x="0" y="0" width="'+W+'" height="'+D+'" fill="none" stroke="#2c2b27" stroke-width="'+(7/K)+'"/>';RM().forEach(function(r){g+='<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.d+'" fill="none" stroke="#2c2b27" stroke-width="'+(5/K)+'"/>'});
@@ -134,7 +135,7 @@ function wvMap(F,f,k,bw,bh){var W=P.room.w,D=P.room.d,v=wvMV(bw,bh),K=bw/v.w,g='
  return g+'</svg>'}
 // how far in front of a wall the pointer can be and still pick it: about 6 ft, but never more than
 // halfway to the wall facing it, so the walls of a small room split it fairly
-var WVREACH=6.2,WVHOV=null;
+var WVGROUND=true,WVGOP=.35,WVREACH=6.2,WVHOV=null;
 function wvReach(F,f){var g=1e9;F.forEach(function(q){if(q===f||q.ax!==f.ax||q.vs!==-f.vs)return;var d=(q.at-f.at)*f.vs;if(d<=.1)return;if(Math.min(f.b,q.b)-Math.max(f.a,q.a)<.5)return;g=Math.min(g,d)});return Math.min(WVREACH,g/2+.05)}
 function wvPickAt(F,p){var best=null,bd=1e9;F.forEach(function(f){var along=f.ax==='x'?p.x:p.y,d=((f.ax==='x'?p.y:p.x)-f.at)*f.vs;if(along<f.a-.5||along>f.b+.5||d<-1||d>wvReach(F,f))return;var dd=Math.max(0,d);if(dd<bd){bd=dd;best=f}});return best}
 // the wall's name in a small tag by the pointer
