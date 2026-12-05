@@ -1327,7 +1327,10 @@ function exBuild0(){var T=EX.T,W=P.room.w,D=P.room.d,H=P.room.h||10,S=new T.Scen
     tile:[2,.3,function(g,s,V){var n=Math.max(1,Math.round(2/(V.s||1))),t=s/n;g.fillStyle=V.c;g.fillRect(0,0,s,s);if(V.b){g.fillStyle=V.b;for(var a=0;a<n;a++)for(var b=0;b<n;b++)if((a+b)%2)g.fillRect(a*t,b*t,t,t)}speck(g,s,500,['rgba(0,0,0,.05)','rgba(255,255,255,.12)'],2);g.fillStyle=V.d;for(var k=0;k<n;k++){g.fillRect(0,k*t,s,3);g.fillRect(k*t,0,3,s)}}]};
   P.floors.forEach(function(f){var spec=FT[f.m]||FT.wood,fk=fKey(f.m,f.v),V=fV(f.m,f.v);if(!EXFT[fk])EXFT[fk]=exTex(T,function(g,sz){spec[2](g,sz,V)},256,[1,1]);
    // a shaped floor is several rectangles; each gets the same texture, offset so the pattern runs on across the seams
-   fParts(f).forEach(function(q){var tx=EXFT[fk].clone();tx.needsUpdate=true;tx.repeat.set(q.w/spec[0],q.d/spec[0]);tx.offset.set(((q.x-f.x)/spec[0])%1,-((q.y-f.y)/spec[0])%1);
+   fParts(f).forEach(function(q){var tx=EXFT[fk].clone();tx.needsUpdate=true;
+    // texture coords follow the floor (in pattern tiles from its corner), so the pattern runs on across the parts, turned by the floor's direction
+    var sp=spec[0],th=-fRot(f)*Math.PI/180,co=Math.cos(th),si=Math.sin(th),a1=q.w/sp,c1=(q.x-f.x)/sp,b2=q.d/sp,c2=-(q.y-f.y+q.d)/sp;
+    tx.matrixAutoUpdate=false;tx.matrix.set(co*a1,-si*b2,co*c1-si*c2,si*a1,co*b2,si*c1+co*c2,0,0,1);
     var mesh=new T.Mesh(new T.BoxGeometry(q.w,.015,q.d),exMat(T,0xb4b4b4,{r:spec[1],map:tx}));mesh.position.set(q.x+q.w/2,.0075,q.y+q.d/2);mesh.receiveShadow=true;S.add(mesh)});
    var line=function(x,z,w,d,hex){var m=new T.Mesh(new T.BoxGeometry(w,.004,d),exMat(T,hex,{r:.6}));m.position.set(x,.017,z);m.receiveShadow=true;S.add(m)},cx=f.x+f.w/2,cz=f.y+f.d/2,lo=f.w>=f.d;
    if(f.m==='park'){var pc=parseInt(V.ln.slice(1),16);if(lo){line(cx,f.y+.4,f.w,.25,pc);line(cx,f.y+f.d-.4,f.w,.25,pc)}else{line(f.x+.4,cz,.25,f.d,pc);line(f.x+f.w-.4,cz,.25,f.d,pc)}}

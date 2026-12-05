@@ -34,6 +34,13 @@ function fV(m,v){var a=fVars(m);return a.filter(function(q){return q.id===v})[0]
 // pattern key: the type alone for its first colour (as before), type-colour otherwise
 function fKey(m,v){var o=fV(m,v);return o===fVars(m)[0]?m:m+'-'+o.id}
 function fName(f){var a=fVars(f.m);return fMat(f.m)[1]+(a.length>1?' — '+fV(f.m,f.v).n:'')}
+// direction: which way the planks / stripes / tiles run. f.r = 90 (top to bottom) or 45 (tile on the diagonal); none = as drawn
+var FDIR={wood:['Plank direction',[[0,'Left to right'],[90,'Top to bottom']],'Planks usually run along the longest wall, or toward the main door or window.'],
+ rink:['Plank direction',[[0,'Left to right'],[90,'Top to bottom']]],turf:['Stripe direction',[[0,'Left to right'],[90,'Top to bottom']]],
+ tile:['Tile layout',[[0,'Straight'],[45,'Diagonal']]]};
+function fRot(f){var o=FDIR[f.m];return o&&f.r&&o[1].some(function(q){return q[0]===f.r})?f.r:0}
+function fKeyR(m,v,r){return fKey(m,v)+(r?'-r'+r:'')}
+function fPatR(m,s,pre,v,r){var p=fPat(m,s,pre,v);return r?p.replace('id="'+pre+fKey(m,v)+'"','id="'+pre+fKeyR(m,v,r)+'" patternTransform="rotate('+r+')"'):p}
 var FPICK={};function fPick(m){return fV(m,FPICK[m]).id}
 function fMat(id){return FMAT.filter(function(m){return m[0]===id})[0]||FMAT[0]}
 var selF=null,fd=null,fl=null;
@@ -83,16 +90,16 @@ function fPat(id,s,pre,v){var V=fV(id,v),c=V.c,c2=V.c2||c,dd=V.d,u=function(v){r
 function fMarks(f,k){var s='';if(f.m==='park'){var lo=f.w>=f.d;s+='<g stroke="'+fV('park',f.v).ln+'" stroke-width=".25">'+(lo?'<line x1="'+f.x+'" y1="'+(f.y+.4)+'" x2="'+(f.x+f.w)+'" y2="'+(f.y+.4)+'"/><line x1="'+f.x+'" y1="'+(f.y+f.d-.4)+'" x2="'+(f.x+f.w)+'" y2="'+(f.y+f.d-.4)+'"/>':'<line x1="'+(f.x+.4)+'" y1="'+f.y+'" x2="'+(f.x+.4)+'" y2="'+(f.y+f.d)+'"/><line x1="'+(f.x+f.w-.4)+'" y1="'+f.y+'" x2="'+(f.x+f.w-.4)+'" y2="'+(f.y+f.d)+'"/>')+'</g>'}
  if(f.m==='rink'){var ins=Math.min(2,Math.min(f.w,f.d)*.12),ow=f.w-2*ins,od=f.d-2*ins,rr=Math.min(ow,od)/2,cx=f.x+f.w/2,cy=f.y+f.d/2;
   s+='<rect x="'+(f.x+ins)+'" y="'+(f.y+ins)+'" width="'+ow+'" height="'+od+'" rx="'+rr+'" fill="none" stroke="#2a8fa8" stroke-width=".3"/><rect x="'+(f.x+ins+.6)+'" y="'+(f.y+ins+.6)+'" width="'+(ow-1.2)+'" height="'+(od-1.2)+'" rx="'+Math.max(0,rr-.6)+'" fill="none" stroke="#e0584f" stroke-width=".15"/><circle cx="'+cx+'" cy="'+cy+'" r="'+Math.min(f.w,f.d)/6+'" fill="none" stroke="#2a8fa8" stroke-width=".25"/>'}return s}
-function fSwatch(id,w,h,pre,v){var s='<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true" style="display:block;border-radius:6px"><defs>'+fPat(id,9,pre||'fs-',v)+'</defs><rect width="'+w+'" height="'+h+'" fill="url(#'+(pre||'fs-')+fKey(id,v)+')"/>';
+function fSwatch(id,w,h,pre,v,r){var s='<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true" style="display:block;border-radius:6px"><defs>'+fPatR(id,9,pre||'fs-',v,r)+'</defs><rect width="'+w+'" height="'+h+'" fill="url(#'+(pre||'fs-')+fKeyR(id,v,r)+')"/>';
  if(id==='park')s+='<g stroke="'+fV('park',v).ln+'" stroke-width="2.5"><line x1="5" y1="0" x2="5" y2="'+h+'"/><line x1="'+(w-5)+'" y1="0" x2="'+(w-5)+'" y2="'+h+'"/></g>';
  if(id==='rink')s+='<rect x="6" y="5" width="'+(w-12)+'" height="'+(h-10)+'" rx="'+(h-10)/2+'" fill="none" stroke="#2a8fa8" stroke-width="2"/><circle cx="'+w/2+'" cy="'+h/2+'" r="'+h/7+'" fill="none" stroke="#2a8fa8" stroke-width="1.4"/>';
  return s+'<rect x=".5" y=".5" width="'+(w-1)+'" height="'+(h-1)+'" rx="6" fill="none" stroke="rgba(0,0,0,.15)"/></svg>'}
 // surfaces only move by their name tag (the move grip); dragging anywhere else pans the view
 function mvGlyph(x,y,u,col){var a=u*.5,b=u*.16;return '<path d="M'+x+' '+(y-a)+'V'+(y+a)+'M'+(x-a)+' '+y+'H'+(x+a)+'M'+(x-b)+' '+(y-a+b)+'L'+x+' '+(y-a)+'L'+(x+b)+' '+(y-a+b)+'M'+(x-b)+' '+(y+a-b)+'L'+x+' '+(y+a)+'L'+(x+b)+' '+(y+a-b)+'M'+(x-a+b)+' '+(y-b)+'L'+(x-a)+' '+y+'L'+(x-a+b)+' '+(y+b)+'M'+(x+a-b)+' '+(y-b)+'L'+(x+a)+' '+y+'L'+(x+a-b)+' '+(y+b)+'" fill="none" stroke="'+(col||'#fff')+'" stroke-width="'+(u*.13)+'" stroke-linecap="round" stroke-linejoin="round"/>'}
 function fOnLv(){return VW.lv==='f'&&VW.md!=='p'&&!BLD}
-function drawFloors(k){var on=fOnLv(),lo='',hi='',used={};FL().forEach(function(f){used[fKey(f.m,f.v)]=f});
- lo='<defs>'+Object.keys(used).map(function(k){return fPat(used[k].m,1,'fp-',used[k].v)}).join('')+'</defs>';
- FL().forEach(function(f){var s=on&&selF===f.id,ol=fOutline(f);lo+='<g class="floor'+(s?' on':'')+'" data-f="'+f.id+'">'+'<path d="'+fParts(f).map(function(p){return 'M'+p.x+' '+p.y+'h'+p.w+'v'+p.d+'h'+(-p.w)+'Z'}).join('')+'" fill="url(#fp-'+fKey(f.m,f.v)+')"/>'+'<path d="'+ol+'" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="'+k+'"/>'+fMarks(f,k)+'</g>';
+function drawFloors(k){var on=fOnLv(),lo='',hi='',used={};FL().forEach(function(f){used[fKeyR(f.m,f.v,fRot(f))]=f});
+ lo='<defs>'+Object.keys(used).map(function(k){var f=used[k];return fPatR(f.m,1,'fp-',f.v,fRot(f))}).join('')+'</defs>';
+ FL().forEach(function(f){var s=on&&selF===f.id,ol=fOutline(f);lo+='<g class="floor'+(s?' on':'')+'" data-f="'+f.id+'">'+'<path d="'+fParts(f).map(function(p){return 'M'+p.x+' '+p.y+'h'+p.w+'v'+p.d+'h'+(-p.w)+'Z'}).join('')+'" fill="url(#fp-'+fKeyR(f.m,f.v,fRot(f))+')"/>'+'<path d="'+ol+'" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="'+k+'"/>'+fMarks(f,k)+'</g>';
   if(s){var M=fMat(f.m),t=fName(f)+' · '+Math.round(fArea(f))+' sq ft',lw=(t.length*6.4+34)*k;
    hi+='<path d="'+ol+'" fill="none" stroke="#2f7de1" stroke-width="'+(2.2*k)+'" stroke-dasharray="'+(7*k)+' '+(4*k)+'" pointer-events="none"/>';
    hi+='<g class="fgrip" data-f="'+f.id+'" style="cursor:move"><title>Drag to move this floor</title><rect x="'+(f.x+f.w/2-lw/2)+'" y="'+(f.y+6*k)+'" width="'+lw+'" height="'+(19*k)+'" rx="'+(9.5*k)+'" fill="#fff" stroke="#2f7de1" stroke-width="'+(1.2*k)+'"/>'+mvGlyph(f.x+f.w/2-lw/2+11*k,f.y+15.5*k,11*k,'#2f7de1')+'<text x="'+(f.x+f.w/2+8*k)+'" y="'+(f.y+19.5*k)+'" text-anchor="middle" font-size="'+(11*k)+'" font-weight="700" fill="#1d4f91">'+esc(t)+'</text></g>';
@@ -132,17 +139,19 @@ function fDel(id){var before=snapP();P.floors=FL().filter(function(f){return f.i
 function floorCard(){var f=fBy(selF);if(!f)return '';var M=fMat(f.m),VS=fVars(f.m),a=Math.round(fArea(f)),on=fOn(f),bx=fBox(f),shp=!!f.ex,
   row=function(k,v){return '<div class="srw"><span>'+k+'</span><b>'+v+'</b></div>'};
  return '<div class="card sel fcardp"><div style="display:flex;align-items:center;justify-content:space-between"><span class="lab">Floor surface</span><button class="lnk red" id="f-del">Delete</button></div>'+
-  '<div class="fmh">'+fSwatch(f.m,46,34,'fh-',f.v)+'<div><b>'+esc(M[1])+'</b><span>'+(VS.length>1?esc(fV(f.m,f.v).n)+' · ':'')+(shp?'Shaped · ':'')+fmt(bx.w)+' × '+fmt(bx.d)+' ft · '+a.toLocaleString()+' sq ft</span></div></div>'+
+  '<div class="fmh">'+fSwatch(f.m,46,34,'fh-',f.v,fRot(f))+'<div><b>'+esc(M[1])+'</b><span>'+(VS.length>1?esc(fV(f.m,f.v).n)+' · ':'')+(shp?'Shaped · ':'')+fmt(bx.w)+' × '+fmt(bx.d)+' ft · '+a.toLocaleString()+' sq ft</span></div></div>'+
   '<label class="fl">Type<select class="fsel" id="f-type">'+FMAT.map(function(m){return '<option value="'+m[0]+'"'+(m[0]===f.m?' selected':'')+'>'+esc(m[1])+'</option>'}).join('')+'</select></label>'+
   (VS.length>1?'<div class="fl"><span class="fvh">Colour / finish<em class="fvn">'+VS.length+' options</em></span><div class="fmg">'+VS.map(function(q){return '<button class="fmb fvb'+(q.id===fV(f.m,f.v).id?' on':'')+'" data-v="'+q.id+'" title="'+esc(q.n)+'">'+fSwatch(f.m,52,34,'fg-',q.id)+'<span>'+esc(q.n)+'</span></button>'}).join('')+'</div></div>':'')+
+  (FDIR[f.m]?'<div class="fl"><span class="fvh">'+FDIR[f.m][0]+'</span><div class="fdirg">'+FDIR[f.m][1].map(function(q){return '<button class="fmb fdb'+(q[0]===fRot(f)?' on':'')+'" data-r="'+q[0]+'">'+fSwatch(f.m,64,40,'fd-',f.v,q[0])+'<span>'+q[1]+'</span></button>'}).join('')+'</div>'+(FDIR[f.m][2]?'<span class="fdh">'+FDIR[f.m][2]+'</span>':'')+'</div>':'')+
   '<div class="srows">'+row('Cost',money(a*M[3])+'–'+money(a*M[4]))+row('Per sq ft',money(M[3])+'–'+money(M[4]))+row(shp?'Overall':'Size',fmt(bx.w)+' × '+fmt(bx.d)+' ft')+'</div>'+
   '<p class="muted" style="margin-top:8px">'+esc(M[5])+'</p>'+
   (on.length?'<p class="fon">On this floor: <b>'+esc(on.slice(0,6).map(function(it){return defOf(it).n}).join(', '))+(on.length>6?' and '+(on.length-6)+' more':'')+'</b></p>':'')+
   '<p class="muted" style="margin-top:8px">Drag an edge handle to push or pull that edge: pulling out fills around other floors. Drag the name tag to move the whole floor. Drag anywhere else to look around. Objects sit on top of it.</p></div>'}
 function floorCardWire(){var f=fBy(selF);if(!f)return;var b=document.getElementById('f-del');if(b)b.onclick=function(){fDel(f.id)};
- var ch=function(fn){var before=snapP();fn();if(fKey(f.m,f.v)===f.m)delete f.v;hist.push(before);fut=[];persist();render()},ts=document.getElementById('f-type');
+ var ch=function(fn){var before=snapP();fn();if(fKey(f.m,f.v)===f.m)delete f.v;if(!fRot(f))delete f.r;hist.push(before);fut=[];persist();render()},ts=document.getElementById('f-type');
  if(ts)ts.onchange=function(){var m=ts.value;if(m===f.m)return;ch(function(){f.m=m;f.v=fPick(m)})};
- document.querySelectorAll('.fvb').forEach(function(x){x.onclick=function(){if(fV(f.m,f.v).id===x.dataset.v)return;ch(function(){f.v=x.dataset.v;FPICK[f.m]=f.v})}})}
+ document.querySelectorAll('.fvb').forEach(function(x){x.onclick=function(){if(fV(f.m,f.v).id===x.dataset.v)return;ch(function(){f.v=x.dataset.v;FPICK[f.m]=f.v})}});
+ document.querySelectorAll('.fdb').forEach(function(x){x.onclick=function(){var r=+x.dataset.r;if(fRot(f)===r)return;ch(function(){f.r=r})}})}
 // objects menu: the card at the top, dragged onto the plan
 var FHAND='<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" stroke="#1c1c1f" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M8 11V5.5a1.5 1.5 0 0 1 3 0V10V4a1.5 1.5 0 0 1 3 0v6V5.5a1.5 1.5 0 0 1 3 0V11v-3a1.5 1.5 0 0 1 3 0v6.5A6.5 6.5 0 0 1 13.5 21h-1.2a6 6 0 0 1-4.6-2.2L4.3 14.6a1.6 1.6 0 0 1 2.4-2.1L8 14Z"/></svg>';
 // Floors tab library: a header card, then one tile per material; drag a tile onto the plan to lay that floor
