@@ -938,7 +938,7 @@ function oeWire(d,c,opt){var fm=d.querySelector('form'),box=fm.querySelector('#o
  setTimeout(draw,30)}
 /* ---------------- one placed object: its own size / clearance / reach (the library object stays as it is) ---------------- */
 function editIt(u){var it=byU(u);if(!it)return;var c0=defOf0(it),c=defOf(it),d=$('#d-it'),ceil=!!c0.ceiling,K=kOf(c),K0=kOf(c0),rot=(it.rot||0)%4,sw=rot%2,m=dims(it,rot),
-  num=function(v){v=parseFloat(v);return isFinite(v)&&v>=0?Math.round(v*4)/4:null},
+  num=function(v){v=parseFloat(v);return isFinite(v)&&v>=0?Math.round(v*100)/100:null},
   IC=function(p){return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'},
   ISZ='<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h4M3 15h4M9 3v4M15 3v4"/>',ICL='<path d="M4 4h16v16H4z" stroke-dasharray="3 3"/><rect x="8" y="8" width="8" height="8" rx="1"/>',
   IRC='<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="2.5"/>',IRS='<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
