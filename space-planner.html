@@ -434,6 +434,8 @@ dialog.rsd{max-width:min(700px,96vw)}.rsw{padding:16px 18px}.rsh{display:flex;ju
 .explore{display:none}body.exploring .main{display:none}body.exploring .explore{display:block;position:relative;margin:12px;border-radius:14px;overflow:hidden;background:#141416;min-height:0}
 .explore canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .exhud{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(20,20,22,.7);color:#eee;font-size:12.5px;padding:7px 12px;border-radius:999px;pointer-events:none;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+.exdoors{position:absolute;right:12px;top:12px;z-index:3;display:inline-flex;align-items:center;gap:7px;background:rgba(20,20,22,.72);color:#eee;border:0;border-radius:999px;padding:7px 12px;font:inherit;font-size:12.5px;cursor:pointer}.exdoors:hover{background:rgba(20,20,22,.85)}
+.exdoors kbd{font:inherit;font-size:11px;background:rgba(255,255,255,.16);border-radius:4px;padding:0 5px}
 .exnote{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(255,244,220,.92);color:#5a4400;font-size:12.5px;padding:7px 12px;border-radius:10px;pointer-events:none;max-width:min(520px,calc(100% - 24px));text-align:center}
 .exload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ccc;font-size:14px}
 .exjoy{display:none;position:absolute;left:28px;bottom:56px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);pointer-events:none}body.touch .exjoy{display:block}
@@ -3095,7 +3097,8 @@ function exCeilShape0(T,c,w,d,M){if(c.m3&&c.m3.length)return exM3(T,c,w,d,0,true
  return res()}
 
 /* ---------- the scene ---------- */
-function exBuild(){var T=EX.T,W=P.room.w,D=P.room.d,H=P.room.h||10,S=new T.Scene();S.background=new T.Color(0x1b1b1d);S.fog=new T.Fog(0x1b1b1d,Math.max(W,D)*1.2,Math.max(W,D)*3);
+function exBuild(){try{return exBuild0()}finally{(EX.doorM||[]).forEach(function(m){m.visible=!EX.doorsOff})}}
+function exBuild0(){var T=EX.T,W=P.room.w,D=P.room.d,H=P.room.h||10,S=new T.Scene();S.background=new T.Color(0x1b1b1d);S.fog=new T.Fog(0x1b1b1d,Math.max(W,D)*1.2,Math.max(W,D)*3);
  var M={dark:exMat(T,0x26262a,{r:.5}),steel:exMat(T,0xaeb3b8,{m:.7,r:.35}),white:exMat(T,0xeeece6,{r:.5}),felt:exMat(T,0x1f6b4a,{r:.95}),
   wood:exMat(T,0x6b4027,{r:.45,map:exTex(T,function(g,s){g.fillStyle='#6b4027';g.fillRect(0,0,s,s);for(var i=0;i<70;i++){g.strokeStyle='rgba(30,15,5,'+(Math.random()*.25)+')';g.lineWidth=1+Math.random()*3;g.beginPath();var y=Math.random()*s;g.moveTo(0,y);g.bezierCurveTo(s/3,y+8,s*2/3,y-8,s,y);g.stroke()}},256,[1,1])})};
  var floor=new T.Mesh(new T.PlaneGeometry(W,D),exMat(T,0xb9b4ab,{r:.55,map:exTex(T,function(g,s){g.fillStyle='#aaa59c';g.fillRect(0,0,s,s);for(var i=0;i<s*s/8;i++){g.fillStyle='rgba('+(Math.random()<.5?'0,0,0':'255,255,255')+','+(Math.random()*.05)+')';g.fillRect(Math.random()*s,Math.random()*s,2,2)}g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=3;g.strokeRect(0,0,s,s);for(var k=0;k<12;k++){g.fillStyle='rgba(80,70,60,'+(Math.random()*.05)+')';g.beginPath();g.arc(Math.random()*s,Math.random()*s,20+Math.random()*70,0,7);g.fill()}},512,[W/10,D/10])}));
@@ -3128,14 +3131,14 @@ function exBuild(){var T=EX.T,W=P.room.w,D=P.room.d,H=P.room.h||10,S=new T.Scene
  if(OUT){var roof=new T.Mesh(new T.BoxGeometry(W+1.2,.5,D+1.2),[bas(0x8e9296),bas(0x8e9296),bas(0x6f7377),bas(0x6f7377),bas(0x8e9296),bas(0x8e9296)]);roof.position.set(W/2,H+.32,D/2);S.add(roof)}
  var ceil=new T.Mesh(new T.PlaneGeometry(W,D),exMat(T,0xd9dbde,{r:.95}));ceil.rotation.x=Math.PI/2;ceil.position.set(W/2,H,D/2);ceil.receiveShadow=true;S.add(ceil);
  // objects
- EX.solid=[];EX.spin=[];var lights=[];
+ EX.solid=[];EX.spin=[];EX.doorM=[];var lights=[];
  // exterior doors and roll-up doors
  EO.forEach(function(d){var g=eGeo(d),hor=d.s==='n'||d.s==='s',n=g.n,L=d.len,mid={x:(g.a.x+g.b.x)/2,y:(g.a.y+g.b.y)/2},wc=function(off){return {x:mid.x-n.x*off,y:mid.y-n.y*off}},
    bx=function(cx,cy,cz,along,h,thick,mat){var m=new T.Mesh(new T.BoxGeometry(hor?along:thick,h,hor?thick:along),mat);m.position.set(cx,cy,cz);m.castShadow=true;m.receiveShadow=true;S.add(m);return m};
   if(d.k==='roll'){var hh=Math.min(eH(d),H),c=wc(.25),outIdx={n:5,s:4,w:1,e:0}[d.s],
     slat=exTex(T,function(gg,sz){gg.fillStyle='#b7bcc1';gg.fillRect(0,0,sz,sz);for(var y=0;y<sz;y+=16){gg.fillStyle='rgba(0,0,0,.16)';gg.fillRect(0,y,sz,3);gg.fillStyle='rgba(255,255,255,.22)';gg.fillRect(0,y+3,sz,2)}},128,[1,1]);slat.repeat.set(L/4,hh/4);
     var inM=exMat(T,0xc3c8cd,{m:.35,r:.45,map:slat}),outM=new T.MeshBasicMaterial({color:0xc9cdd2,map:slat}),mats=[inM,inM,inM,inM,inM,inM];mats[outIdx]=outM;
-   var cur=bx(c.x,hh/2,c.y,L,hh,.12,mats);cur.layers.enable(2);EX.solid.push({x:Math.min(g.a.x,g.b.x)-(hor?0:.3),z:Math.min(g.a.y,g.b.y)-(hor?.3:0),w:hor?L:.6,d:hor?.6:L});
+   var cur=bx(c.x,hh/2,c.y,L,hh,.12,mats);cur.layers.enable(2);EX.doorM.push(cur);EX.solid.push({door:1,x:Math.min(g.a.x,g.b.x)-(hor?0:.3),z:Math.min(g.a.y,g.b.y)-(hor?.3:0),w:hor?L:.6,d:hor?.6:L});
    var ci=wc(-.15);bx(ci.x,.1,ci.y,L,.2,.2,M.dark);var hd2=wc(-.12);bx(hd2.x,1.2,hd2.y,.6,.1,.12,M.steel);
    [g.a,g.b].forEach(function(p,i){var sgn=i?-1:1,tx=p.x+(hor?sgn*.15:0)+n.x*.25,tz=p.y+(hor?0:sgn*.15)+n.y*.25;var m=new T.Mesh(new T.BoxGeometry(hor?.25:.3,Math.min(hh+.6,H),hor?.3:.25),M.steel);m.position.set(tx,Math.min(hh+.6,H)/2,tz);m.castShadow=true;S.add(m)});
    var cy=Math.min(hh+.95,H-.9),coil=new T.Mesh(new T.CylinderGeometry(.85,.85,L+.6,20),exMat(T,0x9aa0a6,{m:.5,r:.4}));coil.rotation[hor?'z':'x']=Math.PI/2;coil.position.set(mid.x+n.x*.95,cy,mid.y+n.y*.95);coil.castShadow=true;S.add(coil);
@@ -3146,10 +3149,10 @@ function exBuild(){var T=EX.T,W=P.room.w,D=P.room.d,H=P.room.h||10,S=new T.Scene
   var fh=(d.h||6.67),frM=exMat(T,0x4a4f55,{m:.4,r:.45}),lfM=exMat(T,0x6d7378,{m:.35,r:.45}),f0=wc(.25);
   [g.a,g.b].forEach(function(p,i){var sgn=i?-1:1;var m=new T.Mesh(new T.BoxGeometry(hor?.18:.6,fh+.2,hor?.6:.18),frM);m.position.set(p.x+(hor?sgn*.09:0)-n.x*.25,(fh+.2)/2,p.y+(hor?0:sgn*.09)-n.y*.25);S.add(m)});
   bx(f0.x,fh+.1,f0.y,L+.36,.2,.6,frM);
-  var leaf=function(h0,len,dir){var sn=g.sn,lm=new T.Mesh(new T.BoxGeometry(sn.x!==0?len-.05:.16,fh,sn.x!==0?.16:len-.05),lfM);lm.position.set(h0.x+sn.x*len/2,fh/2,h0.y+sn.y*len/2);lm.castShadow=true;S.add(lm);
-    var tip={x:h0.x+sn.x*len,y:h0.y+sn.y*len},lv=new T.Mesh(new T.BoxGeometry(sn.x!==0?.08:.5,.08,sn.x!==0?.5:.08),M.steel);lv.position.set(tip.x-sn.x*.3+dir.x*.18,3.4,tip.y-sn.y*.3+dir.y*.18);S.add(lv);
-    if(d.gl){var gp=new T.Mesh(new T.BoxGeometry(sn.x!==0?len*.45:.18,fh*.32,sn.x!==0?.18:len*.45),exMat(T,0xbfd6e4,{op:.45,r:.05,m:.2}));gp.position.set(h0.x+sn.x*len*.55,fh*.66,h0.y+sn.y*len*.55);gp.castShadow=false;S.add(gp)}
-    EX.solid.push({x:Math.min(h0.x,tip.x)-.1,z:Math.min(h0.y,tip.y)-.1,w:Math.abs(tip.x-h0.x)+.2,d:Math.abs(tip.y-h0.y)+.2})};
+  var leaf=function(h0,len,dir){var sn=g.sn,lm=new T.Mesh(new T.BoxGeometry(sn.x!==0?len-.05:.16,fh,sn.x!==0?.16:len-.05),lfM);lm.position.set(h0.x+sn.x*len/2,fh/2,h0.y+sn.y*len/2);lm.castShadow=true;S.add(lm);EX.doorM.push(lm);
+    var tip={x:h0.x+sn.x*len,y:h0.y+sn.y*len},lv=new T.Mesh(new T.BoxGeometry(sn.x!==0?.08:.5,.08,sn.x!==0?.5:.08),M.steel);lv.position.set(tip.x-sn.x*.3+dir.x*.18,3.4,tip.y-sn.y*.3+dir.y*.18);S.add(lv);EX.doorM.push(lv);
+    if(d.gl){var gp=new T.Mesh(new T.BoxGeometry(sn.x!==0?len*.45:.18,fh*.32,sn.x!==0?.18:len*.45),exMat(T,0xbfd6e4,{op:.45,r:.05,m:.2}));gp.position.set(h0.x+sn.x*len*.55,fh*.66,h0.y+sn.y*len*.55);gp.castShadow=false;S.add(gp);EX.doorM.push(gp)}
+    EX.solid.push({door:1,x:Math.min(h0.x,tip.x)-.1,z:Math.min(h0.y,tip.y)-.1,w:Math.abs(tip.x-h0.x)+.2,d:Math.abs(tip.y-h0.y)+.2})};
   var side=hor?{x:1,y:0}:{x:0,y:1};if(L>=5){leaf(g.a,L/2,side);leaf(g.b,L/2,side)}else leaf(g.h,L,side)});
  // the outdoors, drawn unlit (it's daytime out there): ground, aprons and walks, a few neighbours, trees and sky
  if(OUT){S.background=new T.Color(0xdfe8ef);S.fog=new T.Fog(0xdfe8ef,Math.max(W,D)*1.6,520);
@@ -3206,9 +3209,9 @@ function exBuild(){var T=EX.T,W=P.room.w,D=P.room.d,H=P.room.h||10,S=new T.Scene
    (r.wins||[]).forEach(function(w){var g=dGeo(r,w),hor=w.s==='n'||w.s==='s';winModel((g.a.x+g.b.x)/2,(g.a.y+g.b.y)/2,hor,w.len,w.sill,Math.min(wTop(w),wh),TH,w)});
    (r.doors||[]).forEach(function(d){var g=dGeo(r,d),L=g.L,hx=g.h.x,hz=g.h.y,leaf=new T.Mesh(new T.BoxGeometry(.13,6.9,L-.1),leafM);
     leaf.position.set(hx+g.sn.x*(L/2),3.45,hz+g.sn.y*(L/2));
-    if(g.sn.x!==0){leaf.geometry=new T.BoxGeometry(L-.1,6.9,.13)}leaf.castShadow=true;S.add(leaf);
-    var kb=new T.Mesh(new T.SphereGeometry(.09,10,8),M.steel);kb.position.set(g.tip.x-g.sn.x*.3+(g.sn.x===0?.12:0),3.2,g.tip.y-g.sn.y*.3+(g.sn.y===0?.12:0));S.add(kb);
-    EX.solid.push({x:Math.min(hx,g.tip.x)-.08,z:Math.min(hz,g.tip.y)-.08,w:Math.abs(g.tip.x-hx)+.16,d:Math.abs(g.tip.y-hz)+.16})});
+    if(g.sn.x!==0){leaf.geometry=new T.BoxGeometry(L-.1,6.9,.13)}leaf.castShadow=true;S.add(leaf);EX.doorM.push(leaf);
+    var kb=new T.Mesh(new T.SphereGeometry(.09,10,8),M.steel);kb.position.set(g.tip.x-g.sn.x*.3+(g.sn.x===0?.12:0),3.2,g.tip.y-g.sn.y*.3+(g.sn.y===0?.12:0));S.add(kb);EX.doorM.push(kb);
+    EX.solid.push({door:1,x:Math.min(hx,g.tip.x)-.08,z:Math.min(hz,g.tip.y)-.08,w:Math.abs(g.tip.x-hx)+.16,d:Math.abs(g.tip.y-hz)+.16})});
    if(wh<H-.05){var lt=Math.min(.35,H-wh),lid=new T.Mesh(new T.BoxGeometry(r.w,lt,r.d),[lidTop,lidTop,lidTop,lidM,lidTop,lidTop]);lid.position.set(r.x+r.w/2,wh+lt/2,r.y+r.d/2);lid.castShadow=true;lid.receiveShadow=true;lid.layers.enable(2);S.add(lid)}})}
  try{wfExplore(T,S)}catch(_){}
  P.items.forEach(function(it){var c=defOf(it);if(!c)return;var m=dims(it,it.rot),w0=it.w||c.w,d0=it.d||c.d,cx=it.x+m.w/2,cz=it.y+m.d/2;
@@ -3276,13 +3279,19 @@ function exWallSpawn(){var f=EX.wallF;EX.wallF=null;if(!f)return;var F=wvFaces()
 function exSpawn(){var W=P.room.w,D=P.room.d,best=null,bs=-1;for(var y=1.5;y<D-1;y+=1)for(var x=1.5;x<W-1;x+=1){if(exHit(x,y))continue;var sc=-Math.hypot(x-W/2,y-(D-2))+(exClear(x,y)*2);if(sc>bs){bs=sc;best={x:x,y:y}}}
  return best||{x:W/2,y:D/2}}
 function exClear(x,z){var m=4;EX.solid.forEach(function(s){var dx=Math.max(s.x-x,0,x-(s.x+s.w)),dz=Math.max(s.z-z,0,z-(s.z+s.d));m=Math.min(m,Math.hypot(dx,dz))});return m}
-function exHit(x,z){var W=P.room.w,D=P.room.d,out=(P.edoors||[]).some(function(d){return d.k==='door'});if(out){if(x<-120||z<-120||x>W+120||z>D+120)return true;var ws=EX.wallSolid||[];for(var j=0;j<ws.length;j++){var q=ws[j],ex=Math.max(q.x-x,0,x-(q.x+q.w)),ez=Math.max(q.z-z,0,z-(q.z+q.d));if(ex*ex+ez*ez<RAD*RAD)return true}}else if(x<RAD||z<RAD||x>W-RAD||z>D-RAD)return true;for(var i=0;i<EX.solid.length;i++){var s=EX.solid[i],dx=Math.max(s.x-x,0,x-(s.x+s.w)),dz=Math.max(s.z-z,0,z-(s.z+s.d));if(dx*dx+dz*dz<RAD*RAD)return true}return false}
+function exHit(x,z){var W=P.room.w,D=P.room.d,out=(P.edoors||[]).some(function(d){return d.k==='door'});if(out){if(x<-120||z<-120||x>W+120||z>D+120)return true;var ws=EX.wallSolid||[];for(var j=0;j<ws.length;j++){var q=ws[j],ex=Math.max(q.x-x,0,x-(q.x+q.w)),ez=Math.max(q.z-z,0,z-(q.z+q.d));if(ex*ex+ez*ez<RAD*RAD)return true}}else if(x<RAD||z<RAD||x>W-RAD||z>D-RAD)return true;for(var i=0;i<EX.solid.length;i++){var s=EX.solid[i];if(s.door&&EX.doorsOff)continue;var dx=Math.max(s.x-x,0,x-(s.x+s.w)),dz=Math.max(s.z-z,0,z-(s.z+s.d));if(dx*dx+dz*dz<RAD*RAD)return true}return false}
 // a rebuilt scene needs its shadows worked out again: they're only rendered on entry (autoUpdate is off), so without this the new
 // lights use the old scene's shadow maps (leaving Summary for Explore fires a resize that rebuilds the scene right after entry)
 function exRebuild(){var old=EX.S;EX.S=exBuild();if(EX.r)EX.r.shadowMap.needsUpdate=true;if(old)old.traverse(function(o){if(o.isLight&&o.shadow&&o.shadow.map){o.shadow.map.dispose();o.shadow.map=null}})}
-function exStart(){var T=EX.T,host=$('#explore');host.innerHTML='<canvas id="excv"></canvas><div class="exhud">'+(TOUCH?'Left thumb: walk · drag anywhere else: look':'Move the mouse to look · WASD / arrows to walk · Shift to run · Esc to leave')+'</div><div class="exjoy" id="exjoy"><i></i></div>'+(P.items.some(function(i){var c=defOf(i);return c&&c.ceiling&&/^cl-/.test(c.r)})||(P.zones&&P.zones.length)?'':'<div class="exnote">No ceiling lights yet, so the room has soft work light. Add a light zone in Lights view to see them here.</div>');
+// show or hide the door panels (doors, roll-up curtains); the openings stay. Hidden doors don't block walking
+EX.doorsOff=(function(){try{return localStorage.getItem('sp-exdoors')==='off'}catch(_){return false}})();
+function exDoors(off,quiet){if(!off&&EX.pos&&(EX.solid||[]).some(function(s){if(!s.door)return false;var dx=Math.max(s.x-EX.pos.x,0,EX.pos.x-(s.x+s.w)),dz=Math.max(s.z-EX.pos.z,0,EX.pos.z-(s.z+s.d));return dx*dx+dz*dz<RAD*RAD})){toast('Step out of the doorway first');return}
+ EX.doorsOff=!!off;(EX.doorM||[]).forEach(function(m){m.visible=!EX.doorsOff});try{localStorage.setItem('sp-exdoors',EX.doorsOff?'off':'on')}catch(_){}
+ var b=document.getElementById('exdoors');if(b){b.innerHTML=exDoorsLab();b.setAttribute('aria-pressed',String(EX.doorsOff))}if(!quiet)toast(EX.doorsOff?'Doors hidden: just the openings':'Doors shown');if(EX.r)EX.r.shadowMap.needsUpdate=true}
+function exDoorsLab(){return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 21V3h11v18"/>'+(EX.doorsOff?'':'<path d="M16 3l3 2v16l-3-2"/>')+'</svg>'+(EX.doorsOff?'Show doors':'Hide doors')+(TOUCH?'':' <kbd>O</kbd>')}
+function exStart(){var T=EX.T,host=$('#explore');host.innerHTML='<canvas id="excv"></canvas><button type="button" class="exdoors" id="exdoors" aria-pressed="'+EX.doorsOff+'">'+exDoorsLab()+'</button><div class="exhud">'+(TOUCH?'Left thumb: walk · drag anywhere else: look':'Move the mouse to look · WASD / arrows to walk · Shift to run · Esc to leave')+'</div><div class="exjoy" id="exjoy"><i></i></div>'+(P.items.some(function(i){var c=defOf(i);return c&&c.ceiling&&/^cl-/.test(c.r)})||(P.zones&&P.zones.length)?'':'<div class="exnote">No ceiling lights yet, so the room has soft work light. Add a light zone in Lights view to see them here.</div>');
  var cv=$('#excv'),r=EX.r=new T.WebGLRenderer({canvas:cv,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio||1,TOUCH?1.5:2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.outputColorSpace=T.SRGBColorSpace;
- EX.S=exBuild();
+ EX.S=exBuild();var dbt=document.getElementById('exdoors');if(dbt){dbt.addEventListener('pointerdown',function(e){e.stopPropagation()});dbt.onclick=function(e){e.stopPropagation();e.preventDefault();exDoors(!EX.doorsOff)}}
  // nothing in the scene moves while you walk around, so work the shadows out once on entry and reuse them every frame
  r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true;EX.cam=new T.PerspectiveCamera(70,1,.1,600);var sp=exSpawn(),es=eSpawn();if(es&&!exHit(es.x,es.y))sp=es;EX.pos={x:sp.x,z:sp.y};EX.yaw=sp.yaw||0;EX.pitch=-.05;exResume();exWallSpawn();
  var size=function(){var b=host.getBoundingClientRect();r.setSize(b.width,b.height,false);EX.cam.aspect=b.width/Math.max(1,b.height);EX.cam.updateProjectionMatrix()};size();EX.size=size;
@@ -3301,7 +3310,7 @@ function exStep(dt){var k=EX.keys,f=(k.w||k.arrowup?1:0)-(k.s||k.arrowdown?1:0)-
  if(L>0){if(L>1){f/=L;s/=L}var sp=(k.shift?RUN:WALK)*dt,sy=Math.sin(EX.yaw),cy=Math.cos(EX.yaw),dx=(-sy*f+cy*s)*sp,dz=(-cy*f-sy*s)*sp,p=EX.pos;
   if(!exHit(p.x+dx,p.z))p.x+=dx;if(!exHit(p.x,p.z+dz))p.z+=dz}
  if(EX.spin)EX.spin.forEach(function(q){q.o.rotation.y+=q.v*dt});var c=EX.cam;c.position.set(EX.pos.x,EYE,EX.pos.z);c.rotation.order='YXZ';c.rotation.y=EX.yaw;c.rotation.x=EX.pitch;EX.r.render(EX.S,c)}
-window.addEventListener('keydown',function(e){if(!EX.on||/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||''))return;var k=e.key.toLowerCase();if(/^(w|a|s|d|arrowup|arrowdown|arrowleft|arrowright|shift)$/.test(k)){EX.keys[k]=true;e.preventDefault()}});
+window.addEventListener('keydown',function(e){if(!EX.on||/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||''))return;var k=e.key.toLowerCase();if(k==='o'&&!e.repeat&&!e.metaKey&&!e.ctrlKey){e.preventDefault();exDoors(!EX.doorsOff);return}if(/^(w|a|s|d|arrowup|arrowdown|arrowleft|arrowright|shift)$/.test(k)){EX.keys[k]=true;e.preventDefault()}});
 window.addEventListener('keyup',function(e){EX.keys[e.key.toLowerCase()]=false});
 window.addEventListener('blur',function(){EX.keys={}});
 window.addEventListener('resize',function(){if(EX.on&&EX.size)EX.size()});
