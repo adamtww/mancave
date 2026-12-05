@@ -4834,8 +4834,8 @@ function gSaveDlg(id){var g=gBy(id),ms=gMem(id);if(!g||!ms.length)return;if(!tok
   api('POST','/api/sets',{name:inp.value.trim(),data:{col:g.col,no:g.no||'',p:S.p,defs:defs}}).then(function(){d.close();return loadSets()}).then(function(){renderLib();toast('Saved '+inp.value.trim()+' to Custom groups')}).catch(function(e){yes.disabled=false;w.hidden=false;w.textContent=e.message})};
  d.showModal();inp.focus();inp.select()}
 // "What's where": the groups as tiles, or the manage list
-// only the groups with something on the level being shown (a ground group doesn't list on Ceiling or Lights)
-function groupsCard(){if(VW.lv==='f')return '';var lv=cv(),gs=GR().filter(function(g){return gMem(g.id).some(function(m){return isC(m)===lv})});if(!gs.length)return '';
+// only the groups with something on the level being shown (a ground group doesn't list on Ceiling or Lights; wall objects can't be grouped, so none list on Walls)
+function groupsCard(){if(VW.lv==='f'||VW.lv==='w')return '';var lv=cv(),gs=GR().filter(function(g){return gMem(g.id).some(function(m){return isC(m)===lv})});if(!gs.length)return '';
  return '<div class="card"><span class="lab">Object groups</span>'+gs.map(function(g){var n=gMem(g.id).length;return '<button class="wg" data-g="'+g.id+'"><i class="gd" style="background:'+g.col+'"></i><b>'+esc(g.n)+'</b><span>'+gCount(n)+'</span></button>'}).join('')+'</div>'}
 function groupsWire(){document.querySelectorAll('#side .wg[data-g]').forEach(function(b){b.onclick=function(){gSel(b.dataset.g);render()}})}
 
