@@ -56,7 +56,7 @@ function loadLib(){if(!tok)return Promise.resolve();return api('GET','/api/objec
   j.objects.forEach(function(o){var b=o.mine&&o.data&&o.data.base;if(!b||!LIB[b]||MINE[b])return;var d=Object.assign({},o.data,{r:b,uv:o.updated_at||1});delete d.base;LIB[b]=normObj(d);EDITED[b]=o.r});Object.keys(LIB).forEach(function(r){pvReg(LIB[r])});
  }).catch(function(e){if(e.status===401){tok=null;showWho()}})}
 // rooms saved before an object was retired: move them onto its generic replacement
-function migrate(x){Object.keys(x.defs||{}).forEach(function(r){var c=x.defs[r];if(c&&CATMAP[c.c])c.c=CATMAP[c.c]});Object.keys(x.defs||{}).forEach(function(r){var c=x.defs[r];if(c&&c.pv&&!ICONS[r])pvReg(Object.assign({},c,{r:r}))});var seenU={},mx=0;(x.items||[]).forEach(function(it){var m=/^o(\d+)$/.exec(it.u||'');if(m)mx=Math.max(mx,+m[1])});x.uid=Math.max(x.uid||1,mx+1);(x.items||[]).forEach(function(it){if(seenU[it.u])it.u='o'+(x.uid++);seenU[it.u]=1});(x.items||[]).forEach(function(it){var n=ALIAS[it.r];if(n&&BY[n]){if(x.defs){delete x.defs[it.r];x.defs[n]=JSON.parse(JSON.stringify(BY[n]))}it.r=n}});if(x.defs)Object.keys(x.defs).forEach(function(r){if(ALIAS[r])delete x.defs[r]});
+function migrate(x){Object.keys(x.defs||{}).forEach(function(r){var c=x.defs[r];if(c&&/^kr-base2w?$/.test(r)&&/^Base cabinet: drawer/.test(c.n||'')&&BY[r])c.n=BY[r].n});Object.keys(x.defs||{}).forEach(function(r){var c=x.defs[r];if(c&&CATMAP[c.c])c.c=CATMAP[c.c]});Object.keys(x.defs||{}).forEach(function(r){var c=x.defs[r];if(c&&c.pv&&!ICONS[r])pvReg(Object.assign({},c,{r:r}))});var seenU={},mx=0;(x.items||[]).forEach(function(it){var m=/^o(\d+)$/.exec(it.u||'');if(m)mx=Math.max(mx,+m[1])});x.uid=Math.max(x.uid||1,mx+1);(x.items||[]).forEach(function(it){if(seenU[it.u])it.u='o'+(x.uid++);seenU[it.u]=1});(x.items||[]).forEach(function(it){var n=ALIAS[it.r];if(n&&BY[n]){if(x.defs){delete x.defs[it.r];x.defs[n]=JSON.parse(JSON.stringify(BY[n]))}it.r=n}});if(x.defs)Object.keys(x.defs).forEach(function(r){if(ALIAS[r])delete x.defs[r]});
  if(x.defs)Object.keys(x.defs).forEach(function(r){var c=x.defs[r],L=BY[r];if(!c||!L||!isWM(L)||isWM(c)||c.ceiling)return;['mt','y0','h','d'].forEach(function(k){c[k]=L[k]});(x.items||[]).forEach(function(it){if(it.r===r){delete it.placed;delete it.g}})});return x}
 // Rooms keep a copy of each object they use. When you edit (or revert) a library object, every copy of it on the
 // floor plan switches to the new version: right away in the open room, and when you open any other saved room.
@@ -67,9 +67,9 @@ function syncDefs(say){if(!P||!P.items)return 0;P.defs=P.defs||{};var seen={},n=
 function defOf0(it){return (P.defs&&P.defs[it.r])||LIB[it.r]||(BY[it.r]&&BY[it.r].hide?BY[it.r]:null)}
 // A placed object can have its own clearance (it.k) or reach (it.reach); its own size lives in it.w / it.d (see dims).
 var DEFX=typeof WeakMap!=='undefined'?new WeakMap():null;
-function defOf(it){var c=defOf0(it);if(!c||!(it.k||it.reach!=null||it.y0!=null))return c;var e=DEFX&&DEFX.get(it);if(e&&e.c===c&&e.k===it.k&&e.re===it.reach&&e.y0===it.y0)return e.v;
- var v=Object.assign({},c);if(it.k)v.k=it.k.slice();if(it.reach!=null)v.reach=it.reach;if(it.y0!=null&&isWM(c))v.y0=it.y0;if(DEFX)DEFX.set(it,{c:c,k:it.k,re:it.reach,y0:it.y0,v:v});return v}
-function itEdited(it,f){var c=defOf0(it);if(!c)return false;if(f==='size')return !!((it.w&&it.w!==c.w)||(it.d&&it.d!==c.d));if(f==='k')return !!it.k&&JSON.stringify(it.k)!==JSON.stringify(kOf(c));if(f==='reach')return it.reach!=null&&it.reach!==(c.reach||0);if(f==='y0')return it.y0!=null&&it.y0!==(+c.y0||0);return false}
+function defOf(it){var c=defOf0(it);if(!c||!(it.k||it.reach!=null||it.y0!=null||it.ht!=null))return c;var e=DEFX&&DEFX.get(it);if(e&&e.c===c&&e.k===it.k&&e.re===it.reach&&e.y0===it.y0&&e.ht===it.ht)return e.v;
+ var v=Object.assign({},c);if(it.k)v.k=it.k.slice();if(it.reach!=null)v.reach=it.reach;if(it.y0!=null&&isWM(c))v.y0=it.y0;if(it.ht!=null)v.h=it.ht;if(DEFX)DEFX.set(it,{c:c,k:it.k,re:it.reach,y0:it.y0,ht:it.ht,v:v});return v}
+function itEdited(it,f){var c=defOf0(it);if(!c)return false;if(f==='size')return !!((it.w&&it.w!==c.w)||(it.d&&it.d!==c.d)||(it.ht!=null&&it.ht!==+c.h));if(f==='k')return !!it.k&&JSON.stringify(it.k)!==JSON.stringify(kOf(c));if(f==='reach')return it.reach!=null&&it.reach!==(c.reach||0);if(f==='y0')return it.y0!=null&&it.y0!==(+c.y0||0);return false}
 // what a room needs because of what's in it
 function needs(c){var a=c.a||[],q=c.req||{},o={};
  o.water=!!q.water||a.indexOf('plumbing')>=0||a.indexOf('garden')>=0||/sink|dishwasher|ice m|shower|toilet/i.test(c.n);
@@ -943,7 +943,7 @@ function editIt(u){var it=byU(u);if(!it)return;var c0=defOf0(it),c=defOf(it),d=$
   ISZ='<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h4M3 15h4M9 3v4M15 3v4"/>',ICL='<path d="M4 4h16v16H4z" stroke-dasharray="3 3"/><rect x="8" y="8" width="8" height="8" rx="1"/>',
   IRC='<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="2.5"/>',IRS='<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
   TAG='<em class="etag">Edited</em>',U=function(nm,lab,v){return '<label class="fl">'+lab+'<span class="uin" data-u="ft"><input name="'+nm+'" inputmode="decimal" autocomplete="off" value="'+fmt(v)+'"></span></label>'},
-  w0=sw?c0.d:c0.w,d0=sw?c0.w:c0.d,libTxt=fmt(w0)+' × '+fmt(d0)+' ft, '+(ceil?'reach about '+fmt(c0.reach||0)+' ft':clrShort(c0)==='none'?'no clearance':'clearance '+clrShort(c0)),
+  wm=isWM(c0),w0=sw&&!wm?c0.d:c0.w,d0=sw&&!wm?c0.w:c0.d,libTxt=fmt(w0)+' × '+fmt(d0)+' ft'+(wm?', '+fmt(+c0.h||0)+' ft tall':'')+', '+(ceil?'reach about '+fmt(c0.reach||0)+' ft':clrShort(c0)==='none'?'no clearance':'clearance '+clrShort(c0)),
   any=itEdited(it,'size')||itEdited(it,ceil?'reach':'k');
  // the clearance picture is drawn as the object sits on the plan right now (turned with it); each box still edits that side's own value
  var NM=['front','back','left','right'],LOC=[1,3,0,2],POS=['cb','cr','cf','cl'],AR=['▲','▶','▼','◀'],box='';
@@ -954,13 +954,14 @@ function editIt(u){var it=byU(u);if(!it)return;var c0=defOf0(it),c=defOf(it),d=$
   :'<section class="cd" style="--hc:#7a5af5;flex:1"><h3>'+IC(ICL)+'Clearance'+(itEdited(it,'k')?TAG:'')+'</h3><p class="hnt">Space that must stay empty around it, shown as it sits on the plan.</p><div class="cbox">'+box.replace('<div class="cr">',obj+'<div class="cr">')+'</div>'+kMinNote(c0)+'</section>';
  d.className='wide it2';
  d.innerHTML='<form method="dialog" class="dlg oed"><div class="ph" style="--hc:#2f7de1">'+IC(ISZ)+'<div><h2>This '+esc(c0.n)+'</h2><p>Changes here apply only to this one on the plan. The library version stays '+esc(libTxt)+'.</p></div></div>'+
-  '<div class="cols"><div class="col"><section class="cd" style="--hc:#2f7de1"><h3>'+IC(ISZ)+'Size'+(itEdited(it,'size')?TAG:'')+'</h3><div class="g2">'+U('w','Width',m.w)+U('d','Depth',m.d)+'</div><p class="hnt" style="margin:0">Width is left to right on the plan.</p></section>'+
+  '<div class="cols"><div class="col"><section class="cd" style="--hc:#2f7de1"><h3>'+IC(ISZ)+'Size'+(itEdited(it,'size')?TAG:'')+'</h3>'+(wm?'<div class="g3">'+U('w','Width',it.w||c0.w)+U('ht','Height',it.ht!=null?it.ht:+c0.h||1)+U('d','Depth',it.d||c0.d)+'</div><p class="hnt" style="margin:0">Width runs along the wall, height is how tall it is, depth is how far it sticks out. It hangs '+fmt(vRange(c)[0])+' ft off the floor.</p></section>':'<div class="g2">'+U('w','Width',m.w)+U('d','Depth',m.d)+'</div><p class="hnt" style="margin:0">Width is left to right on the plan.</p></section>')+
   '<section class="cd" style="--hc:#8a867c;flex:1"><h3>'+IC(IRS)+'Library version</h3><p class="hnt" style="margin:0">'+esc(libTxt.charAt(0).toUpperCase()+libTxt.slice(1))+'.</p><button class="btn" value="reset" formnovalidate style="align-self:flex-start"'+(any?'':' disabled')+'>Reset this one to library</button></section></div>'+
   '<div class="col">'+right+'</div></div>'+
   '<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn pri" value="ok">Done</button></div></form>';
  d.onclose=function(){var v=d.returnValue,F=d.querySelector('form').elements;if(!v||v==='cancel')return;var nw={};
-  if(v==='reset'){nw.w=nw.d=nw.k=nw.reach=undefined}
-  else{var w=num(F.w.value),dd=num(F.d.value);if(!(w>0&&dd>0)){toast('Width and depth need to be more than 0');return}if(sw){var t=w;w=dd;dd=t}nw.w=w===c0.w?undefined:w;nw.d=dd===c0.d?undefined:dd;
+  if(v==='reset'){nw.w=nw.d=nw.k=nw.reach=nw.ht=undefined}
+  else{var w=num(F.w.value),dd=num(F.d.value);if(!(w>0&&dd>0)){toast('Width and depth need to be more than 0');return}if(sw&&!wm){var t=w;w=dd;dd=t}nw.w=w===c0.w?undefined:w;nw.d=dd===c0.d?undefined:dd;
+   if(wm){var hh=num(F.ht.value);if(!(hh>0)){toast('Height needs to be more than 0');return}var y0=vRange(c)[0],top=hOfIt(it);if(y0+hh>top+1e-6){toast('That would go '+fmt(y0+hh-top)+' ft into the ceiling. Lower it first or make it shorter.');return}nw.ht=hh===+c0.h?undefined:hh}
    if(ceil){var re=num(F.re.value);if(re==null){toast('Enter a reach in feet');return}nw.reach=re===(c0.reach||0)?undefined:re}
    else{var k=[0,1,2,3].map(function(i){return num(F['k'+i].value)||0}),km=kMinOf(c0),lo=[];if(km)k=k.map(function(v,i){if(v<km[i]){lo.push(NM[i]);return km[i]}return v});if(lo.length)toast('Kept at the safety minimum: '+lo.join(', '));nw.k=JSON.stringify(k)===JSON.stringify(K0)?undefined:k}}
   var before=snapP();Object.keys(nw).forEach(function(x){if(nw[x]===undefined)delete it[x];else it[x]=nw[x]});
