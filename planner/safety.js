@@ -120,6 +120,18 @@ function hzPick(on){var g={};STAG.forEach(function(q){(g[q[1]]=g[q[1]]||[]).push
 var HOTR=35;
 function boxDist(a,b){var dx=Math.max(0,a.x-(b.x+b.w),b.x-(a.x+a.w)),dy=Math.max(0,a.y-(b.y+b.d),b.y-(a.y+a.d));return Math.hypot(dx,dy)}
 function spaceOf(b){return rid({x:b.x+b.w/2-.01,y:b.y+b.d/2-.01,w:.02,d:.02})}
+// walking distance from box a (in space sa) to box b (in space sb): straight line inside one space, otherwise through room doors
+// (OSHA and NFPA 10 measure extinguisher reach as travel distance, not "one in every room")
+var DOORNET={k:null,v:null};
+function doorNet(){var k=JSON.stringify(RM().map(function(r){return [r.id,r.x,r.y,r.w,r.d,r.doors||[]]}));if(DOORNET.k===k)return DOORNET.v;var o=[],at=function(x,y){return rid({x:x-.01,y:y-.01,w:.02,d:.02})};
+ RM().forEach(function(r){(r.doors||[]).forEach(function(d){var g=dGeo(r,d),mx=(g.a.x+g.b.x)/2,my=(g.a.y+g.b.y)/2,n={n:[0,-1],s:[0,1],w:[-1,0],e:[1,0]}[d.s]||[0,0],A=at(mx-n[0],my-n[1]),B=at(mx+n[0],my+n[1]);if(A&&B&&A!==B)o.push({x:mx,y:my,A:A,B:B})})});
+ DOORNET={k:k,v:o};return o}
+function ptBox(x,y,b){var dx=Math.max(0,b.x-x,x-(b.x+b.w)),dy=Math.max(0,b.y-y,y-(b.y+b.d));return Math.hypot(dx,dy)}
+function walkDist(a,sa,b,sb){if(sa===sb)return boxDist(a,b);var D=doorNet(),best=1e9,dist=D.map(function(d){return d.A===sa||d.B===sa?ptBox(d.x,d.y,a):1e9}),done=D.map(function(){return false});
+ for(var it=0;it<D.length;it++){var k=-1;for(var i=0;i<D.length;i++)if(!done[i]&&(k<0||dist[i]<dist[k]))k=i;if(k<0||dist[k]>=1e9)break;done[k]=true;var dk=D[k];
+  if(dk.A===sb||dk.B===sb)best=Math.min(best,dist[k]+ptBox(dk.x,dk.y,b));
+  for(var j=0;j<D.length;j++){if(done[j])continue;var dj=D[j],share=dj.A===dk.A||dj.A===dk.B||dj.B===dk.A||dj.B===dk.B;if(share)dist[j]=Math.min(dist[j],dist[k]+Math.hypot(dj.x-dk.x,dj.y-dk.y))}}
+ return best}
 // does the line from (x0,y0) to (x1,y1) pass through box b?
 function segBox(x0,y0,x1,y1,b){var t0=0,t1=1,dx=x1-x0,dy=y1-y0,p=[-dx,dx,-dy,dy],q=[x0-b.x,b.x+b.w-x0,y0-b.y,b.y+b.d-y0];
  for(var i=0;i<4;i++){if(Math.abs(p[i])<1e-9){if(q[i]<0)return false}else{var r=q[i]/p[i];if(p[i]<0){if(r>t1)return false;if(r>t0)t0=r}else{if(r<t0)return false;if(r<t1)t1=r}}}return t0<=t1}
@@ -201,8 +213,8 @@ function safeNeeds(){var N=[],vf=ventFail(),pow=false;
   if(t.indexOf('chem')>=0)N.push({p:'eyewash',r:'sf-eye',R:55,rule:'eye',it:it,b:b,sp:sp,pri:1});
   if(t.indexOf('weld')>=0&&vf[sp])N.push({p:'fumex',r:'sf-fume',R:8,rule:'fumex',it:it,b:b,sp:sp,pri:0,one:true})});
  if(pow)N.push({p:'panelx',r:'sf-panel',R:1e9,rule:null,panel:true,pri:-1});
- return N.sort(function(a,b){return a.pri-b.pri})}
-function provides(it,q,claimed){var c=defOf(it);if(!c||provOf(c).indexOf(q.p)<0)return false;if(q.panel)return true;if(q.one&&claimed[it.u])return false;var b=ibox(it);return spaceOf(b)===q.sp&&boxDist(b,q.b)<=q.R+1e-6}
+ return N.sort(function(a,b){return a.pri-b.pri||(a.sp==='o'?0:1)-(b.sp==='o'?0:1)})}
+function provides(it,q,claimed){var c=defOf(it);if(!c||provOf(c).indexOf(q.p)<0)return false;if(q.panel)return true;if(q.one&&claimed[it.u])return false;var b=ibox(it),sb=spaceOf(b);if(q.p==='ext'||q.p==='extk')return walkDist(q.b,q.sp,b,sb)<=q.R+1e-6;return sb===q.sp&&boxDist(b,q.b)<=q.R+1e-6}
 // a new safety item near what needs it: wall-hung ones against the nearest wall of that room, floor ones beside it
 // the strip in front of each window (3 ft into the room on both sides of the wall, plus 6 in past each end): automatic items never go there
 function winStrips(){var out=[],add=function(host,w){var g=wGeoOf(host,w);if(!g)return;var x0=Math.min(g.a.x,g.b.x),x1=Math.max(g.a.x,g.b.x),y0=Math.min(g.a.y,g.b.y),y1=Math.max(g.a.y,g.b.y),hor=w.s==='n'||w.s==='s';
