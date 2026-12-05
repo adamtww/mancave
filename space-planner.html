@@ -3102,7 +3102,7 @@ function exBuild(){var T=EX.T,W=P.room.w,D=P.room.d,H=P.room.h||10,S=new T.Scene
    gm=w.gt==='frost'?exMat(T,0xf3f6f8,{op:.88,r:.6,e:0xfff6e6,ei:.18}):w.gt==='tint'?exMat(T,0x5f7686,{op:.5,r:.05,m:.3}):exMat(T,0xcfe6f2,{op:.22,r:.03,m:.2}),
    bx2=function(x,y,z,a,h,d2,m){var me=new T.Mesh(new T.BoxGeometry(hor?a:d2,h,hor?d2:a),m);me.position.set(x,y,z);S.add(me);return me};
   [-1,1].forEach(function(q){var o=q*(len/2-fw/2);bx2(cx+(hor?o:0),y0+gh/2,cz+(hor?0:o),fw,gh,dep+.04,fm)});bx2(cx,y1-fw/2,cz,len,fw,dep+.04,fm);bx2(cx,y0+.05,cz,len+.3,.1,dep+.3,fm);
-  if(w.ty==='slider')bx2(cx,y0+gh/2,cz,.1,gh,dep*.6,fm);
+  if(w.ty==='slider'||w.ty==='cross')bx2(cx,y0+gh/2,cz,.1,gh,dep*.6,fm);if(w.ty==='single'||w.ty==='cross')bx2(cx,y0+gh/2,cz,len-fw*2,.1,dep*.6,fm);
   var gp=bx2(cx,y0+gh/2,cz,len-fw*2,gh-fw-.1,.05,gm);gp.castShadow=w.gt==='frost';if(w.gt==='frost')gp.layers.enable(2)};
  ['n','s','w','e'].forEach(function(sd){var hor=sd==='n'||sd==='s';EWN.filter(function(w){return w.s===sd}).forEach(function(w){var c=w.t+w.len/2;winModel(hor?c:(sd==='w'?-.25:W+.25),hor?(sd==='n'?-.25:D+.25):c,hor,w.len,w.sill,Math.min(wTop(w),H),.5,w)})});
  if(OUT){var roof=new T.Mesh(new T.BoxGeometry(W+1.2,.5,D+1.2),[bas(0x8e9296),bas(0x8e9296),bas(0x6f7377),bas(0x6f7377),bas(0x8e9296),bas(0x8e9296)]);roof.position.set(W/2,H+.32,D/2);S.add(roof)}
@@ -4125,7 +4125,7 @@ function eSpawn(){var d=ED().filter(function(q){return q.k==='door'})[0];if(!d)r
  return {x:p.x,y:p.y,yaw:Math.atan2(-n.x,-n.y)}}
 function trimEdoors(){var B=BLDG(),H=P.room.h||10;ED().forEach(function(d){if(d.k==='roll'&&eH(d)+2>H+1e-6){var f=rollH();d.h=f||Math.max(7,H-2)}});P.edoors=ED().filter(function(d){var L=sideLen(B,d.s);if(d.len>L-1)return false;d.t=Math.max(.5,Math.min(L-.5-d.len,d.t));return true})}
 /* ---------------- windows ----------------
-   On the building's outside walls: P.ewins = [{s,t,len,h,sill,ty:'fixed'|'slider',gt:'clear'|'tint'|'frost'}].
+   On the building's outside walls: P.ewins = [{s,t,len,h,sill,ty:'fixed'|'slider'|'single'|'cross',gt:'clear'|'tint'|'frost'}].
    On a room's walls: room.wins (same fields, t measured along that room's side). A window in a wall two rooms share shows in both. */
 var selW=null,wd=null;
 function EW(){return P.ewins||(P.ewins=[])}
@@ -4165,7 +4165,7 @@ function drawWins(k){var o='',one=function(host,w,i){var g=wGeoOf(host,w),hor=w.
    x0=Math.min(g.a.x,g.b.x),y0=Math.min(g.a.y,g.b.y),gl=w.gt==='frost'?'#e9eef2':w.gt==='tint'?'#7f97a8':'#bfe0f2';
   o+='<g class="ewin" data-wh="'+host+'" data-wi="'+i+'"><rect x="'+(x0-(hor?0:th/2))+'" y="'+(y0-(hor?th/2:0))+'" width="'+(hor?w.len:th)+'" height="'+(hor?th:w.len)+'" fill="#fff" stroke="'+col+'" stroke-width="'+(1.3*k)+'"/>'+
    '<line x1="'+g.a.x+'" y1="'+g.a.y+'" x2="'+g.b.x+'" y2="'+g.b.y+'" stroke="'+gl+'" stroke-width="'+(2.6*k)+'"/>'+
-   (w.ty==='slider'?'<line x1="'+((g.a.x+g.b.x)/2-(hor?0:th/2))+'" y1="'+((g.a.y+g.b.y)/2-(hor?th/2:0))+'" x2="'+((g.a.x+g.b.x)/2+(hor?0:th/2))+'" y2="'+((g.a.y+g.b.y)/2+(hor?th/2:0))+'" stroke="'+col+'" stroke-width="'+(1.3*k)+'"/>':'')+
+   (w.ty==='slider'||w.ty==='cross'?'<line x1="'+((g.a.x+g.b.x)/2-(hor?0:th/2))+'" y1="'+((g.a.y+g.b.y)/2-(hor?th/2:0))+'" x2="'+((g.a.x+g.b.x)/2+(hor?0:th/2))+'" y2="'+((g.a.y+g.b.y)/2+(hor?th/2:0))+'" stroke="'+col+'" stroke-width="'+(1.3*k)+'"/>':'')+
    '<line x1="'+g.a.x+'" y1="'+g.a.y+'" x2="'+g.b.x+'" y2="'+g.b.y+'" stroke="'+(s?'rgba(47,125,225,.3)':'transparent')+'" stroke-width="'+(16*k)+'"/></g>'};
  EW().forEach(function(w,i){one('B',w,i)});RM().forEach(function(r){(r.wins||[]).forEach(function(w,i){one(r.id,w,i)})});return o}
 function wDown(e){if(!BLD||e.button>0)return;var g=e.target.closest('.ewin');if(!g)return;var h=g.dataset.wh==='B'?'B':g.dataset.wh,i=+g.dataset.wi;if(!wList(h)[i])return;e.stopPropagation();e.preventDefault();
@@ -4179,7 +4179,7 @@ function wAdd(sp){var before=snapP(),mem=memberOf(),L=wList(sp.h);L.push(sp.w);s
 function wBlocked(host,w){var g=wGeoOf(host,w),hor=w.s==='n'||w.s==='s',band={x:Math.min(g.a.x,g.b.x)-(hor?0:1.2),y:Math.min(g.a.y,g.b.y)-(hor?1.2:0),w:hor?w.len:2.4,d:hor?2.4:w.len};
  return P.items.filter(function(it){var c=defOf(it);if(!c||c.ceiling||!(topOf(c)>w.sill+.3)||vRange(c)[0]>=wTop(w))return false;return hit(ibox(it),band)}).map(function(it){return defOf(it).n})}
 function wCard(){var w=selW&&wList(selW.h)[selW.i];if(!w)return '';var host=selW.h,r=host==='B'?null:rBy(host),SN={n:'Top',s:'Bottom',w:'Left',e:'Right'},bl=wBlocked(host,w);
- return '<div class="card sel"><span class="lab">Window · '+(r?esc(r.n)+' · ':'Outside wall · ')+SN[w.s]+'</span><p style="margin:4px 0 8px">'+fmt(w.len)+' ft wide × '+fmt(w.h)+' ft tall, sill '+fmt(w.sill||0)+' ft · '+({fixed:'Fixed',slider:'Slider'})[w.ty||'fixed']+', '+({clear:'clear',tint:'tinted',frost:'frosted'})[w.gt||'clear']+' glass</p>'+
+ return '<div class="card sel"><span class="lab">Window · '+(r?esc(r.n)+' · ':'Outside wall · ')+SN[w.s]+'</span><p style="margin:4px 0 8px">'+fmt(w.len)+' ft wide × '+fmt(w.h)+' ft tall, sill '+fmt(w.sill||0)+' ft · '+({single:'Single-hung',cross:'4-panel',fixed:'Fixed',slider:'Sliding'})[w.ty||'fixed']+', '+({clear:'clear',tint:'tinted',frost:'frosted'})[w.gt||'clear']+' glass</p>'+
   (bl.length?'<div class="warn" style="margin-bottom:9px">Blocked by '+esc(bl.slice(0,3).join(', '))+(bl.length>3?' and more':'')+'.</div>':'')+
   '<div class="sbtns"><button class="sb" id="w-gow">Edit in Walls ›</button></div><p class="muted">Windows are added, moved and changed in Design › Walls, where you see the wall face-on.</p></div>'}
 function wCardOld(){var w=selW&&wList(selW.h)[selW.i];if(!w)return '';var host=selW.h,r=host==='B'?null:rBy(host),SN={n:'Top',s:'Bottom',w:'Left',e:'Right'},H2=host==='B'?(P.room.h||10):Math.min(r.h||P.room.h||10,P.room.h||10),
@@ -4188,7 +4188,7 @@ function wCardOld(){var w=selW&&wList(selW.h)[selW.i];if(!w)return '';var host=s
  return '<div class="card sel"><span class="lab">Window · '+(r?esc(r.n)+' · ':'Outside wall · ')+SN[w.s]+'</span>'+
   '<div class="bgrid"><label class="fl">Width<select id="w-w">'+list([2,3,4,5,6,8,10,12],w.len).map(function(v){return opt(v,w.len)}).join('')+'</select></label><label class="fl">Height<select id="w-h">'+list([2,3,3.5,4,5,6],w.h).map(function(v){return opt(v,w.h)}).join('')+'</select></label></div>'+
   '<label class="fl">Sill height<select id="w-s">'+list([1,1.5,2,2.5,3,3.5,4,5,6,8],w.sill).map(function(v){return opt(v,w.sill,fmt(v)+' ft above the floor')}).join('')+'</select></label>'+
-  '<div class="fl">Type'+seg('wty',w.ty||'fixed',[['fixed','Fixed'],['slider','Slider']])+'</div>'+
+  '<div class="fl">Type'+seg('wty',w.ty||'fixed',WTYPES)+'</div>'+
   '<div class="fl">Glass'+seg('wgt',w.gt||'clear',[['clear','Clear'],['tint','Tinted'],['frost','Frosted']])+'</div>'+
   '<p class="muted" style="margin-top:8px">Top of the glass at '+fmt(wTop(w))+' ft; the wall is '+fmt(H2)+' ft.'+(w.gt==='frost'?' Frosted glass glows but you can\'t see through it.':'')+'</p>'+
   (bl.length?'<div class="warn" style="margin-top:9px">Blocked by '+esc(bl.slice(0,3).join(', '))+(bl.length>3?' and more':'')+'. Fine if you don\'t mind losing the view.</div>':'')+
@@ -5495,6 +5495,9 @@ function wvWinSvg(r,x,y,w,hh,sc,on,bad,c){var W0=r.w,ty=W0.ty||'fixed',gt=W0.gt|
  s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" fill="'+fr+'" rx="2"/><rect x="'+(x+f)+'" y="'+(y+f)+'" width="'+Math.max(0,w-2*f)+'" height="'+Math.max(0,hh-2*f)+'" fill="'+gl+'"/>';
  if(gt==='frost'){for(var i=1;i<6;i++){var ly=y+f+i*(hh-2*f)/6;s+='<line x1="'+(x+f)+'" x2="'+(x+w-f)+'" y1="'+ly+'" y2="'+ly+'" stroke="#fff" stroke-opacity=".45" stroke-width="'+(f*.5)+'"/>'}}
  else s+='<path d="M'+(x+f+w*.12)+' '+(y+f+hh*.12)+' l'+(w*.16)+' 0 l'+(-w*.11)+' '+(hh*.33)+'z" fill="#fff" opacity="'+(gt==='tint'?.18:.4)+'"/>';
+ var midY=y+hh/2;
+ if(ty==='single'||ty==='cross')s+='<rect x="'+x+'" y="'+(midY-f*.9)+'" width="'+w+'" height="'+(f*1.8)+'" fill="'+fr+'"/>'+(ty==='single'?'<rect x="'+(mid-f*1.2)+'" y="'+(y+hh-f-f*.9)+'" width="'+(f*2.4)+'" height="'+(f*.5)+'" rx="'+(f*.25)+'" fill="'+fr+'"/>':'');
+ if(ty==='cross')s+='<rect x="'+(mid-f*.9)+'" y="'+y+'" width="'+(f*1.8)+'" height="'+hh+'" fill="'+fr+'"/>';
  if(ty==='slider')s+='<rect x="'+(mid-f*.9)+'" y="'+(y+f)+'" width="'+(f*1.8)+'" height="'+Math.max(0,hh-2*f)+'" fill="'+fr+'"/><rect x="'+(mid+f*1.4)+'" y="'+(y+hh/2-f*1.2)+'" width="'+(f*.5)+'" height="'+(f*2.4)+'" rx="'+(f*.25)+'" fill="'+fr+'"/>';
  s+='<rect x="'+(x-f*.6)+'" y="'+(y+hh-1)+'" width="'+(w+f*1.2)+'" height="'+(f*.9)+'" fill="'+fr+'" rx="1"/>';
  if(on){var col=bad?'#d63031':'#0e7490',cv=c||{sill:W0.sill||0,h:W0.h,len:r.len},hd=function(cx,cy,e,cur){return '<rect class="wvwh" data-e="'+e+'" x="'+(cx-8)+'" y="'+(cy-8)+'" width="16" height="16" rx="4" fill="#fff" stroke="'+col+'" stroke-width="2.2" style="cursor:'+cur+'"/>'};
@@ -5518,8 +5521,8 @@ function wvWinCard(){var f=wvGeo&&wvGeo.f,w=WV.win&&wList(WV.win.h)[WV.win.i];if
  var st=function(lab,k,v){return '<div class="wvwrow"><span>'+lab+'</span><div class="wvstep"><button type="button" data-ws="'+k+'" data-d="-1" aria-label="Less">−</button><output>'+fmt(v)+' ft</output><button type="button" data-ws="'+k+'" data-d="1" aria-label="More">+</button></div></div>'},
   seg=function(name,cur,opts){return '<div class="seg2 dseg">'+opts.map(function(o){return '<label><input type="radio" name="'+name+'" value="'+o[0]+'"'+(cur===o[0]?' checked':'')+'><span>'+o[1]+'</span></label>'}).join('')+'</div>'};
  return '<div class="card sel"><span class="wvbld">◫ Part of the building</span><b class="snm">Window · '+esc(f.nm)+'</b>'+st('Width','len',c.len)+st('Sill height','sill',c.sill)+st('Top of window','top',c.sill+c.h)+
-  '<div class="fl">Type'+seg('wvty',w.ty||'fixed',[['fixed','Fixed'],['slider','Slider']])+'</div><div class="fl">Glass'+seg('wvgt',w.gt||'clear',[['clear','Clear'],['tint','Tinted'],['frost','Frosted']])+'</div>'+
-  '<p class="muted" style="margin:6px 0 0">'+((w.ty||'fixed')==='slider'?'Slides open for air.':'Doesn\'t open.')+' '+(w.gt==='frost'?'Lets light in, but you can\'t see through it.':w.gt==='tint'?'Cuts glare and heat.':'Clear view both ways.')+' About '+Math.round(c.len*c.h)+' sq ft of glass.</p>'+
+  '<div class="fl">Type'+seg('wvty',w.ty||'fixed',WTYPES)+'</div><div class="fl">Glass'+seg('wvgt',w.gt||'clear',[['clear','Clear'],['tint','Tinted'],['frost','Frosted']])+'</div>'+
+  '<p class="muted" style="margin:6px 0 0">'+({slider:'One side slides open for air.',single:'The bottom half slides up for air.',cross:'Four panes split by a cross bar. Doesn\'t open.'}[w.ty]||'Doesn\'t open.')+' '+(w.gt==='frost'?'Lets light in, but you can\'t see through it.':w.gt==='tint'?'Cuts glare and heat.':'Clear view both ways.')+' About '+Math.round(c.len*c.h)+' sq ft of glass.</p>'+
   '<div class="sbtns">'+dupBtn('wv-dup')+'<button class="sb red" id="wv-del">Delete</button></div><p class="muted">Drag it to move it, or its edge handles to resize. Stack windows by dragging one above another.</p></div>'}
 function wvWinWire(){var f=wvGeo&&wvGeo.f,W=WV.win,w=W&&wList(W.h)[W.i];if(!f||!w)return;
  document.querySelectorAll('[data-ws]').forEach(function(b){b.onclick=function(){var c=wvWinCur(f,W.h,W.i);if(!c)return;var st=.5*(+b.dataset.d),k=b.dataset.ws;
@@ -5863,10 +5866,12 @@ if(typeof ICONS!=='undefined'&&!ICONS['ac-dartlane'])ICONS['ac-dartlane']=functi
 // Esc in the wall view, with nothing selected, goes back to the map
 addEventListener('keydown',function(e){if(e.key!=='Escape'||VW.lv!=='w'||WV.mode!=='wall'||sel||selWF||WV.win||BLD||SUM||(typeof EX!=='undefined'&&EX.on))return;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;wvBack()});
 // ---- Windows live in Walls: the Windows block on top of the Walls library; drag one onto the open wall to add it
-var WPRE=[{id:'std',n:'Standard',len:3,h:4,sill:3,ty:'slider',gt:'clear'},{id:'pic',n:'Picture',len:6,h:5,sill:2.5,ty:'fixed',gt:'clear'},{id:'tall',n:'Tall',len:2.5,h:6,sill:1.5,ty:'fixed',gt:'clear'},
- {id:'hi',n:'High strip',len:6,h:1.5,sill:7.5,ty:'fixed',gt:'clear'},{id:'bath',n:'Bathroom',len:2,h:2,sill:5,ty:'slider',gt:'frost'},{id:'shop',n:'Shop slider',len:4,h:3,sill:4,ty:'slider',gt:'tint'}],wvWG=null;
+// the four kinds of window (glass is a separate choice on all of them)
+var WTYPES=[['fixed','Fixed'],['slider','Sliding'],['single','Single-hung'],['cross','4-panel']];
+var WPRE=[{id:'fixed',n:'Fixed (picture)',len:6,h:5,sill:2.5,ty:'fixed',gt:'clear'},{id:'slider',n:'Sliding',len:5,h:3,sill:4,ty:'slider',gt:'clear'},
+ {id:'single',n:'Single-hung',len:3,h:5,sill:2.5,ty:'single',gt:'clear'},{id:'cross',n:'4-panel cross',len:4,h:4,sill:3,ty:'cross',gt:'clear'}],wvWG=null;
 function wvWinIcon(p,sz){var k=sz/7,w=p.len*k,h=p.h*k,f=Math.max(2,k*.35),gl=p.gt==='frost'?'#e9eef2':p.gt==='tint'?'#7f97a8':'#cfe6f3',x=(sz-w)/2,y=(sz*.9-h)/2+2;
- return '<svg width="'+sz+'" height="'+sz*.9+'" viewBox="0 0 '+sz+' '+sz*.9+'" aria-hidden="true"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="1.5" fill="#5c6670"/><rect x="'+(x+f)+'" y="'+(y+f)+'" width="'+(w-2*f)+'" height="'+(h-2*f)+'" fill="'+gl+'"/>'+(p.ty==='slider'?'<rect x="'+(x+w/2-f*.5)+'" y="'+(y+f)+'" width="'+f+'" height="'+(h-2*f)+'" fill="#5c6670"/>':'')+'<rect x="'+(x-f*.5)+'" y="'+(y+h-1)+'" width="'+(w+f)+'" height="'+f+'" fill="#5c6670"/></svg>'}
+ return '<svg width="'+sz+'" height="'+sz*.9+'" viewBox="0 0 '+sz+' '+sz*.9+'" aria-hidden="true"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="1.5" fill="#5c6670"/><rect x="'+(x+f)+'" y="'+(y+f)+'" width="'+(w-2*f)+'" height="'+(h-2*f)+'" fill="'+gl+'"/>'+(p.ty==='slider'||p.ty==='cross'?'<rect x="'+(x+w/2-f*.5)+'" y="'+(y+f)+'" width="'+f+'" height="'+(h-2*f)+'" fill="#5c6670"/>':'')+(p.ty==='single'||p.ty==='cross'?'<rect x="'+(x+f)+'" y="'+(y+h/2-f*.5)+'" width="'+(w-2*f)+'" height="'+f+'" fill="#5c6670"/>':'')+(p.ty==='slider'?'<path d="M'+(x+w*.82)+' '+(y+h/2)+'h'+(-w*.22)+'m4 -3l-4 3l4 3" stroke="#2f7de1" stroke-width="1.6" fill="none"/>':p.ty==='single'?'<path d="M'+(x+w/2)+' '+(y+h-f-3)+'v'+(-(h/2-f-6))+'m-3 4l3 -4l3 4" stroke="#2f7de1" stroke-width="1.6" fill="none"/>':'')+'<rect x="'+(x-f*.5)+'" y="'+(y+h-1)+'" width="'+(w+f)+'" height="'+f+'" fill="#5c6670"/></svg>'}
 function winLibCard(){return '<div class="wlib"><div class="wlhd"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M12 3v18M4 12h16"/></svg><div><b>Windows</b><span>Drag one onto the wall. Change its size, height and glass after.</span></div></div>'+
   '<div class="wlgrid">'+WPRE.map(function(p){return '<div class="wlt" data-wp="'+p.id+'" role="button" tabindex="0" title="Drag the '+p.n.toLowerCase()+' window onto the wall">'+wvWinIcon(p,46)+'<b>'+p.n+'</b><span>'+fmt(p.len)+' × '+fmt(p.h)+' ft · sill '+fmt(p.sill)+'</span></div>'}).join('')+'</div></div>'}
 // which wall owns face f at plan position t: the building's outside wall, or a room's wall (the room on this side first)

@@ -87,7 +87,7 @@ function eSpawn(){var d=ED().filter(function(q){return q.k==='door'})[0];if(!d)r
  return {x:p.x,y:p.y,yaw:Math.atan2(-n.x,-n.y)}}
 function trimEdoors(){var B=BLDG(),H=P.room.h||10;ED().forEach(function(d){if(d.k==='roll'&&eH(d)+2>H+1e-6){var f=rollH();d.h=f||Math.max(7,H-2)}});P.edoors=ED().filter(function(d){var L=sideLen(B,d.s);if(d.len>L-1)return false;d.t=Math.max(.5,Math.min(L-.5-d.len,d.t));return true})}
 /* ---------------- windows ----------------
-   On the building's outside walls: P.ewins = [{s,t,len,h,sill,ty:'fixed'|'slider',gt:'clear'|'tint'|'frost'}].
+   On the building's outside walls: P.ewins = [{s,t,len,h,sill,ty:'fixed'|'slider'|'single'|'cross',gt:'clear'|'tint'|'frost'}].
    On a room's walls: room.wins (same fields, t measured along that room's side). A window in a wall two rooms share shows in both. */
 var selW=null,wd=null;
 function EW(){return P.ewins||(P.ewins=[])}
@@ -127,7 +127,7 @@ function drawWins(k){var o='',one=function(host,w,i){var g=wGeoOf(host,w),hor=w.
    x0=Math.min(g.a.x,g.b.x),y0=Math.min(g.a.y,g.b.y),gl=w.gt==='frost'?'#e9eef2':w.gt==='tint'?'#7f97a8':'#bfe0f2';
   o+='<g class="ewin" data-wh="'+host+'" data-wi="'+i+'"><rect x="'+(x0-(hor?0:th/2))+'" y="'+(y0-(hor?th/2:0))+'" width="'+(hor?w.len:th)+'" height="'+(hor?th:w.len)+'" fill="#fff" stroke="'+col+'" stroke-width="'+(1.3*k)+'"/>'+
    '<line x1="'+g.a.x+'" y1="'+g.a.y+'" x2="'+g.b.x+'" y2="'+g.b.y+'" stroke="'+gl+'" stroke-width="'+(2.6*k)+'"/>'+
-   (w.ty==='slider'?'<line x1="'+((g.a.x+g.b.x)/2-(hor?0:th/2))+'" y1="'+((g.a.y+g.b.y)/2-(hor?th/2:0))+'" x2="'+((g.a.x+g.b.x)/2+(hor?0:th/2))+'" y2="'+((g.a.y+g.b.y)/2+(hor?th/2:0))+'" stroke="'+col+'" stroke-width="'+(1.3*k)+'"/>':'')+
+   (w.ty==='slider'||w.ty==='cross'?'<line x1="'+((g.a.x+g.b.x)/2-(hor?0:th/2))+'" y1="'+((g.a.y+g.b.y)/2-(hor?th/2:0))+'" x2="'+((g.a.x+g.b.x)/2+(hor?0:th/2))+'" y2="'+((g.a.y+g.b.y)/2+(hor?th/2:0))+'" stroke="'+col+'" stroke-width="'+(1.3*k)+'"/>':'')+
    '<line x1="'+g.a.x+'" y1="'+g.a.y+'" x2="'+g.b.x+'" y2="'+g.b.y+'" stroke="'+(s?'rgba(47,125,225,.3)':'transparent')+'" stroke-width="'+(16*k)+'"/></g>'};
  EW().forEach(function(w,i){one('B',w,i)});RM().forEach(function(r){(r.wins||[]).forEach(function(w,i){one(r.id,w,i)})});return o}
 function wDown(e){if(!BLD||e.button>0)return;var g=e.target.closest('.ewin');if(!g)return;var h=g.dataset.wh==='B'?'B':g.dataset.wh,i=+g.dataset.wi;if(!wList(h)[i])return;e.stopPropagation();e.preventDefault();
@@ -141,7 +141,7 @@ function wAdd(sp){var before=snapP(),mem=memberOf(),L=wList(sp.h);L.push(sp.w);s
 function wBlocked(host,w){var g=wGeoOf(host,w),hor=w.s==='n'||w.s==='s',band={x:Math.min(g.a.x,g.b.x)-(hor?0:1.2),y:Math.min(g.a.y,g.b.y)-(hor?1.2:0),w:hor?w.len:2.4,d:hor?2.4:w.len};
  return P.items.filter(function(it){var c=defOf(it);if(!c||c.ceiling||!(topOf(c)>w.sill+.3)||vRange(c)[0]>=wTop(w))return false;return hit(ibox(it),band)}).map(function(it){return defOf(it).n})}
 function wCard(){var w=selW&&wList(selW.h)[selW.i];if(!w)return '';var host=selW.h,r=host==='B'?null:rBy(host),SN={n:'Top',s:'Bottom',w:'Left',e:'Right'},bl=wBlocked(host,w);
- return '<div class="card sel"><span class="lab">Window · '+(r?esc(r.n)+' · ':'Outside wall · ')+SN[w.s]+'</span><p style="margin:4px 0 8px">'+fmt(w.len)+' ft wide × '+fmt(w.h)+' ft tall, sill '+fmt(w.sill||0)+' ft · '+({fixed:'Fixed',slider:'Slider'})[w.ty||'fixed']+', '+({clear:'clear',tint:'tinted',frost:'frosted'})[w.gt||'clear']+' glass</p>'+
+ return '<div class="card sel"><span class="lab">Window · '+(r?esc(r.n)+' · ':'Outside wall · ')+SN[w.s]+'</span><p style="margin:4px 0 8px">'+fmt(w.len)+' ft wide × '+fmt(w.h)+' ft tall, sill '+fmt(w.sill||0)+' ft · '+({single:'Single-hung',cross:'4-panel',fixed:'Fixed',slider:'Sliding'})[w.ty||'fixed']+', '+({clear:'clear',tint:'tinted',frost:'frosted'})[w.gt||'clear']+' glass</p>'+
   (bl.length?'<div class="warn" style="margin-bottom:9px">Blocked by '+esc(bl.slice(0,3).join(', '))+(bl.length>3?' and more':'')+'.</div>':'')+
   '<div class="sbtns"><button class="sb" id="w-gow">Edit in Walls ›</button></div><p class="muted">Windows are added, moved and changed in Design › Walls, where you see the wall face-on.</p></div>'}
 function wCardOld(){var w=selW&&wList(selW.h)[selW.i];if(!w)return '';var host=selW.h,r=host==='B'?null:rBy(host),SN={n:'Top',s:'Bottom',w:'Left',e:'Right'},H2=host==='B'?(P.room.h||10):Math.min(r.h||P.room.h||10,P.room.h||10),
@@ -150,7 +150,7 @@ function wCardOld(){var w=selW&&wList(selW.h)[selW.i];if(!w)return '';var host=s
  return '<div class="card sel"><span class="lab">Window · '+(r?esc(r.n)+' · ':'Outside wall · ')+SN[w.s]+'</span>'+
   '<div class="bgrid"><label class="fl">Width<select id="w-w">'+list([2,3,4,5,6,8,10,12],w.len).map(function(v){return opt(v,w.len)}).join('')+'</select></label><label class="fl">Height<select id="w-h">'+list([2,3,3.5,4,5,6],w.h).map(function(v){return opt(v,w.h)}).join('')+'</select></label></div>'+
   '<label class="fl">Sill height<select id="w-s">'+list([1,1.5,2,2.5,3,3.5,4,5,6,8],w.sill).map(function(v){return opt(v,w.sill,fmt(v)+' ft above the floor')}).join('')+'</select></label>'+
-  '<div class="fl">Type'+seg('wty',w.ty||'fixed',[['fixed','Fixed'],['slider','Slider']])+'</div>'+
+  '<div class="fl">Type'+seg('wty',w.ty||'fixed',WTYPES)+'</div>'+
   '<div class="fl">Glass'+seg('wgt',w.gt||'clear',[['clear','Clear'],['tint','Tinted'],['frost','Frosted']])+'</div>'+
   '<p class="muted" style="margin-top:8px">Top of the glass at '+fmt(wTop(w))+' ft; the wall is '+fmt(H2)+' ft.'+(w.gt==='frost'?' Frosted glass glows but you can\'t see through it.':'')+'</p>'+
   (bl.length?'<div class="warn" style="margin-top:9px">Blocked by '+esc(bl.slice(0,3).join(', '))+(bl.length>3?' and more':'')+'. Fine if you don\'t mind losing the view.</div>':'')+

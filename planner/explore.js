@@ -1265,7 +1265,7 @@ function exBuild(){var T=EX.T,W=P.room.w,D=P.room.d,H=P.room.h||10,S=new T.Scene
    gm=w.gt==='frost'?exMat(T,0xf3f6f8,{op:.88,r:.6,e:0xfff6e6,ei:.18}):w.gt==='tint'?exMat(T,0x5f7686,{op:.5,r:.05,m:.3}):exMat(T,0xcfe6f2,{op:.22,r:.03,m:.2}),
    bx2=function(x,y,z,a,h,d2,m){var me=new T.Mesh(new T.BoxGeometry(hor?a:d2,h,hor?d2:a),m);me.position.set(x,y,z);S.add(me);return me};
   [-1,1].forEach(function(q){var o=q*(len/2-fw/2);bx2(cx+(hor?o:0),y0+gh/2,cz+(hor?0:o),fw,gh,dep+.04,fm)});bx2(cx,y1-fw/2,cz,len,fw,dep+.04,fm);bx2(cx,y0+.05,cz,len+.3,.1,dep+.3,fm);
-  if(w.ty==='slider')bx2(cx,y0+gh/2,cz,.1,gh,dep*.6,fm);
+  if(w.ty==='slider'||w.ty==='cross')bx2(cx,y0+gh/2,cz,.1,gh,dep*.6,fm);if(w.ty==='single'||w.ty==='cross')bx2(cx,y0+gh/2,cz,len-fw*2,.1,dep*.6,fm);
   var gp=bx2(cx,y0+gh/2,cz,len-fw*2,gh-fw-.1,.05,gm);gp.castShadow=w.gt==='frost';if(w.gt==='frost')gp.layers.enable(2)};
  ['n','s','w','e'].forEach(function(sd){var hor=sd==='n'||sd==='s';EWN.filter(function(w){return w.s===sd}).forEach(function(w){var c=w.t+w.len/2;winModel(hor?c:(sd==='w'?-.25:W+.25),hor?(sd==='n'?-.25:D+.25):c,hor,w.len,w.sill,Math.min(wTop(w),H),.5,w)})});
  if(OUT){var roof=new T.Mesh(new T.BoxGeometry(W+1.2,.5,D+1.2),[bas(0x8e9296),bas(0x8e9296),bas(0x6f7377),bas(0x6f7377),bas(0x8e9296),bas(0x8e9296)]);roof.position.set(W/2,H+.32,D/2);S.add(roof)}
