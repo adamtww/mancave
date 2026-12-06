@@ -13,7 +13,7 @@ function sample(){if(!got)got=(window.claude&&window.claude.use?window.claude.us
 window.__rdAsk=function(b){return sample().then(function(s){
   if(!s)throw new Error('Claude isn’t available here. Open this page from claude.ai to use Room Designer.');
   return s(b.system+'\n\n----\n\n'+b.prompt,{model:'claude-opus-5-5',modelTier:'complex',cache:false})
- }).then(function(r){return {text:r.text||'',truncated:!!r.truncated,model:r.modelApplied||'claude-opus-5-5',cost:0}},
+ }).then(function(r){return {text:r.text||'',truncated:!!r.truncated,model:r.modelApplied||'not reported',cost:0}},
  function(e){if(e&&e.code==='rate_limited')throw new Error('Claude is busy right now. Wait a minute and try again.');
   if(e&&e.code==='not_granted')throw new Error('Room Designer needs permission to ask Claude. Allow it when asked, then try again.');
   throw new Error((e&&e.message)||'Claude couldn’t make this draft')})};
