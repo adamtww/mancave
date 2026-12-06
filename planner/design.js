@@ -22,9 +22,9 @@ function rdSystem(th){LIB_TH=th;var lib=rdLibFor(th),fx=Object.keys(LIB).map(fun
  'THEME: '+th+'\n\nLIBRARY (id | name | footprint width×depth | height | wall-mounted? | clearance needed in ft at Front/Back/Left/Right | price range | category if not '+th+'):\n'+lib.map(rdLine).join('\n')+'\n\n'+
  'FLOORING (type: colours): '+FMAT.map(function(m){return m[0]+' ('+m[1]+'): '+fVars(m[0]).map(function(v){return v.id}).join(', ')+(FDIR[m[0]]?'; direction r: '+FDIR[m[0]][1].map(function(q){return q[0]}).join(' or '):'')}).join(' | ')+'\n'+
  'WALL FINISHES: '+WMAT.map(function(m){return m[0]+' ('+m[1]+')'}).join(', ')+'. Colours for paintable ones (hex): '+WCOLS.map(function(c){return c[0]+' '+c[1]}).join(', ')+'\n'+
- 'LIGHT FIXTURES (general ceiling lighting; the app lays them out evenly): '+fx.map(function(c){return c.r+' ('+c.n+')'}).join(', ')+'. Brightness target fc: storage 10, lounge/bedroom 20-30, garage/shop 30-50, office 50, fabrication 75, fine detail 100. Colour temperature k: 2700 warm, 3000, 4000, 5000, 6500 daylight.\n\n'+
+ 'LIGHT FIXTURES (general ceiling lighting; the app hangs as many as the brightness needs, evenly spaced): '+fx.map(function(c){return c.r+' ('+c.n+')'}).join(', ')+'. Pendants, chandeliers and starbursts (cl-drum, cl-chand, cl-sputnik, cl-linear, cl-semi) are statement pieces that give little light each: only pick one when one or two of them can light the whole area; otherwise use recessed cans (cl-down), flat panels (cl-panel), flush domes (cl-flush), or high-bays / shop lights for shops and gyms. Brightness target fc: storage 10, lounge/bedroom 20-30, garage/shop 30-50, office 50, fabrication 75, fine detail 100. Colour temperature k: 2700 warm, 3000, 4000, 5000, 6500 daylight.\n\n'+
  (ex?'GOOD ARRANGEMENTS TO LEARN FROM (positions in feet from the group\'s top-left; turn 0 faces down/south, 1 faces left/west, 2 up/north, 3 right/east):\n'+ex+'\n\n':'')+
- 'HOW TO ANSWER\n- Pick things that suit the theme, the space and the owner\'s wishes. Every id must come from the library above. Respect the how-full and budget choices. Leave walkways: the area\'s clear floor should stay easy to move through, and doors must stay clear.\n- Size matters: the total footprint of everything, including each item\'s clearance, has to fit the area comfortably. Choose fewer, better things rather than cramming.\n- For each item give "place": "wall" (back against a wall; add "wall": north/east/south/west if it matters), "centre", "corner", "near" / "beside" / "facing" (with "ref": the id of another item in your list, e.g. a sofa facing a TV, two sim rigs beside each other), "divider" (along an open edge of the area, as a soft divider), or "any". Wall-mounted items always go on a wall. Order the list most important first.\n- flooring: one type, colour and direction that suit the use. walls: one finish (and colour if it can be painted) for the walls this area touches, or null to leave them. light: fixture, fc and k.\n- name: 2-4 words. idea: one plain sentence. why: up to 4 short plain reasons.\n\n'+
+ 'HOW TO ANSWER\n- Pick things that suit the theme, the space and the owner\'s wishes. Every id must come from the library above. Respect the how-full and budget choices. Leave walkways: the area\'s clear floor should stay easy to move through, and doors must stay clear.\n- Size matters: the total footprint of everything, including each item\'s clearance, has to fit the area comfortably. Choose fewer, better things rather than cramming.\n- For each item give "place": "wall" (back against a wall; add "wall": north/east/south/west if it matters), "centre", "corner", "near" / "beside" / "facing" (with "ref": the id of another item in your list, e.g. a sofa facing a TV, two sim rigs beside each other), "flank" (with "ref": one on each side of that item, e.g. two nightstands either side of the bed, two speakers either side of a TV; give qty 2), "divider" (along an open edge of the area, as a soft divider), or "any". Wall-mounted items always go on a wall. Order the list most important first.\n- flooring: one type, colour and direction that suit the use. walls: one finish (and colour if it can be painted) for the walls this area touches, or null to leave them. light: fixture, fc and k.\n- name: 2-4 words. idea: one plain sentence. why: up to 4 short plain reasons.\n\n'+
  'JSON SHAPE: {"name":"","idea":"","items":[{"id":"","qty":1,"place":"wall","wall":"north","ref":""}],"floor":{"m":"","v":"","r":0},"walls":{"m":"","c":"#hex or empty"} or null,"light":{"f":"","fc":30,"k":3000},"why":[""]}'}
 // the area itself, in plain terms
 function rdEdges(t){var c=fCells(t),R=fRuns(t),o=[],nm={'-1':'',1:''};
@@ -60,10 +60,15 @@ function rdApply(t,plan){var out={fails:[],cost:[0,0],n:0},o=tOpt(t),W=P.room.w,
  units.sort(function(a,b){var wa=isWM(a.c)?1:0,wb=isWM(b.c)?1:0;if(wa!==wb)return wa-wb;var sa=a.c.w*a.c.d,sb=b.c.w*b.c.d;return (sb>=20?1:0)-(sa>=20?1:0)||a.i-b.i||sb-sa});
  var got={};
  units.forEach(function(u){var c=u.c,q=u.q,it={u:'tmp',r:c.r,x:0,y:0,rot:0},k=kind(c),pl=String(q.place||'any').toLowerCase(),side=WSIDE.indexOf(String(q.wall||'').toLowerCase()),ref=q.ref&&got[q.ref]?got[q.ref]:null;
+  // nightstands always go either side of a bed, whatever the plan said
+  if(/night ?stand|bedside/i.test(c.n)){var bed=placed.filter(function(p){return p.d&&/\bbed\b|futon|daybed|bunk/i.test(p.d.n)&&p.ta})[0];if(bed){ref=bed;pl='flank'}}
+  if(pl==='flank'&&!ref)pl='any';var fl=null;
+  if(pl==='flank'){var used=ref.fl||{},sides=[-1,1].filter(function(z){return !used[z]});if(!sides.length)pl='near';else fl={ref:ref,sides:sides}}
+  var placedFl=fl?placed.map(function(p){return p===fl.ref?{b:p.b,c:p.b,d:p.d}:p}):null;
   var cands=isWM(c)?wmSpots(it,W,D):wallSpots(it,W,D).concat(roomWallSpots(it));
   if(!isWM(c)){[0,1,2,3].forEach(function(rot){var m=dims(it,rot);for(var y=Math.ceil(bx.y*2)/2;y+m.d<=bx.y+bx.d+1e-6;y+=.5)for(var x=Math.ceil(bx.x*2)/2;x+m.w<=bx.x+bx.w+1e-6;x+=.5)cands.push({x:x,y:y,rot:rot,t:1e4})})}
   var best=null;
-  for(var j=0;j<cands.length;j++){var s=cands[j],mm=dims(it,s.rot),bb={x:s.x,y:s.y,w:mm.w,d:mm.d};if(!M.in(bb))continue;var c2=clr(c,bb,s.rot);if(!ok(bb,c2,placed,W,D,c))continue;
+  for(var j=0;j<cands.length;j++){var s=cands[j],mm=dims(it,s.rot),bb={x:s.x,y:s.y,w:mm.w,d:mm.d};if(!M.in(bb))continue;var c2=clr(c,bb,s.rot);if(fl){if(!ok(bb,bb,placedFl,W,D,c))continue}else if(!ok(bb,c2,placed,W,D,c))continue;
    var ce={x:bb.x+bb.w/2,y:bb.y+bb.d/2},onWall=s.t<1e4,sc=0,dA=Math.hypot(ce.x-A.x,ce.y-A.y);
    if(isWM(c)||pl==='wall'){sc=(onWall?0:40)+(side>=0&&s.rot!==side?25:0)+dA*.15}
    else if(pl==='centre'||pl==='center'){sc=dA+(onWall?6:0)}
@@ -71,14 +76,18 @@ function rdApply(t,plan){var out={fails:[],cost:[0,0],n:0},o=tOpt(t),W=P.room.w,
    else if((pl==='near'||pl==='beside'||pl==='facing')&&ref){var rc={x:ref.b.x+ref.b.w/2,y:ref.b.y+ref.b.d/2},dist=Math.hypot(ce.x-rc.x,ce.y-rc.y);
     if(pl==='facing'){var f=FRONT[s.rot],vx=(rc.x-ce.x)/(dist||1),vy=(rc.y-ce.y)/(dist||1);sc=Math.abs(dist-Math.max(6,Math.min(12,dist)))+(1-(f[0]*vx+f[1]*vy))*12+Math.abs(dist-9)*.6}
     else sc=dist+(pl==='beside'&&s.rot!==ref.rot?3:0)}
+   else if(pl==='flank'&&fl){var rb=fl.ref.b,rr=fl.ref.rot,ax=rr%2===0;sc=1e9;
+    fl.sides.forEach(function(z){var tx,ty;if(ax){tx=z<0?rb.x-bb.w:rb.x+rb.w;ty=rr===0?rb.y:rb.y+rb.d-bb.d}else{ty=z<0?rb.y-bb.d:rb.y+rb.d;tx=rr===1?rb.x+rb.w-bb.w:rb.x}
+     var dd=Math.hypot(bb.x-tx,bb.y-ty)+(s.rot!==rr?4:0);if(dd<sc){sc=dd;s.z=z}})}
    else if(pl==='divider'){var e=Math.min(ce.x-bx.x,bx.x+bx.w-ce.x,ce.y-bx.y,bx.y+bx.d-ce.y);sc=e+(onWall?20:0)}
    else sc=(k==='wall'?(onWall?0:15):k==='center'?dA:dA*.3)+(onWall&&k==='center'?4:0);
    // keep twins together
-   if(got[c.r+'#'])sc+=Math.hypot(ce.x-got[c.r+'#'].x,ce.y-got[c.r+'#'].y)*.3;
-   if(!best||sc<best.sc-1e-9)best={x:s.x,y:s.y,rot:s.rot,b:bb,c:c2,sc:sc}}
+   if(got[c.r+'#']&&pl!=='flank')sc+=Math.hypot(ce.x-got[c.r+'#'].x,ce.y-got[c.r+'#'].y)*.3;
+   if(!best||sc<best.sc-1e-9)best={x:s.x,y:s.y,rot:s.rot,b:bb,c:c2,sc:sc,z:s.z}}
   if(!best){out.fails.push(c.n+(isWM(c)&&!rdEdges(t).some(function(e){return /WALL/.test(e)})?' (needs a wall)':''));return}
   var ni={u:newU(),r:c.r,x:best.x,y:best.y,rot:best.rot,n:P.uid,placed:1,ta:tid};P.items.push(ni);if(!P.defs)P.defs={};if(!P.defs[c.r])P.defs[c.r]=JSON.parse(JSON.stringify(c));
-  var rec={b:best.b,c:best.c,d:c,r:c.r,rot:best.rot};placed.push(rec);got[c.r]=got[c.r]||rec;got[c.r+'#']={x:best.b.x+best.b.w/2,y:best.b.y+best.b.d/2};
+  if(fl&&best.z){fl.ref.fl=fl.ref.fl||{};fl.ref.fl[best.z]=1}
+  var rec={b:best.b,c:best.c,d:c,r:c.r,rot:best.rot,ta:1};placed.push(rec);got[c.r]=got[c.r]||rec;got[c.r+'#']={x:best.b.x+best.b.w/2,y:best.b.y+best.b.d/2};
   out.n++;if(c.cost){out.cost[0]+=c.cost[0];out.cost[1]+=c.cost[1]}});
  var area=fArea(t),cells=fCells(t);
  // flooring: replaces any floor under the area
@@ -88,7 +97,11 @@ function rdApply(t,plan){var out={fails:[],cost:[0,0],n:0},o=tOpt(t),W=P.room.w,
  // lights: one zone in the area's shape, replacing zones over it
  var li=plan.light;if(o.do.light&&li){var fxc=LIB[li.f]&&LIB[li.f].c==='Lighting – General'?li.f:null;P.zones=ZN().filter(function(z){var zc=fCells(z),k2={},ch=false;Object.keys(zc).forEach(function(k){if(cells[k])ch=true;else k2[k]=1});if(!ch)return true;return fSetCells(z,k2)});
   P.zid=(P.zid||0)+1;var z={id:'z'+P.zid,x:0,y:0,w:0,d:0,f:fxc,fc:Math.max(5,Math.min(150,Math.round((+li.fc||30)/5)*5)),rc:null,adj:{},ta:tid};fSetCells(z,cells);var kk=ZK.filter(function(q){return q[0]===+li.k})[0];if(kk)z.k=kk[0];
-  if(fxc&&!P.defs[fxc])P.defs[fxc]=JSON.parse(JSON.stringify(LIB[fxc]));ZN().push(z);out.light=(fxc?LIB[fxc].n:'Lights')+', '+z.fc+' fc'}
+  ZN().push(z);
+  // a statement fixture that would need a crowd of copies to light the area is swapped for plain recessed or shop lighting
+  var cnt=function(){try{return zLayout(z).pts.filter(function(p){return !p.bl}).length}catch(_){return 0}},dec=/^cl-(drum|chand|sputnik|linear|semi)$/;
+  if(fxc&&dec.test(fxc)&&cnt()>2){var shop=/Workshop|Gym|Sport|Grow Room/.test(t.th),alt=(shop?['cl-hbr','cl-shop','cl-panel']:['cl-down','cl-panel','cl-flush']).filter(function(r){return LIB[r]})[0];if(alt){z.f=fxc=alt}}
+  if(fxc&&!P.defs[fxc])P.defs[fxc]=JSON.parse(JSON.stringify(LIB[fxc]));out.light=(fxc?LIB[fxc].n:'Lights')+', '+z.fc+' fc'}
  // wall finishes: the stretches of wall the area touches
  var wl=plan.walls;if(o.do.walls&&wl&&WMAT.some(function(m){return m[0]===wl.m})&&typeof wvFaces==='function'){var col=/^#[0-9a-f]{6}$/i.test(wl.c||'')&&wmat(wl.m)[5]?wl.c:wfCol0(wl.m),len=0;
   wvFaces().forEach(function(f){var runs=[],cur=null;for(var tt=f.a;tt<f.b-1e-6;tt+=.5){var m=tt+.25,px=f.ax==='x'?m:f.at+f.vs*.25,py=f.ax==='x'?f.at+f.vs*.25:m;
