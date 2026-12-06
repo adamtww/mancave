@@ -482,7 +482,7 @@ Object.keys(WSPEC).forEach(function(r){var sp=WSPEC[r];if(!sp)return;if(!WFRONT[
 if(typeof ICONS!=='undefined'&&!ICONS['ac-dartlane'])ICONS['ac-dartlane']=function(W,D){return '<rect x="'+(-W/2)+'" y="'+(-D/2)+'" width="'+W+'" height="'+D+'" fill="#3a3d42" rx=".1"/><rect x="'+(-W/2)+'" y="'+(-D/2+Math.min(D-.3,7.77))+'" width="'+W+'" height=".12" fill="#f2f2ee"/><text x="0" y="'+(D/2-.6)+'" font-size=".5" text-anchor="middle" fill="#d0d0cc">THROW</text>'};
 
 // Esc in the wall view, with nothing selected, goes back to the map
-addEventListener('keydown',function(e){if(e.key!=='Escape'||VW.lv!=='w'||WV.mode!=='wall'||sel||selWF||WV.win||BLD||SUM||(typeof EX!=='undefined'&&EX.on))return;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;wvBack()});
+addEventListener('keydown',function(e){if(RDX||e.key!=='Escape'||VW.lv!=='w'||WV.mode!=='wall'||sel||selWF||WV.win||BLD||SUM||(typeof EX!=='undefined'&&EX.on))return;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;wvBack()});
 // ---- Windows live in Walls: the Windows block on top of the Walls library; drag one onto the open wall to add it
 // the four kinds of window (glass is a separate choice on all of them)
 var WTYPES=[['fixed','Fixed'],['slider','Sliding'],['single','Single-hung'],['cross','4-panel']];

@@ -219,5 +219,5 @@ function tUp(){window.removeEventListener('pointermove',tMove);window.removeEven
  if(d.moved&&d.before!==snapP()){hist.push(d.before);if(hist.length>60)hist.shift();fut=[];persist()}render()}
 document.getElementById('sv').addEventListener('pointerdown',tDown,true);
 // Delete / Backspace removes the selected area while Room Designer is open
-window.addEventListener('keydown',function(e){if(!RDM)return;if(e.key==='Escape'){if(selT){selT=null;render()}else rdClose();e.preventDefault();return}
+window.addEventListener('keydown',function(e){if(!RDM||RDX)return;if(e.key==='Escape'){if(selT){selT=null;render()}else rdClose();e.preventDefault();return}
  if(selT&&(e.key==='Delete'||e.key==='Backspace')&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){e.preventDefault();e.stopPropagation();tDel(selT)}},true);

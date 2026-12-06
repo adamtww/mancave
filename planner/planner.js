@@ -10,6 +10,7 @@
 /*GROUPS*/
 /*SETS*/
 /*DESIGN*/
+/*RDX*/
 /*AI*/
 /*AGENT*/
 /*WALLS*/
@@ -255,7 +256,7 @@ function rotate(u,dir){var it=byU(u);if(!it)return;var dW=defOf(it);if(dW&&isWM(
 function byU(u){for(var i=0;i<P.items.length;i++)if(P.items[i].u===u)return P.items[i];return null}
 function undo(){if(!hist.length)return;fut.push(snapP());P=JSON.parse(hist.pop());if(sel&&!byU(sel))sel=null;persist();render()}
 function redo(){if(!fut.length)return;hist.push(snapP());P=JSON.parse(fut.pop());persist();render()}
-document.addEventListener('keydown',function(e){if(EX.on||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;
+document.addEventListener('keydown',function(e){if(EX.on||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||document.querySelector('dialog[open]')||RDX)return;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'){var db=BLD?$('#e-dup')||$('#d-dup'):($('#wv-dup')||$('#o-dup'));if(db){e.preventDefault();db.click()}return}
  if(BLD&&(selW||selE!=null)&&(e.key==='Delete'||e.key==='Backspace')){var xb=$('#w-del')||$('#e-del');if(xb){e.preventDefault();xb.click();return}}
