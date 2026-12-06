@@ -695,6 +695,10 @@ body.rdx-on{overflow:hidden}body.rdx-hide .rdx,body.rdx-hide #rdxm{display:none}
 .rdx-dlg{width:min(520px,92vw);background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(38,37,31,.3);padding:22px}.rdx-dlg h2{margin:0;font-size:20px}.rdx-dlg p{margin:6px 0 0;font-size:14px;color:#6a665e;line-height:1.45}
 .rdx-q{display:flex;flex-direction:column;gap:6px;margin:14px 0 10px}.rdx-qr{display:flex;gap:10px;align-items:center;background:#f8f6ff;border-radius:10px;padding:9px 12px;font-size:14.5px}.rdx-qr span{flex:1}.rdx-qr button{border:0;background:none;color:#77736b;font-size:18px}
 .rdx-inp{font:inherit;font-size:14.5px;flex:1;border:1px solid #d9d5cc;border-radius:10px;padding:11px 12px;min-width:0}
+.rdx3{position:absolute;inset:0;border-radius:12px;overflow:hidden;background:#ecebe7}.rdx3cv{display:block;width:100%;height:100%;cursor:grab;touch-action:none}.rdx3cv.grab{cursor:grabbing}
+.rdx3-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#55524b}
+.rdx3-tip{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.9);border-radius:99px;padding:5px 12px;font-size:12.5px;color:#55524b;pointer-events:none}
+.rdx3-walk{position:absolute;right:12px;top:12px;padding:7px 12px!important;font-size:13px!important}
 @media (max-width:1240px){.rdx-plan.s3 .rdx-bar{left:auto;right:16px;transform:none}.rdx-steps span{padding:7px 6px}.rdx-t{display:none}}
 </style>
 <style id="agcss">
@@ -5543,8 +5547,8 @@ function rdxOpen(t){if(!rdCan()){toast('Sign in to use Room Designer');return}va
  if(!Object.keys(open).length){var s=rdgList(t.th);if(s[0])open[s[0][0]]=1}
  RDX={tid:t.id,step:has?3:1,picks:{},open:open,bud:'mid',look:'claude',sel:has?((t.rd.used&&rdxDr(t,t.rd.used.id))?t.rd.used.id:t.rd.drafts[0].id):null,view:'plan'};
  if(RDXP[t.id]&&RDXP[t.id].draft)RDX.step=3;rdxRender()}
-function rdxClose(){RDX=null;RDXM=null;var el=document.getElementById('rdx');if(el)el.remove();var m=document.getElementById('rdxm');if(m)m.remove();document.body.classList.remove('rdx-on','rdx-hide');render()}
-function rdxBack(){if(!RDX)return;document.body.classList.remove('rdx-hide');RDX.view='plan';rdxRender()}
+function rdxClose(){RDX=null;rd3Drop();RDXM=null;var el=document.getElementById('rdx');if(el)el.remove();var m=document.getElementById('rdxm');if(m)m.remove();document.body.classList.remove('rdx-on','rdx-hide');render()}
+function rdxBack(){if(!RDX)return;document.body.classList.remove('rdx-hide');RD3.dirty=1;rdxRender()}
 var RDX_PLUS='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
  RDX_PEN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
  RDX_BIN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>',
@@ -5613,14 +5617,15 @@ function rdxRender(){if(!RDX)return;var t=tBy(RDX.tid);if(!t){rdxClose();return}
   h+='<section class="rdx-panel rdx-narrow" aria-label="Drafts"><div class="rdx-head rdx-hrow"><div style="flex:1"><h1>Your drafts</h1><p class="rdx-sub">Tap one to see it on the plan.</p></div><button type="button" class="rdx-out" data-a="another"'+(busyNew?' disabled title="Wait for the draft being made"':'')+'>'+RDX_PLUS+'Another draft</button></div><div class="rdx-scroll rdx-list">'+list+'</div></section>';
   var sv0=sel&&sel.ver[sel.vi],selOld=sv0&&rdxOld(t,sv0),can=sv0&&!selOld&&!pend.ver[sel.id];
   bar=(selOld?'<span class="rdx-hint">Fit this draft to the area first</span>':'')+'<button type="button" class="rdx-pri" data-a="use"'+(can?'':' disabled')+'>Use this one →</button>';
-  plan='<div class="rdx-seg"><button type="button" class="on" data-a="vplan">Plan</button><button type="button" data-a="v3d"'+(sv0&&!selOld?'':' disabled title="Not available for a draft made for the old area"')+'>'+RDX_CUBE+'3D</button></div>';
-  if(sv0){plan+=rdxPic(t,sv0);var ad=rdxAdded(sv0);
+  var is3=RDX.view==='3d'&&sv0&&!selOld;if(!is3&&RDX.view==='3d'&&(!sv0||selOld))RDX.view='plan';
+  plan='<div class="rdx-seg"><button type="button" class="'+(is3?'':'on')+'" data-a="vplan">Plan</button><button type="button" class="'+(is3?'on':'')+'" data-a="v3d"'+(sv0&&!selOld?'':' disabled title="Not available for a draft made for the old area"')+'>'+RDX_CUBE+'3D</button></div>';
+  if(sv0){plan+=is3?'<div class="rdx3" id="rdx3"><div class="rdx3-load">Building it in 3D…</div></div><div class="rdx3-tip">Drag to turn · '+(TOUCH?'pinch':'scroll')+' to zoom</div><button type="button" class="rdx-btn rdx3-walk" data-a="walk">Walk through it</button>':rdxPic(t,sv0);var ad=rdxAdded(sv0);
    plan+='<div class="rdx-foot">'+(ad.length?'<div class="rdx-added"><b>Added for you:</b> '+esc(ad.join(', '))+'</div>':'')+'<div class="rdx-sum">'+[sv0.floor&&'Floor: '+sv0.floor,sv0.walls&&'Walls: '+sv0.walls,sv0.light&&'Lights: '+sv0.light].filter(Boolean).map(esc).join(' · ')+'</div></div>';
    if(selOld)plan+='<div class="rdx-legend"><i></i>The area now</div>'}
   else if(pend.draft&&!pend.draft.err)plan+='<div class="rdx-pill">Claude is making Draft '+pend.draft.no+'…</div>'+rdxPic(t,null);
  }
  h+='<section class="rdx-plan'+(st===3?' s3':'')+'" aria-label="Plan"><div class="rdx-bar">'+bar+'</div><div class="rdx-pic">'+plan+'</div>'+(st<3?'<div class="rdx-pill">'+esc(t.th)+' · '+Math.round(fArea(t)).toLocaleString()+' sq ft</div>':'')+'</section></div>';
- el.innerHTML=h;var sc=el.querySelector('.rdx-scroll');if(sc&&sameStep)sc.scrollTop=keep;rdxModal()}
+ if(RD3.cv&&RD3.cv.parentNode)RD3.cv.remove();el.innerHTML=h;var sc=el.querySelector('.rdx-scroll');if(sc&&sameStep)sc.scrollTop=keep;rdxModal();if(st===3&&RDX.view==='3d'&&document.getElementById('rdx3')){var t3=tBy(RDX.tid),d3=t3&&rdxDr(t3,RDX.sel);if(d3)rd3Mount(t3,d3)}else rd3Stop()}
 // elapsed time on drafts being made
 setInterval(function(){if(!RDX)return;document.querySelectorAll('#rdx [data-t0]').forEach(function(s){s.textContent=rdxSecs(+s.dataset.t0)})},1000);
 function rdxModal(){var L=document.getElementById('rdxm');if(!RDXM||!RDX){if(L)L.remove();return}var t=tBy(RDX.tid),m=RDXM,h='';if(!t)return;
@@ -5664,11 +5669,49 @@ function rdxAct(a,k){if(!RDX)return;var t=tBy(RDX.tid);if(!t)return;var picks=RD
   rdxUse(t,d6);break}
  case 'useyes':{RDXM=null;var d7=rdxDr(t,RDX.sel);if(d7)rdxUse(t,d7);break}
  case 'mclose':RDXM=null;rdxModal();break;
- case 'vplan':break;
- case 'v3d':{var d8=rdxDr(t,RDX.sel);if(!d8)break;var res=rdTry(t,d8.ver[d8.vi].plan,1),c=rdCentroid(t);RDPV={P:snapP(),i:-1,name:d8.name};P=JSON.parse(res.P);
+ case 'vplan':RDX.view='plan';rdxRender();break;
+ case 'v3d':RDX.view='3d';rdxRender();break;
+ case 'walk':{rd3Stop();var d8=rdxDr(t,RDX.sel);if(!d8)break;var res=rdTry(t,d8.ver[d8.vi].plan,1),c=rdCentroid(t);RDPV={P:snapP(),i:-1,name:d8.name};P=JSON.parse(res.P);
   try{var kk='sp-expos-'+(P.id||'cur');RDPV.pos=[kk,localStorage.getItem(kk)];localStorage.setItem(kk,JSON.stringify({x:c.x,z:c.y,yaw:0,pitch:-.35,W:P.room.w,D:P.room.d}))}catch(_){}
   document.body.classList.add('rdx-hide');setExplore(true);rdPvBar();break}
  }}
+
+/* ---- 3D in the plan pane: the draft built with Explore's real models, turned by dragging ----
+   One small renderer of its own (Explore keeps its own). The near walls drop to knee height so you can see in;
+   ceilings, roofs and ceiling fixtures are hidden. It only draws when something changes. */
+var RD3={r:null,cv:null,S:null,cam:null,raf:0,az:-.7,el:.78,zoom:1,key:'',walls:[],ups:[],tgt:null,R:30,dirty:0,ro:null};
+function rd3Stop(){cancelAnimationFrame(RD3.raf);RD3.raf=0}
+function rd3Free(){if(!RD3.S)return;RD3.S.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material)[].concat(o.material).forEach(function(m){if(m.map)m.map.dispose();m.dispose()});if(o.isLight&&o.shadow&&o.shadow.map){o.shadow.map.dispose();o.shadow.map=null}});RD3.S=null}
+function rd3Drop(){rd3Stop();rd3Free();if(RD3.ro){RD3.ro.disconnect();RD3.ro=null}if(RD3.r){RD3.r.dispose();RD3.r=null}if(RD3.cv&&RD3.cv.parentNode)RD3.cv.remove();RD3.cv=null;RD3.key=''}
+function rd3Cam(){var T=EX.T,c=RD3.cam,R=RD3.R*RD3.zoom,e=RD3.el,a=RD3.az,g=RD3.tgt;c.position.set(g.x+R*Math.cos(e)*Math.sin(a),g.y+R*Math.sin(e),g.z+R*Math.cos(e)*Math.cos(a));c.lookAt(g.x,g.y,g.z);
+ // walls between the camera and the area drop low; the far ones stay full height
+ var px=c.position.x-g.x,pz=c.position.z-g.z;RD3.walls.forEach(function(w){var near=(w.cx-g.x)*px+(w.cz-g.z)*pz>0;w.o.scale.y=near?w.lo:w.sy;w.o.position.y=near?w.loy:w.py});RD3.ups.forEach(function(w){w.o.visible=!((w.cx-g.x)*px+(w.cz-g.z)*pz>0)});RD3.dirty=1}
+function rd3Mount(t,d){var host=document.getElementById('rdx3');if(!host)return;var v=d.ver[d.vi],key=d.id+':'+d.vi+':'+v.at+':'+rdFp(t);
+ exLoad().then(function(T){if(!RDX||RDX.view!=='3d'||!document.getElementById('rdx3'))return;host=document.getElementById('rdx3');
+  if(!RD3.r){RD3.cv=document.createElement('canvas');RD3.cv.className='rdx3cv';var r=RD3.r=new T.WebGLRenderer({canvas:RD3.cv,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio||1,TOUCH?1.5:2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;r.toneMapping=T.ACESFilmicToneMapping;r.outputColorSpace=T.SRGBColorSpace;
+   RD3.cam=new T.PerspectiveCamera(40,1,.5,900);rd3Wire(RD3.cv)}
+  host.appendChild(RD3.cv);if(RD3.ro)RD3.ro.disconnect();RD3.ro=new ResizeObserver(function(){var b=host.getBoundingClientRect();if(!b.width)return;RD3.r.setSize(b.width,b.height,false);RD3.cam.aspect=b.width/Math.max(1,b.height);RD3.cam.updateProjectionMatrix();RD3.dirty=1});RD3.ro.observe(host);
+  var go=function(){if(!RDX||RDX.view!=='3d')return;if(RD3.key!==key){rd3Build(T,t,v);RD3.key=key}var ld=host.querySelector('.rdx3-load');if(ld)ld.remove();rd3Cam();if(!RD3.raf)RD3.raf=requestAnimationFrame(rd3Loop)};
+  if(RD3.key!==key)setTimeout(go,30);else go()}).catch(function(){var h=document.getElementById('rdx3');if(h)h.innerHTML='<div class="rdx3-load">3D couldn’t load here.</div>'})}
+function rd3Build(T,t,v){rd3Free();var res=rdTry(t,v.plan,1),keep=P,S;P=JSON.parse(res.P);try{S=exBuild()}finally{P=keep}
+ S.background=new T.Color(0xecebe7);S.fog=null;S.updateMatrixWorld(true);var L2=new T.Layers();L2.set(2);var bb=new T.Box3(),walls=[],ups=[];
+ S.traverse(function(o){if(!o.isMesh)return;bb.setFromObject(o);var wall=o.layers.test(L2);
+  if(bb.min.y>=7.4){o.visible=false;return}  // ceilings, roofs, room lids, ceiling fixtures
+  if(!wall)return;var cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2,h=bb.max.y-bb.min.y;
+  if(bb.min.y<.5&&h>=3)walls.push({o:o,cx:cx,cz:cz,sy:o.scale.y,py:o.position.y,lo:o.scale.y*1.2/h,loy:o.position.y-(h-1.2)/2});else if(bb.min.y>=.5)ups.push({o:o,cx:cx,cz:cz})});
+ RD3.S=S;RD3.walls=walls;RD3.ups=ups;var b=fBox(t),m=.7;RD3.tgt={x:b.x+b.w/2,y:1.5,z:b.y+b.d/2};RD3.R=(Math.hypot(b.w,b.d)/2+3)/Math.tan(20*Math.PI/180);RD3.zoom=1;
+ // show just this area (and the walls on its edges): everything else is cut away
+ RD3.r.clippingPlanes=[new T.Plane(new T.Vector3(1,0,0),-(b.x-m)),new T.Plane(new T.Vector3(-1,0,0),b.x+b.w+m),new T.Plane(new T.Vector3(0,0,1),-(b.y-m)),new T.Plane(new T.Vector3(0,0,-1),b.y+b.d+m)];
+ // work the shadows out once, as Explore does
+ rd3Cam();var kr=EX.r,ks=EX.S;EX.r=RD3.r;EX.S=S;try{exBake(RD3.cam)}finally{EX.r=kr;EX.S=ks}}
+function rd3Loop(){RD3.raf=0;if(!RD3.r||!RD3.S||!RDX||RDX.view!=='3d')return;if(RD3.dirty){RD3.dirty=0;RD3.r.render(RD3.S,RD3.cam)}RD3.raf=requestAnimationFrame(rd3Loop)}
+function rd3Wire(cv){var pts={},last=null,pinch=0;
+ cv.addEventListener('pointerdown',function(e){pts[e.pointerId]={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);cv.classList.add('grab');var k=Object.keys(pts);if(k.length===2){var a=pts[k[0]],b=pts[k[1]];pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
+ cv.addEventListener('pointermove',function(e){var p=pts[e.pointerId];if(!p||!RD3.cam)return;var k=Object.keys(pts);
+  if(k.length>=2){var a=pts[k[0]],b=pts[k[1]];p.x=e.clientX;p.y=e.clientY;var dd=Math.hypot(a.x-b.x,a.y-b.y);if(pinch){RD3.zoom=Math.max(.35,Math.min(2.2,RD3.zoom*pinch/Math.max(1,dd)))}pinch=dd;rd3Cam();return}
+  RD3.az-=(e.clientX-p.x)*.008;RD3.el=Math.max(.22,Math.min(1.45,RD3.el+(e.clientY-p.y)*.006));p.x=e.clientX;p.y=e.clientY;rd3Cam()});
+ var up=function(e){delete pts[e.pointerId];pinch=0;if(!Object.keys(pts).length)cv.classList.remove('grab')};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',function(e){e.preventDefault();RD3.zoom=Math.max(.35,Math.min(2.2,RD3.zoom*Math.pow(1.0015,e.deltaY)));rd3Cam()},{passive:false})}
 
 /* ---------------- new objects made with Claude ----------------
    "+ New object" opens a describe screen. The worker passes the request to Claude (Opus), which researches the
