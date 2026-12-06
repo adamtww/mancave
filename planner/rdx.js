@@ -122,14 +122,18 @@ function rdgCost(t,picks,bud){var lo=0,hi=0,A=fArea(t),f={basic:[4,8],mid:[8,15]
 
 /* ---- what Claude is told, and the rules the app makes sure of ---- */
 function rdgMust(t,picks,bud){var out=[],mh=0,n=0;Object.keys(picks).forEach(function(nm){var g=rdgFind(t.th,nm),q=picks[nm];if(!g||!q)return;var need=rdgNeed(g,q,t,bud);if(!need.length)return;n++;mh+=rdgHint(g,q,t,bud).sq;
-  out.push('- '+nm+' ×'+q+': '+need.map(function(x){if(x.farm)return x.c.r+' ×'+x.n+' (print farm rack'+(x.n>1?'s':'')+', up to 6 printers each, holding '+x.farm+' printers; give each rack its own 20 A circuit)';return (x.alts.length>1?'one of '+x.alts.map(function(c){return c.r}).join(' / ')+' (choose to suit the budget)':x.c.r)+' ×'+x.n}).join(' and '))});
+  out.push('- '+nm+' ×'+q+': '+need.map(function(x){if(x.farm)return x.c.r+' ×'+x.n+' (print farm rack'+(x.n>1?'s':'')+', up to 6 printers each, holding '+x.farm+' printers; give each rack its own 20 A circuit)';return (x.alts.length>1?'one of '+x.alts.map(function(c){return c.r}).join(' / ')+' (choose what suits the room)':x.c.r)+' ×'+x.n}).join(' and '))});
  return {text:out.join('\n'),mh:mh,n:n}}
 function rdxLookText(k){var l=RD_LOOKS.filter(function(q){return q[0]===k})[0]||RD_LOOKS[4];return k==='claude'?'your choice: whatever suits the work best':l[1]+' ('+l[3]+')'}
 function rdxX(t,cfg){var m=rdgMust(t,cfg.picks,cfg.bud);
- return {mh:m.mh,n:m.n,owner:'OWNER\'S CHOICES: budget: '+cfg.bud+'.\n'+(m.n?'MUST-HAVES (each line is a must; the quantity is how many; where there is a choice, pick the one that suits the budget):\n'+m.text+'\n':'MUST-HAVES: none named, so you choose the main pieces.\n')+
+ return {mh:m.mh,n:m.n,owner:'OWNER\'S CHOICES: no budget is set: choose good, sensible things that suit the room and the work, and use the spare space well (no padding with luxury extras).\n'+(m.n?'MUST-HAVES (each line is a must; the quantity is how many; where there is a choice, pick the one that suits the room best):\n'+m.text+'\n':'MUST-HAVES: none named, so you choose the main pieces.\n')+
   'LOOK: '+rdxLookText(cfg.look)+'. Choose the flooring, wall finish and light colour to match it.\n'+
   'Design everything: machines and furniture, wall items, flooring, walls and lights. Also give "look": a 2–3 word name for the look you went with.\n'+
+  (RDX_RULES[t.th]?'RULES FOR A '+t.th.toUpperCase()+':\n'+RDX_RULES[t.th]+'\n':'')+
+  'Seating at an island, bar or high-top: give stools place "near" with ref the id of that counter, and leave them out if it already has seating (kr-island includes its own stools).\n'+
   'The app adds support gear when it is missing (dust collection for woodworking machines, an air compressor for air tools, exhaust fans for fume makers, a fume extractor for welding, an eyewash for chemicals, an extinguisher and first-aid kit), so include them yourself where they work best.'}}
+// extra design rules Claude gets for some themes
+var RDX_RULES={Kitchen:'- The work triangle: sink, cooktop/range and fridge each 4–9 ft apart (centre to centre), 26 ft or less in total, on joined counter runs (one wall, L, U, galley or a run plus an island). Never one on each side of the room.\n- Put at least 15 in of counter beside the fridge (on its handle side), beside the cooktop on both sides, and beside a wall oven; a tall column (fridge, freezer, wall oven, pantry) sits at the end of a run, not alone mid-wall.\n- Aisles between counters and an island: 42–48 in. Wider just means more walking.\n- Dishwasher next to the sink; microwave and trash near the cooking and prep.\n- In a big room keep the cooking core compact and use the rest for eating and gathering: a bigger island, a dining table, a coffee bar or a lounge corner.\n- Light the island or dining table with pendants (the app hangs them over islands and dining tables).'};
 // support gear a design can't go without, by the things' tags; each added once, next to what needs it
 var RDX_SUP=[
  {need:function(c){return RDT(c,'dust')&&!RDT(c,'dustc')&&(RDT(c,'blade')||c.r==='m-mill')},has:'dustc',add:function(n){return n>5&&LIB['w-cyclone']?'w-cyclone':'w-dust'},max:1},
@@ -142,6 +146,10 @@ function rdEnsure(plan,t,cfg,must){plan=JSON.parse(JSON.stringify(plan||{}));var
  var count=function(fn){var n=0;items.forEach(function(q){var c=LIB[q.id];if(c&&fn(c))n+=Math.max(1,Math.round(+q.qty)||1)});return n},add=[];
  if(must)Object.keys(cfg.picks||{}).forEach(function(nm){var g=rdgFind(t.th,nm);if(!g)return;rdgNeed(g,cfg.picks[nm],t,cfg.bud).forEach(function(x){var ids=x.alts.map(function(c){return c.r}),have=count(function(c){return ids.indexOf(c.r)>=0});if(have<x.n)add.push({id:x.c.r,qty:x.n-have,place:'any'})})});
  items=add.concat(items);
+ // an island with seating already has its stools; extra stools sit at a counter that seats people
+ var SEAT=/^(kr-island|kr-islsink|l-barc|l-bar|l-rail|f-hightop)$/,isl=items.some(function(q){return q.id==='kr-island'}),picked=must&&cfg.picks&&cfg.picks['Bar stools'];
+ if(isl&&!picked)items=items.filter(function(q){return !/stool/i.test(LIB[q.id].n)});
+ var seat=items.filter(function(q){return SEAT.test(q.id)})[0];items.forEach(function(q){if(/stool/i.test(LIB[q.id].n)&&seat&&!(q.ref&&SEAT.test(q.ref))){q.place='near';q.ref=seat.id}});
  RDX_SUP.forEach(function(s){var n=count(s.need);if(!n)return;var want=Math.min(s.max,n),have=count(function(c){return RDT(c,s.has)});if(have>=want)return;var r=s.add(n);if(!LIB[r])return;var ref=items.filter(function(q){return s.need(LIB[q.id])})[0];
   items.push({id:r,qty:want-have,place:s.wall?'wall':'near',ref:ref?ref.id:''})});
  (RDX_ALWAYS[t.th]||[]).forEach(function(r){if(LIB[r]&&!count(function(c){return c.r===r}))items.push({id:r,qty:1,place:'wall'})});
@@ -153,9 +161,26 @@ function rdxOld(t,v){return !!v&&v.fp!==rdFp(t)}
 // support gear in a version, for "Added for you"
 var RDX_SUPT=['dustc','comp','vent','fumex','eyewash','ext','support'];
 function rdxAdded(v){var n={},o=[];(v.items||[]).forEach(function(i){var c=LIB[i[0]];if(!c)return;if(!(i[0]==='wl-fak'||RDX_SUPT.some(function(x){return RDT(c,x)})))return;var k=rdxShort(c.n);if(!n[k]){n[k]=0;o.push(k)}n[k]++});return o.map(function(k){return k+(n[k]>1?' ×'+n[k]:'')})}
+// pendants over islands and dining tables (the light zone does the rest)
+var RDX_PEND={'kr-island':'cl-pend','kr-islsink':'cl-pend','f-dine8':'cl-linear','f-round4':'cl-drum','o-conf':'cl-linear'};
+function rdxTry(t,plan){var res=rdTry(t,plan,1),Q=JSON.parse(res.P),add=0;
+ (Q.items||[]).slice().forEach(function(it){var r=RDX_PEND[it.r];if(it.ta!==t.id||!r||!LIB[r])return;var c=LIB[it.r],sw=it.rot%2,w=sw?c.d:c.w,d=sw?c.w:c.d,cx=it.x+w/2,cy=it.y+d/2,f=LIB[r],along=w>=d,fw=along?f.w:f.d,fd=along?f.d:f.w;
+  if((Q.items||[]).some(function(o){var oc=(Q.defs&&Q.defs[o.r])||LIB[o.r];return oc&&oc.ceiling&&/pend|linear|drum/.test(o.r)&&Math.abs(o.x-(cx-fw/2))<1&&Math.abs(o.y-(cy-fd/2))<1}))return;
+  Q.uid=Q.uid||1;while(Q.items.some(function(o){return o.u==='o'+Q.uid}))Q.uid++;Q.items.push({u:'o'+(Q.uid++),r:r,x:Math.round((cx-fw/2)*4)/4,y:Math.round((cy-fd/2)*4)/4,rot:along?0:1,n:Q.uid,placed:1,ta:t.id});Q.defs=Q.defs||{};if(!Q.defs[r])Q.defs[r]=JSON.parse(JSON.stringify(f));add++;if(f.cost){res.cost[0]+=f.cost[0];res.cost[1]+=f.cost[1]}});
+ if(add){res.P=JSON.stringify(Q);res.n+=add}return res}
+// things a good layout gets right, checked after placing; shown on the draft
+function rdxBox(i){var c=(P.defs&&P.defs[i[0]])||LIB[i[0]];if(!c)return null;var sw=i[3]%2;return {x:i[1],y:i[2],w:sw?c.d:c.w,d:sw?c.w:c.d,r:i[0]}}
+function rdxChecks(t,items){var out=[],B=items.map(rdxBox).filter(Boolean),of=function(re){return B.filter(function(b){return re.test(b.r)})},ctr=function(b){return {x:b.x+b.w/2,y:b.y+b.d/2}},dist=function(a,b){var p=ctr(a),q=ctr(b);return Math.hypot(p.x-q.x,p.y-q.y)};
+ if(t.th==='Kitchen'){var S=of(/^(kr-counter|kr-sink|kr-islsink|kc-3sink)$/),R=of(/^(kr-range|kr-gasrange|kr-cooktop|kc-range)$/),F=of(/^(kr-fridge|kc-fridge)$/);
+  if(S.length&&R.length&&F.length){var best=null;S.forEach(function(a){R.forEach(function(b){F.forEach(function(c){var l=[dist(a,b),dist(b,c),dist(c,a)],tot=l[0]+l[1]+l[2];if(!best||tot<best.tot)best={l:l,tot:tot}})})});
+   if(best.tot>26||best.l.some(function(x){return x>9.5}))out.push('Cooking triangle is spread out: sink to range '+Math.round(best.l[0])+' ft, range to fridge '+Math.round(best.l[1])+' ft, fridge to sink '+Math.round(best.l[2])+' ft (aim for 4–9 ft each)')}
+  var CT=of(/^(kr-prep|kr-base2|kr-base2w|kr-counter|kr-micro|kr-cooktop|kr-trash|kr-dw|kr-sink|kc-table|l-coffee)$/),IS=of(/^(kr-island|kr-islsink)$/);
+  of(/^(kr-fridge|kr-wallov)$/).forEach(function(a){if(!CT.some(function(b){return rdDist(a,b)<.6})&&!IS.some(function(b){return rdDist(a,b)<=4.1}))out.push('No counter beside the '+(a.r==='kr-fridge'?'fridge':'wall oven')+' to set things down')})}
+ return out}
+function rdxCost(c){if(!c||(!c[0]&&!c[1]))return '';var m=(c[0]+c[1])/2;return rdCost([m*.85,m*1.15])}
 function rdxVer(t,plan,res,x){var Q=JSON.parse(res.P),items=[],fc='#eeeae4';(Q.items||[]).forEach(function(it){if(it.ta===t.id)items.push([it.r,it.x,it.y,it.rot])});
  var fl=(Q.floors||[]).filter(function(f){return f.ta===t.id})[0];if(fl)try{fc=fV(fl.m,fl.v).c}catch(_){}
- return Object.assign({plan:plan,n:res.n,used:res.used,cost:res.cost,fails:res.fails||[],floor:res.floor||'',walls:res.walls||'',light:res.light||'',items:items,fc:fc,parts:fParts(t).map(function(p){return {x:p.x,y:p.y,w:p.w,d:p.d}}),fp:rdFp(t),at:Date.now(),changes:[]},x||{})}
+ return Object.assign({plan:plan,n:res.n,used:res.used,cost:res.cost,fails:res.fails||[],floor:res.floor||'',walls:res.walls||'',light:res.light||'',items:items,warn:rdxChecks(t,items),fc:fc,parts:fParts(t).map(function(p){return {x:p.x,y:p.y,w:p.w,d:p.d}}),fp:rdFp(t),at:Date.now(),changes:[]},x||{})}
 function rdxDr(t,id){return t&&t.rd?t.rd.drafts.filter(function(d){return d.id===id})[0]||null:null}
 
 /* ---- calls to Claude ---- */
@@ -163,7 +188,7 @@ function rdxMake(t,cfg){var tid=t.id,pend=RDXP[tid]=RDXP[tid]||{ver:{}};if(pend.
  var no=Math.max(t.rd?t.rd.next||1:1,1),earlier=(t.rd?t.rd.drafts:[]).map(function(d){var v=d.ver[d.ver.length-1];return 'Draft '+d.no+' "'+d.name+'": '+(v.plan.idea||'')+(d.look?' (look: '+d.look+')':'')});
  pend.draft={no:no,t0:Date.now(),cfg:cfg};rdxRender();
  var style='one complete design (Draft '+no+').'+(earlier.length?' EARLIER DRAFTS of this area, already made: '+earlier.join(' | ')+'. Make this one clearly different from them: a different layout idea'+(cfg.look==='claude'?' and a different look':'')+'.':'');
- rdAsk({system:rdSystem(t.th),prompt:rdPrompt(t,style,rdxX(t,cfg))}).then(function(j){var tt=tBy(tid);if(!tt)return;var plan=rdEnsure(rdParse(j.text),tt,cfg,true),res=rdTry(tt,plan,1);
+ rdAsk({system:rdSystem(t.th),prompt:rdPrompt(t,style,rdxX(t,cfg))}).then(function(j){var tt=tBy(tid);if(!tt)return;var plan=rdEnsure(rdParse(j.text),tt,cfg,true),res=rdxTry(tt,plan);
   if(!tt.rd)tt.rd={next:1,drafts:[]};tt.rd.picks=cfg.picks;tt.rd.bud=cfg.bud;tt.rd.look=cfg.look;
   var lk=RD_LOOKS.filter(function(q){return q[0]===cfg.look})[0],d={id:'d'+Date.now().toString(36)+Math.floor(Math.random()*1e3),no:no,name:String(plan.name||'Draft '+no).slice(0,60),look:cfg.look!=='claude'&&lk?lk[1]:String(plan.look||'').slice(0,30),cfg:cfg,
    ver:[rdxVer(tt,plan,res,{model:j.model||'',secs:Math.round((Date.now()-pend.draft.t0)/1000),cut:!!j.truncated})],vi:0,fresh:1};
@@ -173,7 +198,7 @@ function rdxMake(t,cfg){var tid=t.id,pend=RDXP[tid]=RDXP[tid]||{ver:{}};if(pend.
 function rdxChange(t,d,changes,fit){var tid=t.id,did=d.id,pend=RDXP[tid]=RDXP[tid]||{ver:{}};if(pend.ver[did])return;var v=d.ver[d.vi],cfg=d.cfg||t.rd;pend.ver[did]={t0:Date.now(),fit:!!fit,n:d.ver.length+1};rdxRender();
  var style='a CHANGE to an existing design. The current design of this area (JSON): '+JSON.stringify(v.plan)+'\n'+(fit?'The area has changed since this design was made: its size, shape, doors or ceiling are different now (the details above are how it is now). Fit this design to the area as it is now: keep the same idea, must-haves and look, and as much of the arrangement as still works.':
   'The owner asks for these changes:\n'+changes.map(function(c,i){return (i+1)+'. '+c}).join('\n')+'\nMake exactly these changes and keep everything else (the items, where they go, the floor, walls and lights) as it is.')+' Answer with the full JSON of the updated design, with the same "name".';
- rdAsk({system:rdSystem(t.th),prompt:rdPrompt(t,style,rdxX(t,cfg))}).then(function(j){var tt=tBy(tid),dd=rdxDr(tt,did);delete pend.ver[did];if(!dd){rdxRender();return}var plan=rdEnsure(rdParse(j.text),tt,cfg,!!fit),res=rdTry(tt,plan,1);
+ rdAsk({system:rdSystem(t.th),prompt:rdPrompt(t,style,rdxX(t,cfg))}).then(function(j){var tt=tBy(tid),dd=rdxDr(tt,did);delete pend.ver[did];if(!dd){rdxRender();return}var plan=rdEnsure(rdParse(j.text),tt,cfg,!!fit),res=rdxTry(tt,plan);
   dd.ver.push(rdxVer(tt,plan,res,{changes:fit?[]:changes,fit:!!fit,model:j.model||'',cut:!!j.truncated}));dd.vi=dd.ver.length-1;persist();if(RDX&&RDX.tid===tid)RDX.sel=did;rdxRender();toast('Draft '+dd.no+': version '+dd.ver.length+' is ready')})
  .catch(function(e){delete pend.ver[did];rdxRender();toast((e&&e.message)||'Claude couldn\'t change this draft')})}
 
@@ -211,11 +236,11 @@ function rdxSecs(t0){var s=Math.round((Date.now()-t0)/1000);return s<60?s+' s':M
 function rdxRender(){if(!RDX)return;var t=tBy(RDX.tid);if(!t){rdxClose();return}var el=document.getElementById('rdx');
  var keep=el&&el.querySelector('.rdx-scroll')?el.querySelector('.rdx-scroll').scrollTop:0,sameStep=el&&+el.dataset.step===RDX.step;
  if(!el){el=document.createElement('div');el.id='rdx';el.className='rdx';el.setAttribute('role','dialog');el.setAttribute('aria-label','Room Designer');document.body.appendChild(el);el.addEventListener('click',rdxClick);el.addEventListener('keydown',function(e){e.stopPropagation()});document.body.classList.add('rdx-on')}
- el.dataset.step=RDX.step;var st=RDX.step,labs=['Must-haves','Look & budget','Drafts'],rm=fRoom(t);
+ el.dataset.step=RDX.step;var st=RDX.step,labs=['Must-haves','Look','Drafts'],rm=fRoom(t);
  var nav=labs.map(function(l,i){var n=i+1;return n===st?'<span class="on">'+n+' · '+esc(l)+'</span>':n<st?'<span class="done">✓ '+n+' · '+esc(l)+'</span>':'<span>'+n+' · '+esc(l)+'</span>'}).join('');
  var h='<div class="rdx-top"><b class="rdx-t">Space Planner</b><span class="rdx-badge">Room Designer</span><span class="rdx-area">'+esc(t.th)+' · '+esc(tWhere(t))+' · '+Math.round(fArea(t)).toLocaleString()+' sq ft</span><span class="rdx-fill"></span><nav class="rdx-steps" aria-label="Steps">'+nav+'</nav><span class="rdx-fill"></span><button type="button" class="rdx-btn" data-a="leave">Leave Room Designer</button></div><div class="rdx-body">',bar='',plan='';
  if(st===1){var m=rdgMeter(t,RDX.picks,RDX.bud),np=Object.keys(RDX.picks).length;
-  h+='<section class="rdx-panel rdx-wide" aria-label="Must-haves"><div class="rdx-head">'+(RDX.restart==='old'?'<div class="rdx-warn"><b>Starting fresh for the area as it is now</b>Your last picks are filled in. Change anything you like.</div>':RDX.restart==='new'?'<div class="rdx-note"><b>A new draft</b>Your last picks, look and budget are filled in. Change anything you like.</div>':'')+'<h1>What has to be in it?</h1><p class="rdx-sub">Open a section and tap to add. Use − and + to set how many; tap a picked one again to take it out. '+(t.th==='Workshop'?'Claude picks the models and adds what each machine needs, like dust collection, air, power and safety gear.':'Claude picks the models and sizes to suit the budget, and adds what the room needs, like lighting, ventilation and safety items.')+'</p>'+
+  h+='<section class="rdx-panel rdx-wide" aria-label="Must-haves"><div class="rdx-head">'+(RDX.restart==='old'?'<div class="rdx-warn"><b>Starting fresh for the area as it is now</b>Your last picks are filled in. Change anything you like.</div>':RDX.restart==='new'?'<div class="rdx-note"><b>A new draft</b>Your last picks and look are filled in. Change anything you like.</div>':'')+'<h1>What has to be in it?</h1><p class="rdx-sub">Open a section and tap to add. Use − and + to set how many; tap a picked one again to take it out. '+(t.th==='Workshop'?'Claude picks the models and adds what each machine needs, like dust collection, air, power and safety gear.':'Claude picks the models and sizes to suit the budget, and adds what the room needs, like lighting, ventilation and safety items.')+'</p>'+
    '<div class="rdx-meter" style="border-color:'+m.bd+';background:'+m.bg+'"><div class="rdx-mrow"><b style="color:'+m.fg+'">'+m.title+'</b><span class="rdx-fill"></span><span>'+m.nums+'</span></div><div class="rdx-track"><i style="width:'+m.pct+'%;background:'+m.bar+'"></i></div>'+(m.wall?'<div class="rdx-mw">'+m.wall+'</div>':'')+'</div></div><div class="rdx-scroll rdx-s1">'+
    rdgList(t.th).map(function(s){var sn=s[0],gs=s[1],open=!!RDX.open[sn],pk=gs.filter(function(g){return RDX.picks[g.n]}).length;
     var o='<button type="button" class="rdx-sec'+(open?' open':'')+'" data-a="sec" data-k="'+esc(sn)+'" aria-expanded="'+open+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55524b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate('+(open?90:0)+'deg)"><path d="m9 6 6 6-6 6"/></svg><span class="nm">'+esc(sn)+'</span>'+(pk?'<span class="pk">'+pk+' picked</span>':'')+'<span class="ct">'+gs.length+' options</span></button>';
@@ -225,11 +250,10 @@ function rdxRender(){if(!RDX)return;var t=tBy(RDX.tid);if(!t){rdxClose();return}
      if(q)return '<div class="rdx-tile on"><button type="button" class="rdx-tb" data-a="clr" data-k="'+esc(g.n)+'" title="Tap to remove" aria-label="Remove '+esc(g.n)+'">'+rdxIc(g,1)+'<span class="n">'+esc(g.n)+'</span><span class="h">'+hint+'</span></button><span class="rdx-ctr"><button type="button" data-a="dec" data-k="'+esc(g.n)+'" aria-label="One fewer">−</button><b>'+q+'</b><button type="button" data-a="inc" data-k="'+esc(g.n)+'" aria-label="One more">+</button></span></div>';
      return '<button type="button" class="rdx-tile" data-a="inc" data-k="'+esc(g.n)+'">'+rdxIc(g)+'<span class="n">'+esc(g.n)+'</span><span class="h">'+hint+'</span><span class="add">+ Add</span></button>'}).join('')+'</div>';
     return o}).join('')+'</div></section>';
-  bar=(t.rd&&t.rd.drafts.length?'<button type="button" class="rdx-btn" data-a="todrafts">← Your drafts</button>':'')+'<span class="rdx-lbl">'+(np?np+' picked':'Nothing picked: Claude decides everything')+'</span><span class="rdx-dot" style="background:'+m.bar+'"></span><span class="rdx-nums">'+m.nums+'</span><button type="button" class="rdx-pri" data-a="to2">Next: look &amp; budget →</button>';
+  bar=(t.rd&&t.rd.drafts.length?'<button type="button" class="rdx-btn" data-a="todrafts">← Your drafts</button>':'')+'<span class="rdx-lbl">'+(np?np+' picked':'Nothing picked: Claude decides everything')+'</span><span class="rdx-dot" style="background:'+m.bar+'"></span><span class="rdx-nums">'+m.nums+'</span><button type="button" class="rdx-pri" data-a="to2">Next: look →</button>';
   plan=rdxPic(t,null);
  }else if(st===2){
-  h+='<section class="rdx-panel rdx-wide" aria-label="Look and budget"><div class="rdx-scroll" style="padding:20px;display:flex;flex-direction:column;gap:18px"><div><h1>How should it look and cost?</h1><p class="rdx-sub">Claude makes a draft in this style and budget. You can make more drafts after that.</p></div>'+
-   '<div><h2 class="rdx-h2">Budget for this room</h2><div class="rdx-g3">'+RDX_BUD.map(function(b){return '<button type="button" class="rdx-card'+(RDX.bud===b[0]?' sel':'')+'" data-a="bud" data-k="'+b[0]+'"><b>'+b[1]+'</b><span class="cost">about '+rdgCost(t,RDX.picks,b[0])+'</span><span class="s">'+b[2]+'</span></button>'}).join('')+'</div></div>'+
+  h+='<section class="rdx-panel rdx-wide" aria-label="Look"><div class="rdx-scroll" style="padding:20px;display:flex;flex-direction:column;gap:18px"><div><h1>How should it look?</h1><p class="rdx-sub">Claude makes a draft in this look, with what you picked and whatever else makes good use of the space. You can make more drafts after that.</p></div>'+
    '<div><h2 class="rdx-h2">Look</h2><div class="rdx-g2">'+RD_LOOKS.map(function(l){return '<button type="button" class="rdx-card'+(RDX.look===l[0]?' sel':'')+'" data-a="look" data-k="'+l[0]+'"><span class="rdx-strip">'+l[2].map(function(c){return '<i style="background:'+c+'"></i>'}).join('')+'</span><b>'+l[1]+'</b><span class="s">'+l[3]+'</span></button>'}).join('')+'</div></div></div></section>';
   bar='<button type="button" class="rdx-btn" data-a="to1">← Must-haves</button><button type="button" class="rdx-pri" data-a="make">Make a draft →</button>';
   plan=rdxPic(t,null);
@@ -242,8 +266,8 @@ function rdxRender(){if(!RDX)return;var t=tBy(RDX.tid);if(!t){rdxClose();return}
   ds.forEach(function(d){var on=sel&&d.id===sel.id,v=d.ver[d.vi],old=rdxOld(t,v),pv=pend.ver[d.id],used=t.rd.used&&t.rd.used.id===d.id&&t.rd.used.vi===d.vi;
    list+='<div class="rdx-box'+(on?' sel':'')+(old?' old':'')+'">'+(pv?'<div class="rdx-cover"><b>'+(pv.fit?'Fitting Draft '+d.no+' to the area…':'Updating Draft '+d.no+'…')+'</b><span>This becomes version '+pv.n+' · <span data-t0="'+pv.t0+'">'+rdxSecs(pv.t0)+'</span></span><span class="rdx-prog"><i></i></span></div>':'')+
     '<div class="rdx-row rdx-rtop"><div class="rdx-pick" role="button" tabindex="0" data-a="pick" data-k="'+d.id+'" aria-pressed="'+!!on+'">'+rdxPic(t,v,{mini:[58,104]})+
-    '<span style="flex:1;min-width:0"><span class="rdx-k">Draft '+d.no+(d.look?' · '+esc(d.look):'')+(d.fresh?'<em class="rdx-new">New</em>':'')+(used?'<em class="rdx-use">In use</em>':'')+(old?'<em class="rdx-oldb">Made for the old area</em>':'')+'</span><span class="rdx-n">'+esc(d.name)+'</span>'+(rdCost(v.cost)?'<span class="rdx-l">about '+rdCost(v.cost)+'</span>':'')+'<span class="rdx-l">'+v.n+' things · '+v.used+'% of the floor</span>'+
-    (v.fails.length?'<span class="rdx-miss">Couldn’t fit: '+esc(rdGroup(v.fails))+'</span>':'')+(v.cut?'<span class="rdx-miss">Claude’s answer was cut off, so this may be missing things.</span>':'')+
+    '<span style="flex:1;min-width:0"><span class="rdx-k">Draft '+d.no+(d.look?' · '+esc(d.look):'')+(d.fresh?'<em class="rdx-new">New</em>':'')+(used?'<em class="rdx-use">In use</em>':'')+(old?'<em class="rdx-oldb">Made for the old area</em>':'')+'</span><span class="rdx-n">'+esc(d.name)+'</span>'+(rdxCost(v.cost)?'<span class="rdx-l">about '+rdxCost(v.cost)+'</span>':'')+'<span class="rdx-l">'+v.n+' things · '+v.used+'% of the floor</span>'+
+    (v.fails.length?'<span class="rdx-miss">Couldn’t fit: '+esc(rdGroup(v.fails))+'</span>':'')+((v.warn||[]).map(function(w){return '<span class="rdx-miss">⚠ '+esc(w)+'</span>'}).join('')+(v.cut?'<span class="rdx-miss">Claude’s answer was cut off, so this may be missing things.</span>':''))+
     '<span class="rdx-ver"><button type="button" data-a="vprev" data-k="'+d.id+'" aria-label="Earlier version"'+(d.vi?'':' disabled')+'>‹</button>Version '+(d.vi+1)+' of '+d.ver.length+'<button type="button" data-a="vnext" data-k="'+d.id+'" aria-label="Later version"'+(d.vi<d.ver.length-1?'':' disabled')+'>›</button></span>'+
     (v.fit?'<span class="rdx-chg">Fitted to the changed area</span>':v.changes&&v.changes.length?'<span class="rdx-chg" title="'+esc(v.changes.join('; '))+'">Changed: '+esc(v.changes.join('; '))+'</span>':'')+
     ((ART||TEST)&&v.model?'<span class="rdx-chg">'+esc(v.model)+(v.secs?' · '+v.secs+' s':'')+'</span>':'')+'</span></div>'+
@@ -272,7 +296,7 @@ function rdxModal(){var L=document.getElementById('rdxm');if(!RDXM||!RDX){if(L)L
  else if(m.t==='use')h='<div class="rdx-dlg" role="alertdialog" aria-modal="true" aria-labelledby="rdxdt"><h2 id="rdxdt">Replace what’s in this area?</h2><p>'+esc(m.msg)+' Your drafts stay saved, and Undo takes it back.</p><div class="rdx-row rdx-rend rdx-rgap"><button type="button" class="rdx-btn" data-a="mclose">Cancel</button><button type="button" class="rdx-pri" data-a="useyes">Replace it</button></div></div>';
  L.innerHTML=h;var qi=document.getElementById('rdx-qin');if(qi){qi.focus();qi.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();rdxAct('qadd')}}}else{var f=L.querySelector('.rdx-pri,.rdx-danger');if(f)f.focus()}}
 function rdxClick(e){var b=e.target.closest('[data-a]');if(e.currentTarget.id==='rdxm'&&e.target===e.currentTarget){RDXM=null;rdxModal();return}if(!b||b.disabled)return;rdxAct(b.dataset.a,b.dataset.k)}
-function rdxUse(t,d){var v=d.ver[d.vi],res=rdTry(t,v.plan,1),rd=JSON.parse(JSON.stringify(t.rd)),before=snapP();P=JSON.parse(res.P);var t2=tBy(t.id);if(t2){rd.used={id:d.id,vi:d.vi};rd.drafts.forEach(function(x){x.fresh=0});t2.rd=rd}
+function rdxUse(t,d){var v=d.ver[d.vi],res=rdxTry(t,v.plan),rd=JSON.parse(JSON.stringify(t.rd)),before=snapP();P=JSON.parse(res.P);var t2=tBy(t.id);if(t2){rd.used={id:d.id,vi:d.vi};rd.drafts.forEach(function(x){x.fresh=0});t2.rd=rd}
  hist.push(before);if(hist.length>60)hist.shift();fut=[];persist();selT=t.id;var no=d.no;rdxClose();toast('Draft '+no+' is in place. Undo takes it back.')}
 function rdxAct(a,k){if(!RDX)return;var t=tBy(RDX.tid);if(!t)return;var picks=RDX.picks,sc=function(){var s=document.querySelector('#rdx .rdx-scroll');return s?s.scrollTop:0};
  switch(a){
@@ -294,7 +318,7 @@ function rdxAct(a,k){if(!RDX)return;var t=tBy(RDX.tid);if(!t)return;var picks=RD
  case 'vprev':case 'vnext':{var d=rdxDr(t,k);if(!d)break;d.vi=Math.max(0,Math.min(d.ver.length-1,d.vi+(a==='vnext'?1:-1)));RDX.sel=k;persist();rdxRender();break}
  case 'del':RDXM={t:'del',id:k};rdxModal();break;
  case 'delyes':{var d3=rdxDr(t,RDXM.id);if(d3){t.rd.drafts=t.rd.drafts.filter(function(x){return x!==d3});if(t.rd.used&&t.rd.used.id===d3.id)delete t.rd.used;if(RDX.sel===d3.id)RDX.sel=t.rd.drafts[0]?t.rd.drafts[0].id:null;persist();toast('Draft '+d3.no+' deleted')}RDXM=null;rdxRender();break}
- case 'ask':RDX.sel=k;RDXM={t:'ask',id:k,q:[]};rdxRender();break;
+ case 'ask':{RDX.sel=k;var dq=rdxDr(t,k),wv=dq&&dq.ver[dq.vi].warn||[];RDXM={t:'ask',id:k,q:wv.map(function(w){return 'Fix this: '+w})};rdxRender();break}
  case 'qadd':{var i=document.getElementById('rdx-qin'),v=i&&i.value.trim();if(v){RDXM.q.push(v);rdxModal()}else if(i)i.focus();break}
  case 'qdel':RDXM.q.splice(+k,1);rdxModal();break;
  case 'update':{var d4=rdxDr(t,RDXM.id),qq=RDXM.q.slice();RDXM=null;if(d4&&qq.length)rdxChange(t,d4,qq,false);else rdxModal();break}
@@ -307,7 +331,7 @@ function rdxAct(a,k){if(!RDX)return;var t=tBy(RDX.tid);if(!t)return;var picks=RD
  case 'mclose':RDXM=null;rdxModal();break;
  case 'vplan':RDX.view='plan';rdxRender();break;
  case 'v3d':RDX.view='3d';rdxRender();break;
- case 'walk':{rd3Stop();var d8=rdxDr(t,RDX.sel);if(!d8)break;var res=rdTry(t,d8.ver[d8.vi].plan,1),c=rdCentroid(t);RDPV={P:snapP(),i:-1,name:d8.name};P=JSON.parse(res.P);
+ case 'walk':{rd3Stop();var d8=rdxDr(t,RDX.sel);if(!d8)break;var res=rdxTry(t,d8.ver[d8.vi].plan),c=rdCentroid(t);RDPV={P:snapP(),i:-1,name:d8.name};P=JSON.parse(res.P);
   try{var kk='sp-expos-'+(P.id||'cur');RDPV.pos=[kk,localStorage.getItem(kk)];localStorage.setItem(kk,JSON.stringify({x:c.x,z:c.y,yaw:0,pitch:-.35,W:P.room.w,D:P.room.d}))}catch(_){}
   document.body.classList.add('rdx-hide');setExplore(true);rdPvBar();break}
  }}
@@ -329,7 +353,7 @@ function rd3Mount(t,d){var host=document.getElementById('rdx3');if(!host)return;
   host.appendChild(RD3.cv);if(RD3.ro)RD3.ro.disconnect();RD3.ro=new ResizeObserver(function(){var b=host.getBoundingClientRect();if(!b.width)return;RD3.r.setSize(b.width,b.height,false);RD3.cam.aspect=b.width/Math.max(1,b.height);RD3.cam.updateProjectionMatrix();RD3.dirty=1});RD3.ro.observe(host);
   var go=function(){if(!RDX||RDX.view!=='3d')return;if(RD3.key!==key){rd3Build(T,t,v);RD3.key=key}var ld=host.querySelector('.rdx3-load');if(ld)ld.remove();rd3Cam();if(!RD3.raf)RD3.raf=requestAnimationFrame(rd3Loop)};
   if(RD3.key!==key)setTimeout(go,30);else go()}).catch(function(){var h=document.getElementById('rdx3');if(h)h.innerHTML='<div class="rdx3-load">3D couldn’t load here.</div>'})}
-function rd3Build(T,t,v){rd3Free();var res=rdTry(t,v.plan,1),keep=P,S;P=JSON.parse(res.P);try{S=exBuild()}finally{P=keep}
+function rd3Build(T,t,v){rd3Free();var res=rdxTry(t,v.plan),keep=P,S;P=JSON.parse(res.P);try{S=exBuild()}finally{P=keep}
  S.background=new T.Color(0xecebe7);S.fog=null;S.updateMatrixWorld(true);var L2=new T.Layers();L2.set(2);var bb=new T.Box3(),walls=[],ups=[];
  S.traverse(function(o){if(!o.isMesh)return;bb.setFromObject(o);var wall=o.layers.test(L2);
   if(bb.min.y>=7.4){o.visible=false;return}  // ceilings, roofs, room lids, ceiling fixtures
