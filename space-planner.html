@@ -27,6 +27,7 @@ button{font:inherit;cursor:pointer}
 .btn.red{color:#b42336;border-color:#e3b4bb}.btn:disabled{opacity:.5;cursor:default}
 .who{font-size:12.5px;color:var(--muted);white-space:nowrap}
 .who .btn.sm{margin-left:4px}
+.oecs{margin:4px 0 10px}.oecs summary{cursor:pointer;font-size:13px;color:var(--muted);padding:4px 0}.oecs .tgs{margin:6px 0 4px}
 .exfps{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.55);color:#fff;font:600 11px/1 ui-monospace,monospace;padding:5px 7px;border-radius:6px;pointer-events:none}
 dialog.cpd{max-width:min(560px,96vw);padding:18px 20px}
 dialog.cpd h3{margin:0 0 6px}
@@ -907,25 +908,25 @@ var CATALOG=[
  {r:"g-bball",h:9,c:"Game Room",n:"Basketball arcade game",w:4,d:9,cl:4,cf:1,p:[120,500,20,0],est:1,cost:[2000,6000]},
  {r:"g-darts",hide:1,h:7,c:"Game Room",n:"Darts (board + throw lane)",w:3,d:10,cl:1,cf:1,cost:[150,1200]},
  {r:"g-shuffle",acc:["ac-score"],h:2.6,c:"Game Room",n:"Shuffleboard table",k:[3,3,2,2],w:2,d:22,cost:[1500,9000]},
- {r:"g-pool",h:2.6,c:"Game Room",n:"Pool table",acc:["ac-cue"],w:4.5,d:8.5,cl:4.5,no:"Clearance sized for standard 58\" cues (room ≈ 13.5×17.5 ft).",cost:[1500,12000]},
+ {r:"g-pool",h:2.6,c:"Game Room",cs:["Lounge"],n:"Pool table",acc:["ac-cue"],w:4.5,d:8.5,cl:4.5,no:"Clearance sized for standard 58\" cues (room ≈ 13.5×17.5 ft).",cost:[1500,12000]},
  {r:"g-console",acc:["ac-ctrl"],h:4.5,c:"Game Room",n:"Console / PC gaming station",w:6,d:4,cl:4,cf:1,p:[120,800,20,0],est:1,cost:[800,4000]},
  // Bar & Lounge
  {r:"b-wall",h:10,c:"Storage & Utility",n:"Wall / partition",bi:1,bmin:0.33,bmax:1,bl:1,w:8,d:0.5,cl:0,p:null,no:"Interior partition. Stretch it to length; drag a corner dot to turn it.",cost:[400,2000]},
  {r:"b-stage",h:2,c:"Music",n:"Stage / platform",bi:1,bmin:4,bmax:20,bl:0,w:12,d:8,cl:2,cf:1,p:[120,1500,20,0],est:1,no:"Raised platform for a band, DJ or presentations. Power covers a couple of stage outlets.",cost:[2000,8000]},
- {r:"l-bar",h:7,c:"Lounge",n:"Bar counter + back bar",bi:1,bmin:6,bmax:10,bl:0,w:15,d:8,cl:4,cf:1,p:[120,300,20,0],est:1,no:"Idea: buy one from a closed restaurant. Private use = no liquor license.",cost:[6000,25000]},
- {r:"l-keg",h:3.4,c:"Lounge",n:"Kegerator",w:2,d:2.5,cl:2,cf:1,p:[120,300,20,0],ov:1,est:1,cost:[700,2500]},
- {r:"l-ice",h:2.8,c:"Lounge",n:"Ice maker (residential)",w:1.5,d:2,cl:2,cf:1,p:[120,400,15,1],ov:1,est:1,no:"Needs water line + drain.",cost:[600,2000]},
+ {r:"l-bar",h:7,c:"Lounge",cs:["Game Room"],n:"Bar counter + back bar",bi:1,bmin:6,bmax:10,bl:0,w:15,d:8,cl:4,cf:1,p:[120,300,20,0],est:1,no:"Idea: buy one from a closed restaurant. Private use = no liquor license.",cost:[6000,25000]},
+ {r:"l-keg",h:3.4,c:"Lounge",cs:["Game Room"],n:"Kegerator",w:2,d:2.5,cl:2,cf:1,p:[120,300,20,0],ov:1,est:1,cost:[700,2500]},
+ {r:"l-ice",h:2.8,c:"Lounge",cs:["Kitchen"],n:"Ice maker (residential)",w:1.5,d:2,cl:2,cf:1,p:[120,400,15,1],ov:1,est:1,no:"Needs water line + drain.",cost:[600,2000]},
  {r:"l-icec",h:6.5,c:"Lounge",n:"Ice machine (commercial)",w:2.5,d:2.5,cl:2.5,cf:1,p:[120,1200,20,1],est:1,a:["commercial"],cost:[3000,7000]},
- {r:"l-fridge",h:2.8,c:"Lounge",n:"Bar fridge",w:2,d:2,cl:2,cf:1,p:[120,200,20,0],ov:1,cost:[300,1500]},
+ {r:"l-fridge",h:2.8,c:"Lounge",cs:["Game Room"],n:"Bar fridge",w:2,d:2,cl:2,cf:1,p:[120,200,20,0],ov:1,cost:[300,1500]},
  {r:"l-seat",h:2.8,c:"Lounge",n:"Lounge seating group",w:12,d:10,cl:0,cost:[3000,12000]},
  {r:"l-tv",h:9,c:"Lounge",n:"Big screen / projector wall",w:12,d:2,cl:0,p:[120,500,20,0],est:1,cost:[2500,9000]},
- {r:"l-barc",h:3.5,c:"Lounge",n:"Bar counter",bi:1,bmin:1.5,bmax:3.5,bl:1,w:12,d:2.5,cl:3,cf:1,p:[120,500,20,0],est:1,no:"Just the counter, no back bar. Allow about 2 ft of counter per stool (6 stools on 12 ft). Outlets under the bar top for blenders and lights.",cost:[3000,12000]},
+ {r:"l-barc",h:3.5,c:"Lounge",cs:["Game Room"],n:"Bar counter",bi:1,bmin:1.5,bmax:3.5,bl:1,w:12,d:2.5,cl:3,cf:1,p:[120,500,20,0],est:1,no:"Just the counter, no back bar. Allow about 2 ft of counter per stool (6 stools on 12 ft). Outlets under the bar top for blenders and lights.",cost:[3000,12000]},
  {r:"l-rail",h:3.5,c:"Lounge",n:"Drink rail / long high-top",bi:1,bmin:1,bmax:2.5,bl:1,w:15,d:2,cl:3,cf:1,p:null,no:"Bar-height ledge for standing or stools; about 2 ft per stool (7 on 15 ft).",cost:[800,3500]},
- {r:"f-stool",h:2.6,c:"Lounge",n:"Bar stool",w:1.5,d:1.5,cl:0,p:null,no:"Most stools are 16–21 in wide; space them about 2 ft apart, center to center.",cost:[60,350]},
- {r:"f-sofa",h:2.8,c:"Lounge",n:"Sofa",w:7,d:3,cl:1.5,cf:1,p:null,no:"Standard 3-seaters run about 78–90 in wide and 35–40 in deep. The front clearance is the 14–18 in gap to a coffee table.",cost:[900,4000]},
- {r:"f-chair",h:3.4,c:"Lounge",n:"Armchair / recliner",w:3,d:3,cl:1.5,cf:1,p:null,no:"Power recliners plug into a regular outlet (small draw).",cost:[400,2500]},
- {r:"f-coffee",h:1.5,c:"Lounge",n:"Coffee table",k:[0,0,0,0],w:4,d:2,p:null,no:"About two-thirds the sofa's length; leave 14–18 in to the sofa.",cost:[150,1200]},
- {r:"f-tv",h:5,c:"Lounge",n:"TV + media console",w:6.5,d:1.5,cl:0,p:[120,500,20,0],est:1,no:"An 85 in TV draws roughly 200–475 W depending on the model; the rest covers a soundbar or console.",cost:[1200,4500]},
+ {r:"f-stool",h:2.6,c:"Lounge",cs:["Kitchen","Game Room"],n:"Bar stool",w:1.5,d:1.5,cl:0,p:null,no:"Most stools are 16–21 in wide; space them about 2 ft apart, center to center.",cost:[60,350]},
+ {r:"f-sofa",h:2.8,c:"Lounge",cs:["Game Room","Music"],n:"Sofa",w:7,d:3,cl:1.5,cf:1,p:null,no:"Standard 3-seaters run about 78–90 in wide and 35–40 in deep. The front clearance is the 14–18 in gap to a coffee table.",cost:[900,4000]},
+ {r:"f-chair",h:3.4,c:"Lounge",cs:["Game Room","Office","Bedroom","Music"],n:"Armchair / recliner",w:3,d:3,cl:1.5,cf:1,p:null,no:"Power recliners plug into a regular outlet (small draw).",cost:[400,2500]},
+ {r:"f-coffee",h:1.5,c:"Lounge",cs:["Game Room"],n:"Coffee table",k:[0,0,0,0],w:4,d:2,p:null,no:"About two-thirds the sofa's length; leave 14–18 in to the sofa.",cost:[150,1200]},
+ {r:"f-tv",h:5,c:"Lounge",cs:["Game Room","Bedroom","Gym"],n:"TV + media console",w:6.5,d:1.5,cl:0,p:[120,500,20,0],est:1,no:"An 85 in TV draws roughly 200–475 W depending on the model; the rest covers a soundbar or console.",cost:[1200,4500]},
  {r:"f-dine8",h:2.5,c:"Lounge",n:"Dining table",w:7,d:3.5,cl:3,p:null,no:"84 × 40 in is a common 8-seat size. Clearance is the 36 in needed to pull chairs out.",cost:[1000,5000]},
  {r:"f-round4",h:2.5,c:"Lounge",n:"Round table",w:4,d:4,cl:3,p:null,no:"42–48 in round seats four. Clearance is for pulling chairs out.",cost:[400,2500]},
  // Kitchen residential
@@ -947,7 +948,7 @@ var CATALOG=[
  {r:"kr-base2",h:3,c:"Kitchen",n:"Countertop + cabinet",w:2,d:2,k:[3,0,0,0],cost:[450,1200],no:"2 × 2 ft counter, 3 ft tall. Utensil drawer on top, a tall pull-out below for trash and recycling bins. White shaker fronts, butcher-block top."},
  {r:"kr-base2w",h:3,c:"Kitchen",n:"Countertop + cabinet (white top)",w:2,d:2,k:[3,0,0,0],cost:[550,1500],no:"2 × 2 ft counter, 3 ft tall. Utensil drawer on top, a tall pull-out below for trash and recycling bins. White shaker fronts, white quartz top."},
  {r:"kr-trash",h:3,c:"Kitchen",n:"Trash / recycling pull-out cabinet",w:1.5,d:2,k:[3.5,0,0,0],cost:[200,800]},
- {r:"kr-bev",h:2.8,c:"Kitchen",n:"Beverage fridge (under-counter)",w:2,d:2,k:[3.5,0,0,0],p:[120,200,20,0],cost:[600,2500]},
+ {r:"kr-bev",h:2.8,c:"Kitchen",cs:["Lounge","Game Room"],n:"Beverage fridge (under-counter)",w:2,d:2,k:[3.5,0,0,0],p:[120,200,20,0],cost:[600,2500]},
  {r:"kr-pantry",h:6,c:"Kitchen",n:"Pantry / storage shelving",bi:1,bmin:1,bmax:2.5,bl:1,w:6,d:2,cl:3,cf:1,p:null,cost:[300,2500]},
  // Kitchen commercial
  {r:"kc-range",h:4.8,c:"Kitchen",n:"Commercial range (gas)",w:3,d:3,cl:3.5,cf:1,p:[120,200,15,1],est:1,a:["commercial"],cost:[2500,8000]},
@@ -980,9 +981,9 @@ var CATALOG=[
  {r:"f-bike",h:4.2,c:"Gym",n:"Exercise bike",k:[1,0.5,1.5,1.5],w:2,d:5,p:[120,100,20,0],cost:[400,2500]},
  {r:"f-free",h:4,c:"Gym",n:"Free weights / mat area",w:8,d:8,cl:0,cost:[800,4000]},
  // Court & rink
- {r:"c-pp",acc:["ac-balls"],h:2.5,c:"Game Room",n:"Ping-pong table",k:[6,6,3,3],w:5,d:9,cost:[400,2500]},
+ {r:"c-pp",acc:["ac-balls"],h:2.5,c:"Game Room",cs:["Sport"],n:"Ping-pong table",k:[6,6,3,3],w:5,d:9,cost:[400,2500]},
  {r:"c-robot",h:3,c:"Court & Rink",n:"Ping-pong robot",w:2,d:2,cl:0,p:[120,100,20,0],ov:1,hide:1,cost:[200,1500],no:"Retired: sits on the table, not the floor."},
- {r:"c-hoop",h:13,c:"Sport",n:"Basketball shooting area (hoop on the wall)",req:{ceil:15},w:12,d:15,cl:0,a:["ceiling"],cost:[1500,5000],no:"Wall- or ceiling-mounted hoop; the floor area is the shooting space in front of it."},
+ {r:"c-hoop",h:13,c:"Sport",cs:["Game Room"],n:"Basketball shooting area (hoop on the wall)",req:{ceil:15},w:12,d:15,cl:0,a:["ceiling"],cost:[1500,5000],no:"Wall- or ceiling-mounted hoop; the floor area is the shooting space in front of it."},
  {r:"c-net",h:12,c:"Sport",n:"Divider / ceiling net",w:45,d:1,cl:0,ov:1,cost:[1000,4000]},
  // Creator
  {r:"m-laser1",h:3.5,c:"Workshop",n:"Laser cutter — hobby, on a bench (10–40 W)",k:[2,0.5,0.5,0.5],w:4,d:2.5,p:[120,300,20,0],est:1,a:["co2"],cost:[600,2500],no:"Enclosed desktop diode or small CO2 laser. Sits on a bench; vent the fumes out a window or through a filter."},
@@ -1026,7 +1027,7 @@ var CATALOG=[
  // Garden
  {r:"h-rack",h:6.5,c:"Grow Room",n:"Hydroponic rack with LEDs",w:4,d:2,cl:3,cf:1,p:[120,600,20,0],est:1,a:["garden"],cost:[600,2500]},
  {r:"h-micro",h:6,c:"Grow Room",n:"Microgreens / sprout shelf",w:4,d:2,cl:3,cf:1,p:[120,300,20,0],est:1,a:["garden"],cost:[200,800]},
- {r:"h-sink",h:3,c:"Grow Room",n:"Utility sink",w:2,d:2,cl:2,cf:1,a:["plumbing"],cost:[200,700]},
+ {r:"h-sink",h:3,c:"Grow Room",cs:["Workshop"],n:"Utility sink",w:2,d:2,cl:2,cf:1,a:["plumbing"],cost:[200,700]},
  {r:"h-soak",h:3,c:"Grow Room",n:"Seed soak & germination station",w:6,d:2.5,k:[3,0,0,0],p:null,est:1,a:["garden"],cost:[300,1200],no:"Counter with soaking buckets and trays where seeds soak and start sprouting. Wants a sink nearby."},
  {r:"h-sproutr",h:6,c:"Grow Room",n:"Sprout rinse rack (auto-watering)",w:4,d:2,k:[3,0,0,0],p:[120,100,20,0],est:1,a:["garden","plumbing"],cost:[400,2000],no:"Shelves of sprouting trays on a timer that rinses them several times a day. Needs water in and a drain."},
  {r:"h-drum",h:4.5,c:"Grow Room",n:"Sprouting drum (commercial)",w:4,d:3,k:[3,1,1,1],p:[120,300,20,0],est:1,a:["garden","plumbing"],cost:[2500,9000],no:"Rotating drum that soaks, rinses and turns large batches of sprouts. Needs water, a drain and space to unload."},
@@ -1049,7 +1050,7 @@ var CATALOG=[
  {r:"g-claw",h:6.3,c:"Game Room",n:"Claw crane machine",w:3,d:3,cl:3,cf:1,p:[120,300,20,0],est:1,cost:[1500,6000]},
  {r:"g-bubble",h:4.5,c:"Game Room",n:"Bubble hockey (dome hockey)",k:[3,3,1,1],w:3.5,d:5,p:[120,200,20,0],est:1,cost:[3000,7000]},
  {r:"g-cocktail",h:2.4,c:"Game Room",n:"Cocktail-table arcade",w:2.5,d:2,cl:2.5,p:[120,200,20,0],est:1,cost:[1000,3000],no:"Sit-down cabinet; players sit at each end."},
- {r:"g-cornhole",h:1,c:"Game Room",n:"Cornhole lane",w:4,d:35,cl:0,cost:[100,600],no:"Boards 27 ft apart front to front, plus room to stand behind each."},
+ {r:"g-cornhole",h:1,c:"Game Room",cs:["Sport"],n:"Cornhole lane",w:4,d:35,cl:0,cost:[100,600],no:"Boards 27 ft apart front to front, plus room to stand behind each."},
  // Court & Rink (more)
  {r:"c-golf1",h:9,c:"Game Room",n:"Golf simulator — entry (net + launch monitor)",req:{ceil:9},w:10,d:12,cl:0,p:[120,500,20,0],est:1,a:["ceiling"],cost:[1500,6000],no:"Hitting net and mat with a launch monitor and a tablet or TV. Wants about 9 ft clear height."},
  {r:"c-golf2",h:10,c:"Game Room",n:"Golf simulator — mid (enclosure + projector)",req:{ceil:9.5},w:12,d:16,cl:0,p:[120,1200,20,1],est:1,a:["ceiling"],cost:[10000,25000],no:"Impact screen enclosure, projector and gaming PC. 10 ft clear height is comfortable."},
@@ -1058,7 +1059,7 @@ var CATALOG=[
  {r:"c-bowlmini",h:3.5,c:"Game Room",n:"Mini bowling lane",w:4,d:42,cl:0,p:[120,1200,20,1],est:1,cost:[25000,60000],no:"Shorter lane with small balls and a string pinsetter."},
  {r:"c-pickle",h:3,c:"Sport",n:"Pickleball court",req:{ceil:18},w:30,d:60,cl:0,a:["ceiling"],cost:[3000,15000],no:"20 × 44 ft court plus run-off. Lines can be taped onto an existing floor."},
  {r:"c-half",h:13,c:"Sport",n:"Half basketball court",req:{ceil:18},w:30,d:30,cl:0,a:["ceiling"],cost:[5000,25000],no:"Three-point arc and key with a little run-off. Hoop sold separately."},
- {r:"c-climb",h:13,c:"Sport",n:"Bouldering wall + crash pads",req:{ceil:13},w:12,d:10,cl:0,a:["ceiling"],cost:[3000,15000],no:"Wall along the back edge; the rest is padded fall zone."},
+ {r:"c-climb",h:13,c:"Sport",cs:["Gym"],n:"Bouldering wall + crash pads",req:{ceil:13},w:12,d:10,cl:0,a:["ceiling"],cost:[3000,15000],no:"Wall along the back edge; the rest is padded fall zone."},
  {r:"c-ninja",h:11,c:"Game Room",n:"Ninja / rig training frame",req:{ceil:12},w:10,d:12,cl:2,a:["ceiling"],cost:[1500,6000]},
  // Fitness (more)
  {r:"f-rack",h:7.5,c:"Gym",n:"Power rack + platform",k:[2,0,1,1],w:8,d:8,cost:[1000,4000],no:"Squat rack on an 8 × 8 lifting platform with room to load plates."},
@@ -1066,21 +1067,21 @@ var CATALOG=[
  {r:"f-ellip",h:5.5,c:"Gym",n:"Elliptical",k:[1.5,1.5,1.5,1.5],w:3,d:7,p:[120,300,20,0],cost:[800,4000]},
  {r:"f-stair",h:6,c:"Gym",n:"Stair climber",k:[1,0.5,1.5,1.5],w:3,d:5,p:[120,500,20,1],cost:[2000,6000]},
  {r:"f-turf",h:0.1,c:"Gym",n:"Turf lane (sled / sprints)",w:6,d:30,cl:0,cost:[800,3000]},
- {r:"f-sauna",h:7,c:"Gym",n:"Sauna",w:6,d:5,cl:2,cf:1,p:[240,6000,40,1],est:1,cost:[4000,12000],no:"Electric heater on its own 240V circuit; infrared models can run on 120V."},
- {r:"f-plunge",h:3,c:"Gym",n:"Cold plunge tub",w:3,d:6,cl:2,p:[120,1200,20,1],est:1,a:["plumbing"],cost:[2000,10000],no:"Chiller needs its own circuit. Plan a drain nearby for water changes."},
+ {r:"f-sauna",h:7,c:"Gym",cs:["Bathroom"],n:"Sauna",w:6,d:5,cl:2,cf:1,p:[240,6000,40,1],est:1,cost:[4000,12000],no:"Electric heater on its own 240V circuit; infrared models can run on 120V."},
+ {r:"f-plunge",h:3,c:"Gym",cs:["Bathroom"],n:"Cold plunge tub",w:3,d:6,cl:2,p:[120,1200,20,1],est:1,a:["plumbing"],cost:[2000,10000],no:"Chiller needs its own circuit. Plan a drain nearby for water changes."},
  // Woodworking (more)
  {r:"w-tsawj",h:3,c:"Workshop",n:"Table saw — jobsite / contractor",w:3,d:3,k:[6,6,3,3],p:[120,1800,20,1],est:1,a:["dust"],cost:[500,2000],no:"Folding-stand saw; much smaller than a cabinet saw but needs the same infeed and outfeed room."},
  {r:"w-lathe",h:4,c:"Workshop",n:"Wood lathe",w:6,d:2,cl:3,cf:1,p:[120,1500,20,1],est:1,a:["dust"],cost:[1000,5000]},
  {r:"w-scroll",h:4,c:"Workshop",n:"Scroll saw",w:2.5,d:1.5,cl:2,cf:1,p:[120,200,20,0],cost:[150,1500]},
  {r:"w-panel",h:7,c:"Workshop",n:"Wall-mounted panel saw",w:9,d:2,cl:4,cf:1,p:[120,1800,20,1],est:1,a:["dust"],cost:[2000,6000],no:"Cuts full 4 × 8 sheets standing up, against a wall."},
  // Home Theater & Music
- {r:"ht-row3",h:3.4,c:"Lounge",n:"Theater recliner row",w:9,d:3.5,cl:2,cf:1,p:[120,300,20,0],est:1,cost:[2000,12000],no:"Power recliners need about 2 ft more in front when reclined."},
+ {r:"ht-row3",h:3.4,c:"Lounge",cs:["Game Room"],n:"Theater recliner row",w:9,d:3.5,cl:2,cf:1,p:[120,300,20,0],est:1,cost:[2000,12000],no:"Power recliners need about 2 ft more in front when reclined."},
  {r:"ht-riser",h:1.2,c:"Lounge",n:"Theater riser (for a second row)",w:14,d:6,cl:0,cost:[1000,4000],no:"12–18 in platform so the back row sees over the front."},
  {r:"ht-screen",h:9,c:"Lounge",n:"Projector + screen wall",w:12,d:1.5,cl:0,p:[120,1000,20,0],est:1,cost:[1500,8000],no:"Screen plus speakers; the projector hangs mid-room. Seat about 1.2–1.5 × the screen width back."},
  {r:"ht-proj",h:1,c:"Home Theater & Music",n:"Ceiling projector",w:1.5,d:1.5,cl:0,ov:1,p:[120,400,20,0],est:1,hide:1,cost:[1500,6000],no:"Retired: now part of the projection screen wall."},
- {r:"ht-sub",h:1.7,c:"Music",n:"Subwoofer",k:[0,0,0,0],w:2,d:2,p:[120,500,20,0],est:1,cost:[400,3000]},
- {r:"ht-speaker",h:3.8,c:"Music",n:"Floor-standing speaker",k:[0,0,0,0],w:1.2,d:1.2,cost:[300,3000]},
- {r:"ht-rack",h:4,c:"Music",n:"AV equipment rack",w:2,d:2,cl:3,cf:1,p:[120,1000,20,1],est:1,cost:[500,3000]},
+ {r:"ht-sub",h:1.7,c:"Music",cs:["Lounge"],n:"Subwoofer",k:[0,0,0,0],w:2,d:2,p:[120,500,20,0],est:1,cost:[400,3000]},
+ {r:"ht-speaker",h:3.8,c:"Music",cs:["Lounge"],n:"Floor-standing speaker",k:[0,0,0,0],w:1.2,d:1.2,cost:[300,3000]},
+ {r:"ht-rack",h:4,c:"Music",cs:["Lounge"],n:"AV equipment rack",w:2,d:2,cl:3,cf:1,p:[120,1000,20,1],est:1,cost:[500,3000]},
  {r:"mu-drums",h:4.5,c:"Music",n:"Drum kit (acoustic)",w:6,d:5,cl:2,cost:[700,5000],no:"Loud: put it on a rug or riser and away from the lounge if you can."},
  {r:"mu-edrums",h:4.5,c:"Music",n:"Electronic drum kit",w:5,d:4,cl:2,p:[120,100,20,0],cost:[500,4000]},
  {r:"mu-upright",h:4.2,c:"Music",n:"Upright piano",w:5,d:2,cl:3,cf:1,cost:[3000,12000],no:"Keep it off outside walls and away from heaters. Front clearance is for the bench."},
@@ -1089,8 +1090,8 @@ var CATALOG=[
  {r:"mu-guitar",acc:["ac-guitar"],h:4,c:"Music",n:"Guitar & bass rig (amps + stands)",w:6,d:2.5,cl:3,cf:1,p:[120,600,20,0],est:1,cost:[1000,5000]},
  {r:"mu-desk",h:3.5,c:"Music",n:"Recording / mixing desk",w:6,d:3,cl:3,cf:1,p:[120,800,20,0],est:1,cost:[1500,8000],no:"Desk with monitors and interface. Monitor speakers want space from the wall behind."},
  {r:"mu-booth",h:7.2,c:"Music",n:"Vocal isolation booth",w:6,d:4,cl:2.5,cf:1,p:[120,200,20,0],est:1,cost:[3000,12000],no:"Prefab booth; check the ceiling height (7.5–8 ft tall)."},
- {r:"mu-dj",h:3.7,c:"Music",n:"DJ booth",w:6,d:2.5,cl:3,cf:1,p:[120,1500,20,0],est:1,cost:[1000,6000],no:"Controller, monitors and lights."},
- {r:"mu-karaoke",h:6,c:"Music",n:"Karaoke setup (screen + PA)",w:6,d:2,cl:4,cf:1,p:[120,800,20,0],est:1,cost:[500,3000]},
+ {r:"mu-dj",h:3.7,c:"Music",cs:["Lounge","Game Room"],n:"DJ booth",w:6,d:2.5,cl:3,cf:1,p:[120,1500,20,0],est:1,cost:[1000,6000],no:"Controller, monitors and lights."},
+ {r:"mu-karaoke",h:6,c:"Music",cs:["Lounge","Game Room"],n:"Karaoke setup (screen + PA)",w:6,d:2,cl:4,cf:1,p:[120,800,20,0],est:1,cost:[500,3000]},
  // Auto & Garage
  {r:"a-car",h:5.5,c:"Workshop",n:"Parking bay — car / SUV",w:10,d:20,cl:0,a:["truck"],cost:[0,0],no:"About 10 × 20 ft lets you open the doors."},
  {r:"a-pickup",h:6.4,c:"Workshop",n:"Parking bay — full-size pickup",w:11,d:23,cl:0,a:["truck"],cost:[0,0]},
@@ -1110,21 +1111,21 @@ var CATALOG=[
  {r:"a-hoist",h:6.5,c:"Workshop",n:"Engine hoist + engine stand",w:4,d:7,cl:2,ov:1,cost:[300,1200],no:"Folds up when not in use."},
  {r:"a-ev",h:4.5,c:"Auto & Garage",n:"EV charger (Level 2)",w:1,d:0.5,cl:0,ov:1,p:[240,11500,60,1],a:["ev"],hide:1,cost:[500,2000],no:"Retired: wall unit. Use the EV parking bay."},
  // Crafts & Office
- {r:"o-desk",h:2.5,c:"Office",n:"Desk + chair",w:5,d:2.5,cl:3,cf:1,p:[120,400,20,0],est:1,cost:[300,2000],no:"Front clearance is the room for the chair."},
+ {r:"o-desk",h:2.5,c:"Office",cs:["Bedroom","Music","Workshop"],n:"Desk + chair",w:5,d:2.5,cl:3,cf:1,p:[120,400,20,0],est:1,cost:[300,2000],no:"Front clearance is the room for the chair."},
  {r:"o-ldesk",h:2.5,c:"Office",n:"L-shaped desk + chair",k:[2,0,0,0],w:6,d:6,p:[120,500,20,0],est:1,cost:[500,3000]},
- {r:"o-stand",h:3.5,c:"Office",n:"Standing desk",w:5,d:2.5,cl:3,cf:1,p:[120,400,20,0],est:1,cost:[400,2000]},
+ {r:"o-stand",h:3.5,c:"Office",cs:["Workshop"],n:"Standing desk",w:5,d:2.5,cl:3,cf:1,p:[120,400,20,0],est:1,cost:[400,2000]},
  {r:"o-conf",h:2.5,c:"Office",n:"Conference table",w:8,d:4,cl:3,p:[120,200,20,0],cost:[1000,5000],no:"Clearance is for chairs; add a TV on the end wall for calls."},
  {r:"o-file",h:4.5,c:"Office",n:"Filing cabinet",w:1.5,d:2.5,cl:3,cf:1,cost:[150,800]},
  {r:"o-copier",h:4,c:"Office",n:"Printer / copier",w:2,d:2,cl:3,cf:1,p:[120,1200,20,0],est:1,cost:[300,4000]},
- {r:"o-books",h:6,c:"Office",n:"Bookshelf",w:3,d:1,cl:3,cf:1,cost:[100,800]},
- {r:"cr-sew",h:3,c:"Office",n:"Sewing table + machine",w:4,d:2,cl:3,cf:1,p:[120,200,20,0],cost:[300,2500]},
- {r:"cr-serger",h:3,c:"Office",n:"Serger / overlocker station",w:3,d:2,cl:3,cf:1,p:[120,150,20,0],cost:[300,1500]},
+ {r:"o-books",h:6,c:"Office",cs:["Lounge","Bedroom","Music"],n:"Bookshelf",w:3,d:1,cl:3,cf:1,cost:[100,800]},
+ {r:"cr-sew",h:3,c:"Office",cs:["Workshop"],n:"Sewing table + machine",w:4,d:2,cl:3,cf:1,p:[120,200,20,0],cost:[300,2500]},
+ {r:"cr-serger",h:3,c:"Office",cs:["Workshop"],n:"Serger / overlocker station",w:3,d:2,cl:3,cf:1,p:[120,150,20,0],cost:[300,1500]},
  {r:"cr-quilt",h:4,c:"Workshop",n:"Long-arm quilting frame",k:[2.5,2.5,1,1],w:12,d:4,p:[120,400,20,0],est:1,cost:[8000,25000],no:"You walk along both long sides while quilting."},
  {r:"cr-cut",h:3,c:"Workshop",n:"Craft cutting table (counter height)",w:6,d:3,cl:3,cost:[300,1500]},
  {r:"cr-wheel",h:2,c:"Workshop",n:"Pottery wheel",w:2,d:3,cl:2,cf:1,p:[120,400,20,0],a:["plumbing"],cost:[600,2000],no:"Messy: a utility sink with a clay trap nearby helps."},
  {r:"cr-kiln1",h:2.5,c:"Workshop",n:"Kiln — hobby (120V)",w:2,d:2,cl:2,p:[120,1800,20,1],a:["fumes"],cost:[800,2000],no:"Keep 1–1.5 ft from walls and vent the fumes."},
  {r:"cr-kiln2",h:4,c:"Workshop",n:"Kiln — studio (240V)",w:3,d:3,cl:2,p:[240,11500,60,1],est:1,a:["fumes"],cost:[2500,6000],no:"Usually a 48 A load on a 60 A circuit. Vent it."},
- {r:"cr-easel",h:6,c:"Office",n:"Art easel / painting station",w:4,d:4,cl:1,cost:[100,800]},
+ {r:"cr-easel",h:6,c:"Office",cs:["Workshop"],n:"Art easel / painting station",w:4,d:4,cl:1,cost:[100,800]},
  // Storage & Utility
  {r:"s-shelf",h:6,c:"Storage & Utility",n:"Steel shelving unit",w:4,d:2,cl:3,cf:1,cost:[100,400]},
  {r:"s-heavy",h:7,c:"Storage & Utility",n:"Heavy-duty rack",w:8,d:3,cl:3,cf:1,cost:[300,1200]},
@@ -1136,7 +1137,7 @@ var CATALOG=[
  {r:"s-flam",h:5.4,c:"Storage & Utility",n:"Flammables cabinet",w:3.5,d:1.5,cl:3,cf:1,cost:[600,2000],no:"For paints, solvents and fuel. Keep it away from heat and lasers."},
  {r:"s-laundry",h:3.2,c:"Storage & Utility",n:"Washer + dryer",w:5.5,d:2.5,cl:3.5,cf:1,p:[240,5600,30,1],est:1,a:["plumbing"],cost:[1500,4000],no:"Electric dryer on a 30 A 240V circuit, washer on its own 20 A, plus a dryer vent to outside."},
  {r:"s-heater",h:5,c:"Storage & Utility",n:"Water heater (tank)",w:2,d:2,cl:2.5,cf:1,p:[240,4500,30,1],est:1,a:["plumbing"],cost:[1000,3000],no:"Electric tank shown; a heat pump model is larger and pulls heat from the room."},
- {r:"s-mini",h:2.8,c:"Storage & Utility",n:"Mini fridge",w:1.5,d:1.5,cl:2,cf:1,p:[120,100,20,0],cost:[150,400]},
+ {r:"s-mini",h:2.8,c:"Storage & Utility",cs:["Lounge","Game Room","Office","Gym","Workshop","Bedroom"],n:"Mini fridge",w:1.5,d:1.5,cl:2,cf:1,p:[120,100,20,0],cost:[150,400]},
  {r:"s-recycle",h:3,c:"Storage & Utility",n:"Trash & recycling station",w:3,d:2,cl:2.5,cf:1,cost:[100,600]},
  // Metal & Fabrication
  {r:"mf-water1",h:3.5,c:"Workshop",n:"Waterjet cutter — desktop",w:5,d:3,cl:3,cf:1,p:[120,1800,20,1],est:1,a:["plumbing"],cost:[8000,15000],no:"Benchtop waterjet with its own stand and pump. Needs a water supply and a place to settle and empty the spent garnet."},
@@ -1157,10 +1158,10 @@ var CATALOG=[
  {r:"mf-curtain",h:6,c:"Workshop",n:"Welding / fire curtain screen",w:8,d:0.5,cl:0,p:null,cost:[150,900],no:"Flame-resistant welding curtain on a frame. Stops sparks, spatter and arc light: put it between hot work and anything that can burn. Size it to the opening it has to cover."},
  {r:"sf-ext",h:1.6,mt:"wall",y0:2,c:"Safety",n:"Fire extinguisher (ABC, wall-mounted)",w:1,d:0.5,cl:1,cf:1,p:null,cost:[60,250],no:"10 lb ABC extinguisher on a wall hook with a sign. Anywhere in the shop should be within 75 ft of one, and within 50 ft near hot work, flammables and dust."},
  {r:"sf-extk",h:1.6,mt:"wall",y0:2,c:"Safety",n:"Class K extinguisher (kitchen)",w:1,d:0.5,cl:1,cf:1,p:null,cost:[150,400],no:"Wet-chemical extinguisher for cooking oil fires. Needed within 30 ft of a deep fryer."},
- {r:"sf-eye",h:1.6,mt:"wall",y0:2.5,c:"Safety",n:"Eyewash station",w:2,d:1.5,cl:3,cf:1,p:null,cost:[250,1500],no:"Plumbed or self-contained eyewash. Needed within about 10 seconds (around 55 ft) of corrosive chemicals, on the same level with nothing in the way."},
- {r:"sf-fume",h:4,c:"Safety",n:"Welding fume extractor (mobile, with arm)",w:2.5,d:3,cl:0,p:[120,1500,15,0],cost:[2500,6500],no:"Rolls next to the welder and pulls fumes from the arc through a filter. Local exhaust like this meets the welding ventilation rule in low or small rooms."},
+ {r:"sf-eye",h:1.6,mt:"wall",y0:2.5,c:"Safety",cs:["Workshop"],n:"Eyewash station",w:2,d:1.5,cl:3,cf:1,p:null,cost:[250,1500],no:"Plumbed or self-contained eyewash. Needed within about 10 seconds (around 55 ft) of corrosive chemicals, on the same level with nothing in the way."},
+ {r:"sf-fume",h:4,c:"Safety",cs:["Workshop"],n:"Welding fume extractor (mobile, with arm)",w:2.5,d:3,cl:0,p:[120,1500,15,0],cost:[2500,6500],no:"Rolls next to the welder and pulls fumes from the arc through a filter. Local exhaust like this meets the welding ventilation rule in low or small rooms."},
  {r:"sf-panel",h:3.4,mt:"wall",y0:2.6,c:"Safety",n:"Main electrical panel",w:2.5,d:0.5,cl:3,cf:1,p:null,cost:[2500,8000],no:"Where the service comes in. Keep 36 in clear in front (30 in wide, 6.5 ft high) with no storage."},
- {r:"g-dartb",h:2.5,mt:"wall",y0:4.4,c:"Game Room",n:"Dartboard cabinet",w:2.5,d:0.4,cl:1,cf:1,p:null,cost:[100, 600],acc:["ac-dartlane","ac-score"],no:"Bullseye at 5 ft 8 in. Comes with its throw lane and a scoreboard; the throw line is 7 ft 9¼ in from the board."},
+ {r:"g-dartb",h:2.5,mt:"wall",y0:4.4,c:"Game Room",cs:["Lounge"],n:"Dartboard cabinet",w:2.5,d:0.4,cl:1,cf:1,p:null,cost:[100, 600],acc:["ac-dartlane","ac-score"],no:"Bullseye at 5 ft 8 in. Comes with its throw lane and a scoreboard; the throw line is 7 ft 9¼ in from the board."},
  {r:"ac-score",h:1.5,mt:"wall",y0:4.5,c:"Accessories",n:"Scoreboard (chalk / dry-erase)",w:2,d:0.15,cl:1,cf:1,p:null,cost:[30, 150],no:"Comes with darts and shuffleboard."},
  {r:"wl-jersey",h:3.5,mt:"wall",y0:4,c:"Game Room",n:"Jersey / memorabilia frame",w:3,d:0.3,cl:1,cf:1,p:null,cost:[100, 400]},
  {r:"ac-balls",h:1.5,mt:"wall",y0:4,c:"Accessories",n:"Paddle & ball rack",w:1.5,d:0.4,cl:1,cf:1,p:null,cost:[20, 80],no:"Comes with a ping-pong table."},
@@ -1169,9 +1170,9 @@ var CATALOG=[
  {r:"wl-opener",h:1.2,mt:"wall",y0:3.5,c:"Lounge",n:"Bottle opener + cap catcher",w:0.6,d:0.3,cl:1,cf:1,p:null,cost:[20, 80]},
  {r:"wl-ledge",h:0.2,mt:"wall",y0:3.5,c:"Lounge",n:"Drink ledge (wall rail)",w:8,d:1,cl:2.5,cf:1,p:null,cost:[100, 400],no:"A narrow ledge at standing height so guests can set a drink down."},
  {r:"wl-fire",h:1.8,mt:"wall",y0:3,c:"Lounge",n:"Electric fireplace (wall-mounted)",w:5,d:0.6,cl:2,cf:1,p:[120, 1500, 20, 0],cost:[400, 2000],no:"Plugs into a normal outlet. Keep a TV at least a foot above it."},
- {r:"wl-mirror",h:5,mt:"wall",y0:1.5,c:"Lounge",n:"Mirror (bar or full-length)",w:3,d:0.1,cl:1,cf:1,p:null,cost:[100, 600]},
- {r:"wl-art",h:2.5,mt:"wall",y0:4.5,c:"Lounge",n:"Framed art / poster",w:3,d:0.1,cl:1,cf:1,p:null,cost:[50, 500],no:"Hang the centre at about 5 ft."},
- {r:"wl-clock",h:1.2,mt:"wall",y0:6.5,c:"Lounge",n:"Wall clock",w:1.2,d:0.2,cl:1,cf:1,p:null,cost:[30, 200]},
+ {r:"wl-mirror",h:5,mt:"wall",y0:1.5,c:"Lounge",cs:["Bedroom","Bathroom","Gym"],n:"Mirror (bar or full-length)",w:3,d:0.1,cl:1,cf:1,p:null,cost:[100, 600]},
+ {r:"wl-art",h:2.5,mt:"wall",y0:4.5,c:"Lounge",cs:["Game Room","Bedroom","Office","Music","Bathroom"],n:"Framed art / poster",w:3,d:0.1,cl:1,cf:1,p:null,cost:[50, 500],no:"Hang the centre at about 5 ft."},
+ {r:"wl-clock",h:1.2,mt:"wall",y0:6.5,c:"Lounge",cs:["Kitchen","Office","Gym","Workshop"],n:"Wall clock",w:1.2,d:0.2,cl:1,cf:1,p:null,cost:[30, 200]},
  {r:"wl-pulls",h:6,mt:"wall",y0:2.5,c:"Lounge",n:"Pull-down projector screen",w:9,d:0.5,cl:1,cf:1,p:null,cost:[150, 1500],no:"Rolls up into its case when not in use. Needs a projector across the room."},
  {r:"wl-hood",h:2.5,mt:"wall",y0:5.5,c:"Kitchen",n:"Range hood (home)",w:2.5,d:1.7,cl:0,cf:1,p:[120, 300, 20, 0],cost:[200, 1500],no:"Comes with a range or cooktop and hangs over it, about 30 in above the cooking surface. Best vented outside."},
  {r:"wl-oshelf",h:2.5,mt:"wall",y0:4.5,c:"Kitchen",n:"Open shelving",w:4,d:1,cl:1,cf:1,p:null,cost:[100, 500]},
@@ -1194,9 +1195,9 @@ var CATALOG=[
  {r:"wl-pullup",h:0.3,mt:"wall",y0:7.2,c:"Gym",n:"Pull-up bar",w:4,d:2,cl:3,cf:1,p:null,cost:[60, 250],no:"Needs about 8 ft of height to the bar and solid backing in the wall."},
  {r:"wl-foldrack",h:7.5,mt:"wall",y0:0,c:"Gym",n:"Fold-away squat rack",w:4,d:1,cl:6,cf:1,p:null,cost:[600, 1500],no:"Folds flat to the wall. When open it needs about 6 ft in front to lift."},
  {r:"wl-anchor",h:0.5,mt:"wall",y0:4,c:"Gym",n:"Band / battle-rope anchor",w:0.5,d:0.3,cl:8,cf:1,p:null,cost:[20, 80],no:"Needs a clear run in front for the rope or band."},
- {r:"wl-towel",h:2,mt:"wall",y0:3.5,c:"Gym",n:"Towel & wipe station",w:2,d:0.8,cl:1,cf:1,p:null,cost:[50, 200]},
+ {r:"wl-towel",h:2,mt:"wall",y0:3.5,c:"Gym",cs:["Sport"],n:"Towel & wipe station",w:2,d:0.8,cl:1,cf:1,p:null,cost:[50, 200]},
  {r:"ac-guitar",h:3.5,mt:"wall",y0:3.5,c:"Accessories",n:"Guitar wall hangers (set of 4)",w:5,d:0.8,cl:1,cf:1,p:null,cost:[40, 160],no:"Comes with a guitar & bass rig."},
- {r:"wl-acoustic",h:4,mt:"wall",y0:3,c:"Music",n:"Acoustic panels (set of 6)",w:6,d:0.2,cl:1,cf:1,p:null,cost:[150, 600],no:"Tames echo. Best at ear height on the walls beside and behind where you play or listen."},
+ {r:"wl-acoustic",h:4,mt:"wall",y0:3,c:"Music",cs:["Lounge","Game Room","Office"],n:"Acoustic panels (set of 6)",w:6,d:0.2,cl:1,cf:1,p:null,cost:[150, 600],no:"Tames echo. Best at ear height on the walls beside and behind where you play or listen."},
  {r:"wl-bass",h:4,mt:"wall",y0:3,c:"Music",n:"Bass traps (corner)",w:2,d:1,cl:1,cf:1,p:null,cost:[100, 400],no:"Best in the corners of the room."},
  {r:"wl-backdrop",h:7,mt:"wall",y0:1,c:"Music",n:"Backdrop roller (pull-down)",w:6,d:0.8,cl:4,cf:1,p:null,cost:[100, 400],no:"Pulls down to the floor for photos and video; rolls up out of the way."},
  {r:"wl-ring",h:2,mt:"wall",y0:4.5,c:"Music",n:"Ring light (wall arm)",k:[0.5,0,0,0],w:1.6,d:1.2,p:[120, 60, 20, 0],cost:[50, 200]},
@@ -1217,15 +1218,15 @@ var CATALOG=[
  {r:"wl-subpanel",h:2.2,mt:"wall",y0:4.2,c:"Storage & Utility",n:"Breaker sub-panel",w:1.2,d:0.3,cl:3,cf:1,p:null,cost:[500, 2500],no:"Extra breakers fed from the main panel. Code wants 3 ft clear in front of it."},
  {r:"wl-filter",h:2.5,mt:"wall",y0:2,c:"Storage & Utility",n:"Whole-house water filter",w:2,d:0.8,cl:2,cf:1,p:null,cost:[200, 1200],no:"Sits on the main water line where it comes in."},
  {r:"wl-ev",h:1.5,mt:"wall",y0:3.5,c:"Workshop",n:"EV charger (wall-mounted, Level 2)",w:1,d:0.5,cl:1,cf:1,p:[240, 11500, 60, 1],cost:[500, 2000],no:"Needs a 60 A, 240V circuit. Mount it where the cable reaches the car's charge port."},
- {r:"wl-exfan",h:1.5,mt:"wall",y0:6.5,c:"Grow Room",n:"Exhaust fan (wall)",w:1.5,d:0.8,cl:1,cf:1,p:[120, 150, 20, 0],cost:[80, 400],no:"High on the wall to pull warm, humid air out."},
+ {r:"wl-exfan",h:1.5,mt:"wall",y0:6.5,c:"Grow Room",cs:["Workshop","Kitchen","Bathroom","Gym"],n:"Exhaust fan (wall)",w:1.5,d:0.8,cl:1,cf:1,p:[120, 150, 20, 0],cost:[80, 400],no:"High on the wall to pull warm, humid air out."},
  {r:"wl-timer",h:1.5,mt:"wall",y0:4.5,c:"Grow Room",n:"Timer & controller box",w:1.2,d:0.4,cl:1,cf:1,p:[120, 50, 20, 0],cost:[50, 300],no:"Runs the lights, pumps and fans on a schedule."},
- {r:"wl-hosereel",h:1.5,mt:"wall",y0:2.5,c:"Grow Room",n:"Hose reel",w:1.5,d:1,cl:1,cf:1,p:null,cost:[50, 200]},
+ {r:"wl-hosereel",h:1.5,mt:"wall",y0:2.5,c:"Grow Room",cs:["Workshop"],n:"Hose reel",w:1.5,d:1,cl:1,cf:1,p:null,cost:[50, 200]},
  {r:"ac-dartlane",h:0.1,c:"Accessories",n:"Dart throw lane",w:3,d:10,cl:0,p:null,cost:[30,150],no:"Mat with the throw line. Comes with a dartboard cabinet; put its far end at the wall under the board."},
  {r:"ac-cue",h:4.6,mt:"wall",y0:1.2,c:"Accessories",n:"Wall cue rack",w:2,d:0.4,cl:1,cf:1,p:null,cost:[60,250],no:"Holds 8 cues, the rack, chalk and a brush. Comes with a pool table; hang it on a wall you can reach without leaning over the table."},
- {r:"wl-fak",h:1.3,mt:"wall",y0:4,c:"Safety",n:"First-aid kit (wall cabinet)",w:1.3,d:0.4,cl:1,cf:1,p:null,cost:[60,250],no:"A stocked first-aid cabinet where everyone can see it, usually near the exit or the shop."},
+ {r:"wl-fak",h:1.3,mt:"wall",y0:4,c:"Safety",cs:["Workshop","Gym","Kitchen"],n:"First-aid kit (wall cabinet)",w:1.3,d:0.4,cl:1,cf:1,p:null,cost:[60,250],no:"A stocked first-aid cabinet where everyone can see it, usually near the exit or the shop."},
  {r:"wl-aed",h:1.5,mt:"wall",y0:3.5,c:"Safety",n:"AED cabinet",w:1.3,d:0.6,cl:2,cf:1,p:null,cost:[1200,2500],no:"Defibrillator in an alarmed wall cabinet. Mount the handle no higher than 4 ft so anyone can reach it."},
- {r:"wl-tv",h:2.8,mt:"wall",y0:3.5,c:"Lounge",n:"Wall TV (75 in)",w:5.5,d:0.4,cl:0,p:[120,300,15,0],est:1,cost:[700,2500],no:"Flat-mounted TV. Eye level for a seated viewer is about 3.5 ft to the middle of the screen; higher over a bar or fireplace."},
- {r:"wl-sign",h:2,mt:"wall",y0:6,c:"Lounge",n:"Neon / LED sign",w:3,d:0.2,cl:0,p:[120,60,15,0],cost:[150,900]},
+ {r:"wl-tv",h:2.8,mt:"wall",y0:3.5,c:"Lounge",cs:["Game Room","Bedroom","Gym","Kitchen"],n:"Wall TV (75 in)",w:5.5,d:0.4,cl:0,p:[120,300,15,0],est:1,cost:[700,2500],no:"Flat-mounted TV. Eye level for a seated viewer is about 3.5 ft to the middle of the screen; higher over a bar or fireplace."},
+ {r:"wl-sign",h:2,mt:"wall",y0:6,c:"Lounge",cs:["Game Room","Music"],n:"Neon / LED sign",w:3,d:0.2,cl:0,p:[120,60,15,0],cost:[150,900]},
  {r:"wl-split",h:1,mt:"wall",y0:7,c:"Storage & Utility",n:"Mini-split head (wall AC / heat)",w:3,d:0.8,cl:1,cf:1,p:[240,1500,20,1],cost:[1500,4500],no:"Indoor unit of a ductless heat pump. Needs about 6 in above it and a line set through the wall to the outdoor unit."},
  {r:"wl-peg",h:4,mt:"wall",y0:3.5,c:"Workshop",n:"Pegboard tool wall",w:8,d:0.3,cl:0,p:null,cost:[100,400],no:"Hangs above a bench so tools are in reach."},
  {r:"wl-shelf",h:1.2,mt:"wall",y0:5,c:"Storage & Utility",n:"Wall shelf",w:4,d:1,cl:0,p:null,cost:[40,200]},
@@ -1249,13 +1250,13 @@ var CATALOG=[
  {r:"s-gantry",h:11,c:"Storage & Utility",n:"Gantry crane (2-ton)",k:[0,0,0,0],span:1,req:{ceil:12},w:10,d:6,a:["ceiling"],cost:[1500,5000],no:"Rolls over a machine or a truck bed; check the height."},
  {r:"s-lockers",h:6,c:"Storage & Utility",n:"Coat lockers / cubbies",w:6,d:1.5,cl:3,cf:1,cost:[300,1500]},
  // Lounge (more)
- {r:"f-sectL",h:2.8,c:"Lounge",n:"Sectional sofa (L-shaped)",k:[1.5,0,0,0],w:9,d:7,cost:[1500,6000]},
+ {r:"f-sectL",h:2.8,c:"Lounge",cs:["Game Room"],n:"Sectional sofa (L-shaped)",k:[1.5,0,0,0],w:9,d:7,cost:[1500,6000]},
  {r:"f-sectU",h:2.8,c:"Lounge",n:"Sectional sofa (U-shaped)",k:[1.5,0,0,0],w:11,d:8,cost:[2500,9000]},
  {r:"f-fire",h:2,c:"Lounge",n:"Fire table (electric / water-vapour)",w:4,d:2.5,cl:2,p:[120,400,20,0],cost:[800,4000],no:"Indoors, use an electric or water-vapour flame: real gas fire pits aren't for inside."},
  {r:"f-fireplace",h:3,c:"Lounge",n:"Electric fireplace console",w:5,d:1.5,cl:3,cf:1,p:[120,1500,20,1],cost:[400,2500]},
- {r:"f-hightop",h:3.5,c:"Lounge",n:"High-top table + stools",w:3,d:3,cl:2,cost:[400,1800]},
- {r:"f-game4",h:2.5,c:"Lounge",n:"Game table (cards & board games)",w:3.5,d:3.5,cl:3,cost:[400,2500]},
- {r:"f-chess",h:2.5,c:"Lounge",n:"Chess table + chairs",w:2.5,d:2.5,cl:2.5,cost:[300,1500]},
+ {r:"f-hightop",h:3.5,c:"Lounge",cs:["Game Room"],n:"High-top table + stools",w:3,d:3,cl:2,cost:[400,1800]},
+ {r:"f-game4",h:2.5,c:"Lounge",cs:["Game Room"],n:"Game table (cards & board games)",w:3.5,d:3.5,cl:3,cost:[400,2500]},
+ {r:"f-chess",h:2.5,c:"Lounge",cs:["Game Room","Office"],n:"Chess table + chairs",w:2.5,d:2.5,cl:2.5,cost:[300,1500]},
  {r:"f-massage",h:3.8,c:"Lounge",n:"Massage chair",k:[1,1,0,0],w:3,d:5,p:[120,200,20,0],cost:[1500,8000],no:"Needs room behind to recline."},
  // Bedroom
  {r:"bd-king",h:4,c:"Bedroom",n:"King bed + headboard",k:[0,0,0,0],w:6.6,d:7.2,p:null,cost:[1200,6000],no:"A king mattress is 76 × 80 in; the frame and headboard add a few inches. Leave 24–36 in on both sides and at the foot so people can walk round it and make the bed."},
@@ -1270,7 +1271,7 @@ var CATALOG=[
  {r:"bd-wardrobe",h:6.8,c:"Bedroom",n:"Wardrobe / armoire",w:4,d:2,k:[3,0,0,0],p:null,cost:[400,3000],no:"Hanging space behind two doors with drawers below; 24 in deep for hangers. The doors need about 2 ft to swing plus room to stand."},
  {r:"bd-vanity",h:5,c:"Bedroom",n:"Makeup vanity + lighted mirror",w:3.5,d:1.6,k:[2.5,0,0,0],p:[120,100,20,0],cost:[200,1500],no:"Desk-height table with a stool and a mirror with LED lights. Plug the mirror and hair tools in nearby."},
  {r:"bd-bench",h:1.6,c:"Bedroom",n:"Bed bench",k:[0,0,0,0],w:4.5,d:1.4,p:null,cost:[150,900],no:"Sits at the foot of the bed; count it inside the bed's foot clearance or leave 2 ft more."},
- {r:"bd-reading",h:5.2,c:"Bedroom",n:"Reading chair + floor lamp",w:3.8,d:3,k:[1.5,0,0,0],p:[120,40,20,0],cost:[300,1800],no:"A small armchair with a footstool space and an arched floor lamp."},
+ {r:"bd-reading",h:5.2,c:"Bedroom",cs:["Lounge","Office"],n:"Reading chair + floor lamp",w:3.8,d:3,k:[1.5,0,0,0],p:[120,40,20,0],cost:[300,1800],no:"A small armchair with a footstool space and an arched floor lamp."},
  // Bathroom
  {r:"ba-toilet",h:2.6,c:"Bathroom",n:"Toilet",w:1.7,d:2.4,k:[2,0,0.4,0.4],p:null,a:["plumbing"],cost:[250,900],no:"Code wants at least 15 in from the toilet's centre to any wall or fixture (30 in wide in total) and 21 in clear in front; 30 in in front is more comfortable. Needs a 3 in drain under the slab and a vent."},
  {r:"ba-smart",h:2,c:"Bathroom",n:"Smart toilet / bidet seat",w:1.8,d:2.4,k:[2,0,0.4,0.4],p:[120,1200,20,0],est:1,a:["plumbing"],cost:[1000,6000],no:"Heated seat, warm-water wash and dryer. Needs a GFCI outlet beside the toilet; the 1,200 W is the peak with the water heater on."},
@@ -1284,19 +1285,19 @@ var CATALOG=[
  {r:"ba-freetub",h:2,c:"Bathroom",n:"Freestanding soaking tub",k:[2.5,0.5,0.5,0.5],req:{vent:1},w:5.6,d:2.8,p:null,a:["plumbing"],cost:[1200,7000],no:"Leave room all round to clean behind it. A filled tub with a person in it weighs 800–1,000 lb, which a slab handles easily. Floor-mounted filler shown."},
  {r:"ba-linen",h:6,c:"Bathroom",n:"Linen cabinet",w:1.6,d:1.3,k:[2.5,0,0,0],p:null,cost:[200,1000],no:"Tall narrow cabinet for towels and supplies."},
  {r:"ba-towel",h:2.7,mt:"wall",y0:0.9,c:"Bathroom",n:"Heated towel rail",w:2,d:0.5,k:[1.5,0,0,0],p:[120,100,20,0],cost:[200,1200],no:"Wall-mounted electric rail. Hardwired models need a switched junction box; plug-in models need an outlet that stays away from the tub and shower."},
- {r:"ba-tankless",h:1.6,mt:"wall",y0:3.4,c:"Bathroom",n:"Tankless water heater (electric)",w:1.5,d:0.6,k:[2,0,0,0],p:[240,27000,113,1],a:["plumbing"],cost:[600,2000],no:"Whole-house electric tankless units pull a lot of power: about 27 kW, wired as three 40 A double-pole breakers, which many panels can't take. A gas tankless needs only a 120 V outlet but needs a gas line and a vent; a small point-of-use unit under one sink is about 3.5 kW."},
- {r:"l-wine",h:5.8,c:"Lounge",n:"Wine fridge (freestanding)",w:2,d:2,cl:2,cf:1,p:[120,200,20,0],cost:[500,2500]},
+ {r:"ba-tankless",h:1.6,mt:"wall",y0:3.4,c:"Bathroom",cs:["Kitchen"],n:"Tankless water heater (electric)",w:1.5,d:0.6,k:[2,0,0,0],p:[240,27000,113,1],a:["plumbing"],cost:[600,2000],no:"Whole-house electric tankless units pull a lot of power: about 27 kW, wired as three 40 A double-pole breakers, which many panels can't take. A gas tankless needs only a 120 V outlet but needs a gas line and a vent; a small point-of-use unit under one sink is about 3.5 kW."},
+ {r:"l-wine",h:5.8,c:"Lounge",cs:["Kitchen"],n:"Wine fridge (freestanding)",w:2,d:2,cl:2,cf:1,p:[120,200,20,0],cost:[500,2500]},
  {r:"l-winewall",h:7,c:"Lounge",n:"Wine wall / cellar racking",w:8,d:1.5,cl:3,cf:1,cost:[1000,8000],no:"Keep it out of sun and off warm walls."},
- {r:"l-coffee",h:3,c:"Lounge",n:"Coffee bar (counter + espresso machine)",w:5,d:2,cl:3,cf:1,p:[120,1800,20,1],est:1,cost:[1500,6000],no:"Plumbed espresso machines also need a water line and drain."},
+ {r:"l-coffee",h:3,c:"Lounge",cs:["Kitchen","Office"],n:"Coffee bar (counter + espresso machine)",w:5,d:2,cl:3,cf:1,p:[120,1800,20,1],est:1,cost:[1500,6000],no:"Plumbed espresso machines also need a water line and drain."},
  {r:"l-glass",h:2.8,c:"Lounge",n:"Undercounter glass washer",w:2,d:2,cl:2.5,cf:1,p:[120,1800,20,1],a:["plumbing"],cost:[1500,5000],ov:1},
- {r:"l-popcorn",h:5,c:"Lounge",n:"Popcorn machine (cart)",w:2.5,d:2,cl:2,cf:1,p:[120,1400,20,0],cost:[300,1500]},
+ {r:"l-popcorn",h:5,c:"Lounge",cs:["Game Room"],n:"Popcorn machine (cart)",w:2.5,d:2,cl:2,cf:1,p:[120,1400,20,0],cost:[300,1500]},
  {r:"l-pizza",h:4,c:"Lounge",n:"Electric pizza oven (on a stand)",w:3,d:3,cl:3,cf:1,p:[240,5000,30,1],est:1,cost:[1000,6000],no:"Indoor electric ovens avoid the hood that gas or wood would need."},
- {r:"l-jukebox",h:5.3,c:"Lounge",n:"Jukebox",w:3,d:2,cl:2,cf:1,p:[120,300,20,0],cost:[2000,9000]},
- {r:"l-tvwall",h:8,c:"Lounge",n:"Sports TV wall (multi-screen + console)",w:12,d:1.5,cl:0,p:[120,1200,20,1],est:1,cost:[3000,10000]},
+ {r:"l-jukebox",h:5.3,c:"Lounge",cs:["Game Room"],n:"Jukebox",w:3,d:2,cl:2,cf:1,p:[120,300,20,0],cost:[2000,9000]},
+ {r:"l-tvwall",h:8,c:"Lounge",cs:["Game Room"],n:"Sports TV wall (multi-screen + console)",w:12,d:1.5,cl:0,p:[120,1200,20,1],est:1,cost:[3000,10000]},
  {r:"l-records",h:4,c:"Lounge",n:"Record console + shelf (vinyl corner)",w:5,d:1.5,cl:3,cf:1,p:[120,200,20,0],cost:[500,3000]},
  {r:"g-beerpong",h:2.3,c:"Game Room",n:"Beer pong table",k:[3,3,1.5,1.5],w:2,d:8,cost:[100,500]},
- {r:"g-putt",h:0.1,c:"Game Room",n:"Indoor putting green",k:[0,0,0,0],w:6,d:15,cost:[500,3000]},
- {r:"g-axe",h:8,c:"Game Room",n:"Axe-throwing lane",req:{ceil:10},w:6,d:20,cl:0,a:["ceiling"],cost:[1500,5000],no:"Caged lane with a replaceable target. Throwing sports and drinks don't mix; many places keep them apart."},
+ {r:"g-putt",h:0.1,c:"Game Room",cs:["Sport"],n:"Indoor putting green",k:[0,0,0,0],w:6,d:15,cost:[500,3000]},
+ {r:"g-axe",h:8,c:"Game Room",cs:["Sport"],n:"Axe-throwing lane",req:{ceil:10},w:6,d:20,cl:0,a:["ceiling"],cost:[1500,5000],no:"Caged lane with a replaceable target. Throwing sports and drinks don't mix; many places keep them apart."},
  {r:"a-evbay",h:5.5,c:"Workshop",n:"Parking bay — EV with Level 2 charger",w:10,d:20,cl:0,p:[240,11500,60,1],a:["truck","ev"],cost:[500,2000],no:"Charger on the wall at the front of the bay. 48 A charging needs a 60 A circuit."},
  {r:"cl-hbr",c:"Lighting – General",n:"LED high-bay, round",ceiling:true,w:1.5,d:1.5,k:[0,0,0,0],reach:12,drop:1.5,p:[120,150,20,0],cost:[120,350],no:"UFO-style fixture for ceilings about 15 ft and up. Space them roughly as far apart as they are high."},
  {r:"cl-hbl",c:"Lighting – General",n:"LED high-bay, linear",ceiling:true,w:2,d:1,k:[0,0,0,0],reach:11,drop:1.5,p:[120,220,20,0],cost:[150,400],no:"Long fixture that throws light along aisles and over work areas; good between racking."},
@@ -4477,9 +4478,9 @@ var STAG=[
  ['spark','e','Sparks, hot work','Welding, cutting or grinding'],['flame','e','Open flame',''],['heat','e','Hot surface',''],['dust','e','Combustible dust',''],
  ['vapor','e','Flammable vapor',''],['laser','e','Open laser beam',''],['fume','e','Fumes',''],['noise','e','Loud',''],['water','e','Water',''],
  ['comb','s','Combustible','Wood, fabric, dust, stored stock'],['flam','s','Flammable liquid',''],['veh','s','Vehicle with fuel',''],['elec','s','Electronics, screens',''],['quiet','s','Quiet space',''],
- ['weld','n','Welding or cutting','Counts toward welding ventilation'],['duct','n','Exhaust ducted outside','Has to sit at an outside wall'],['dustc','n','Large dust collector','Has to sit at an outside wall'],
+ ['air','e','Moving air','AC heads, fans, dehumidifiers'],['draft','s','Drafts','3D printers and resin: kept out of moving air'],['weld','n','Welding or cutting','Counts toward welding ventilation'],['blade','n','Blade or cutter','Kept 5 ft from doorways'],['stock','n','Long stock storage','Kept by the widest door'],['support','n','Support gear','Sits right beside the machine it serves'],['duct','n','Exhaust ducted outside','Has to sit at an outside wall'],['dustc','n','Large dust collector','Has to sit at an outside wall'],
  ['hotfloor','n','Non-combustible floor',''],['chem','n','Corrosive chemicals','Needs an eyewash within 55 ft'],['hhtube','n','Hanging radiant heater','Keeps combustibles 6 ft below, 2 ft to the sides'],['hhunit','n','Hanging unit heater','Keeps combustibles 1 ft away'],['hottop','n','Hot top','Nothing hung within 3 ft above'],['crane','n','Overhead crane','Nothing hung in its path'],['store','n','Storage','Top stays 18 in below the ceiling (sprinklers)'],['oil','n','Deep fryer','Needs a Class K extinguisher within 30 ft'],['barrier','n','Stops sparks','Fire curtain or screen'],
- ['ext','p','Fire extinguisher',''],['extk','p','Class K extinguisher',''],['eyewash','p','Eyewash',''],['fumex','p','Fume extractor',''],['panelx','p','Electrical panel',''],
+ ['ext','p','Fire extinguisher',''],['vent','p','Exhaust fan',''],['extk','p','Class K extinguisher',''],['eyewash','p','Eyewash',''],['fumex','p','Fume extractor',''],['panelx','p','Electrical panel',''],
  ['panel','k','3 ft electrical working space in front',''],['booth','k','3 ft all around (booth)',''],['oper','k','3 ft operator space in front',''],['feed','k','3 ft stock space behind',''],['kiln','k','1.5 ft heat clearance',''],
  ['comp','k','1 ft cooling air',''],['appl','k','2.5 ft service space in front',''],['cook','k','3 ft cooking aisle',''],['flamst','k','3 ft access in front',''],['lift','k','2 ft walk-around','']];
 var STAGG={e:'Gives off',s:'Sensitive to',n:'Needs',p:'Is a safety item',k:'Safety minimum clearance'};
@@ -4505,6 +4506,8 @@ TG('s-flam mf-spray a-parts','flam');TG('a-car a-pickup a-evbay a-lift2 a-lift4 
 TG('m-laser1 m-laser2 m-laser3 mf-fiber mf-plasma1 mf-plasma2 mf-spray mf-pcbooth mf-pcoven cr-kiln1 cr-kiln2','duct');TG('w-dust w-cyclone','dustc');
 TG('a-mig1 a-mig2 m-weld1 m-weld2 m-weld3 mf-plasma1 mf-plasma2 mf-grind mf-table cr-kiln1 cr-kiln2 mf-pcoven m-tunnel mf-spray mf-pcbooth','hotfloor');
 TG('mf-curtain','barrier');TG('cc-irtube','hhtube');TG('cc-unith','hhunit');TG('cr-kiln1 cr-kiln2 mf-pcoven','hottop');TG('s-gantry','crane');TG('s-shelf s-heavy s-pallet s-bins s-lockers s-sheet w-lumber s-cab','store');TG('m-resin a-parts mf-spray','chem');TG('kc-fryer','oil');
+TG('w-tsaw w-tsawj w-band w-router w-miter w-jointer w-planer w-sander w-lathe w-panel w-scroll w-drill w-cnc m-mill mf-hband mf-grind mf-lathe mf-mill mf-shear mf-brake mf-finger mf-water1 mf-water2','blade');
+TG('w-lumber wl-lumber s-sheet','stock');TG('m-comp m-fume mf-chiller sf-fume','support');TG('wl-exfan','vent');TG('wl-split h-dehu h-humid','air');TG('m-print1 m-print2 m-print3 m-resin m-filament','draft');
 TG('sf-ext','ext');TG('sf-extk','extk,ext');TG('sf-eye','eyewash');TG('sf-fume','fumex');TG('sf-panel','panelx,panel');
 var TAGCAT={'Bedroom':['quiet']};
 // tags these objects got from their old category (Arcade & Gaming: electronics; Home Theater & Music: electronics, quiet)
@@ -5136,9 +5139,10 @@ function tOpt(t){var o=t.opt||{};return {full:o.full||'comfy',bud:o.bud||'mid',m
 function rdInArea(t){return P.items.filter(function(it){if(typeof isAutoS==='function'&&isAutoS(it))return false;var c=defOf(it);if(!c)return false;var b=ibox(it);return fIn(t,b.x+b.w/2,b.y+b.d/2)})}
 
 /* ---- what Claude is told ---- */
-var RD_EXTRA={'Workshop':['wl-exfan','sf-fume'],'Kitchen':['wl-exfan'],'Bathroom':['wl-exfan'],'Gym':['wl-exfan'],'Music':['wl-exfan']};
-function rdLibFor(th){var cats=[th,'Accessories','Storage & Utility'],ex=RD_EXTRA[th]||[];return Object.keys(LIB).map(function(r){return LIB[r]}).filter(function(c){return c&&!c.ceiling&&(cats.indexOf(c.c)>=0||ex.indexOf(c.r)>=0)&&c.w&&c.d})}
-function rdLine(c){var k=kOf(c),cl=k[0]||k[1]||k[2]||k[3]?' clear F'+k[0]+'/B'+k[1]+'/L'+k[2]+'/R'+k[3]:'';return c.r+' | '+c.n+' | '+c.w+'×'+c.d+' ft'+(c.h?', '+c.h+' ft tall':'')+(isWM(c)?' | WALL-MOUNTED at '+(+c.y0||0)+' ft':'')+cl+(c.cost?' | $'+c.cost[0]+'–'+c.cost[1]:'')+(c.c!==LIB_TH?' | '+c.c:'')}
+// an object counts for a theme through its category or any of its extra categories (cs)
+function rdIn(c,th){return c.c===th||(Array.isArray(c.cs)&&c.cs.indexOf(th)>=0)}
+function rdLibFor(th){var cats=[th,'Accessories','Storage & Utility'];return Object.keys(LIB).map(function(r){return LIB[r]}).filter(function(c){return c&&!c.ceiling&&(cats.indexOf(c.c)>=0||rdIn(c,th))&&c.w&&c.d})}
+function rdLine(c){var k=kOf(c),cl=k[0]||k[1]||k[2]||k[3]?' clear F'+k[0]+'/B'+k[1]+'/L'+k[2]+'/R'+k[3]:'';return c.r+' | '+c.n+' | '+c.w+'×'+c.d+' ft'+(c.h?', '+c.h+' ft tall':'')+(isWM(c)?' | WALL-MOUNTED at '+(+c.y0||0)+' ft':'')+cl+(c.cost?' | $'+c.cost[0]+'–'+c.cost[1]:'')+(!rdIn(c,LIB_TH)?' | '+c.c:'')}
 var LIB_TH='';
 function rdSystem(th){LIB_TH=th;var lib=rdLibFor(th),fx=Object.keys(LIB).map(function(r){return LIB[r]}).filter(function(c){return c&&c.c==='Lighting – General'});
  var ex=(RD_EX[th]||[]).map(function(id){var S=SETS.filter(function(s){return s.id===id})[0];if(!S)return '';return '- '+S.n+': '+S.no+' Pieces (id, x, y, turn): '+S.p.map(function(q){return q[0]+' '+q[1]+','+q[2]+' t'+q[3]}).join('; ')}).filter(Boolean).join('\n');
@@ -5165,12 +5169,14 @@ function rdDoors(t){var o=[],add=function(a,b,k,len){var mx=(a.x+b.x)/2,my=(a.y+
 function rdDoorText(d){var W={n:'north',s:'south',e:'east',w:'west'}[d.side];return d.k+' ('+d.len+' ft wide) in the '+W+' edge at '+(d.y0===d.y1?'x='+d.x0+' to '+d.x1:'y='+d.y0+' to '+d.y1)}
 // distance between a box and a door opening (or another box)
 function rdDist(b,s){var x1=s.x1!=null?s.x1:s.x+s.w,y1=s.y1!=null?s.y1:s.y+s.d,x0=s.x0!=null?s.x0:s.x,y0=s.y0!=null?s.y0:s.y;return Math.hypot(Math.max(0,x0-(b.x+b.w),b.x-x1),Math.max(0,y0-(b.y+b.d),b.y-y1))}
-var RD_BLADE=/\b(saw|bandsaw|jointer|planer|router table|lathe|sander|grinder|drill press|shaper)\b/i,  // keep these 5 ft from doorways
- RD_TODOOR=/extinguisher|lumber|sheet goods|plywood|first aid/i, RD_MAT=/lumber|sheet goods|plywood/i,  // these belong by the way in
- RD_FLAM=/flammab|propane|fuel|gas can|solvent|paint locker/i, RD_IGN=/electrical panel|breaker|water heater|furnace|heater|welder|grinder|forge|kiln|compressor/i,
- RD_FUME=/laser|resin|solder|heat press|weld|spray|finishing|forge|kiln/i,  // fume makers: on or near an outside wall
- // pairs kept apart (either order), in ft: flammables vs sparks and heat; 3D printing vs moving air
- RD_APART=[[RD_FLAM,RD_IGN,6],[/mini-split|air handler|ceiling fan|space heater|portable ac/i,/3d print|print farm|resin|filament/i,5]];
+// the rules read each object's tags (the safety tags, editable in the object editor), not its name
+var RDT=function(c,t){return !!c&&typeof hasTag==='function'&&hasTag(c,t)},
+ RD_BLADE=function(c){return RDT(c,'blade')},  // kept 5 ft from doorways
+ RD_TODOOR=function(c){return RDT(c,'ext')||RDT(c,'stock')}, RD_MAT=function(c){return RDT(c,'stock')},  // by the way in (stock by the widest door)
+ RD_FUME=function(c){return RDT(c,'fume')},  // on or near an outside wall
+ RD_VENT=function(c){return RDT(c,'vent')},  // exhaust fans: outside wall, near the fume makers
+ // pairs kept apart (either order), in ft: flammables vs sparks, flame, heat, panels and compressors; drafts vs moving air
+ RD_APART=[[function(c){return RDT(c,'flam')||RDT(c,'flamst')},function(c){return RDT(c,'spark')||RDT(c,'flame')||RDT(c,'heat')||RDT(c,'panelx')||RDT(c,'comp')},6],[function(c){return RDT(c,'air')},function(c){return RDT(c,'draft')},5]];
 // minimum light by theme, in foot-candles
 var RD_LUX={'Workshop':75,'Kitchen':50,'Office':50,'Gym':50,'Grow Room':50};
 function rdPrompt(t,style){var o=tOpt(t),b=fBox(t),H=P.room.h||10,rm=fRoom(t),parts=fParts(t),keep=P.items.filter(function(it){var c=defOf(it);if(!c||c.ceiling)return false;var bb=ibox(it);return !fIn(t,bb.x+bb.w/2,bb.y+bb.d/2)&&bb.x<b.x+b.w+4&&bb.x+bb.w>b.x-4&&bb.y<b.y+b.d+4&&bb.y+bb.d>b.y-4});
@@ -5199,7 +5205,7 @@ function rdApply(t,plan){var out={fails:[],cost:[0,0],n:0},o=tOpt(t),W=P.room.w,
  var placed=P.items.filter(function(it){return !isC(it)}).map(function(it){var m=dims(it,it.rot),b={x:it.x,y:it.y,w:m.w,d:m.d};return {b:b,c:clr(defOf(it),b,it.rot),d:defOf(it),r:it.r}});
  var units=[];(Array.isArray(plan.items)?plan.items:[]).forEach(function(q,i){var c=q&&LIB[q.id];if(!c||c.ceiling)return;
   if(isWM(c)?!o.do.wall:!o.do.furn)return;for(var n=0;n<Math.max(1,Math.min(12,Math.round(+q.qty)||1));n++)units.push({c:c,q:q,i:i})});
- if(o.do.wall&&LIB['sf-ext']&&typeof tagsOf==='function'&&!units.some(function(u){return /extinguisher/i.test(u.c.n)})&&units.some(function(u){var tg=tagsOf(u.c);return ['spark','flame','heat','vapor','flam','dust'].some(function(x){return tg.indexOf(x)>=0})}))units.push({c:LIB['sf-ext'],q:{place:'wall'},i:999});
+ if(o.do.wall&&LIB['sf-ext']&&typeof tagsOf==='function'&&!units.some(function(u){return RDT(u.c,'ext')})&&units.some(function(u){var tg=tagsOf(u.c);return ['spark','flame','heat','vapor','flam','dust'].some(function(x){return tg.indexOf(x)>=0})}))units.push({c:LIB['sf-ext'],q:{place:'wall'},i:999});
  // big floor pieces first (in Claude's order of importance within size bands), wall-mounted last
  units.sort(function(a,b){var wa=isWM(a.c)?1:0,wb=isWM(b.c)?1:0;if(wa!==wb)return wa-wb;var sa=a.c.w*a.c.d,sb=b.c.w*b.c.d;return (sb>=20?1:0)-(sa>=20?1:0)||a.i-b.i||sb-sa});
  var got={},OUT=rdEdges(t).some(function(e){return /OUTSIDE WALL/.test(e)}),DR=rdDoors(t),DRW=DR.filter(function(d){return d.len>=6}),DRM=DRW.length?DRW:DR;
@@ -5226,16 +5232,16 @@ function rdApply(t,plan){var out={fails:[],cost:[0,0],n:0},o=tOpt(t),W=P.room.w,
    else if(pl==='divider'){var e=Math.min(ce.x-bx.x,bx.x+bx.w-ce.x,ce.y-bx.y,bx.y+bx.d-ce.y);sc=e+(onWall?20:0)}
    else sc=(k==='wall'?(onWall?0:15):k==='center'?dA:dA*.3)+(onWall&&k==='center'?4:0);
    // shop sense: blades away from doorways, flammables away from sparks and heat, extinguishers and lumber by the way in
-   var pen=0;if(DR.length&&RD_BLADE.test(c.n)&&DR.some(function(d){return rdDist(bb,d)<5}))pen+=300;
-   RD_APART.forEach(function(q){var a=q[0].test(c.n),b2=q[1].test(c.n);if(a||b2)placed.forEach(function(p){if(p.d&&((a&&q[1].test(p.d.n))||(b2&&q[0].test(p.d.n)))&&rdDist(bb,p.b)<q[2])pen+=300})});
+   var pen=0;if(DR.length&&RD_BLADE(c)&&DR.some(function(d){return rdDist(bb,d)<5}))pen+=300;
+   RD_APART.forEach(function(q){var a=q[0](c),b2=q[1](c);if(a||b2)placed.forEach(function(p){if(p.d&&((a&&q[1](p.d))||(b2&&q[0](p.d)))&&rdDist(bb,p.b)<q[2])pen+=300})});
    // wall items need headroom over whatever stands below them
    if(isWM(c)){var y0=+c.y0||0;placed.forEach(function(p){if(p.d&&!isWM(p.d)&&!p.d.ceiling&&bb.x<p.b.x+p.b.w-1e-6&&p.b.x<bb.x+bb.w-1e-6&&bb.y<p.b.y+p.b.d-1e-6&&p.b.y<bb.y+bb.d-1e-6&&(+p.d.h||0)>y0-.5)pen+=300})}
    // tall storage and other back-to-the-wall things keep their back to a wall
    if(!isWM(c)&&k==='wall'&&!onWall&&pl!=='centre'&&pl!=='center'&&pl!=='divider')pen+=30;
    // fumes go out: fume makers and exhaust fans by an outside wall (fans near the fume makers)
-   if(OUT){var od=Math.min(bb.x,W-bb.x-bb.w,bb.y,D-bb.y-bb.d);if(RD_FUME.test(c.n))pen+=Math.max(0,od)*.6;
-    if(/exhaust fan/i.test(c.n)){pen+=od>.6?60:0;var fm=placed.filter(function(p){return p.ta&&p.d&&RD_FUME.test(p.d.n)});if(fm.length)pen+=Math.min.apply(null,fm.map(function(p){return rdDist(bb,p.b)}))*.4}}
-   if(DR.length&&RD_TODOOR.test(c.n)){var dl=RD_MAT.test(c.n)?DRM:DR;sc=Math.min.apply(null,dl.map(function(d){return rdDist(bb,d)}))*2+(isWM(c)||onWall?0:15)}
+   if(OUT){var od=Math.min(bb.x,W-bb.x-bb.w,bb.y,D-bb.y-bb.d);if(RD_FUME(c))pen+=Math.max(0,od)*.6;
+    if(RD_VENT(c)){pen+=od>.6?60:0;var fm=placed.filter(function(p){return p.ta&&p.d&&RD_FUME(p.d)});if(fm.length)pen+=Math.min.apply(null,fm.map(function(p){return rdDist(bb,p.b)}))*.4}}
+   if(DR.length&&RD_TODOOR(c)){var dl=RD_MAT(c)?DRM:DR;sc=Math.min.apply(null,dl.map(function(d){return rdDist(bb,d)}))*2+(isWM(c)||onWall?0:15)}
    sc+=pen;
    // keep twins together
    if(got[c.r+'#']&&pl!=='flank')sc+=Math.hypot(ce.x-got[c.r+'#'].x,ce.y-got[c.r+'#'].y)*.3;
@@ -5317,7 +5323,7 @@ function themeCard(){var t=tBy(selT);if(!t)return '';var c=thCol(t.th),o=tOpt(t)
   '<details class="rdopts"'+(RDOPEN?' open':'')+'><summary>More options</summary>'+
    '<div class="rdo"><span>How full</span><div class="rdseg">'+RD_FULL.map(function(q){return '<button type="button" data-full="'+q[0]+'" class="'+(o.full===q[0]?'on':'')+'">'+q[1]+'</button>'}).join('')+'</div></div>'+
    '<div class="rdo"><span>Budget</span><div class="rdseg">'+RD_BUD.map(function(q){return '<button type="button" data-bud="'+q[0]+'" class="'+(o.bud===q[0]?'on':'')+'">'+q[1]+'</button>'}).join('')+'</div></div>'+
-   '<div class="rdo"><span>Must-haves <small>(tap to pick)</small></span><div class="rdmust">'+rdLibFor(t.th).filter(function(c){return c.c===t.th}).map(function(c){return '<button type="button" data-must="'+esc(c.r)+'" class="'+(o.must.indexOf(c.r)>=0?'on':'')+'">'+esc(c.n)+'</button>'}).join('')+'</div></div>'+
+   '<div class="rdo"><span>Must-haves <small>(tap to pick)</small></span><div class="rdmust">'+rdLibFor(t.th).filter(function(c){return rdIn(c,t.th)}).map(function(c){return '<button type="button" data-must="'+esc(c.r)+'" class="'+(o.must.indexOf(c.r)>=0?'on':'')+'">'+esc(c.n)+'</button>'}).join('')+'</div></div>'+
    '<div class="rdo"><span>Anything else</span><textarea id="rd-note" rows="2" placeholder="e.g. 80s arcade feel, kid-friendly, room for 6 people">'+esc(o.note)+'</textarea></div>'+
    '<div class="rdo"><span>What Claude does</span><div class="rddo">'+RD_DO.map(function(q){return '<label><input type="checkbox" data-do="'+q[0]+'"'+(o.do[q[0]]?' checked':'')+'> '+q[1]+'</label>'}).join('')+'</div></div></details>'}
  return h+'<div class="rdbtns" style="margin-top:12px"><button type="button" class="btn" id="t-back">‹ All areas</button><button type="button" class="btn" id="t-del" style="color:#b42318">Delete area</button></div></div>'}
@@ -7278,6 +7284,8 @@ function card(i,col){var n=needs(i),hi=i.p&&i.p[0]>=208,hz=tagsOf(i).some(functi
   (n.water?'<em class="lw" title="Plumbing">💧</em>':'')+(n.vent?'<em title="'+esc(typeof n.vent==='string'?n.vent:'Ventilation')+'">🌬</em>':'')+(hz?'<em class="lz" title="Has safety rules">⚠</em>':'')+'</div></div>'}
 function cats(){var by={},order=[],up=cv(),lt=VW.lv==='l',inLv=function(cat,i){if(HIDECATS.indexOf(cat)>=0)return false;if(!up)return true;if(q.trim())return true;return lt?cat==='Lighting – General'||(i&&isLt(i)):cat!=='Lighting – General'&&!(i&&isLt(i))};CATS.forEach(function(c){if(c[0]!=='Rooms & Zones'&&(CEILCATS.indexOf(c[0])>=0)===up&&inLv(c[0])){order.push(c[0]);by[c[0]]={col:c[1],list:[]}}});by['My objects']={col:'#2f7de1',list:[]};order.unshift('My objects');
  Object.keys(LIB).forEach(function(r){var i=LIB[r];if(!!i.ceiling!==up||!inLv(i.c,i))return;var cat=MINE[r]?'My objects':i.c;if(!by[cat]){by[cat]={col:'#888',list:[]};order.push(cat)}by[cat].list.push(i);
+  // also listed under its extra categories (cs)
+  if(Array.isArray(i.cs))i.cs.forEach(function(x){if(x!==cat&&x!==i.c&&by[x]&&by[x].list.indexOf(i)<0)by[x].list.push(i)});
   // objects you made with Claude live in the shared library under their category, and also show under My objects
   if(i.ai&&me&&i.byId===me.id&&cat!=='My objects')by['My objects'].list.push(i)});return {by:by,order:order}}
 function renderLib(){if(RDM&&!BLD){$('#libhd').hidden=true;$('#pwhd').hidden=true;$('#lib').innerHTML=rdLib();rdLibWire();return}if(BLD){$('#libhd').hidden=true;$('#pwhd').hidden=true;$('#lib').innerHTML=buildLib();buildLibWire();return}var pm=VW.md==='p';$('#libhd').hidden=pm||VW.lv==='f'||VW.lv==='l'||(VW.lv==='w'&&VW.wt==='f');$('#pwhd').hidden=!pm;if(pm)return renderPwLib();libTabs();if(setsOn()){$('#lib').innerHTML=setsLib(q.toLowerCase().trim());setsLibWire();return}var c=cats(),s=q.toLowerCase().trim(),h='';
@@ -7441,6 +7449,7 @@ function editObj(r,opt){var c=opt&&opt.draft?opt.draft:r?LIB[r]:null,mine=!!(r&&
   '</div><div class="oer">'+
    '<div class="g2 oenm"><label class="fl">Name<input name="n" required autocomplete="off" value="'+esc(c?c.n:'')+'"></label>'+
    '<label class="fl">Category<select name="c">'+cs.map(function(x){return '<option'+(c&&c.c===x?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></label></div>'+
+   '<details class="oecs"'+(c&&Array.isArray(c.cs)&&c.cs.length?' open':'')+'><summary>Also list under'+(c&&Array.isArray(c.cs)&&c.cs.length?': '+esc(c.cs.join(', ')):'…')+'</summary><div class="tgs">'+cs.filter(function(x){return x!=='Safety'&&!/^Lighting|Accent|Sound/.test(x)}).map(function(x){return '<label class="tg"><input type="checkbox" name="cs_'+esc(x)+'"'+(c&&Array.isArray(c.cs)&&c.cs.indexOf(x)>=0?' checked':'')+'><span>'+esc(x)+'</span></label>'}).join('')+'</div><small class="muted">It shows up in these lists too, and Room Designer can use it for these themes.</small></details>'+
    '<div class="seg2 oeplc" role="radiogroup" aria-label="Placement">'+
     '<label><input type="radio" name="place" value="f"'+(isC||isW?'':' checked')+'>'+IC('<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>')+'<span>Sits on the floor</span></label>'+
     '<label><input type="radio" name="place" value="w"'+(isW?' checked':'')+'>'+IC('<path d="M4 3v18"/><rect x="8" y="7" width="11" height="8" rx="1"/><path d="M4 11h4"/>')+'<span>Hangs on a wall</span></label>'+
@@ -7463,7 +7472,7 @@ function editObj(r,opt){var c=opt&&opt.draft?opt.draft:r?LIB[r]:null,mine=!!(r&&
   if(v==='del'){if(!confirm('Delete '+c.n+'?'))return;api('DELETE','/api/objects/'+r).then(function(){toast(c.n+' removed');return loadLib()}).then(renderLib).catch(function(e){toast(e.message)});return}
   if(v==='revert'){if(!confirm('Revert '+c.n+' to the original? Your changes to it will be lost.'))return;api('DELETE','/api/objects/'+ov).then(function(){return loadLib()}).then(function(){toast('Reverted to the original: '+LIB[r].n);after(r)}).catch(function(e){toast(e.message)});return}
   var F=function(k){return f.elements[k]},num=function(k){return parseFloat(F(k).value)||0},nd={n:F('n').value.trim(),c:F('c').value,w:num('w'),d:num('d'),h:num('h')||undefined,k:[num('k0'),num('k1'),num('k2'),num('k3')]};var km=c&&kMinOf(c);if(km)nd.k=nd.k.map(function(v,i){return Math.max(v,km[i])});normObj(nd);
-  var pv=+F('pv').value,hi=pv===240||pv===3,sameV=c&&c.p&&(c.p[0]>=208)===hi,amp=sameV?c.p[2]:(hi?30:20);if(pv)nd.p=[hi?240:120,num('pw'),amp,pv===3||F('pd').value==='1'?1:0];nd.req={water:F('water').checked,vent:F('vent').checked,gas:F('gas').checked,ceil:num('ceil')};nd.hz=STAG.map(function(q){return q[0]}).filter(function(t){return F('hz_'+t)&&F('hz_'+t).checked});if(F('no').value.trim())nd.no=F('no').value.trim();if(c&&c.cost)nd.cost=c.cost.slice();
+  var pv=+F('pv').value,hi=pv===240||pv===3,sameV=c&&c.p&&(c.p[0]>=208)===hi,amp=sameV?c.p[2]:(hi?30:20);if(pv)nd.p=[hi?240:120,num('pw'),amp,pv===3||F('pd').value==='1'?1:0];nd.req={water:F('water').checked,vent:F('vent').checked,gas:F('gas').checked,ceil:num('ceil')};nd.hz=STAG.map(function(q){return q[0]}).filter(function(t){return F('hz_'+t)&&F('hz_'+t).checked});nd.cs=CATS.map(function(x){return x[0]}).filter(function(x){return x!==nd.c&&F('cs_'+x)&&F('cs_'+x).checked});if(!nd.cs.length)delete nd.cs;if(F('no').value.trim())nd.no=F('no').value.trim();if(c&&c.cost)nd.cost=c.cost.slice();
   if(F('place').value==='c'){nd.ceiling=true;nd.reach=num('reach');nd.drop=num('drop')}if(F('place').value==='w'){nd.mt='wall';nd.y0=num('y0');delete nd.req.ceil}if(c&&c.a)nd.a=c.a.filter(function(x){return x!=='threephase'});if(pv===3){nd.a=(nd.a||[]).concat('threephase')}else if(c&&c.ph)delete nd.ph;if(c&&c.ov)nd.ov=1;if(c&&c.est)nd.est=c.est;if(!nd.n||!(nd.w>0&&nd.d>0)){toast('An object needs a name, width and depth');return}
   if(opt&&opt.onSave){opt.onSave(nd);return}
   if(lib)nd.base=r;

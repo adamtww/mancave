@@ -13,9 +13,10 @@ function tOpt(t){var o=t.opt||{};return {full:o.full||'comfy',bud:o.bud||'mid',m
 function rdInArea(t){return P.items.filter(function(it){if(typeof isAutoS==='function'&&isAutoS(it))return false;var c=defOf(it);if(!c)return false;var b=ibox(it);return fIn(t,b.x+b.w/2,b.y+b.d/2)})}
 
 /* ---- what Claude is told ---- */
-var RD_EXTRA={'Workshop':['wl-exfan','sf-fume'],'Kitchen':['wl-exfan'],'Bathroom':['wl-exfan'],'Gym':['wl-exfan'],'Music':['wl-exfan']};
-function rdLibFor(th){var cats=[th,'Accessories','Storage & Utility'],ex=RD_EXTRA[th]||[];return Object.keys(LIB).map(function(r){return LIB[r]}).filter(function(c){return c&&!c.ceiling&&(cats.indexOf(c.c)>=0||ex.indexOf(c.r)>=0)&&c.w&&c.d})}
-function rdLine(c){var k=kOf(c),cl=k[0]||k[1]||k[2]||k[3]?' clear F'+k[0]+'/B'+k[1]+'/L'+k[2]+'/R'+k[3]:'';return c.r+' | '+c.n+' | '+c.w+'×'+c.d+' ft'+(c.h?', '+c.h+' ft tall':'')+(isWM(c)?' | WALL-MOUNTED at '+(+c.y0||0)+' ft':'')+cl+(c.cost?' | $'+c.cost[0]+'–'+c.cost[1]:'')+(c.c!==LIB_TH?' | '+c.c:'')}
+// an object counts for a theme through its category or any of its extra categories (cs)
+function rdIn(c,th){return c.c===th||(Array.isArray(c.cs)&&c.cs.indexOf(th)>=0)}
+function rdLibFor(th){var cats=[th,'Accessories','Storage & Utility'];return Object.keys(LIB).map(function(r){return LIB[r]}).filter(function(c){return c&&!c.ceiling&&(cats.indexOf(c.c)>=0||rdIn(c,th))&&c.w&&c.d})}
+function rdLine(c){var k=kOf(c),cl=k[0]||k[1]||k[2]||k[3]?' clear F'+k[0]+'/B'+k[1]+'/L'+k[2]+'/R'+k[3]:'';return c.r+' | '+c.n+' | '+c.w+'×'+c.d+' ft'+(c.h?', '+c.h+' ft tall':'')+(isWM(c)?' | WALL-MOUNTED at '+(+c.y0||0)+' ft':'')+cl+(c.cost?' | $'+c.cost[0]+'–'+c.cost[1]:'')+(!rdIn(c,LIB_TH)?' | '+c.c:'')}
 var LIB_TH='';
 function rdSystem(th){LIB_TH=th;var lib=rdLibFor(th),fx=Object.keys(LIB).map(function(r){return LIB[r]}).filter(function(c){return c&&c.c==='Lighting – General'});
  var ex=(RD_EX[th]||[]).map(function(id){var S=SETS.filter(function(s){return s.id===id})[0];if(!S)return '';return '- '+S.n+': '+S.no+' Pieces (id, x, y, turn): '+S.p.map(function(q){return q[0]+' '+q[1]+','+q[2]+' t'+q[3]}).join('; ')}).filter(Boolean).join('\n');
@@ -42,12 +43,14 @@ function rdDoors(t){var o=[],add=function(a,b,k,len){var mx=(a.x+b.x)/2,my=(a.y+
 function rdDoorText(d){var W={n:'north',s:'south',e:'east',w:'west'}[d.side];return d.k+' ('+d.len+' ft wide) in the '+W+' edge at '+(d.y0===d.y1?'x='+d.x0+' to '+d.x1:'y='+d.y0+' to '+d.y1)}
 // distance between a box and a door opening (or another box)
 function rdDist(b,s){var x1=s.x1!=null?s.x1:s.x+s.w,y1=s.y1!=null?s.y1:s.y+s.d,x0=s.x0!=null?s.x0:s.x,y0=s.y0!=null?s.y0:s.y;return Math.hypot(Math.max(0,x0-(b.x+b.w),b.x-x1),Math.max(0,y0-(b.y+b.d),b.y-y1))}
-var RD_BLADE=/\b(saw|bandsaw|jointer|planer|router table|lathe|sander|grinder|drill press|shaper)\b/i,  // keep these 5 ft from doorways
- RD_TODOOR=/extinguisher|lumber|sheet goods|plywood|first aid/i, RD_MAT=/lumber|sheet goods|plywood/i,  // these belong by the way in
- RD_FLAM=/flammab|propane|fuel|gas can|solvent|paint locker/i, RD_IGN=/electrical panel|breaker|water heater|furnace|heater|welder|grinder|forge|kiln|compressor/i,
- RD_FUME=/laser|resin|solder|heat press|weld|spray|finishing|forge|kiln/i,  // fume makers: on or near an outside wall
- // pairs kept apart (either order), in ft: flammables vs sparks and heat; 3D printing vs moving air
- RD_APART=[[RD_FLAM,RD_IGN,6],[/mini-split|air handler|ceiling fan|space heater|portable ac/i,/3d print|print farm|resin|filament/i,5]];
+// the rules read each object's tags (the safety tags, editable in the object editor), not its name
+var RDT=function(c,t){return !!c&&typeof hasTag==='function'&&hasTag(c,t)},
+ RD_BLADE=function(c){return RDT(c,'blade')},  // kept 5 ft from doorways
+ RD_TODOOR=function(c){return RDT(c,'ext')||RDT(c,'stock')}, RD_MAT=function(c){return RDT(c,'stock')},  // by the way in (stock by the widest door)
+ RD_FUME=function(c){return RDT(c,'fume')},  // on or near an outside wall
+ RD_VENT=function(c){return RDT(c,'vent')},  // exhaust fans: outside wall, near the fume makers
+ // pairs kept apart (either order), in ft: flammables vs sparks, flame, heat, panels and compressors; drafts vs moving air
+ RD_APART=[[function(c){return RDT(c,'flam')||RDT(c,'flamst')},function(c){return RDT(c,'spark')||RDT(c,'flame')||RDT(c,'heat')||RDT(c,'panelx')||RDT(c,'comp')},6],[function(c){return RDT(c,'air')},function(c){return RDT(c,'draft')},5]];
 // minimum light by theme, in foot-candles
 var RD_LUX={'Workshop':75,'Kitchen':50,'Office':50,'Gym':50,'Grow Room':50};
 function rdPrompt(t,style){var o=tOpt(t),b=fBox(t),H=P.room.h||10,rm=fRoom(t),parts=fParts(t),keep=P.items.filter(function(it){var c=defOf(it);if(!c||c.ceiling)return false;var bb=ibox(it);return !fIn(t,bb.x+bb.w/2,bb.y+bb.d/2)&&bb.x<b.x+b.w+4&&bb.x+bb.w>b.x-4&&bb.y<b.y+b.d+4&&bb.y+bb.d>b.y-4});
@@ -76,7 +79,7 @@ function rdApply(t,plan){var out={fails:[],cost:[0,0],n:0},o=tOpt(t),W=P.room.w,
  var placed=P.items.filter(function(it){return !isC(it)}).map(function(it){var m=dims(it,it.rot),b={x:it.x,y:it.y,w:m.w,d:m.d};return {b:b,c:clr(defOf(it),b,it.rot),d:defOf(it),r:it.r}});
  var units=[];(Array.isArray(plan.items)?plan.items:[]).forEach(function(q,i){var c=q&&LIB[q.id];if(!c||c.ceiling)return;
   if(isWM(c)?!o.do.wall:!o.do.furn)return;for(var n=0;n<Math.max(1,Math.min(12,Math.round(+q.qty)||1));n++)units.push({c:c,q:q,i:i})});
- if(o.do.wall&&LIB['sf-ext']&&typeof tagsOf==='function'&&!units.some(function(u){return /extinguisher/i.test(u.c.n)})&&units.some(function(u){var tg=tagsOf(u.c);return ['spark','flame','heat','vapor','flam','dust'].some(function(x){return tg.indexOf(x)>=0})}))units.push({c:LIB['sf-ext'],q:{place:'wall'},i:999});
+ if(o.do.wall&&LIB['sf-ext']&&typeof tagsOf==='function'&&!units.some(function(u){return RDT(u.c,'ext')})&&units.some(function(u){var tg=tagsOf(u.c);return ['spark','flame','heat','vapor','flam','dust'].some(function(x){return tg.indexOf(x)>=0})}))units.push({c:LIB['sf-ext'],q:{place:'wall'},i:999});
  // big floor pieces first (in Claude's order of importance within size bands), wall-mounted last
  units.sort(function(a,b){var wa=isWM(a.c)?1:0,wb=isWM(b.c)?1:0;if(wa!==wb)return wa-wb;var sa=a.c.w*a.c.d,sb=b.c.w*b.c.d;return (sb>=20?1:0)-(sa>=20?1:0)||a.i-b.i||sb-sa});
  var got={},OUT=rdEdges(t).some(function(e){return /OUTSIDE WALL/.test(e)}),DR=rdDoors(t),DRW=DR.filter(function(d){return d.len>=6}),DRM=DRW.length?DRW:DR;
@@ -103,16 +106,16 @@ function rdApply(t,plan){var out={fails:[],cost:[0,0],n:0},o=tOpt(t),W=P.room.w,
    else if(pl==='divider'){var e=Math.min(ce.x-bx.x,bx.x+bx.w-ce.x,ce.y-bx.y,bx.y+bx.d-ce.y);sc=e+(onWall?20:0)}
    else sc=(k==='wall'?(onWall?0:15):k==='center'?dA:dA*.3)+(onWall&&k==='center'?4:0);
    // shop sense: blades away from doorways, flammables away from sparks and heat, extinguishers and lumber by the way in
-   var pen=0;if(DR.length&&RD_BLADE.test(c.n)&&DR.some(function(d){return rdDist(bb,d)<5}))pen+=300;
-   RD_APART.forEach(function(q){var a=q[0].test(c.n),b2=q[1].test(c.n);if(a||b2)placed.forEach(function(p){if(p.d&&((a&&q[1].test(p.d.n))||(b2&&q[0].test(p.d.n)))&&rdDist(bb,p.b)<q[2])pen+=300})});
+   var pen=0;if(DR.length&&RD_BLADE(c)&&DR.some(function(d){return rdDist(bb,d)<5}))pen+=300;
+   RD_APART.forEach(function(q){var a=q[0](c),b2=q[1](c);if(a||b2)placed.forEach(function(p){if(p.d&&((a&&q[1](p.d))||(b2&&q[0](p.d)))&&rdDist(bb,p.b)<q[2])pen+=300})});
    // wall items need headroom over whatever stands below them
    if(isWM(c)){var y0=+c.y0||0;placed.forEach(function(p){if(p.d&&!isWM(p.d)&&!p.d.ceiling&&bb.x<p.b.x+p.b.w-1e-6&&p.b.x<bb.x+bb.w-1e-6&&bb.y<p.b.y+p.b.d-1e-6&&p.b.y<bb.y+bb.d-1e-6&&(+p.d.h||0)>y0-.5)pen+=300})}
    // tall storage and other back-to-the-wall things keep their back to a wall
    if(!isWM(c)&&k==='wall'&&!onWall&&pl!=='centre'&&pl!=='center'&&pl!=='divider')pen+=30;
    // fumes go out: fume makers and exhaust fans by an outside wall (fans near the fume makers)
-   if(OUT){var od=Math.min(bb.x,W-bb.x-bb.w,bb.y,D-bb.y-bb.d);if(RD_FUME.test(c.n))pen+=Math.max(0,od)*.6;
-    if(/exhaust fan/i.test(c.n)){pen+=od>.6?60:0;var fm=placed.filter(function(p){return p.ta&&p.d&&RD_FUME.test(p.d.n)});if(fm.length)pen+=Math.min.apply(null,fm.map(function(p){return rdDist(bb,p.b)}))*.4}}
-   if(DR.length&&RD_TODOOR.test(c.n)){var dl=RD_MAT.test(c.n)?DRM:DR;sc=Math.min.apply(null,dl.map(function(d){return rdDist(bb,d)}))*2+(isWM(c)||onWall?0:15)}
+   if(OUT){var od=Math.min(bb.x,W-bb.x-bb.w,bb.y,D-bb.y-bb.d);if(RD_FUME(c))pen+=Math.max(0,od)*.6;
+    if(RD_VENT(c)){pen+=od>.6?60:0;var fm=placed.filter(function(p){return p.ta&&p.d&&RD_FUME(p.d)});if(fm.length)pen+=Math.min.apply(null,fm.map(function(p){return rdDist(bb,p.b)}))*.4}}
+   if(DR.length&&RD_TODOOR(c)){var dl=RD_MAT(c)?DRM:DR;sc=Math.min.apply(null,dl.map(function(d){return rdDist(bb,d)}))*2+(isWM(c)||onWall?0:15)}
    sc+=pen;
    // keep twins together
    if(got[c.r+'#']&&pl!=='flank')sc+=Math.hypot(ce.x-got[c.r+'#'].x,ce.y-got[c.r+'#'].y)*.3;
@@ -194,7 +197,7 @@ function themeCard(){var t=tBy(selT);if(!t)return '';var c=thCol(t.th),o=tOpt(t)
   '<details class="rdopts"'+(RDOPEN?' open':'')+'><summary>More options</summary>'+
    '<div class="rdo"><span>How full</span><div class="rdseg">'+RD_FULL.map(function(q){return '<button type="button" data-full="'+q[0]+'" class="'+(o.full===q[0]?'on':'')+'">'+q[1]+'</button>'}).join('')+'</div></div>'+
    '<div class="rdo"><span>Budget</span><div class="rdseg">'+RD_BUD.map(function(q){return '<button type="button" data-bud="'+q[0]+'" class="'+(o.bud===q[0]?'on':'')+'">'+q[1]+'</button>'}).join('')+'</div></div>'+
-   '<div class="rdo"><span>Must-haves <small>(tap to pick)</small></span><div class="rdmust">'+rdLibFor(t.th).filter(function(c){return c.c===t.th}).map(function(c){return '<button type="button" data-must="'+esc(c.r)+'" class="'+(o.must.indexOf(c.r)>=0?'on':'')+'">'+esc(c.n)+'</button>'}).join('')+'</div></div>'+
+   '<div class="rdo"><span>Must-haves <small>(tap to pick)</small></span><div class="rdmust">'+rdLibFor(t.th).filter(function(c){return rdIn(c,t.th)}).map(function(c){return '<button type="button" data-must="'+esc(c.r)+'" class="'+(o.must.indexOf(c.r)>=0?'on':'')+'">'+esc(c.n)+'</button>'}).join('')+'</div></div>'+
    '<div class="rdo"><span>Anything else</span><textarea id="rd-note" rows="2" placeholder="e.g. 80s arcade feel, kid-friendly, room for 6 people">'+esc(o.note)+'</textarea></div>'+
    '<div class="rdo"><span>What Claude does</span><div class="rddo">'+RD_DO.map(function(q){return '<label><input type="checkbox" data-do="'+q[0]+'"'+(o.do[q[0]]?' checked':'')+'> '+q[1]+'</label>'}).join('')+'</div></div></details>'}
  return h+'<div class="rdbtns" style="margin-top:12px"><button type="button" class="btn" id="t-back">‹ All areas</button><button type="button" class="btn" id="t-del" style="color:#b42318">Delete area</button></div></div>'}

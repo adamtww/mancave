@@ -40,9 +40,9 @@ var STAG=[
  ['spark','e','Sparks, hot work','Welding, cutting or grinding'],['flame','e','Open flame',''],['heat','e','Hot surface',''],['dust','e','Combustible dust',''],
  ['vapor','e','Flammable vapor',''],['laser','e','Open laser beam',''],['fume','e','Fumes',''],['noise','e','Loud',''],['water','e','Water',''],
  ['comb','s','Combustible','Wood, fabric, dust, stored stock'],['flam','s','Flammable liquid',''],['veh','s','Vehicle with fuel',''],['elec','s','Electronics, screens',''],['quiet','s','Quiet space',''],
- ['weld','n','Welding or cutting','Counts toward welding ventilation'],['duct','n','Exhaust ducted outside','Has to sit at an outside wall'],['dustc','n','Large dust collector','Has to sit at an outside wall'],
+ ['air','e','Moving air','AC heads, fans, dehumidifiers'],['draft','s','Drafts','3D printers and resin: kept out of moving air'],['weld','n','Welding or cutting','Counts toward welding ventilation'],['blade','n','Blade or cutter','Kept 5 ft from doorways'],['stock','n','Long stock storage','Kept by the widest door'],['support','n','Support gear','Sits right beside the machine it serves'],['duct','n','Exhaust ducted outside','Has to sit at an outside wall'],['dustc','n','Large dust collector','Has to sit at an outside wall'],
  ['hotfloor','n','Non-combustible floor',''],['chem','n','Corrosive chemicals','Needs an eyewash within 55 ft'],['hhtube','n','Hanging radiant heater','Keeps combustibles 6 ft below, 2 ft to the sides'],['hhunit','n','Hanging unit heater','Keeps combustibles 1 ft away'],['hottop','n','Hot top','Nothing hung within 3 ft above'],['crane','n','Overhead crane','Nothing hung in its path'],['store','n','Storage','Top stays 18 in below the ceiling (sprinklers)'],['oil','n','Deep fryer','Needs a Class K extinguisher within 30 ft'],['barrier','n','Stops sparks','Fire curtain or screen'],
- ['ext','p','Fire extinguisher',''],['extk','p','Class K extinguisher',''],['eyewash','p','Eyewash',''],['fumex','p','Fume extractor',''],['panelx','p','Electrical panel',''],
+ ['ext','p','Fire extinguisher',''],['vent','p','Exhaust fan',''],['extk','p','Class K extinguisher',''],['eyewash','p','Eyewash',''],['fumex','p','Fume extractor',''],['panelx','p','Electrical panel',''],
  ['panel','k','3 ft electrical working space in front',''],['booth','k','3 ft all around (booth)',''],['oper','k','3 ft operator space in front',''],['feed','k','3 ft stock space behind',''],['kiln','k','1.5 ft heat clearance',''],
  ['comp','k','1 ft cooling air',''],['appl','k','2.5 ft service space in front',''],['cook','k','3 ft cooking aisle',''],['flamst','k','3 ft access in front',''],['lift','k','2 ft walk-around','']];
 var STAGG={e:'Gives off',s:'Sensitive to',n:'Needs',p:'Is a safety item',k:'Safety minimum clearance'};
@@ -68,6 +68,8 @@ TG('s-flam mf-spray a-parts','flam');TG('a-car a-pickup a-evbay a-lift2 a-lift4 
 TG('m-laser1 m-laser2 m-laser3 mf-fiber mf-plasma1 mf-plasma2 mf-spray mf-pcbooth mf-pcoven cr-kiln1 cr-kiln2','duct');TG('w-dust w-cyclone','dustc');
 TG('a-mig1 a-mig2 m-weld1 m-weld2 m-weld3 mf-plasma1 mf-plasma2 mf-grind mf-table cr-kiln1 cr-kiln2 mf-pcoven m-tunnel mf-spray mf-pcbooth','hotfloor');
 TG('mf-curtain','barrier');TG('cc-irtube','hhtube');TG('cc-unith','hhunit');TG('cr-kiln1 cr-kiln2 mf-pcoven','hottop');TG('s-gantry','crane');TG('s-shelf s-heavy s-pallet s-bins s-lockers s-sheet w-lumber s-cab','store');TG('m-resin a-parts mf-spray','chem');TG('kc-fryer','oil');
+TG('w-tsaw w-tsawj w-band w-router w-miter w-jointer w-planer w-sander w-lathe w-panel w-scroll w-drill w-cnc m-mill mf-hband mf-grind mf-lathe mf-mill mf-shear mf-brake mf-finger mf-water1 mf-water2','blade');
+TG('w-lumber wl-lumber s-sheet','stock');TG('m-comp m-fume mf-chiller sf-fume','support');TG('wl-exfan','vent');TG('wl-split h-dehu h-humid','air');TG('m-print1 m-print2 m-print3 m-resin m-filament','draft');
 TG('sf-ext','ext');TG('sf-extk','extk,ext');TG('sf-eye','eyewash');TG('sf-fume','fumex');TG('sf-panel','panelx,panel');
 var TAGCAT={'Bedroom':['quiet']};
 // tags these objects got from their old category (Arcade & Gaming: electronics; Home Theater & Music: electronics, quiet)
