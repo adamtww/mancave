@@ -5234,7 +5234,9 @@ function rdApply(t,plan){var out={fails:[],cost:[0,0],n:0},o=tOpt(t),W=P.room.w,
    var pen=0;if(DR.length&&RD_BLADE(c)&&DR.some(function(d){return rdDist(bb,d)<5}))pen+=300;
    RD_APART.forEach(function(q){var a=q[0](c),b2=q[1](c);if(a||b2)placed.forEach(function(p){if(p.d&&((a&&q[1](p.d))||(b2&&q[0](p.d)))&&rdDist(bb,p.b)<q[2])pen+=300})});
    // wall items need headroom over whatever stands below them
-   if(isWM(c)){var y0=+c.y0||0;placed.forEach(function(p){if(p.d&&!isWM(p.d)&&!p.d.ceiling&&bb.x<p.b.x+p.b.w-1e-6&&p.b.x<bb.x+bb.w-1e-6&&bb.y<p.b.y+p.b.d-1e-6&&p.b.y<bb.y+bb.d-1e-6&&(+p.d.h||0)>y0-.5)pen+=300})}
+   if(isWM(c)){var y0=+c.y0||0;placed.forEach(function(p){if(p.d&&!isWM(p.d)&&!p.d.ceiling&&rdDist(bb,p.b)<.5&&(+p.d.h||0)>y0-.5)pen+=300})}  // over it or right beside it (3D models run a little past their footprint)
+   // support gear (compressors, extractors, chillers) tucks against a wall rather than standing in the walkway
+   if(!isWM(c)&&RDT(c,'support')&&!onWall)pen+=10;
    // tall storage and other back-to-the-wall things keep their back to a wall
    if(!isWM(c)&&k==='wall'&&!onWall&&pl!=='centre'&&pl!=='center'&&pl!=='divider')pen+=30;
    // fumes go out: fume makers and exhaust fans by an outside wall (fans near the fume makers)
