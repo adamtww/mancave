@@ -1158,6 +1158,8 @@ function exShape0(T,c,w,d,h,M){if(c.m3&&c.m3.length)return exM3(T,c,w,d,h,false)
 // cone's natural fall-off (brightest straight down, dim at the far corners) and replaces it with what the zone's
 // real fixtures would put on the floor: soft pools under each one, fading out naturally past the zone's edge.
 // The shadow camera looks straight down with up = -z, so the image's columns run along +x and its rows along +z.
+// brightness calibration for room and zone lighting (see EXCAL tuning notes in the commit that added it)
+var EXCAL=1.2;  // tuned so 20–30 fc reads as a normally lit living space, 50 fc as a bright, clear shop, 75+ as very bright
 function lightPattern(T,g,cx,cz,y,ang){if(!g.fx||!g.fx.length||typeof document==='undefined')return null;
  var N=256,e=y*Math.tan(ang),b=g.b,cv=document.createElement('canvas');cv.width=cv.height=N;var ctx=cv.getContext('2d'),im=ctx.createImageData(N,N),
   M=new Float32Array(N*N),inR=new Uint8Array(N*N),sum=0,cnt=0,i,j,f;
@@ -1394,9 +1396,14 @@ function exBuild0(){var T=EX.T,W=P.room.w,D=P.room.d,H=P.room.h||10,S=new T.Scen
    col=new T.Color(g.col.r/g.lm,g.col.g/g.lm,g.col.b/g.lm),A=b.w*b.d,
    // aim for the average floor brightness the fixtures would give (lumens x utilisation / area), decay 1 keeps it even edge to edge
    I=g.lm*.6/(A*.0929)*y*.014;
-  var sp=new T.SpotLight(col,I,0,ang,.5,1);sp.position.set(cx,y,cz);sp.target.position.set(cx,0,cz);
-  if(nSh<MAXSH&&tu>=1){tu--;sp.castShadow=true;var ms=nSh<4?2048:1024;sp.shadow.mapSize.set(ms,ms);sp.shadow.bias=-.0004;sp.shadow.normalBias=.02;sp.shadow.radius=6;sp.shadow.camera.near=.5;sp.shadow.camera.far=y+2;nSh++;
-   var wa=1.45,pat=tu>=1?lightPattern(T,g,cx,cz,y,wa):null;if(pat){tu--;sp.angle=wa;sp.map=pat.tex;sp.intensity=I*pat.k;sp.penumbra=.08;sp.shadow.camera.up.set(0,0,-1)}}
+  // A grid of ceiling fixtures lights a room from everywhere at once, so each thing's shadow falls straight down under it,
+  // soft, and nothing streaks across the floor or up the walls. The room's light therefore comes from high above the
+  // room (rays nearly straight down), its shadow camera starting just under the ceiling so the ceiling and roof don't block it.
+  // The light pattern still puts the brighter pools under the fixtures.
+  var Yt=Hc+Math.max(30,hd*4),wa=Math.min(1.2,Math.atan(hd*1.15/Yt)),It=g.lm*.6/(A*.0929)*Yt*.014*EXCAL;I*=EXCAL;
+  var sp=new T.SpotLight(col,It,0,wa,.2,1);sp.position.set(cx,Yt,cz);sp.target.position.set(cx,0,cz);
+  if(nSh<MAXSH&&tu>=1){tu--;sp.castShadow=true;var ms=nSh<4?2048:1024;sp.shadow.mapSize.set(ms,ms);sp.shadow.bias=-.0002;sp.shadow.normalBias=.02;sp.shadow.radius=8;sp.shadow.blurSamples=16;sp.shadow.camera.near=Math.max(.5,Yt-Hc+.3);sp.shadow.camera.far=Yt+2;nSh++;
+   var pat=tu>=1?lightPattern(T,g,cx,cz,Yt,wa):null;if(pat){tu--;sp.map=pat.tex;sp.intensity=It*pat.k;sp.penumbra=.06;sp.shadow.camera.up.set(0,0,-1)}}
   S.add(sp);S.add(sp.target);if(g.room)bounce.push({cx:cx,cz:cz,y:y,ang:ang,col:col,I:I,hd:hd})});
  // bounce: light coming back off a room's floor and walls. Only the walls and ceiling block it (shadow layer 2), so furniture doesn't cast odd shadows, and it stays in the room
  bounce.forEach(function(q){if(nSh>=MAXSH||tu<1)return;tu--;var up=new T.PointLight(q.col,q.I*.4,q.hd*1.3,1);up.position.set(q.cx,q.y*.55,q.cz);
