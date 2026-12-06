@@ -116,6 +116,7 @@ async function route(req, env) {
 
   if (p === '/api/me' && M === 'GET') return json({ user: pub(me) });
   if (p === '/api/read-plan' && M === 'POST') return readPlan(req, env);
+  if (p === '/api/design' && M === 'POST') return design(req, env, me);
 
   if (p === '/api/objects/ai/start' && M === 'POST') return aiStart(env, me);
   if (p === '/api/objects/ai/draft' && M === 'POST') return aiDraft(req, env, me);
@@ -415,6 +416,32 @@ async function readPlan(req, env) {
   if (!r.ok) throw new HttpError(502, 'Claude: ' + ((j.error && j.error.message) || ('error ' + r.status)));
   const out = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
   return json({ text: out, truncated: j.stop_reason === 'max_tokens', usage: j.usage || null });
+}
+
+// Room Designer: Claude designs a themed area. The app sends the instructions (the library part is the same for every
+// area of a theme, so it's cached) and the area; Claude answers with a design plan the app then places. Each call is
+// logged in ai_usage with job_id 0 so it shows in the day's Claude spend, and there's a daily cap per person.
+const DESIGN_DAILY = 80;
+async function design(req, env, me) {
+  if (!env.ANTHROPIC_API_KEY) throw new HttpError(503, "Room Designer isn't set up on this site yet");
+  const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM ai_usage WHERE user_id = ? AND job_id = 0 AND created_at > datetime('now', '-1 day')`).bind(me.id).first('n');
+  if (n >= DESIGN_DAILY) throw new HttpError(429, `Room Designer has made ${DESIGN_DAILY} drafts for you in the last day. Try again tomorrow.`);
+  const b = await body(req), system = String(b.system || ''), prompt = String(b.prompt || '');
+  if (!prompt || system.length > 300000 || prompt.length > 100000) bad('Bad request');
+  const r = await fetch((env.ANTHROPIC_BASE || 'https://api.anthropic.com') + '/v1/messages', {
+    method: 'POST',
+    headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify({ model: AI_MODEL, max_tokens: 8000, system: system ? [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }] : undefined,
+      messages: [{ role: 'user', content: prompt }] }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new HttpError(502, 'Claude: ' + ((j.error && j.error.message) || ('error ' + r.status)));
+  const u = j.usage || {}, v = { in: u.input_tokens || 0, out: u.output_tokens || 0, cw: u.cache_creation_input_tokens || 0, cr: u.cache_read_input_tokens || 0 };
+  const cost = (v.in * AI_PRICE.in + v.out * AI_PRICE.out + v.cw * AI_PRICE.cw + v.cr * AI_PRICE.cr) / 1e6;
+  await env.DB.prepare('INSERT INTO ai_usage (job_id, user_id, in_tok, out_tok, cw_tok, cr_tok, searches, fetches, cost) VALUES (0, ?, ?, ?, ?, ?, 0, 0, ?)')
+    .bind(me.id, v.in, v.out, v.cw, v.cr, cost).run();
+  const out = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
+  return json({ text: out, truncated: j.stop_reason === 'max_tokens', cost });
 }
 
 async function login(req, env) {

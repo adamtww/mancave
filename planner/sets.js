@@ -221,7 +221,3 @@ document.getElementById('sv').addEventListener('pointerdown',tDown,true);
 // Delete / Backspace removes the selected area while Room Designer is open
 window.addEventListener('keydown',function(e){if(!RDM)return;if(e.key==='Escape'){if(selT){selT=null;render()}else rdClose();e.preventDefault();return}
  if(selT&&(e.key==='Delete'||e.key==='Backspace')&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){e.preventDefault();e.stopPropagation();tDel(selT)}},true);
-// the selected area's card (filling it in comes next)
-function themeCard(){var t=tBy(selT);if(!t)return '';var c=thCol(t.th);return '<div class="card rdsel"><span class="lab">Themed area</span><div class="rdarea" style="--c:'+c+';cursor:default"><i></i><span><b>'+esc(t.th)+'</b><small>'+esc(tWhere(t))+' · '+Math.round(fArea(t))+' sq ft</small></span><em class="'+(t.done?'done':'rdy')+'">'+(t.done?'Filled':'Ready to fill')+'</em></div>'+
- '<p class="muted" style="margin:10px 2px">Drag its edges to resize it (it can wrap round walls), or drag the label to move it.</p><button type="button" class="rdfill" disabled title="Coming next">'+RDSP+'Fill it in with Claude</button><p class="muted" style="margin:6px 2px 12px;font-size:12px">Filling in comes next.</p>'+
- '<div style="display:flex;gap:8px"><button type="button" class="btn" id="t-back">‹ All areas</button><button type="button" class="btn" id="t-del" style="color:#b42318">Delete area</button></div></div>'}

@@ -321,6 +321,24 @@ dialog.cfm{max-width:min(400px,92vw);padding:20px 20px 16px}.cfm h3{margin:0 0 6
 .rdarea em{font-style:normal;font-size:11.5px;font-weight:700;border-radius:20px;padding:2px 8px;white-space:nowrap}.rdarea em.rdy{background:#eef4fd;color:#1d4f91}.rdarea em.done{background:#e7f5ec;color:#256b40}
 .rdfill{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;border:0;background:#7c4dff;color:#fff;border-radius:10px;padding:10px;font:inherit;font-weight:700}.rdfill:disabled{opacity:.45;cursor:not-allowed}
 body.rdm #sv .tharea{pointer-events:all}
+.rdnote{margin:10px 2px;font-size:12.5px;color:#8a5a00;background:#fff6e0;border-radius:8px;padding:7px 9px}
+.rdwarn{margin:10px 0;background:#fff6e0;border:1px solid #f0d9a0;border-radius:10px;padding:10px 11px;font-size:13px;color:#5f4a12}
+.rdbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.rdbtns .btn{flex:1;justify-content:center}
+.rdopts{margin-top:10px;border-top:1px solid #f0ede6;padding-top:6px}.rdopts summary{cursor:pointer;font-weight:600;color:#55524b;font-size:13px;padding:4px 2px}
+.rdo{margin:10px 0}.rdo>span{display:block;font-size:12px;font-weight:700;color:#6b6960;margin-bottom:5px}.rdo>span small{font-weight:500;color:#8a867c}
+.rdseg{display:flex;background:#f1efea;border-radius:9px;padding:3px;gap:2px}.rdseg button{flex:1;border:0;background:none;border-radius:7px;padding:5px 4px;font:inherit;font-size:12.5px;font-weight:600;color:#55524b;cursor:pointer}.rdseg button.on{background:#fff;color:#6a3df0;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.rdmust{display:flex;flex-wrap:wrap;gap:5px;max-height:150px;overflow:auto;padding:1px}.rdmust button{border:1px solid #ddd8cd;background:#fff;border-radius:20px;padding:3px 9px;font:inherit;font-size:12px;cursor:pointer;color:#3d3b36}.rdmust button.on{background:#7c4dff;border-color:#7c4dff;color:#fff}
+.rdo textarea{width:100%;box-sizing:border-box;border:1px solid #d9d4c8;border-radius:9px;padding:7px 9px;font:inherit;font-size:13px;resize:vertical}
+.rddo{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px}.rddo label{display:flex;gap:5px;align-items:center;cursor:pointer}
+.rdbusy{display:flex;gap:10px;align-items:flex-start;margin:12px 2px;font-size:13px;color:#55524b}.rdbusy .spin{flex:none;margin-top:3px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #d9ccff;border-top-color:#7c4dff;border-radius:50%;animation:rdsp .8s linear infinite}@keyframes rdsp{to{transform:rotate(360deg)}}
+.rddraft{font-size:12.5px;color:#8a867c;padding:4px 2px}.rddraft.ok{color:#256b40;font-weight:600}
+.rdd{border:1px solid #e7e3da;border-radius:12px;padding:9px;margin-top:10px;transition:border-color .15s,box-shadow .15s}.rdd:hover{border-color:#b9a3ff;box-shadow:0 2px 10px rgba(124,77,255,.12)}
+.rdd>b{display:block;font-size:14px;margin-top:6px}.rdd>p{margin:2px 0 4px;font-size:12.5px;color:#55524b}.rdd ul{margin:2px 0 6px;padding-left:17px;font-size:12px;color:#6b5a2a}.rdd li{margin:1px 0}
+.rdpic{background:#f7f5f0;border-radius:8px;height:150px}.rdpic svg{width:100%;height:100%;display:block}
+.rdmeta{font-size:12px;color:#6b6960}.rdfails{font-size:12px;color:#8f2d24;margin-top:4px}
+.rdpv{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:12px;background:#26251f;color:#fff;border-radius:12px;padding:8px 10px 8px 14px;font-size:13.5px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.rdpv span{display:flex;gap:7px;align-items:center}.rdpv button{border:0;background:#7c4dff;color:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
 .rdempty{border:1.5px dashed #d6d0c3;border-radius:12px;padding:14px;color:#77736b;font-size:12.5px;text-align:center;background:#faf9f6;margin-top:6px}
 /* Room Designer button and screen */
 .vsep{width:1px;height:26px;background:#d9d4c8;margin:0 4px;align-self:center}
@@ -5090,10 +5108,173 @@ document.getElementById('sv').addEventListener('pointerdown',tDown,true);
 // Delete / Backspace removes the selected area while Room Designer is open
 window.addEventListener('keydown',function(e){if(!RDM)return;if(e.key==='Escape'){if(selT){selT=null;render()}else rdClose();e.preventDefault();return}
  if(selT&&(e.key==='Delete'||e.key==='Backspace')&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){e.preventDefault();e.stopPropagation();tDel(selT)}},true);
-// the selected area's card (filling it in comes next)
-function themeCard(){var t=tBy(selT);if(!t)return '';var c=thCol(t.th);return '<div class="card rdsel"><span class="lab">Themed area</span><div class="rdarea" style="--c:'+c+';cursor:default"><i></i><span><b>'+esc(t.th)+'</b><small>'+esc(tWhere(t))+' · '+Math.round(fArea(t))+' sq ft</small></span><em class="'+(t.done?'done':'rdy')+'">'+(t.done?'Filled':'Ready to fill')+'</em></div>'+
- '<p class="muted" style="margin:10px 2px">Drag its edges to resize it (it can wrap round walls), or drag the label to move it.</p><button type="button" class="rdfill" disabled title="Coming next">'+RDSP+'Fill it in with Claude</button><p class="muted" style="margin:6px 2px 12px;font-size:12px">Filling in comes next.</p>'+
- '<div style="display:flex;gap:8px"><button type="button" class="btn" id="t-back">‹ All areas</button><button type="button" class="btn" id="t-del" style="color:#b42318">Delete area</button></div></div>'}
+
+/* ---------------- Room Designer: Claude fills in a themed area ----------------
+   Claude chooses what goes in (from the library, by id) and roughly where ("against the north wall", "centre",
+   "facing the TV"), plus flooring, wall finish and lighting. This code places each thing exactly with the planner's
+   own fit and clearance checks, inside the area only. Two drafts are made side by side; the one picked goes in as a
+   single Undo step. Everything already in the area is removed first (the card says so). Things Claude adds carry
+   ta:<area id> so a later redo only swaps those. */
+var RDD=null; // {tid, state:'confirm'|'busy'|'drafts'|'error', drafts:[...], msg}
+var RD_FULL=[['roomy','Roomy'],['comfy','Comfortable'],['packed','Packed']],RD_BUD=[['basic','Basic'],['mid','Mid'],['splurge','Splurge']],RD_DO=[['furn','Furniture'],['wall','Wall items'],['floor','Flooring'],['walls','Walls'],['light','Lights']];
+// ready-made groups that show a good arrangement for a theme (sent to Claude as examples)
+var RD_EX={'Bedroom':['bed-primary','bed-guest'],'Lounge':['lounge-tv','theater','bar'],'Game Room':['game'],'Gym':['gym'],'Workshop':['woodshop','maker','auto'],'Office':['office'],'Music':['music'],'Kitchen':['bar']};
+function tOpt(t){var o=t.opt||{};return {full:o.full||'comfy',bud:o.bud||'mid',must:o.must||[],note:o.note||'',do:o.do||{furn:1,wall:1,floor:1,walls:1,light:1}}}
+// what's in the area now (everything with its middle inside it; safety items the planner adds itself stay)
+function rdInArea(t){return P.items.filter(function(it){if(typeof isAutoS==='function'&&isAutoS(it))return false;var c=defOf(it);if(!c)return false;var b=ibox(it);return fIn(t,b.x+b.w/2,b.y+b.d/2)})}
+
+/* ---- what Claude is told ---- */
+function rdLibFor(th){var cats=[th,'Accessories','Storage & Utility'];return Object.keys(LIB).map(function(r){return LIB[r]}).filter(function(c){return c&&!c.ceiling&&cats.indexOf(c.c)>=0&&c.w&&c.d})}
+function rdLine(c){var k=kOf(c),cl=k[0]||k[1]||k[2]||k[3]?' clear F'+k[0]+'/B'+k[1]+'/L'+k[2]+'/R'+k[3]:'';return c.r+' | '+c.n+' | '+c.w+'×'+c.d+' ft'+(c.h?', '+c.h+' ft tall':'')+(isWM(c)?' | WALL-MOUNTED at '+(+c.y0||0)+' ft':'')+cl+(c.cost?' | $'+c.cost[0]+'–'+c.cost[1]:'')+(c.c!==LIB_TH?' | '+c.c:'')}
+var LIB_TH='';
+function rdSystem(th){LIB_TH=th;var lib=rdLibFor(th),fx=Object.keys(LIB).map(function(r){return LIB[r]}).filter(function(c){return c&&c.c==='Lighting – General'});
+ var ex=(RD_EX[th]||[]).map(function(id){var S=SETS.filter(function(s){return s.id===id})[0];if(!S)return '';return '- '+S.n+': '+S.no+' Pieces (id, x, y, turn): '+S.p.map(function(q){return q[0]+' '+q[1]+','+q[2]+' t'+q[3]}).join('; ')}).filter(Boolean).join('\n');
+ return 'You are the interior designer inside a floor-planning app for garages, workshops and "man caves". The owner is not a designer and uses plain words. You design ONE themed area: choose what goes in it from the library below and say roughly where each thing goes; the app then places everything exactly, checking fit, clearances, doors and walls. Answer with JSON only.\n\n'+
+ 'THEME: '+th+'\n\nLIBRARY (id | name | footprint width×depth | height | wall-mounted? | clearance needed in ft at Front/Back/Left/Right | price range | category if not '+th+'):\n'+lib.map(rdLine).join('\n')+'\n\n'+
+ 'FLOORING (type: colours): '+FMAT.map(function(m){return m[0]+' ('+m[1]+'): '+fVars(m[0]).map(function(v){return v.id}).join(', ')+(FDIR[m[0]]?'; direction r: '+FDIR[m[0]][1].map(function(q){return q[0]}).join(' or '):'')}).join(' | ')+'\n'+
+ 'WALL FINISHES: '+WMAT.map(function(m){return m[0]+' ('+m[1]+')'}).join(', ')+'. Colours for paintable ones (hex): '+WCOLS.map(function(c){return c[0]+' '+c[1]}).join(', ')+'\n'+
+ 'LIGHT FIXTURES (general ceiling lighting; the app lays them out evenly): '+fx.map(function(c){return c.r+' ('+c.n+')'}).join(', ')+'. Brightness target fc: storage 10, lounge/bedroom 20-30, garage/shop 30-50, office 50, fabrication 75, fine detail 100. Colour temperature k: 2700 warm, 3000, 4000, 5000, 6500 daylight.\n\n'+
+ (ex?'GOOD ARRANGEMENTS TO LEARN FROM (positions in feet from the group\'s top-left; turn 0 faces down/south, 1 faces left/west, 2 up/north, 3 right/east):\n'+ex+'\n\n':'')+
+ 'HOW TO ANSWER\n- Pick things that suit the theme, the space and the owner\'s wishes. Every id must come from the library above. Respect the how-full and budget choices. Leave walkways: the area\'s clear floor should stay easy to move through, and doors must stay clear.\n- Size matters: the total footprint of everything, including each item\'s clearance, has to fit the area comfortably. Choose fewer, better things rather than cramming.\n- For each item give "place": "wall" (back against a wall; add "wall": north/east/south/west if it matters), "centre", "corner", "near" / "beside" / "facing" (with "ref": the id of another item in your list, e.g. a sofa facing a TV, two sim rigs beside each other), "divider" (along an open edge of the area, as a soft divider), or "any". Wall-mounted items always go on a wall. Order the list most important first.\n- flooring: one type, colour and direction that suit the use. walls: one finish (and colour if it can be painted) for the walls this area touches, or null to leave them. light: fixture, fc and k.\n- name: 2-4 words. idea: one plain sentence. why: up to 4 short plain reasons.\n\n'+
+ 'JSON SHAPE: {"name":"","idea":"","items":[{"id":"","qty":1,"place":"wall","wall":"north","ref":""}],"floor":{"m":"","v":"","r":0},"walls":{"m":"","c":"#hex or empty"} or null,"light":{"f":"","fc":30,"k":3000},"why":[""]}'}
+// the area itself, in plain terms
+function rdEdges(t){var c=fCells(t),R=fRuns(t),o=[],nm={'-1':'',1:''};
+ var kindAt=function(px,py){if(px<0||py<0||px>P.room.w||py>P.room.d)return 'outside wall';var r0=fRoom(t),r=roomAt(px,py);return r!==r0?'wall':(fIn(t,px,py)?'inside':'open floor')};
+ R.h.forEach(function(q){var y=q[0]/2,x0=q[1]/2,x1=q[2]/2,out=q[3]<0?1:-1,pk=kindAt((x0+x1)/2,y+out*.25);o.push((out<0?'north':'south')+' edge y='+y+' from x='+x0+' to '+x1+': '+(pk==='outside wall'||pk==='wall'?'WALL':'open (no wall)'))});
+ R.v.forEach(function(q){var x=q[0]/2,y0=q[1]/2,y1=q[2]/2,out=q[3]<0?1:-1,pk=kindAt(x+out*.25,(y0+y1)/2);o.push((out<0?'west':'east')+' edge x='+x+' from y='+y0+' to '+y1+': '+(pk==='outside wall'||pk==='wall'?'WALL':'open (no wall)'))});return o}
+function rdPrompt(t,style){var o=tOpt(t),b=fBox(t),H=P.room.h||10,rm=fRoom(t),parts=fParts(t),keep=P.items.filter(function(it){var c=defOf(it);if(!c||c.ceiling)return false;var bb=ibox(it);return !fIn(t,bb.x+bb.w/2,bb.y+bb.d/2)&&bb.x<b.x+b.w+4&&bb.x+bb.w>b.x-4&&bb.y<b.y+b.d+4&&bb.y+bb.d>b.y-4});
+  return 'AREA TO DESIGN: '+t.th+(rm?' in the room "'+(rm.n||'Room')+'"':' on the open floor of the building')+'. About '+Math.round(fArea(t))+' sq ft; ceiling '+(rm&&rm.h?Math.min(rm.h,H):H)+' ft.\n'+
+  'Coordinates in feet: x grows to the east, y grows to the south. The area is made of these rectangles (x, y, width, depth): '+parts.map(function(p){return p.x+','+p.y+' '+p.w+'×'+p.d}).join('; ')+'.\n'+
+  'Edges: '+rdEdges(t).join('; ')+'.\n'+
+  (keep.length?'Nearby things that stay (outside the area): '+keep.slice(0,20).map(function(it){var c=defOf(it),bb=ibox(it);return c.n+' at '+bb.x+','+bb.y}).join('; ')+'.\n':'')+
+  '\nOWNER\'S CHOICES: how full: '+o.full+'; budget: '+o.bud+(o.must.length?'; must include: '+o.must.map(function(r){return r+' ('+(LIB[r]?LIB[r].n:r)+')'}).join(', '):'')+(o.note?'; their words: "'+o.note+'"':'')+
+  '; do: '+RD_DO.filter(function(d){return o.do[d[0]]}).map(function(d){return d[1].toLowerCase()}).join(', ')+' (leave out anything not listed: no items list if furniture and wall items are both off, floor null if flooring is off, walls null if walls is off, light null if lights is off).\n\n'+
+  'THIS DRAFT: '+style+'\n\nAnswer with the JSON only.'}
+var RD_STYLES=['Draft 1 of 2: the classic take most owners would love; a confident, well-balanced version of this theme.','Draft 2 of 2: a bolder, more distinctive take with a different layout idea and look from a typical setup (the other draft is the classic one), still practical.'];
+function rdParse(text){var s=String(text||''),a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw new Error('Claude didn\'t send a design back');return JSON.parse(s.slice(a,b+1))}
+
+/* ---- placing a design (on a copy of the plan) ---- */
+var FRONT=[[0,1],[-1,0],[0,-1],[1,0]],WSIDE=['north','east','south','west'];
+function rdMask(t){var c=fCells(t),b=fBox(t),X0=Math.round(b.x*2),Y0=Math.round(b.y*2),nx=Math.round(b.w*2),ny=Math.round(b.d*2),S=new Int32Array((nx+1)*(ny+1));
+ for(var j=0;j<ny;j++)for(var i=0;i<nx;i++){var v=c[(X0+i)+','+(Y0+j)]?1:0;S[(j+1)*(nx+1)+i+1]=v+S[j*(nx+1)+i+1]+S[(j+1)*(nx+1)+i]-S[j*(nx+1)+i]}
+ return {in:function(bx){var i0=Math.round(bx.x*2)-X0,j0=Math.round(bx.y*2)-Y0,i1=Math.round((bx.x+bx.w)*2)-X0,j1=Math.round((bx.y+bx.d)*2)-Y0;if(i0<0||j0<0||i1>nx||j1>ny||i1<=i0||j1<=j0)return false;
+  return S[j1*(nx+1)+i1]-S[j0*(nx+1)+i1]-S[j1*(nx+1)+i0]+S[j0*(nx+1)+i0]===(i1-i0)*(j1-j0)},box:b}}
+function rdCentroid(t){var sx=0,sy=0,n=0;fParts(t).forEach(function(p){var a=p.w*p.d;sx+=(p.x+p.w/2)*a;sy+=(p.y+p.d/2)*a;n+=a});return {x:sx/n,y:sy/n}}
+// one design → items, floor, light zone and wall finishes on the CURRENT P (call it on a copy)
+function rdApply(t,plan){var out={fails:[],cost:[0,0],n:0},o=tOpt(t),W=P.room.w,D=P.room.d,M=rdMask(t),A=rdCentroid(t),bx=M.box,tid=t.id;
+ // clear the area
+ P.items=P.items.filter(function(it){if(it.ta===tid)return false;if(typeof isAutoS==='function'&&isAutoS(it))return true;var c=defOf(it);if(!c)return true;var b=ibox(it);return !fIn(t,b.x+b.w/2,b.y+b.d/2)});
+ var placed=P.items.filter(function(it){return !isC(it)}).map(function(it){var m=dims(it,it.rot),b={x:it.x,y:it.y,w:m.w,d:m.d};return {b:b,c:clr(defOf(it),b,it.rot),d:defOf(it),r:it.r}});
+ var units=[];(Array.isArray(plan.items)?plan.items:[]).forEach(function(q,i){var c=q&&LIB[q.id];if(!c||c.ceiling)return;
+  if(isWM(c)?!o.do.wall:!o.do.furn)return;for(var n=0;n<Math.max(1,Math.min(12,Math.round(+q.qty)||1));n++)units.push({c:c,q:q,i:i})});
+ // big floor pieces first (in Claude's order of importance within size bands), wall-mounted last
+ units.sort(function(a,b){var wa=isWM(a.c)?1:0,wb=isWM(b.c)?1:0;if(wa!==wb)return wa-wb;var sa=a.c.w*a.c.d,sb=b.c.w*b.c.d;return (sb>=20?1:0)-(sa>=20?1:0)||a.i-b.i||sb-sa});
+ var got={};
+ units.forEach(function(u){var c=u.c,q=u.q,it={u:'tmp',r:c.r,x:0,y:0,rot:0},k=kind(c),pl=String(q.place||'any').toLowerCase(),side=WSIDE.indexOf(String(q.wall||'').toLowerCase()),ref=q.ref&&got[q.ref]?got[q.ref]:null;
+  var cands=isWM(c)?wmSpots(it,W,D):wallSpots(it,W,D).concat(roomWallSpots(it));
+  if(!isWM(c)){[0,1,2,3].forEach(function(rot){var m=dims(it,rot);for(var y=Math.ceil(bx.y*2)/2;y+m.d<=bx.y+bx.d+1e-6;y+=.5)for(var x=Math.ceil(bx.x*2)/2;x+m.w<=bx.x+bx.w+1e-6;x+=.5)cands.push({x:x,y:y,rot:rot,t:1e4})})}
+  var best=null;
+  for(var j=0;j<cands.length;j++){var s=cands[j],mm=dims(it,s.rot),bb={x:s.x,y:s.y,w:mm.w,d:mm.d};if(!M.in(bb))continue;var c2=clr(c,bb,s.rot);if(!ok(bb,c2,placed,W,D,c))continue;
+   var ce={x:bb.x+bb.w/2,y:bb.y+bb.d/2},onWall=s.t<1e4,sc=0,dA=Math.hypot(ce.x-A.x,ce.y-A.y);
+   if(isWM(c)||pl==='wall'){sc=(onWall?0:40)+(side>=0&&s.rot!==side?25:0)+dA*.15}
+   else if(pl==='centre'||pl==='center'){sc=dA+(onWall?6:0)}
+   else if(pl==='corner'){var cs=[[bx.x,bx.y],[bx.x+bx.w,bx.y],[bx.x,bx.y+bx.d],[bx.x+bx.w,bx.y+bx.d]];sc=Math.min.apply(null,cs.map(function(p){return Math.hypot(ce.x-p[0],ce.y-p[1])}))+(onWall?0:5)}
+   else if((pl==='near'||pl==='beside'||pl==='facing')&&ref){var rc={x:ref.b.x+ref.b.w/2,y:ref.b.y+ref.b.d/2},dist=Math.hypot(ce.x-rc.x,ce.y-rc.y);
+    if(pl==='facing'){var f=FRONT[s.rot],vx=(rc.x-ce.x)/(dist||1),vy=(rc.y-ce.y)/(dist||1);sc=Math.abs(dist-Math.max(6,Math.min(12,dist)))+(1-(f[0]*vx+f[1]*vy))*12+Math.abs(dist-9)*.6}
+    else sc=dist+(pl==='beside'&&s.rot!==ref.rot?3:0)}
+   else if(pl==='divider'){var e=Math.min(ce.x-bx.x,bx.x+bx.w-ce.x,ce.y-bx.y,bx.y+bx.d-ce.y);sc=e+(onWall?20:0)}
+   else sc=(k==='wall'?(onWall?0:15):k==='center'?dA:dA*.3)+(onWall&&k==='center'?4:0);
+   // keep twins together
+   if(got[c.r+'#'])sc+=Math.hypot(ce.x-got[c.r+'#'].x,ce.y-got[c.r+'#'].y)*.3;
+   if(!best||sc<best.sc-1e-9)best={x:s.x,y:s.y,rot:s.rot,b:bb,c:c2,sc:sc}}
+  if(!best){out.fails.push(c.n+(isWM(c)&&!rdEdges(t).some(function(e){return /WALL/.test(e)})?' (needs a wall)':''));return}
+  var ni={u:newU(),r:c.r,x:best.x,y:best.y,rot:best.rot,n:P.uid,placed:1,ta:tid};P.items.push(ni);if(!P.defs)P.defs={};if(!P.defs[c.r])P.defs[c.r]=JSON.parse(JSON.stringify(c));
+  var rec={b:best.b,c:best.c,d:c,r:c.r,rot:best.rot};placed.push(rec);got[c.r]=got[c.r]||rec;got[c.r+'#']={x:best.b.x+best.b.w/2,y:best.b.y+best.b.d/2};
+  out.n++;if(c.cost){out.cost[0]+=c.cost[0];out.cost[1]+=c.cost[1]}});
+ var area=fArea(t),cells=fCells(t);
+ // flooring: replaces any floor under the area
+ var fl=plan.floor;if(o.do.floor&&fl&&FMAT.some(function(m){return m[0]===fl.m})){P.floors=FL().filter(function(f){var fc=fCells(f),k2={},ch=false;Object.keys(fc).forEach(function(k){if(cells[k])ch=true;else k2[k]=1});if(!ch)return true;return fSetCells(f,k2)});
+  P.fid=(P.fid||0)+1;var nf={id:'f'+P.fid,m:fl.m,ta:tid,x:0,y:0,w:0,d:0};fSetCells(nf,cells);var vv=fV(fl.m,fl.v);if(vv!==fVars(fl.m)[0])nf.v=vv.id;if(FDIR[fl.m]&&FDIR[fl.m][1].some(function(q){return q[0]===+fl.r&&q[0]}))nf.r=+fl.r;FL().push(nf);
+  var fm=fMat(fl.m);out.cost[0]+=fm[3]*area;out.cost[1]+=fm[4]*area;out.floor=fName(nf)}
+ // lights: one zone in the area's shape, replacing zones over it
+ var li=plan.light;if(o.do.light&&li){var fxc=LIB[li.f]&&LIB[li.f].c==='Lighting – General'?li.f:null;P.zones=ZN().filter(function(z){var zc=fCells(z),k2={},ch=false;Object.keys(zc).forEach(function(k){if(cells[k])ch=true;else k2[k]=1});if(!ch)return true;return fSetCells(z,k2)});
+  P.zid=(P.zid||0)+1;var z={id:'z'+P.zid,x:0,y:0,w:0,d:0,f:fxc,fc:Math.max(5,Math.min(150,Math.round((+li.fc||30)/5)*5)),rc:null,adj:{},ta:tid};fSetCells(z,cells);var kk=ZK.filter(function(q){return q[0]===+li.k})[0];if(kk)z.k=kk[0];
+  if(fxc&&!P.defs[fxc])P.defs[fxc]=JSON.parse(JSON.stringify(LIB[fxc]));ZN().push(z);out.light=(fxc?LIB[fxc].n:'Lights')+', '+z.fc+' fc'}
+ // wall finishes: the stretches of wall the area touches
+ var wl=plan.walls;if(o.do.walls&&wl&&WMAT.some(function(m){return m[0]===wl.m})&&typeof wvFaces==='function'){var col=/^#[0-9a-f]{6}$/i.test(wl.c||'')&&wmat(wl.m)[5]?wl.c:wfCol0(wl.m),len=0;
+  wvFaces().forEach(function(f){var runs=[],cur=null;for(var tt=f.a;tt<f.b-1e-6;tt+=.5){var m=tt+.25,px=f.ax==='x'?m:f.at+f.vs*.25,py=f.ax==='x'?f.at+f.vs*.25:m;
+    if(cells[Math.floor(px*2)+','+Math.floor(py*2)]){if(cur&&Math.abs(cur.b-tt)<1e-6)cur.b=tt+.5;else{cur={a:tt,b:tt+.5};runs.push(cur)}}}
+   runs.forEach(function(r){if(r.b-r.a<1)return;P.wfin=WF().filter(function(a){return !(a.ax===f.ax&&Math.abs(a.at-f.at)<.02&&a.vs===f.vs&&a.t<r.b-1e-6&&r.a<a.t+a.w-1e-6)});
+    P.wfid=(P.wfid||0)+1;WF().push({id:P.wfid,m:wl.m,c:col,ax:f.ax,at:f.at,vs:f.vs,t:r.a,w:r.b-r.a,y:0,h:f.h,ta:tid});len+=(r.b-r.a)*f.h})});
+  var wm=wmat(wl.m);out.cost[0]+=wm[3]*len;out.cost[1]+=wm[4]*len;out.walls=wm[1]+(len?' ('+Math.round(len)+' sq ft)':'')}
+ return out}
+// run a design on a copy of the plan; P is put back afterwards
+function rdTry(t,plan){var keep=P,ss=snapP();P=JSON.parse(ss);var t2=(P.themes||[]).filter(function(q){return q.id===t.id})[0]||t,res;try{res=rdApply(t2,plan);t2.done=1;t2.draft=String(plan.name||'');res.P=snapP()}finally{P=keep}return res}
+
+/* ---- the flow ---- */
+function rdFill(t){if(!tok){toast('Sign in to use Room Designer');return}var o=tOpt(t);if(!RD_DO.some(function(d){return o.do[d[0]]})){toast('Tick at least one thing for Claude to do under More options');return}
+ RDD={tid:t.id,state:'busy',drafts:[null,null],t0:Date.now()};render();var sys=rdSystem(t.th),tid=t.id;
+ RD_STYLES.forEach(function(st,i){api('POST','/api/design',{system:sys,prompt:rdPrompt(t,st)}).then(function(j){if(!RDD||RDD.tid!==tid)return;var plan=rdParse(j.text),tt=tBy(tid);if(!tt)return;var res=rdTry(tt,plan);RDD.drafts[i]={plan:plan,res:res,cost:j.cost||0};rdDone()})
+  .catch(function(e){if(!RDD||RDD.tid!==tid)return;RDD.drafts[i]={err:(e&&e.message)||'Claude couldn\'t make this draft'};rdDone()})})}
+function rdDone(){if(RDD.drafts.every(Boolean)){RDD.state='drafts';RDD.secs=Math.round((Date.now()-RDD.t0)/1000);if(typeof aiUseLoad==='function')aiUseLoad()}render()}
+function rdUse(i){var d=RDD&&RDD.drafts[i];if(!d||!d.res)return;var before=snapP(),t=tBy(RDD.tid);if(!t)return;P=JSON.parse(d.res.P);hist.push(before);if(hist.length>60)hist.shift();fut=[];persist();RDD=null;selT=t.id;ghost&&G.ghost&&(G.ghost.innerHTML='');toast('Draft placed: '+(d.plan.name||'design')+'. Undo takes it back.');render()}
+// 3D: walk the draft before choosing; leaving Explore puts the plan back
+var RDPV=null;
+function rdLook(i){var d=RDD&&RDD.drafts[i];if(!d||!d.res)return;RDPV={P:snapP(),i:i};P=JSON.parse(d.res.P);var t=tBy(RDD.tid),c=t?rdCentroid(t):null;
+ try{var k='sp-expos-'+(P.id||'cur');RDPV.pos=[k,localStorage.getItem(k)];if(c)localStorage.setItem(k,JSON.stringify({x:c.x,z:c.y,yaw:0,pitch:-.35,W:P.room.w,D:P.room.d}))}catch(_){}setExplore(true);rdPvBar()}
+function rdPvBar(){var b=document.getElementById('rdpv');if(!RDPV){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='rdpv';b.className='rdpv';document.body.appendChild(b)}
+ var d=RDD&&RDD.drafts[RDPV.i];b.innerHTML='<span>'+RDSP+'Previewing <b>'+esc(d&&d.plan?d.plan.name||'draft':'draft')+'</b> in 3D · Esc to go back</span><button type="button" id="rdpv-back">‹ Back to the drafts</button>';document.getElementById('rdpv-back').onclick=function(){setExplore(false)}}
+(function(){var se=setExplore;setExplore=function(on){se(on);if(!on&&RDPV){var pv=RDPV;P=JSON.parse(pv.P);RDPV=null;try{if(pv.pos){if(pv.pos[1]==null)localStorage.removeItem(pv.pos[0]);else localStorage.setItem(pv.pos[0],pv.pos[1])}}catch(_){}rdPvBar();render()}};var pe=persist;persist=function(){if(RDPV)return;return pe.apply(this,arguments)}})();
+// hovering a draft shows it on the plan
+function rdGhost(i){if(!G.ghost)return;var d=i!=null&&RDD&&RDD.drafts[i];if(!d||!d.res){G.ghost.innerHTML='';return}var Q=JSON.parse(d.res.P),k=1/scale(),h='';
+ (Q.items||[]).forEach(function(it){if(it.ta!==RDD.tid)return;var c=(Q.defs&&Q.defs[it.r])||LIB[it.r];if(!c)return;var sw=it.rot%2,w=sw?c.d:c.w,dd=sw?c.w:c.d;h+='<rect x="'+it.x+'" y="'+it.y+'" width="'+w+'" height="'+dd+'" rx=".25" fill="#7c4dff33" stroke="#7c4dff" stroke-width="'+(1.4*k)+'"/>'});
+ G.ghost.innerHTML='<g pointer-events="none">'+h+'</g>'}
+// small plan picture of a draft: the area, its floor colour and the things placed
+function rdPic(d,t){var Q=JSON.parse(d.res.P),b=fBox(t),pad=2,vb=(b.x-pad)+' '+(b.y-pad)+' '+(b.w+2*pad)+' '+(b.d+2*pad),k=Math.max(b.w,b.d)/160,s='';
+ var fl=(Q.floors||[]).filter(function(f){return f.ta===t.id})[0],fc=fl?fV(fl.m,fl.v).c:'#f3f1ec';
+ s+='<path d="'+fParts(t).map(function(p){return 'M'+p.x+' '+p.y+'h'+p.w+'v'+p.d+'h'+(-p.w)+'Z'}).join('')+'" fill="'+fc+'"/><path d="'+fOutline(t)+'" fill="none" stroke="#3a3833" stroke-width="'+(2*k)+'"/>';
+ (Q.items||[]).forEach(function(it){if(it.ta!==t.id)return;var c=(Q.defs&&Q.defs[it.r])||LIB[it.r];if(!c)return;var sw=it.rot%2,w=sw?c.d:c.w,dd=sw?c.w:c.d;
+  s+='<g transform="translate('+(it.x+w/2)+' '+(it.y+dd/2)+') rotate('+(it.rot*90)+')">'+(typeof ICONS!=='undefined'&&ICONS[it.r]?ICONS[it.r](c.w,c.d):'<rect x="'+(-c.w/2)+'" y="'+(-c.d/2)+'" width="'+c.w+'" height="'+c.d+'" rx=".3" fill="#fff" stroke="#6b6960" stroke-width="'+k+'"/>')+'</g>'});
+ return '<svg viewBox="'+vb+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+s+'</svg>'}
+function rdGroup(a){var n={},o=[];a.forEach(function(x){if(!n[x]){n[x]=0;o.push(x)}n[x]++});return o.map(function(x){return x+(n[x]>1?' ×'+n[x]:'')}).join(', ')}
+function money0(n){return '$'+Math.round(n).toLocaleString()}
+function rdCost(c){if(!c[0]&&!c[1])return '';var r=function(v){return v>=1000?'$'+(Math.round(v/100)/10)+'k':money0(v)};return r(c[0])+'–'+r(c[1])}
+
+/* ---- the card ---- */
+function themeCard(){var t=tBy(selT);if(!t)return '';var c=thCol(t.th),o=tOpt(t),inA=rdInArea(t).length,dd=RDD&&RDD.tid===t.id?RDD:null;
+ var h='<div class="card rdsel"><span class="lab">Themed area</span><div class="rdarea" style="--c:'+c+';cursor:default"><i></i><span><b>'+esc(t.th)+'</b><small>'+esc(tWhere(t))+' · '+Math.round(fArea(t))+' sq ft</small></span><em class="'+(t.done?'done':'rdy')+'">'+(t.done?'Filled':'Ready to fill')+'</em></div>';
+ if(dd&&dd.state==='busy'){h+='<div class="rdbusy"><span class="spin"></span><div><b>Claude is designing two drafts…</b><br>This takes about 20–40 seconds.</div></div>'+dd.drafts.map(function(d,i){return d?'<div class="rddraft ok">Draft '+(i+1)+' is ready</div>':'<div class="rddraft">Draft '+(i+1)+'…</div>'}).join('')+'<button type="button" class="btn" id="rd-cancel" style="margin-top:8px">Cancel</button></div>';return h}
+ if(dd&&dd.state==='drafts'){h+='<p class="muted" style="margin:10px 2px 8px">Pick one. Hover a draft to see it on the plan'+(TOUCH?'':'')+', or walk round it in 3D first.</p>';
+  dd.drafts.forEach(function(d,i){if(d.err){h+='<div class="rdd"><b>Draft '+(i+1)+'</b><p class="muted">'+esc(d.err)+'</p></div>';return}var r=d.res,p=d.plan;
+   h+='<div class="rdd" data-d="'+i+'"><div class="rdpic">'+rdPic(d,t)+'</div><b>'+esc(p.name||('Draft '+(i+1)))+'</b><p>'+esc(p.idea||'')+'</p>'+(Array.isArray(p.why)&&p.why.length?'<ul>'+p.why.slice(0,4).map(function(w){return '<li>'+esc(w)+'</li>'}).join('')+'</ul>':'')+
+    '<div class="rdmeta">'+r.n+' thing'+(r.n===1?'':'s')+(rdCost(r.cost)?' · about '+rdCost(r.cost):'')+(r.floor?'<br>Floor: '+esc(r.floor):'')+(r.walls?'<br>Walls: '+esc(r.walls):'')+(r.light?'<br>Lights: '+esc(r.light):'')+'</div>'+
+    (r.fails.length?'<div class="rdfails">Couldn\'t fit: '+esc(rdGroup(r.fails))+'</div>':'')+'<div class="rdbtns"><button type="button" class="btn" data-look="'+i+'">Look in 3D</button><button type="button" class="btn pri" data-use="'+i+'">Use this one</button></div></div>'});
+  h+='<div class="rdbtns"><button type="button" class="btn" id="rd-again">Make 2 new drafts</button><button type="button" class="btn" id="rd-cancel">Cancel</button></div>'+(dd.secs?'<p class="muted" style="font-size:11.5px;margin:6px 2px 0">Took '+dd.secs+' s.</p>':'')+'</div>';return h}
+ if(dd&&dd.state==='confirm')h+='<div class="rdwarn"><b>Replace what\'s here?</b><br>'+(inA?'The '+inA+' thing'+(inA===1?'':'s')+' already in this area '+(inA===1?'is':'are')+' removed and replaced by Claude\'s design. The floor, lights and wall finishes in the area are replaced too.':'')+'<div class="rdbtns"><button type="button" class="btn" id="rd-cancel">Cancel</button><button type="button" class="btn pri" id="rd-go">Yes, fill it in</button></div></div>';
+ else{h+='<div class="rdnote">⚠ Anything already in this area is removed and replaced by Claude\'s design'+(inA?' ('+inA+' thing'+(inA===1?'':'s')+' now)':'')+'.</div>'+
+  '<button type="button" class="rdfill" id="rd-fill"'+(tok?'':' disabled title="Sign in to use Room Designer"')+'>'+RDSP+(t.done?'Redesign with Claude':'Fill it in with Claude')+'</button>'+(tok?'':'<p class="muted" style="margin:6px 2px 0;font-size:12px">Sign in to use Room Designer.</p>')+
+  '<details class="rdopts"'+(RDOPEN?' open':'')+'><summary>More options</summary>'+
+   '<div class="rdo"><span>How full</span><div class="rdseg">'+RD_FULL.map(function(q){return '<button type="button" data-full="'+q[0]+'" class="'+(o.full===q[0]?'on':'')+'">'+q[1]+'</button>'}).join('')+'</div></div>'+
+   '<div class="rdo"><span>Budget</span><div class="rdseg">'+RD_BUD.map(function(q){return '<button type="button" data-bud="'+q[0]+'" class="'+(o.bud===q[0]?'on':'')+'">'+q[1]+'</button>'}).join('')+'</div></div>'+
+   '<div class="rdo"><span>Must-haves <small>(tap to pick)</small></span><div class="rdmust">'+rdLibFor(t.th).filter(function(c){return c.c===t.th}).map(function(c){return '<button type="button" data-must="'+esc(c.r)+'" class="'+(o.must.indexOf(c.r)>=0?'on':'')+'">'+esc(c.n)+'</button>'}).join('')+'</div></div>'+
+   '<div class="rdo"><span>Anything else</span><textarea id="rd-note" rows="2" placeholder="e.g. 80s arcade feel, kid-friendly, room for 6 people">'+esc(o.note)+'</textarea></div>'+
+   '<div class="rdo"><span>What Claude does</span><div class="rddo">'+RD_DO.map(function(q){return '<label><input type="checkbox" data-do="'+q[0]+'"'+(o.do[q[0]]?' checked':'')+'> '+q[1]+'</label>'}).join('')+'</div></div></details>'}
+ return h+'<div class="rdbtns" style="margin-top:12px"><button type="button" class="btn" id="t-back">‹ All areas</button><button type="button" class="btn" id="t-del" style="color:#b42318">Delete area</button></div></div>'}
+var RDOPEN=false;
+function themeCardWire(){var t=tBy(selT);if(!t)return;var g=function(id){return document.getElementById(id)},set=function(fn){var before=snapP();t.opt=Object.assign({},tOpt(t));fn(t.opt);hist.push(before);fut=[];persist()};
+ var det=document.querySelector('#side .rdopts');if(det)det.ontoggle=function(){RDOPEN=det.open};
+ if(g('rd-fill'))g('rd-fill').onclick=function(){if(rdInArea(t).length||t.done||FL().some(function(f){return f.ta!==t.id&&Object.keys(fCells(f)).some(function(k){return fCells(t)[k]})})){RDD={tid:t.id,state:'confirm'};render()}else rdFill(t)};
+ if(g('rd-go'))g('rd-go').onclick=function(){rdFill(t)};
+ document.querySelectorAll('#rd-cancel').forEach(function(b){b.onclick=function(){RDD=null;rdGhost(null);render()}});
+ if(g('rd-again'))g('rd-again').onclick=function(){rdGhost(null);rdFill(t)};
+ document.querySelectorAll('#side [data-full]').forEach(function(b){b.onclick=function(){set(function(o){o.full=b.dataset.full});render()}});
+ document.querySelectorAll('#side [data-bud]').forEach(function(b){b.onclick=function(){set(function(o){o.bud=b.dataset.bud});render()}});
+ document.querySelectorAll('#side [data-must]').forEach(function(b){b.onclick=function(){set(function(o){var m=(o.must||[]).slice(),i=m.indexOf(b.dataset.must);if(i>=0)m.splice(i,1);else m.push(b.dataset.must);o.must=m});render()}});
+ document.querySelectorAll('#side [data-do]').forEach(function(b){b.onchange=function(){set(function(o){o.do=Object.assign({},tOpt(t).do);if(b.checked)o.do[b.dataset.do]=1;else delete o.do[b.dataset.do]})}});
+ var nt=g('rd-note');if(nt)nt.onchange=function(){set(function(o){o.note=nt.value.slice(0,400)})};
+ document.querySelectorAll('#side .rdd[data-d]').forEach(function(c){c.onmouseenter=function(){rdGhost(+c.dataset.d)};c.onmouseleave=function(){rdGhost(null)}});
+ document.querySelectorAll('#side [data-use]').forEach(function(b){b.onclick=function(){rdUse(+b.dataset.use)}});
+ document.querySelectorAll('#side [data-look]').forEach(function(b){b.onclick=function(){rdLook(+b.dataset.look)}})}
 
 /* ---------------- new objects made with Claude ----------------
    "+ New object" opens a describe screen. The worker passes the request to Claude (Opus), which researches the
@@ -7140,7 +7321,7 @@ function strip(){var el=$('#strip');if(!el)return;var W=P.room.w,D=P.room.d,lo=0
  el.innerHTML='<span class="slab">Building</span><b>'+fmt(W)+' × '+fmt(D)+' ft</b><i class="ssep"></i><span>'+Math.round(W*D).toLocaleString()+' sq ft</span><i class="ssep"></i><span>'+fmt(P.room.h||10)+' ft high</span>'+(RM().length?'<i class="ssep"></i><span>'+RM().length+' room'+(RM().length>1?'s':'')+'</span>':'')+(lowCeil().length?'<span class="sbad" title="'+esc(lowCeil().map(function(x){return defOf(x.it).n+' needs '+fmt(x.need)+' ft'}).join('\n'))+'">'+lowCeil().length+' too low</span>':'')+
   '<i class="ssep"></i><div class="vseg mseg2" role="group" aria-label="Mode"><button class="vb'+(BLD&&!EX.on?' on':'')+'" id="m-build"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16"/><path d="M3 10h18M3 15h18M9 4v6M15 10v5M9 15v5"/></svg><span class="lbl">Build</span></button><button class="vb'+(EX.on||BLD||SUM?'':' on')+'" id="m-design"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg><span class="lbl">Design</span></button><button class="vb'+(EX.on?' on':'')+'" id="m-explore"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M10 22l1-7-2-3 3-4 3 4 2 3M9 12l-3 2M15 12l3 2"/></svg><span class="lbl">Explore</span></button><button class="vb'+(SUM&&!EX.on?' on':'')+'" id="m-sum"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg><span class="lbl">Summary</span></button></div>';
  $('#m-build').onclick=function(){if(SUM)setSummary(false,1);setBuild(true)};$('#m-design').onclick=function(){if(EX.on)setExplore(false);if(SUM)setSummary(false);if(BLD)setBuild(false)};$('#m-sum').onclick=function(){setSummary(true)};$('#m-explore').onclick=function(){if(!EX.on)EX.back=SUM?'s':BLD?'b':'d';if(SUM)setSummary(false,1);if(BLD){BLD=false;document.body.classList.remove('building');renderLib();render()}setExplore(true)};if(act&&$('#'+act)&&$('#'+act).tagName!=='SELECT')$('#'+act).focus();aiUseChip()}
-function side(){if(RDM&&!SUM){$('#side').innerHTML=selT&&tBy(selT)?themeCard():themesCard();strip();document.querySelectorAll('#side .rdarea[data-t]').forEach(function(b){b.onclick=function(){selT=b.dataset.t;render()}});var tb=$('#t-back');if(tb)tb.onclick=function(){selT=null;render()};var tdl=$('#t-del');if(tdl)tdl.onclick=function(){tDel(selT)};return}if(SUM){var S1=$('#side');if(SUMP==='safety'){S1.innerHTML=sumSafeSide();strip();sumSafeWire();sumTabs();return}if(SUMP==='agent'){S1.innerHTML='';strip();sumTabs();return}S1.innerHTML=sumSide();strip();sumWire();sumTabs();return}var W=P.room.w,D=P.room.d,h=howTo();if(BLD){var S0=$('#side');S0.innerHTML=h+buildSide();strip();buildSideWire();var ht0=$('#howto');if(ht0)ht0.ontoggle=function(){howOpen=ht0.open};return}
+function side(){if(RDM&&!SUM){$('#side').innerHTML=selT&&tBy(selT)?themeCard():themesCard();strip();document.querySelectorAll('#side .rdarea[data-t]').forEach(function(b){b.onclick=function(){selT=b.dataset.t;render()}});var tb=$('#t-back');if(tb)tb.onclick=function(){selT=null;render()};var tdl=$('#t-del');if(tdl)tdl.onclick=function(){tDel(selT)};if(selT)themeCardWire();return}if(SUM){var S1=$('#side');if(SUMP==='safety'){S1.innerHTML=sumSafeSide();strip();sumSafeWire();sumTabs();return}if(SUMP==='agent'){S1.innerHTML='';strip();sumTabs();return}S1.innerHTML=sumSide();strip();sumWire();sumTabs();return}var W=P.room.w,D=P.room.d,h=howTo();if(BLD){var S0=$('#side');S0.innerHTML=h+buildSide();strip();buildSideWire();var ht0=$('#howto');if(ht0)ht0.ontoggle=function(){howOpen=ht0.open};return}
  if(lastFail&&lastFail.msg)h+='<div class="card"><div class="err"><span>'+esc(lastFail.msg)+'.</span><button class="btn" id="r-grow">Make room bigger and add it</button></div></div>';
  if(selO)h+=outletCard();if(libV&&!sel&&!selO)h+=libCard();if(selZ&&!sel&&!selO)h+=zoneCard();if(selF&&!sel&&!selO&&fOnLv())h+=floorCard();var wvW=VW.lv==='w'&&VW.wt==='f'?wfSide():VW.lv==='w'&&!sel&&WV.win&&typeof wvWinCard==='function'?wvWinCard():'';h+=wvW;var it=byU(sel);if(it){var c=defOf(it),m=dims(it,it.rot),ps=pstat(it),col=((CATS.filter(function(x){return x[0]===c.c})[0])||[])[1]||'#8a867c';
   var c3=Object.assign({},c,{w:it.w||c.w,d:it.d||c.d});h+='<div class="card sel"><span class="lab">Selected</span>'+sideHero(c3,col,'it|'+it.r+'|'+c3.w+'|'+c3.d+'|'+(c3.h||0)+'|'+(c3.uv||''))+'<b class="snm">'+esc(c.n)+'</b>'+
