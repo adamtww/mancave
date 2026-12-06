@@ -1384,6 +1384,9 @@ function exBuild0(){var T=EX.T,W=P.room.w,D=P.room.d,H=P.room.h||10,S=new T.Scen
   var lm=lmOf(L),cc=new T.Color(L.col);(g.fx||(g.fx=[])).push({x:L.x,z:L.z,y:L.y,lm:lm});g.lm+=lm;g.col.r+=cc.r*lm;g.col.g+=cc.g*lm;g.col.b+=cc.b*lm;g.n++});
  Object.keys(grp).forEach(function(k){grp[k].room=k.charAt(0)==='r'});
  var groups=Object.keys(grp).map(function(k){return grp[k]}).sort(function(a,b){return b.lm-a.lm}),nSh=0,MAXSH=12,
+  // every shadow map and light pattern takes one of the graphics card's texture slots per surface (usually 16), and surfaces need
+  // about 6 for their own textures; going over makes every surface fail to draw, so the lights share what's left
+  tu=Math.max(2,((EX.r&&EX.r.capabilities&&EX.r.capabilities.maxTextures)||16)-6),
   roomA=(P.rooms||[]).reduce(function(a,r){return a+r.w*r.d},0),openA=Math.max(50,W*D-roomA),openLm=groups.filter(function(g){return !g.room}).reduce(function(a,g){return a+g.lm},0)+solo.reduce(function(a,L){return a+lmOf(L)},0);
  // the fill everywhere is set by what actually lights the open floor; rooms get their own bounce light instead
  if(lights.length)hemi.intensity=Math.min(2.2,.5+openLm*.6/(openA*.0929)*.004);var bounce=[];
@@ -1392,16 +1395,16 @@ function exBuild0(){var T=EX.T,W=P.room.w,D=P.room.d,H=P.room.h||10,S=new T.Scen
    // aim for the average floor brightness the fixtures would give (lumens x utilisation / area), decay 1 keeps it even edge to edge
    I=g.lm*.6/(A*.0929)*y*.014;
   var sp=new T.SpotLight(col,I,0,ang,.5,1);sp.position.set(cx,y,cz);sp.target.position.set(cx,0,cz);
-  if(nSh<MAXSH){sp.castShadow=true;var ms=nSh<4?2048:1024;sp.shadow.mapSize.set(ms,ms);sp.shadow.bias=-.0004;sp.shadow.normalBias=.02;sp.shadow.radius=6;sp.shadow.camera.near=.5;sp.shadow.camera.far=y+2;nSh++;
-   var wa=1.45,pat=lightPattern(T,g,cx,cz,y,wa);if(pat){sp.angle=wa;sp.map=pat.tex;sp.intensity=I*pat.k;sp.penumbra=.08;sp.shadow.camera.up.set(0,0,-1)}}
+  if(nSh<MAXSH&&tu>=1){tu--;sp.castShadow=true;var ms=nSh<4?2048:1024;sp.shadow.mapSize.set(ms,ms);sp.shadow.bias=-.0004;sp.shadow.normalBias=.02;sp.shadow.radius=6;sp.shadow.camera.near=.5;sp.shadow.camera.far=y+2;nSh++;
+   var wa=1.45,pat=tu>=1?lightPattern(T,g,cx,cz,y,wa):null;if(pat){tu--;sp.angle=wa;sp.map=pat.tex;sp.intensity=I*pat.k;sp.penumbra=.08;sp.shadow.camera.up.set(0,0,-1)}}
   S.add(sp);S.add(sp.target);if(g.room)bounce.push({cx:cx,cz:cz,y:y,ang:ang,col:col,I:I,hd:hd})});
  // bounce: light coming back off a room's floor and walls. Only the walls and ceiling block it (shadow layer 2), so furniture doesn't cast odd shadows, and it stays in the room
- bounce.forEach(function(q){if(nSh>=MAXSH)return;var up=new T.PointLight(q.col,q.I*.4,q.hd*1.3,1);up.position.set(q.cx,q.y*.55,q.cz);
+ bounce.forEach(function(q){if(nSh>=MAXSH||tu<1)return;tu--;var up=new T.PointLight(q.col,q.I*.4,q.hd*1.3,1);up.position.set(q.cx,q.y*.55,q.cz);
   up.castShadow=true;up.shadow.camera.layers.set(2);up.shadow.mapSize.set(512,512);up.shadow.bias=-.002;up.shadow.normalBias=.05;up.shadow.radius=3;up.shadow.camera.near=.3;up.shadow.camera.far=60;nSh++;S.add(up)});
  var maxL=Math.max(0,16-groups.length-bounce.length),lim=solo.length<=maxL?solo:Array.apply(null,Array(maxL)).map(function(_,i){return solo[Math.floor(i*solo.length/Math.max(1,maxL))]}),boost=solo.length/Math.max(1,lim.length),hasR=P.rooms&&P.rooms.length;
  var segD=function(px,pz,ax,az,bx,bz){var vx=bx-ax,vz=bz-az,t=Math.max(0,Math.min(1,((px-ax)*vx+(pz-az)*vz)/(vx*vx+vz*vz||1)));return Math.hypot(px-ax-t*vx,pz-az-t*vz)},
   wallD=function(L){var m=1e9;(P.rooms||[]).forEach(function(r){var x0=r.x,z0=r.y,x1=r.x+r.w,z1=r.y+r.d;m=Math.min(m,segD(L.x,L.z,x0,z0,x1,z0),segD(L.x,L.z,x1,z0,x1,z1),segD(L.x,L.z,x0,z1,x1,z1),segD(L.x,L.z,x0,z0,x0,z1))});return m};
- lim.forEach(function(L){var th=BEAM[L.c.r]||1.05,ang=Math.min(1.45,th*1.25),cd=lmOf(L)*.85/(2*Math.PI*(1-Math.cos(th))),sh=nSh<MAXSH;
+ lim.forEach(function(L){var th=BEAM[L.c.r]||1.05,ang=Math.min(1.45,th*1.25),cd=lmOf(L)*.85/(2*Math.PI*(1-Math.cos(th))),sh=nSh<MAXSH&&tu>=1;if(sh)tu--;
   if(hasR&&!sh){var dw=wallD(L);if(L.y*Math.tan(ang)>dw)ang=Math.max(.2,Math.atan(Math.max(0,dw-.2)/Math.max(1,L.y)))}
   var sp=new T.SpotLight(L.col,cd*LX*boost,0,ang,th>=1?1:.55,2);sp.position.set(L.x,L.y,L.z);sp.target.position.set(L.x,0,L.z);
   if(sh){sp.castShadow=true;sp.shadow.mapSize.set(1024,1024);sp.shadow.bias=-.0006;sp.shadow.normalBias=.02;sp.shadow.radius=4;nSh++}S.add(sp);S.add(sp.target)});
