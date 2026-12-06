@@ -109,7 +109,7 @@ function wmWinClash(b,c){var vr=vRange(c),hitW=function(host,w){var g=wGeoOf(hos
 function wmOK(b,c){return onWallLine(b)&&!wmWinClash(b,c)}
 // a wall object's clear space is at its own height: something lower (a shelf under a high cabinet) doesn't block it, and the reverse
 function ok(b,c,placed,W,D,def){if(!inside(b,W,D)||(c&&!inside(c,W,D)))return false;if(!wallOK(b,c,false,isWM(def)?vRange(def):null))return false;if(def&&placeRule(def,b,c))return false;var wm=isWM(def);if(wm&&!wmOK(b,def))return false;
- for(var i=0;i<placed.length;i++){var p=placed[i],pw=isWM(p.d);if(hit(b,p.b)&&(!def||!p.d||vOver(def,p.d)))return false;if(p.c&&!wm&&hit(b,p.c)&&(!pw||!def||vOver(def,p.d)))return false;if(c&&!pw&&hit(c,p.b)&&(!wm||!p.d||vOver(def,p.d)))return false}return true}
+ var ovr=def&&def.span;for(var i=0;i<placed.length;i++){var p=placed[i],pw=isWM(p.d);if(ovr||(p.d&&p.d.span))continue;if(hit(b,p.b)&&(!def||!p.d||vOver(def,p.d)))return false;if(p.c&&!wm&&hit(b,p.c)&&(!pw||!def||vOver(def,p.d)))return false;if(c&&!pw&&hit(c,p.b)&&(!wm||!p.d||vOver(def,p.d)))return false}return true}
 // back 0: it can stand against a wall; no clearance at all: it goes anywhere
 function kind(c){if(isWM(c))return 'wall';var k=kOf(c);if(!(k[0]||k[1]||k[2]||k[3]))return 'flex';return (k[1]<=1&&k[0]>=k[1])?'wall':'center'}
 var WALLROT=[0,1,2,3]; // top wall faces down (0), right faces left (1), bottom faces up (2), left faces right (3)
