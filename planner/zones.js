@@ -22,11 +22,15 @@ function zCellFree(z,X,Y,rm){var px=X/2+.25,py=Y/2+.25;if(px<0||py<0||px>P.room.
 function zClip(z){var rm=zRoom(z),c=fCells(z),k2={},W=P.room.w,D=P.room.d,ch=false;Object.keys(c).forEach(function(k){var a=k.split(','),X=+a[0],Y=+a[1],px=X/2+.25,py=Y/2+.25;if((X+1)/2<=W+1e-6&&(Y+1)/2<=D+1e-6&&roomAt(px,py)===rm)k2[k]=1;else ch=true});if(ch&&fSetCells(z,k2))z.adj={};return ch}
 function zFreeAt(t,skip){var W=P.room.w,D=P.room.d,rm=zRoom(t);return fParts(t).every(function(q){return q.x>=-1e-6&&q.y>=-1e-6&&q.x+q.w<=W+1e-6&&q.y+q.d<=D+1e-6&&!zOverlap(q,skip)&&roomAt(q.x+q.w/2,q.y+q.d/2)===rm})}
 function zObst(){var o=[];P.items.forEach(function(it){var c=defOf(it);if(!c||!c.ceiling)return;var b=ibox(it);o.push(isFan(c)?rodBox(b):b)});return o}
-function zLayout(z){var d=zDef(z),c=d.c,H=hAt(z.x+z.w/2,z.y+z.d/2),A=Math.max(1,z.ex?fArea(z):z.w*z.d),lm=zLm(c),hm=Math.max(2,H-(c.drop||0)-.5-2.5),S=Math.max(4,1.3*hm),
-  N=Math.max(1,Math.ceil((z.fc||50)*A/(lm*ZCU*ZLLF))),cols,rows,bb=z.ex?fBox(z):z,inS=function(x,y){return !z.ex||fIn(z,x,y)};
- if(z.ex){var sp=Math.min(S,Math.sqrt(A/N));for(var it=0;it<120;it++){cols=Math.max(1,Math.ceil(bb.w/sp-1e-6));rows=Math.max(1,Math.ceil(bb.d/sp-1e-6));var cn=0;for(var jj=0;jj<rows;jj++)for(var ii=0;ii<cols;ii++)if(fIn(z,bb.x+bb.w/cols*(ii+.5),bb.y+bb.d/rows*(jj+.5)))cn++;if(cn>=N)break;sp*=.96}}
- else{var mc=Math.max(1,Math.ceil(z.w/S)),mr=Math.max(1,Math.ceil(z.d/S)),best=null;
-  for(var cc=mc;cc<=mc+40;cc++){var rr=Math.max(mr,Math.ceil(N/cc)),sx0=z.w/cc,sy0=z.d/rr,sc=(cc*rr-N)*2+Math.abs(sx0-sy0)/S*3;if(!best||sc<best.s)best={s:sc,c:cc,r:rr};if(cc*mr>N*1.6+4)break}cols=best.c;rows=best.r}
+function zLayout(z){var d=zDef(z),c=d.c,H=hAt(z.x+z.w/2,z.y+z.d/2),A=Math.max(1,z.ex?fArea(z):z.w*z.d),lm=zLm(c),hm=Math.max(2,H-(c.drop||0)-2.5),S=Math.max(4,1.5*hm),  // spacing up to 1.5x the height above the work surface (typical for shop and office fixtures)
+  
+  N=Math.max(1,Math.ceil((z.fc||50)*A/(lm*ZCU*ZLLF))),cols,rows,bb=z.ex?fBox(z):z,inS=function(x,y){return !z.ex||fIn(z,x,y)},
+  // long strip fixtures spread light along their length too, so along a row they can sit further apart (by most of their
+  // length) than across rows; without this a low ceiling forced a strip every few feet whatever brightness was asked for
+  lin0=c.w>c.d*2,lx=bb.w>=bb.d,SL=S+(lin0?c.w:0),Sx=lin0&&lx?SL:S,Sy=lin0&&!lx?SL:S;
+ if(z.ex){var b0=Math.sqrt(A/N),spx=Math.min(Sx,b0*Math.sqrt(Sx/Sy)),spy=Math.min(Sy,b0*Math.sqrt(Sy/Sx));for(var it=0;it<120;it++){cols=Math.max(1,Math.ceil(bb.w/spx-1e-6));rows=Math.max(1,Math.ceil(bb.d/spy-1e-6));var cn=0;for(var jj=0;jj<rows;jj++)for(var ii=0;ii<cols;ii++)if(fIn(z,bb.x+bb.w/cols*(ii+.5),bb.y+bb.d/rows*(jj+.5)))cn++;if(cn>=N)break;spx*=.96;spy*=.96}}
+ else{var mc=Math.max(1,Math.ceil(z.w/Sx)),mr=Math.max(1,Math.ceil(z.d/Sy)),best=null;
+  for(var cc=mc;cc<=mc+40;cc++){var rr=Math.max(mr,Math.ceil(N/cc)),sx0=z.w/cc,sy0=z.d/rr,sc=(cc*rr-N)*2+Math.abs(sx0/Sx-sy0/Sy)*3;if(!best||sc<best.s)best={s:sc,c:cc,r:rr};if(cc*mr>N*1.6+4)break}cols=best.c;rows=best.r}
  var sx=bb.w/cols,sy=bb.d/rows,lin=c.w>c.d*2,rot=lin&&sy>sx?1:0,fw=rot?c.d:c.w,fd=rot?c.w:c.d,obs=zObst(),pts=[],adj=z.adj||{},
   clear=function(x,y){var b={x:x-fw/2,y:y-fd/2,w:fw,d:fd};return !obs.some(function(o){return hit(b,o)})},
   fits=function(x,y){return x-fw/2>=bb.x-1e-6&&x+fw/2<=bb.x+bb.w+1e-6&&y-fd/2>=bb.y-1e-6&&y+fd/2<=bb.y+bb.d+1e-6&&(!z.ex||(fIn(z,x-fw/2+.01,y-fd/2+.01)&&fIn(z,x+fw/2-.01,y-fd/2+.01)&&fIn(z,x-fw/2+.01,y+fd/2-.01)&&fIn(z,x+fw/2-.01,y+fd/2-.01)))};

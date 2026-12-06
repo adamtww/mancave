@@ -469,6 +469,7 @@ Object.assign(ICONS,{
  'cl-hbr':function(W,D){var r=Math.min(W,D)/2,s=iC(0,0,r,{fill:FIX});for(var i=0;i<12;i++){var a=i*Math.PI/6;s+=iL(Math.cos(a)*r*0.62,Math.sin(a)*r*0.62,Math.cos(a)*r*0.95,Math.sin(a)*r*0.95,{'stroke-width':0.05})}return s+lens(0,0,r*0.5)},
  'cl-hbl':function(W,D){return body(W,D,FIX)+iR(-W/2+0.15,-D/2+0.18,W-0.3,D-0.36,{fill:LAMP,stroke:'#c9a54a','stroke-width':0.04,rx:0.06})+iL(-W/2+0.15,0,W/2-0.15,0,{stroke:'#c9a54a','stroke-width':0.04})},
  'cl-shop':function(W,D){return body(W,D,FIX)+iR(-W/2+0.12,-D/2+0.1,W-0.24,D-0.2,{fill:LAMP,stroke:'none',rx:0.08})},
+ 'cl-shop8':function(W,D){return body(W,D,FIX)+iR(-W/2+0.12,-D/2+0.1,W/2-0.18,D-0.2,{fill:LAMP,stroke:'none',rx:0.08})+iR(0.06,-D/2+0.1,W/2-0.18,D-0.2,{fill:LAMP,stroke:'none',rx:0.08})},
  'cl-vapor':function(W,D){return iR(-W/2,-D/2,W,D,{fill:'#dfe9ee',rx:D/2})+iR(-W/2+0.2,-D/2+0.1,W-0.4,D-0.2,{fill:LAMP,stroke:'none',rx:D/2-0.1})+iL(-W/2+0.4,-D/2,-W/2+0.4,D/2)+iL(W/2-0.4,-D/2,W/2-0.4,D/2)},
  'cl-panel':function(W,D){return iR(-W/2,-D/2,W,D,{fill:FIX,rx:0.06})+iR(-W/2+0.15,-D/2+0.15,W-0.3,D-0.3,{fill:LAMP,stroke:'#c9a54a','stroke-width':0.04})},
  'cl-wafer':function(W,D){var r=Math.min(W,D)/2;return iC(0,0,r,{fill:FIX})+lens(0,0,r*0.8)},
