@@ -91,16 +91,20 @@ function rdApply(t,plan){var out={fails:[],cost:[0,0],n:0},o=tOpt(t),W=P.room.w,
  // runs: things that stand side by side along one wall, touching, in the order given (kitchen cabinets and appliances, a bar, benches)
  var addRec=function(c,b,rot){var ni={u:newU(),r:c.r,x:b.x,y:b.y,rot:rot,n:P.uid,placed:1,ta:tid};P.items.push(ni);if(!P.defs)P.defs={};if(!P.defs[c.r])P.defs[c.r]=JSON.parse(JSON.stringify(c));var rec={b:b,c:clr(c,b,rot),d:c,r:c.r,rot:rot,ta:1};placed.push(rec);got[c.r]=got[c.r]||rec;got[c.r+'#']={x:b.x+b.w/2,y:b.y+b.d/2};out.n++;if(c.cost){out.cost[0]+=c.cost[0];out.cost[1]+=c.cost[1]}return rec};
  (Array.isArray(plan.runs)?plan.runs:[]).forEach(function(run){if(!run)return;var side=WSIDE.indexOf(String(run.wall||'').toLowerCase());if(side<0)return;
-  var cs=(Array.isArray(run.items)?run.items:[]).map(function(x){return LIB[typeof x==='string'?x:x&&x.id]}).filter(function(c){return c&&!c.ceiling&&!isWM(c)});if(!cs.length)return;
+  var all=(Array.isArray(run.items)?run.items:[]).map(function(x){return LIB[typeof x==='string'?x:x&&x.id]}).filter(function(c){return c&&!c.ceiling&&!isWM(c)});if(!all.length)return;
   var rot=side,hor=side%2===0,lo=hor?bx.x:bx.y,hi=hor?bx.x+bx.w:bx.y+bx.d,fr=String(run.from||'').toLowerCase(),dir=(fr==='east'||fr==='south')?-1:1,mid=fr==='centre'||fr==='center',
-   lens=cs.map(function(c){var m=dims({r:c.r},rot);return hor?m.w:m.d}),L=lens.reduce(function(a,b){return a+b},0),starts=[];
-  for(var q=0;q<=hi-lo-L+1e-6;q+=.5)starts.push(q);starts.sort(function(a,b){return mid?Math.abs(a-(hi-lo-L)/2)-Math.abs(b-(hi-lo-L)/2):0});
-  var best=null;for(var si=0;si<starts.length&&!best;si++){var st=starts[si],cur=dir>0?lo+st:hi-st,trial=[],good=true;
-   for(var k=0;k<cs.length&&good;k++){var c=cs[k],m=dims({r:c.r},rot),al=lens[k],b={w:m.w,d:m.d};if(hor){b.x=dir>0?cur:cur-al;b.y=side===0?bx.y:bx.y+bx.d-m.d}else{b.y=dir>0?cur:cur-al;b.x=side===3?bx.x:bx.x+bx.w-m.w}cur+=dir*al;
-    b.x=Math.round(b.x*2)/2;b.y=Math.round(b.y*2)/2;if(!M.in(b)||!ok(b,clr(c,b,rot),placed.concat(trial),W,D,c)){good=false;break}if(DR.length&&RD_BLADE(c)&&DR.some(function(d){return rdDist(b,d)<5})){good=false;break}trial.push({b:b,c:clr(c,b,rot),d:c,r:c.r,rot:rot,ta:1})}
-   if(good)best=trial}
-  if(best){best.forEach(function(tr){addRec(tr.d,tr.b,rot);var ui=-1;units.some(function(u,i){if(u.c.r===tr.r){ui=i;return true}});if(ui>=0)units.splice(ui,1)})}
-  else cs.forEach(function(c){units.push({c:c,q:{place:'wall',wall:WSIDE[side]},i:500})})});
+   // cabinets of another run may stand in this run's corner (an L), so their clearances don't block it
+   pl2=placed.map(function(p){return p.run?{b:p.b,c:p.b,d:p.d}:p});
+  var tryRun=function(cs){var lens=cs.map(function(c){var m=dims({r:c.r},rot);return hor?m.w:m.d}),L=lens.reduce(function(a,b){return a+b},0),starts=[];if(L>hi-lo)return null;
+   for(var q=0;q<=hi-lo-L+1e-6;q+=.5)starts.push(q);if(WT/2<=hi-lo-L)starts.splice(1,0,WT/2);if(mid)starts.sort(function(a,b){return Math.abs(a-(hi-lo-L)/2)-Math.abs(b-(hi-lo-L)/2)});
+   var best=null;[WT/2,0,.25,.5].forEach(function(ins){for(var si=0;si<starts.length&&!best;si++){var st=starts[si],cur=dir>0?lo+st:hi-st,trial=[],good=true;
+    for(var k=0;k<cs.length&&good;k++){var c=cs[k],m=dims({r:c.r},rot),al=lens[k],b={w:m.w,d:m.d};if(hor){b.x=dir>0?cur:cur-al;b.y=side===0?bx.y+ins:bx.y+bx.d-m.d-ins}else{b.y=dir>0?cur:cur-al;b.x=side===3?bx.x+ins:bx.x+bx.w-m.w-ins}cur+=dir*al;
+     if(!M.in(b)||!ok(b,clr(c,b,rot),pl2.concat(trial),W,D,c)){good=false;break}if(DR.length&&RD_BLADE(c)&&DR.some(function(d){return rdDist(b,d)<5})){good=false;break}trial.push({b:b,c:clr(c,b,rot),d:c,r:c.r,rot:rot,ta:1})}
+    if(good)best=trial}});return best};
+  // the whole run, or failing that the longest stretch of it from its start that fits; the rest goes beside it
+  var best=null,n=all.length;for(;n>0&&!best;n--)best=tryRun(all.slice(0,n));if(best)n++;else n=0;
+  var last=null;(best||[]).forEach(function(tr){last=addRec(tr.d,tr.b,rot);last.run=1;var ui=-1;units.some(function(u,i){if(u.c.r===tr.r){ui=i;return true}});if(ui>=0)units.splice(ui,1)});
+  all.slice(n).forEach(function(c){units.push({c:c,q:last?{place:'beside',ref:last.r,wall:WSIDE[side]}:{place:'wall',wall:WSIDE[side]},i:500})})});
 
  units.forEach(function(u){var c=u.c,q=u.q,it={u:'tmp',r:c.r,x:0,y:0,rot:0},k=kind(c),pl=String(q.place||'any').toLowerCase(),side=WSIDE.indexOf(String(q.wall||'').toLowerCase()),ref=q.ref&&got[q.ref]?got[q.ref]:null;
   // nightstands always go either side of a bed, whatever the plan said
@@ -114,7 +118,7 @@ function rdApply(t,plan){var out={fails:[],cost:[0,0],n:0},o=tOpt(t),W=P.room.w,
   var best=null;
   for(var j=0;j<cands.length;j++){var s=cands[j],mm=dims(it,s.rot),bb={x:s.x,y:s.y,w:mm.w,d:mm.d};if(!M.in(bb))continue;var c2=clr(c,bb,s.rot);if(fl||pl==='seat'){if(!ok(bb,bb,placedFl,W,D,c))continue}else if(!ok(bb,c2,placed,W,D,c))continue;
    var ce={x:bb.x+bb.w/2,y:bb.y+bb.d/2},onWall=s.t<1e4,sc=0,dA=Math.hypot(ce.x-A.x,ce.y-A.y);
-   if(isWM(c)||pl==='wall'){sc=(onWall?0:40)+(side>=0&&s.rot!==side?25:0)+dA*.15}
+   if(isWM(c)||pl==='wall'){sc=(onWall?0:40)+(side>=0&&s.rot!==side?25:0)+(ref?rdDist(bb,ref.b)*4+Math.hypot(ce.x-(ref.b.x+ref.b.w/2),ce.y-(ref.b.y+ref.b.d/2))*.6:dA*.15)}
    else if(pl==='centre'||pl==='center'){sc=dA+(onWall?6:0)}
    else if(pl==='corner'){var cs=[[bx.x,bx.y],[bx.x+bx.w,bx.y],[bx.x,bx.y+bx.d],[bx.x+bx.w,bx.y+bx.d]];sc=Math.min.apply(null,cs.map(function(p){return Math.hypot(ce.x-p[0],ce.y-p[1])}))+(onWall?0:5)+(side>=0&&s.rot!==side?25:0)}
    else if((pl==='near'||pl==='beside'||pl==='facing')&&ref){var rc={x:ref.b.x+ref.b.w/2,y:ref.b.y+ref.b.d/2},dist=Math.hypot(ce.x-rc.x,ce.y-rc.y);
