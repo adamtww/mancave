@@ -9,8 +9,8 @@ function setExplore(on){if(EX.on===on)return;if(on)EX.wallF=(VW.lv==='w'&&typeof
  if(!on){exStop();setTimeout(function(){var a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur()},0);return}
  var nw=safeIssues().length;if(nw)setTimeout(function(){toast(nw+' safety warning'+(nw>1?'s':'')+' in this layout. See Summary → Safety.')},900);
  var host=$('#explore');host.innerHTML='<div class="exload">Building the room…</div>';
- // desktop: grab the mouse straight away (this click is what allows it); Esc then leaves Explore
- if(!TOUCH&&host.requestPointerLock){EX.locked=false;exLock(host,0)}
+ // desktop: Esc leaves Explore
+ /* the mouse is never captured: drag to look, so other windows stay one click away */
  exLoad().then(function(){exStart()}).catch(function(e){host.innerHTML='<div class="exload">Couldn\'t load the 3D view. Check your connection and try again.</div>'})}
 // come back where you left off: the last spot and view, nudged to the nearest open spot if something now stands there
 function exKey(){return 'sp-expos-'+(P.id||'cur')}
@@ -1436,15 +1436,15 @@ function exDoors(off,quiet){if(!off&&EX.pos&&(EX.solid||[]).some(function(s){if(
  EX.doorsOff=!!off;(EX.doorM||[]).forEach(function(m){m.visible=!EX.doorsOff});try{localStorage.setItem('sp-exdoors',EX.doorsOff?'off':'on')}catch(_){}
  var b=document.getElementById('exdoors');if(b){b.innerHTML=exDoorsLab();b.setAttribute('aria-pressed',String(EX.doorsOff))}if(!quiet)toast(EX.doorsOff?'Doors hidden: just the openings':'Doors shown');if(EX.r)EX.r.shadowMap.needsUpdate=true}
 function exDoorsLab(){return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 21V3h11v18"/>'+(EX.doorsOff?'':'<path d="M16 3l3 2v16l-3-2"/>')+'</svg>'+(EX.doorsOff?'Show doors':'Hide doors')+(TOUCH?'':' <kbd>H</kbd>')}
-function exStart(){var T=EX.T,host=$('#explore');host.innerHTML='<canvas id="excv"></canvas><button type="button" class="exdoors" id="exdoors" aria-pressed="'+EX.doorsOff+'">'+exDoorsLab()+'</button><div class="exhud">'+(TOUCH?'Left thumb: walk · drag anywhere else: look':(ART?'Drag to look · WASD / arrows to walk · Shift to run · Esc to leave':'Move the mouse to look · WASD / arrows to walk · Shift to run · Esc to leave'))+'</div><div class="exjoy" id="exjoy"><i></i></div>'+(P.items.some(function(i){var c=defOf(i);return c&&c.ceiling&&/^cl-/.test(c.r)})||(P.zones&&P.zones.length)?'':'<div class="exnote">No ceiling lights yet, so the room has soft work light. Add a light zone in Lights view to see them here.</div>');
+function exStart(){var T=EX.T,host=$('#explore');host.innerHTML='<canvas id="excv"></canvas><button type="button" class="exdoors" id="exdoors" aria-pressed="'+EX.doorsOff+'">'+exDoorsLab()+'</button><div class="exhud">'+(TOUCH?'Left thumb: walk · drag anywhere else: look':'Drag to look · WASD / arrows to walk · Shift to run · Esc to leave')+'</div><div class="exjoy" id="exjoy"><i></i></div>'+(P.items.some(function(i){var c=defOf(i);return c&&c.ceiling&&/^cl-/.test(c.r)})||(P.zones&&P.zones.length)?'':'<div class="exnote">No ceiling lights yet, so the room has soft work light. Add a light zone in Lights view to see them here.</div>');
  var cv=$('#excv'),r=EX.r=new T.WebGLRenderer({canvas:cv,antialias:!ART});r.setPixelRatio(ART?1:Math.min(devicePixelRatio||1,TOUCH?1.5:2));r.shadowMap.enabled=true;r.shadowMap.type=ART?T.PCFShadowMap:T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.outputColorSpace=T.SRGBColorSpace;
  EX.S=exBuild();var dbt=document.getElementById('exdoors');if(dbt){dbt.addEventListener('pointerdown',function(e){e.stopPropagation()});dbt.onclick=function(e){e.stopPropagation();e.preventDefault();exDoors(!EX.doorsOff)}}
  // nothing in the scene moves while you walk around, so work the shadows out once on entry and reuse them every frame
  r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true;EX.cam=new T.PerspectiveCamera(70,1,.1,600);var sp=exSpawn(),es=eSpawn();if(es&&!exHit(es.x,es.y))sp=es;EX.pos={x:sp.x,z:sp.y};EX.yaw=sp.yaw||0;EX.pitch=-.05;exResume();exWallSpawn();
  var size=function(){var b=host.getBoundingClientRect();r.setSize(b.width,b.height,false);EX.cam.aspect=b.width/Math.max(1,b.height);EX.cam.updateProjectionMatrix()};size();EX.size=size;
  // desktop: pointer lock look; touch: joystick + drag look
- cv.onclick=function(){if(!TOUCH&&host.requestPointerLock&&document.pointerLockElement!==host){try{var pr=host.requestPointerLock();if(pr&&pr.catch)pr.catch(function(){})}catch(_){}}};
- // where the mouse can't be captured (the Room Designer test copy runs in a frame that doesn't allow it), dragging looks around instead
+ cv.style.cursor='grab';cv.addEventListener('mousedown',function(e){if(e.button===0)cv.style.cursor='grabbing'});window.addEventListener('mouseup',function(){cv.style.cursor='grab'});
+ // drag to look (hold the left button)
   host.onmousemove=function(e){var lk=document.pointerLockElement===host;if(lk||(e.buttons&1)){var k=lk?.0025:.004;EX.yaw-=e.movementX*k;EX.pitch=Math.max(-1.3,Math.min(1.3,EX.pitch-e.movementY*k))}};
  var joy=$('#exjoy'),jk=joy.querySelector('i');EX.joy={x:0,y:0,id:null};EX.look=null;
  cv.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse')return;var b=joy.getBoundingClientRect();

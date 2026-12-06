@@ -24,19 +24,35 @@ function rdSystem(th){LIB_TH=th;var lib=rdLibFor(th),fx=Object.keys(LIB).map(fun
  'WALL FINISHES: '+WMAT.map(function(m){return m[0]+' ('+m[1]+')'}).join(', ')+'. Colours for paintable ones (hex): '+WCOLS.map(function(c){return c[0]+' '+c[1]}).join(', ')+'\n'+
  'LIGHT FIXTURES (general ceiling lighting; the app hangs as many as the brightness needs, evenly spaced): '+fx.map(function(c){return c.r+' ('+c.n+')'}).join(', ')+'. Pendants, chandeliers and starbursts (cl-drum, cl-chand, cl-sputnik, cl-linear, cl-semi) are statement pieces that give little light each: only pick one when one or two of them can light the whole area; otherwise use recessed cans (cl-down), flat panels (cl-panel), flush domes (cl-flush), or high-bays / shop lights for shops and gyms. Brightness target fc: storage 10, lounge/bedroom 20-30, garage/shop 30-50, office 50, fabrication 75, fine detail 100. Colour temperature k: 2700 warm, 3000, 4000, 5000, 6500 daylight.\n\n'+
  (ex?'GOOD ARRANGEMENTS TO LEARN FROM (positions in feet from the group\'s top-left; turn 0 faces down/south, 1 faces left/west, 2 up/north, 3 right/east):\n'+ex+'\n\n':'')+
- 'HOW TO ANSWER\n- Pick things that suit the theme, the space and the owner\'s wishes. Every id must come from the library above. Respect the how-full and budget choices. Leave walkways: the area\'s clear floor should stay easy to move through, and doors must stay clear.\n- Size matters: the total footprint of everything, including each item\'s clearance, has to fit the area comfortably. Choose fewer, better things rather than cramming.\n- For each item give "place": "wall" (back against a wall; add "wall": north/east/south/west if it matters), "centre", "corner", "near" / "beside" / "facing" (with "ref": the id of another item in your list, e.g. a sofa facing a TV, two sim rigs beside each other), "flank" (with "ref": one on each side of that item, e.g. two nightstands either side of the bed, two speakers either side of a TV; give qty 2), "divider" (along an open edge of the area, as a soft divider), or "any". Wall-mounted items always go on a wall. Order the list most important first.\n- flooring: one type, colour and direction that suit the use. walls: one finish (and colour if it can be painted) for the walls this area touches, or null to leave them. light: fixture, fc and k.\n- name: 2-4 words. idea: one plain sentence. why: up to 4 short plain reasons.\n\n'+
+ 'HOW TO ANSWER\n- Pick things that suit the theme, the space and the owner\'s wishes. Every id must come from the library above. Respect the how-full and budget choices. Leave walkways: the area\'s clear floor should stay easy to move through, and doors must stay clear.\n- Size matters: the total footprint of everything, including each item\'s clearance, has to fit the area comfortably. Choose fewer, better things rather than cramming.\n- For each item give "place": "wall" (back against a wall; add "wall": north/east/south/west if it matters), "centre", "corner", "near" / "beside" / "facing" (with "ref": the id of another item in your list, e.g. a sofa facing a TV, two sim rigs beside each other), "flank" (with "ref": one on each side of that item, e.g. two nightstands either side of the bed, two speakers either side of a TV; give qty 2), "divider" (along an open edge of the area, as a soft divider), or "any". Wall-mounted items always go on a wall. Order the list most important first.\n- Shop sense (the app enforces these too, so plan for them): a machine\'s listed front/back clearance is its feed path for long boards, so never put another machine in it; store lumber and sheet goods by the widest door into the area, since that is how material comes in; keep saws and other blade machines at least 5 ft from doorways; hang a fire extinguisher right beside an exit; keep flammables at least 6 ft from electrical panels, heaters, welders, grinders and compressors.\n- Light levels: workshops and fine detail work 75–100 fc; kitchens, offices and gyms 50+; garages 50; lounges, theaters and bars 10–30; bedrooms 10–20.\n- flooring: one type, colour and direction that suit the use. walls: one finish (and colour if it can be painted) for the walls this area touches, or null to leave them. light: fixture, fc and k.\n- name: 2-4 words. idea: one plain sentence. why: up to 4 short plain reasons.\n\n'+
  'JSON SHAPE: {"name":"","idea":"","items":[{"id":"","qty":1,"place":"wall","wall":"north","ref":""}],"floor":{"m":"","v":"","r":0},"walls":{"m":"","c":"#hex or empty"} or null,"light":{"f":"","fc":30,"k":3000},"why":[""]}'}
 // the area itself, in plain terms
 function rdEdges(t){var c=fCells(t),R=fRuns(t),o=[],nm={'-1':'',1:''};
  var kindAt=function(px,py){if(px<0||py<0||px>P.room.w||py>P.room.d)return 'outside wall';var r0=fRoom(t),r=roomAt(px,py);return r!==r0?'wall':(fIn(t,px,py)?'inside':'open floor')};
  R.h.forEach(function(q){var y=q[0]/2,x0=q[1]/2,x1=q[2]/2,out=q[3]<0?1:-1,pk=kindAt((x0+x1)/2,y+out*.25);o.push((out<0?'north':'south')+' edge y='+y+' from x='+x0+' to '+x1+': '+(pk==='outside wall'||pk==='wall'?'WALL':'open (no wall)'))});
  R.v.forEach(function(q){var x=q[0]/2,y0=q[1]/2,y1=q[2]/2,out=q[3]<0?1:-1,pk=kindAt(x+out*.25,(y0+y1)/2);o.push((out<0?'west':'east')+' edge x='+x+' from y='+y0+' to '+y1+': '+(pk==='outside wall'||pk==='wall'?'WALL':'open (no wall)'))});return o}
+
+/* ---- doors, and the shop-sense rules the placer enforces ---- */
+// every door opening on the edge of the area: room doors (either side of a shared wall) and outside doors
+function rdDoors(t){var o=[],add=function(a,b,k,len){var mx=(a.x+b.x)/2,my=(a.y+b.y)/2,hz=Math.abs(a.y-b.y)<1e-6,ins=hz?[[mx,my-.4,'s'],[mx,my+.4,'n']]:[[mx-.4,my,'e'],[mx+.4,my,'w']];
+  ins.forEach(function(p){if(fIn(t,p[0],p[1]))o.push({x0:Math.min(a.x,b.x),y0:Math.min(a.y,b.y),x1:Math.max(a.x,b.x),y1:Math.max(a.y,b.y),k:k,len:len||Math.hypot(b.x-a.x,b.y-a.y),side:p[2]})})};
+ (P.rooms||[]).forEach(function(r){(r.doors||[]).forEach(function(d){try{var g=dGeo(r,d);add(g.a,g.b,'door',g.L)}catch(_){}})});
+ (P.edoors||[]).forEach(function(d){try{var g=eGeo(d);add(g.a,g.b,d.k==='roll'?'roll-up door':'outside door',d.len)}catch(_){}});return o}
+function rdDoorText(d){var W={n:'north',s:'south',e:'east',w:'west'}[d.side];return d.k+' ('+d.len+' ft wide) in the '+W+' edge at '+(d.y0===d.y1?'x='+d.x0+' to '+d.x1:'y='+d.y0+' to '+d.y1)}
+// distance between a box and a door opening (or another box)
+function rdDist(b,s){var x1=s.x1!=null?s.x1:s.x+s.w,y1=s.y1!=null?s.y1:s.y+s.d,x0=s.x0!=null?s.x0:s.x,y0=s.y0!=null?s.y0:s.y;return Math.hypot(Math.max(0,x0-(b.x+b.w),b.x-x1),Math.max(0,y0-(b.y+b.d),b.y-y1))}
+var RD_BLADE=/\b(saw|bandsaw|jointer|planer|router table|lathe|sander|grinder|drill press|shaper)\b/i,  // keep these 5 ft from doorways
+ RD_TODOOR=/extinguisher|lumber|sheet goods|plywood|first aid/i, RD_MAT=/lumber|sheet goods|plywood/i,  // these belong by the way in
+ RD_FLAM=/flammab|propane|fuel|gas can|solvent|paint locker/i, RD_IGN=/electrical panel|breaker|water heater|furnace|heater|welder|grinder|forge|kiln|compressor/i; // keep 6 ft apart
+// minimum light by theme, in foot-candles
+var RD_LUX={'Workshop':75,'Kitchen':50,'Office':50,'Gym':50,'Grow Room':50};
 function rdPrompt(t,style){var o=tOpt(t),b=fBox(t),H=P.room.h||10,rm=fRoom(t),parts=fParts(t),keep=P.items.filter(function(it){var c=defOf(it);if(!c||c.ceiling)return false;var bb=ibox(it);return !fIn(t,bb.x+bb.w/2,bb.y+bb.d/2)&&bb.x<b.x+b.w+4&&bb.x+bb.w>b.x-4&&bb.y<b.y+b.d+4&&bb.y+bb.d>b.y-4});
   return 'AREA TO DESIGN: '+t.th+(rm?' in the room "'+(rm.n||'Room')+'"':' on the open floor of the building')+'. About '+Math.round(fArea(t))+' sq ft; ceiling '+(rm&&rm.h?Math.min(rm.h,H):H)+' ft.\n'+
   'Coordinates in feet: x grows to the east, y grows to the south. The area is made of these rectangles (x, y, width, depth): '+parts.map(function(p){return p.x+','+p.y+' '+p.w+'×'+p.d}).join('; ')+'.\n'+
   'Edges: '+rdEdges(t).join('; ')+'.\n'+
+  (function(){var ds=rdDoors(t);if(!ds.length)return 'Doors into this area: none (people reach it from open floor).\n';var wide=ds.some(function(d){return d.len>=6});return 'Doors into this area: '+ds.map(rdDoorText).join('; ')+'.'+(wide?'':' No door wider than 5 ft, so long boards and sheets come in through these narrow doors.')+'\n'})()+
   (keep.length?'Nearby things that stay (outside the area): '+keep.slice(0,20).map(function(it){var c=defOf(it),bb=ibox(it);return c.n+' at '+bb.x+','+bb.y}).join('; ')+'.\n':'')+
-  '\nOWNER\'S CHOICES: how full: '+o.full+'; budget: '+o.bud+(o.must.length?'; must include: '+o.must.map(function(r){return r+' ('+(LIB[r]?LIB[r].n:r)+')'}).join(', '):'')+(o.note?'; their words: "'+o.note+'"':'')+
+  '\nOWNER\'S CHOICES: how full: '+o.full+' ('+({roomy:'things plus their clearances cover about a third of the floor; fewer, bigger pieces and lots of open space',comfy:'things plus their clearances cover about half the floor',packed:'things plus their clearances cover about two thirds of the floor or more; use more pieces and fill the walls, while keeping walkways and doors clear'}[o.full]||'')+')'+'; budget: '+o.bud+(o.must.length?'; must include: '+o.must.map(function(r){return r+' ('+(LIB[r]?LIB[r].n:r)+')'}).join(', '):'')+(o.note?'; their words: "'+o.note+'"':'')+
   '; do: '+RD_DO.filter(function(d){return o.do[d[0]]}).map(function(d){return d[1].toLowerCase()}).join(', ')+' (leave out anything not listed: no items list if furniture and wall items are both off, floor null if flooring is off, walls null if walls is off, light null if lights is off).\n\n'+
   'THIS DRAFT: '+style+'\n\nAnswer with the JSON only.'}
 var RD_STYLES=['Draft 1 of 2: the classic take most owners would love; a confident, well-balanced version of this theme.','Draft 2 of 2: a bolder, more distinctive take with a different layout idea and look from a typical setup (the other draft is the classic one), still practical.'];
@@ -58,7 +74,7 @@ function rdApply(t,plan){var out={fails:[],cost:[0,0],n:0},o=tOpt(t),W=P.room.w,
   if(isWM(c)?!o.do.wall:!o.do.furn)return;for(var n=0;n<Math.max(1,Math.min(12,Math.round(+q.qty)||1));n++)units.push({c:c,q:q,i:i})});
  // big floor pieces first (in Claude's order of importance within size bands), wall-mounted last
  units.sort(function(a,b){var wa=isWM(a.c)?1:0,wb=isWM(b.c)?1:0;if(wa!==wb)return wa-wb;var sa=a.c.w*a.c.d,sb=b.c.w*b.c.d;return (sb>=20?1:0)-(sa>=20?1:0)||a.i-b.i||sb-sa});
- var got={};
+ var got={},DR=rdDoors(t),DRW=DR.filter(function(d){return d.len>=6}),DRM=DRW.length?DRW:DR;
  units.forEach(function(u){var c=u.c,q=u.q,it={u:'tmp',r:c.r,x:0,y:0,rot:0},k=kind(c),pl=String(q.place||'any').toLowerCase(),side=WSIDE.indexOf(String(q.wall||'').toLowerCase()),ref=q.ref&&got[q.ref]?got[q.ref]:null;
   // nightstands always go either side of a bed, whatever the plan said
   if(/night ?stand|bedside/i.test(c.n)){var bed=placed.filter(function(p){return p.d&&/\bbed\b|futon|daybed|bunk/i.test(p.d.n)&&p.ta})[0];if(bed){ref=bed;pl='flank'}}
@@ -81,6 +97,11 @@ function rdApply(t,plan){var out={fails:[],cost:[0,0],n:0},o=tOpt(t),W=P.room.w,
      var dd=Math.hypot(bb.x-tx,bb.y-ty)+(s.rot!==rr?4:0);if(dd<sc){sc=dd;s.z=z}})}
    else if(pl==='divider'){var e=Math.min(ce.x-bx.x,bx.x+bx.w-ce.x,ce.y-bx.y,bx.y+bx.d-ce.y);sc=e+(onWall?20:0)}
    else sc=(k==='wall'?(onWall?0:15):k==='center'?dA:dA*.3)+(onWall&&k==='center'?4:0);
+   // shop sense: blades away from doorways, flammables away from sparks and heat, extinguishers and lumber by the way in
+   var pen=0;if(DR.length&&RD_BLADE.test(c.n)&&DR.some(function(d){return rdDist(bb,d)<5}))pen+=300;
+   var fz=RD_FLAM.test(c.n),ig=RD_IGN.test(c.n);if(fz||ig)placed.forEach(function(p){if(p.d&&((fz&&RD_IGN.test(p.d.n))||(ig&&RD_FLAM.test(p.d.n)))&&rdDist(bb,p.b)<6)pen+=300});
+   if(DR.length&&RD_TODOOR.test(c.n)){var dl=RD_MAT.test(c.n)?DRM:DR;sc=Math.min.apply(null,dl.map(function(d){return rdDist(bb,d)}))*2+(isWM(c)||onWall?0:15)}
+   sc+=pen;
    // keep twins together
    if(got[c.r+'#']&&pl!=='flank')sc+=Math.hypot(ce.x-got[c.r+'#'].x,ce.y-got[c.r+'#'].y)*.3;
    if(!best||sc<best.sc-1e-9)best={x:s.x,y:s.y,rot:s.rot,b:bb,c:c2,sc:sc,z:s.z}}
@@ -97,6 +118,7 @@ function rdApply(t,plan){var out={fails:[],cost:[0,0],n:0},o=tOpt(t),W=P.room.w,
  // lights: one zone in the area's shape, replacing zones over it
  var li=plan.light;if(o.do.light&&li){var fxc=LIB[li.f]&&LIB[li.f].c==='Lighting – General'?li.f:null;P.zones=ZN().filter(function(z){var zc=fCells(z),k2={},ch=false;Object.keys(zc).forEach(function(k){if(cells[k])ch=true;else k2[k]=1});if(!ch)return true;return fSetCells(z,k2)});
   P.zid=(P.zid||0)+1;var z={id:'z'+P.zid,x:0,y:0,w:0,d:0,f:fxc,fc:Math.max(5,Math.min(150,Math.round((+li.fc||30)/5)*5)),rc:null,adj:{},ta:tid};fSetCells(z,cells);var kk=ZK.filter(function(q){return q[0]===+li.k})[0];if(kk)z.k=kk[0];
+  var lx=RD_LUX[t.th];if(lx&&z.fc<lx)z.fc=lx;
   ZN().push(z);
   // a statement fixture that would need a crowd of copies to light the area is swapped for plain recessed or shop lighting
   var cnt=function(){try{return zLayout(z).pts.filter(function(p){return !p.bl}).length}catch(_){return 0}},dec=/^cl-(drum|chand|sputnik|linear|semi)$/;
