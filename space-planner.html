@@ -5322,7 +5322,7 @@ function rdApply(t,plan){var out={fails:[],cost:[0,0],n:0},o=tOpt(t),W=P.room.w,
   // the whole run, or failing that the longest stretch of it from its start that fits; the rest goes beside it
   var best=null,n=all.length;for(;n>0&&!best;n--)best=tryRun(all.slice(0,n));if(best)n++;else n=0;
   var last=null;(best||[]).forEach(function(tr){last=addRec(tr.d,tr.b,rot);last.run=1;var ui=-1;units.some(function(u,i){if(u.c.r===tr.r){ui=i;return true}});if(ui>=0)units.splice(ui,1)});
-  all.slice(n).forEach(function(c){units.push({c:c,q:last?{place:'beside',ref:last.r,wall:WSIDE[side]}:{place:'wall',wall:WSIDE[side]},i:500})})});
+  all.slice(n).forEach(function(c){units.push({c:c,q:last?{place:'wall',ref:last.r}:{place:'wall',wall:WSIDE[side]},i:500})})});
 
  units.forEach(function(u){var c=u.c,q=u.q,it={u:'tmp',r:c.r,x:0,y:0,rot:0},k=kind(c),pl=String(q.place||'any').toLowerCase(),side=WSIDE.indexOf(String(q.wall||'').toLowerCase()),ref=q.ref&&got[q.ref]?got[q.ref]:null;
   // nightstands always go either side of a bed, whatever the plan said
