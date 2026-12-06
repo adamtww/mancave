@@ -5631,6 +5631,8 @@ function rdxChecks(t,items){var out=[],B=items.map(rdxBox).filter(Boolean),of=fu
   if(S.length&&R.length&&F.length){var best=null;S.forEach(function(a){R.forEach(function(b){F.forEach(function(c){var l=[dist(a,b),dist(b,c),dist(c,a)],tot=l[0]+l[1]+l[2];if(!best||tot<best.tot)best={l:l,tot:tot}})})});
    if(best.tot>26||best.l.some(function(x){return x>10.5}))out.push('Cooking triangle is spread out: sink to range '+Math.round(best.l[0])+' ft, range to fridge '+Math.round(best.l[1])+' ft, fridge to sink '+Math.round(best.l[2])+' ft (aim for 4–9 ft each)')}
   var CT=of(/^(kr-prep|kr-base2|kr-base2w|kr-counter|kr-micro|kr-cooktop|kr-trash|kr-dw|kr-sink|kc-table|l-coffee)$/),IS=of(/^(kr-island|kr-islsink)$/);
+  // the dishwasher belongs right beside the sink
+  of(/^kr-dw$/).forEach(function(a){if(S.length&&!S.some(function(b){return rdDist(a,b)<.6}))out.push('Dishwasher isn\u2019t beside the sink')});
   // kitchen pieces standing apart from the kitchen
   var KIT=of(/^(kr-counter|kr-prep|kr-base2|kr-base2w|kr-sink|kr-range|kr-gasrange|kr-cooktop|kr-dw|kr-islsink|kr-island|kr-fridge)$/);
   of(/^(kr-freezer|kr-chest|kr-tall|kr-pantry|kr-micro|kr-wallov)$/).forEach(function(a){if(KIT.length&&!KIT.some(function(b){return rdDist(a,b)<=6}))out.push((LIB[a.r]?rdxShort(LIB[a.r].n):a.r)+' stands apart from the kitchen')});
