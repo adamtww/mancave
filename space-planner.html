@@ -994,12 +994,12 @@ var CATALOG=[
  {r:"l-barc",h:3.5,c:"Lounge",cs:["Game Room"],n:"Bar counter",bi:1,bmin:1.5,bmax:3.5,bl:1,w:12,d:2.5,cl:3,cf:1,p:[120,500,20,0],est:1,no:"Just the counter, no back bar. Allow about 2 ft of counter per stool (6 stools on 12 ft). Outlets under the bar top for blenders and lights.",cost:[3000,12000]},
  {r:"l-rail",h:3.5,c:"Lounge",n:"Drink rail / long high-top",bi:1,bmin:1,bmax:2.5,bl:1,w:15,d:2,cl:3,cf:1,p:null,no:"Bar-height ledge for standing or stools; about 2 ft per stool (7 on 15 ft).",cost:[800,3500]},
  {r:"f-stool",h:2.6,c:"Lounge",cs:["Kitchen","Game Room"],n:"Bar stool",w:1.5,d:1.5,cl:0,p:null,no:"Most stools are 16–21 in wide; space them about 2 ft apart, center to center.",cost:[60,350]},
- {r:"f-sofa",h:2.8,c:"Lounge",cs:["Game Room","Music"],n:"Sofa",w:7,d:3,cl:1.5,cf:1,p:null,no:"Standard 3-seaters run about 78–90 in wide and 35–40 in deep. The front clearance is the 14–18 in gap to a coffee table.",cost:[900,4000]},
+ {r:"f-sofa",h:2.8,c:"Lounge",cs:["Game Room","Music","Sport","Office"],n:"Sofa",w:7,d:3,cl:1.5,cf:1,p:null,no:"Standard 3-seaters run about 78–90 in wide and 35–40 in deep. The front clearance is the 14–18 in gap to a coffee table.",cost:[900,4000]},
  {r:"f-chair",h:3.4,c:"Lounge",cs:["Game Room","Office","Bedroom","Music"],n:"Armchair / recliner",w:3,d:3,cl:1.5,cf:1,p:null,no:"Power recliners plug into a regular outlet (small draw).",cost:[400,2500]},
  {r:"f-coffee",h:1.5,c:"Lounge",cs:["Game Room"],n:"Coffee table",k:[0,0,0,0],w:4,d:2,p:null,no:"About two-thirds the sofa's length; leave 14–18 in to the sofa.",cost:[150,1200]},
  {r:"f-tv",h:5,c:"Lounge",cs:["Game Room","Bedroom","Gym"],n:"TV + media console",w:6.5,d:1.5,cl:0,p:[120,500,20,0],est:1,no:"An 85 in TV draws roughly 200–475 W depending on the model; the rest covers a soundbar or console.",cost:[1200,4500]},
- {r:"f-dine8",h:2.5,c:"Lounge",n:"Dining table",w:7,d:3.5,cl:3,p:null,no:"84 × 40 in is a common 8-seat size. Clearance is the 36 in needed to pull chairs out.",cost:[1000,5000]},
- {r:"f-round4",h:2.5,c:"Lounge",n:"Round table",w:4,d:4,cl:3,p:null,no:"42–48 in round seats four. Clearance is for pulling chairs out.",cost:[400,2500]},
+ {r:"f-dine8",cs:["Kitchen"],h:2.5,c:"Lounge",n:"Dining table",w:7,d:3.5,cl:3,p:null,no:"84 × 40 in is a common 8-seat size. Clearance is the 36 in needed to pull chairs out.",cost:[1000,5000]},
+ {r:"f-round4",cs:["Kitchen"],h:2.5,c:"Lounge",n:"Round table",w:4,d:4,cl:3,p:null,no:"42–48 in round seats four. Clearance is for pulling chairs out.",cost:[400,2500]},
  // Kitchen residential
  {r:"kr-range",acc:["wl-hood"],h:3.1,c:"Kitchen",n:"Electric range (home)",w:2.5,d:2.5,cl:3,cf:1,p:[240,8000,50,1],est:1,cost:[700,3000]},
  {r:"kr-fridge",h:5.8,c:"Kitchen",n:"Refrigerator (home)",w:3,d:3,cl:3,cf:1,p:[120,700,20,1],cost:[1200,4000]},
@@ -1024,7 +1024,7 @@ var CATALOG=[
  // Kitchen commercial
  {r:"kc-range",h:4.8,c:"Kitchen",n:"Commercial range (gas)",w:3,d:3,cl:3.5,cf:1,p:[120,200,15,1],est:1,a:["commercial"],cost:[2500,8000]},
  {r:"kc-hood",h:8,c:"Kitchen – Commercial",n:"Type I hood + fire suppression",w:8,d:4,cl:0,p:[120,1500,20,1],ov:1,est:1,a:["commercial"],hide:1,cost:[8000,30000],no:"Retired: hangs over the cooking line. The commercial-kitchen alert covers it."},
- {r:"kc-fridge",h:6.8,c:"Kitchen",n:"Reach-in refrigerator",w:2.5,d:3,cl:3,cf:1,p:[120,800,20,1],est:1,a:["commercial"],cost:[2500,6000]},
+ {r:"kc-fridge",cs:["Grow Room"],h:6.8,c:"Kitchen",n:"Reach-in refrigerator",w:2.5,d:3,cl:3,cf:1,p:[120,800,20,1],est:1,a:["commercial"],cost:[2500,6000]},
  {r:"kc-dw",h:6.5,c:"Kitchen",n:"Commercial dishwasher (high-temp)",w:2,d:2.5,cl:3,cf:1,p:[240,6000,30,1],est:1,a:["commercial"],cost:[5000,15000]},
  {r:"kc-3sink",h:3.6,c:"Kitchen",n:"3-compartment sink",w:8,d:2.5,cl:3,cf:1,a:["commercial"],cost:[800,3000]},
  {r:"kc-hand",h:1.8,mt:"wall",y0:2.4,c:"Kitchen",n:"Hand-wash sink",w:1.5,d:1.5,cl:2,cf:1,a:["commercial"],cost:[200,800]},
@@ -1035,11 +1035,11 @@ var CATALOG=[
  {r:"kc-pizza",h:5,c:"Kitchen",n:"Deck pizza oven",w:5,d:4,k:[4,0.5,0.5,0.5],a:["commercial"],cost:[8000,25000],no:"Gas deck oven; needs the hood and a sturdy floor."},
  {r:"kc-steam",h:3,c:"Kitchen",n:"Steam table / hot food well",w:5,d:2.5,k:[3.5,0,0,0],p:[240,3000,20,1],est:1,cost:[1000,4000]},
  {r:"kc-mixer",h:5.3,c:"Kitchen",n:"Floor mixer",w:2,d:2.5,k:[3,0.5,1,1],p:[240,2200,20,1],est:1,cost:[4000,15000]},
- {r:"kc-table",h:3,c:"Kitchen",n:"Stainless prep table",w:6,d:2.5,k:[3.5,0,0,0],cost:[200,800]},
+ {r:"kc-table",cs:["Grow Room"],h:3,c:"Kitchen",n:"Stainless prep table",w:6,d:2.5,k:[3.5,0,0,0],cost:[200,800]},
  {r:"kc-prepfr",h:3.6,c:"Kitchen",n:"Sandwich / salad prep refrigerator",w:5,d:2.5,k:[3.5,0,0,0],p:[120,800,20,1],cost:[2000,6000]},
- {r:"kc-under",h:2.8,c:"Kitchen",n:"Worktop under-counter refrigerator",w:4,d:2.5,k:[3.5,0,0,0],p:[120,600,20,1],cost:[1500,4500]},
+ {r:"kc-under",cs:["Grow Room"],h:2.8,c:"Kitchen",n:"Worktop under-counter refrigerator",w:4,d:2.5,k:[3.5,0,0,0],p:[120,600,20,1],cost:[1500,4500]},
  {r:"kc-freezer",h:6.8,c:"Kitchen",n:"Reach-in freezer",w:4.5,d:3,k:[3.5,0,0,0],p:[120,1200,20,1],cost:[3500,8000]},
- {r:"kc-walkin",h:7.6,c:"Kitchen",n:"Walk-in cooler",w:8,d:10,k:[4,0.5,0.5,0.5],p:[240,3500,30,1],est:1,cost:[10000,30000],no:"Insulated box with a door and a refrigeration unit; the condenser can sit outside or on the roof. Needs a floor drain nearby."},
+ {r:"kc-walkin",cs:["Grow Room"],h:7.6,c:"Kitchen",n:"Walk-in cooler",w:8,d:10,k:[4,0.5,0.5,0.5],p:[240,3500,30,1],est:1,cost:[10000,30000],no:"Insulated box with a door and a refrigeration unit; the condenser can sit outside or on the roof. Needs a floor drain nearby."},
  {r:"kc-dish",h:3,c:"Kitchen",n:"Dish tables (soiled and clean)",w:8,d:2.5,k:[3.5,0,0,0],a:["plumbing"],cost:[1000,4000],no:"Soiled table with a pre-rinse sprayer on one side of the dishwasher, clean table on the other."},
  {r:"kc-shelf",h:6,c:"Kitchen",n:"Dry storage shelving (NSF)",w:4,d:2,k:[3,0,0,0],cost:[200,700]},
  {r:"kc-rack",h:5.8,c:"Kitchen",n:"Sheet pan rack (mobile)",w:2,d:2.25,k:[2.5,0,0,0],cost:[150,500]},
@@ -1123,21 +1123,21 @@ var CATALOG=[
  {r:"g-cocktail",h:2.4,c:"Game Room",n:"Cocktail-table arcade",w:2.5,d:2,cl:2.5,p:[120,200,20,0],est:1,cost:[1000,3000],no:"Sit-down cabinet; players sit at each end."},
  {r:"g-cornhole",h:1,c:"Game Room",cs:["Sport"],n:"Cornhole lane",w:4,d:35,cl:0,cost:[100,600],no:"Boards 27 ft apart front to front, plus room to stand behind each."},
  // Court & Rink (more)
- {r:"c-golf1",h:9,c:"Game Room",n:"Golf simulator — entry (net + launch monitor)",req:{ceil:9},w:10,d:12,cl:0,p:[120,500,20,0],est:1,a:["ceiling"],cost:[1500,6000],no:"Hitting net and mat with a launch monitor and a tablet or TV. Wants about 9 ft clear height."},
- {r:"c-golf2",h:10,c:"Game Room",n:"Golf simulator — mid (enclosure + projector)",req:{ceil:9.5},w:12,d:16,cl:0,p:[120,1200,20,1],est:1,a:["ceiling"],cost:[10000,25000],no:"Impact screen enclosure, projector and gaming PC. 10 ft clear height is comfortable."},
- {r:"c-golf3",h:10,c:"Game Room",n:"Golf simulator — pro (full bay)",req:{ceil:10},w:16,d:22,cl:0,p:[120,2000,20,1],est:1,a:["ceiling"],cost:[30000,70000],no:"Camera-based tracking, large screen and turf with a putting area. 10–12 ft clear height."},
+ {r:"c-golf1",cs:["Sport"],h:9,c:"Game Room",n:"Golf simulator — entry (net + launch monitor)",req:{ceil:9},w:10,d:12,cl:0,p:[120,500,20,0],est:1,a:["ceiling"],cost:[1500,6000],no:"Hitting net and mat with a launch monitor and a tablet or TV. Wants about 9 ft clear height."},
+ {r:"c-golf2",cs:["Sport"],h:10,c:"Game Room",n:"Golf simulator — mid (enclosure + projector)",req:{ceil:9.5},w:12,d:16,cl:0,p:[120,1200,20,1],est:1,a:["ceiling"],cost:[10000,25000],no:"Impact screen enclosure, projector and gaming PC. 10 ft clear height is comfortable."},
+ {r:"c-golf3",cs:["Sport"],h:10,c:"Game Room",n:"Golf simulator — pro (full bay)",req:{ceil:10},w:16,d:22,cl:0,p:[120,2000,20,1],est:1,a:["ceiling"],cost:[30000,70000],no:"Camera-based tracking, large screen and turf with a putting area. 10–12 ft clear height."},
  {r:"c-bowl",h:4,c:"Game Room",n:"Bowling lane (regulation, with pinsetter)",w:6,d:88,cl:0,p:[240,2500,20,1],est:1,cost:[60000,150000],no:"Lane, approach and pinsetter. Usually installed in pairs."},
  {r:"c-bowlmini",h:3.5,c:"Game Room",n:"Mini bowling lane",w:4,d:42,cl:0,p:[120,1200,20,1],est:1,cost:[25000,60000],no:"Shorter lane with small balls and a string pinsetter."},
  {r:"c-pickle",h:3,c:"Sport",n:"Pickleball court",req:{ceil:18},w:30,d:60,cl:0,a:["ceiling"],cost:[3000,15000],no:"20 × 44 ft court plus run-off. Lines can be taped onto an existing floor."},
  {r:"c-half",h:13,c:"Sport",n:"Half basketball court",req:{ceil:18},w:30,d:30,cl:0,a:["ceiling"],cost:[5000,25000],no:"Three-point arc and key with a little run-off. Hoop sold separately."},
  {r:"c-climb",h:13,c:"Sport",cs:["Gym"],n:"Bouldering wall + crash pads",req:{ceil:13},w:12,d:10,cl:0,a:["ceiling"],cost:[3000,15000],no:"Wall along the back edge; the rest is padded fall zone."},
- {r:"c-ninja",h:11,c:"Game Room",n:"Ninja / rig training frame",req:{ceil:12},w:10,d:12,cl:2,a:["ceiling"],cost:[1500,6000]},
+ {r:"c-ninja",cs:["Gym","Sport"],h:11,c:"Game Room",n:"Ninja / rig training frame",req:{ceil:12},w:10,d:12,cl:2,a:["ceiling"],cost:[1500,6000]},
  // Fitness (more)
  {r:"f-rack",h:7.5,c:"Gym",n:"Power rack + platform",k:[2,0,1,1],w:8,d:8,cost:[1000,4000],no:"Squat rack on an 8 × 8 lifting platform with room to load plates."},
  {r:"f-cable",h:7.5,c:"Gym",n:"Functional trainer (cable crossover)",w:6,d:4,cl:4,cf:1,cost:[1500,5000]},
  {r:"f-ellip",h:5.5,c:"Gym",n:"Elliptical",k:[1.5,1.5,1.5,1.5],w:3,d:7,p:[120,300,20,0],cost:[800,4000]},
  {r:"f-stair",h:6,c:"Gym",n:"Stair climber",k:[1,0.5,1.5,1.5],w:3,d:5,p:[120,500,20,1],cost:[2000,6000]},
- {r:"f-turf",h:0.1,c:"Gym",n:"Turf lane (sled / sprints)",w:6,d:30,cl:0,cost:[800,3000]},
+ {r:"f-turf",cs:["Sport"],h:0.1,c:"Gym",n:"Turf lane (sled / sprints)",w:6,d:30,cl:0,cost:[800,3000]},
  {r:"f-sauna",h:7,c:"Gym",cs:["Bathroom"],n:"Sauna",w:6,d:5,cl:2,cf:1,p:[240,6000,40,1],est:1,cost:[4000,12000],no:"Electric heater on its own 240V circuit; infrared models can run on 120V."},
  {r:"f-plunge",h:3,c:"Gym",cs:["Bathroom"],n:"Cold plunge tub",w:3,d:6,cl:2,p:[120,1200,20,1],est:1,a:["plumbing"],cost:[2000,10000],no:"Chiller needs its own circuit. Plan a drain nearby for water changes."},
  // Woodworking (more)
@@ -1146,12 +1146,12 @@ var CATALOG=[
  {r:"w-scroll",h:4,c:"Workshop",n:"Scroll saw",w:2.5,d:1.5,cl:2,cf:1,p:[120,200,20,0],cost:[150,1500]},
  {r:"w-panel",h:7,c:"Workshop",n:"Wall-mounted panel saw",w:9,d:2,cl:4,cf:1,p:[120,1800,20,1],est:1,a:["dust"],cost:[2000,6000],no:"Cuts full 4 × 8 sheets standing up, against a wall."},
  // Home Theater & Music
- {r:"ht-row3",h:3.4,c:"Lounge",cs:["Game Room"],n:"Theater recliner row",w:9,d:3.5,cl:2,cf:1,p:[120,300,20,0],est:1,cost:[2000,12000],no:"Power recliners need about 2 ft more in front when reclined."},
+ {r:"ht-row3",h:3.4,c:"Lounge",cs:["Game Room","Sport"],n:"Theater recliner row",w:9,d:3.5,cl:2,cf:1,p:[120,300,20,0],est:1,cost:[2000,12000],no:"Power recliners need about 2 ft more in front when reclined."},
  {r:"ht-riser",h:1.2,c:"Lounge",n:"Theater riser (for a second row)",w:14,d:6,cl:0,cost:[1000,4000],no:"12–18 in platform so the back row sees over the front."},
  {r:"ht-screen",h:9,c:"Lounge",n:"Projector + screen wall",w:12,d:1.5,cl:0,p:[120,1000,20,0],est:1,cost:[1500,8000],no:"Screen plus speakers; the projector hangs mid-room. Seat about 1.2–1.5 × the screen width back."},
  {r:"ht-proj",h:1,c:"Home Theater & Music",n:"Ceiling projector",w:1.5,d:1.5,cl:0,ov:1,p:[120,400,20,0],est:1,hide:1,cost:[1500,6000],no:"Retired: now part of the projection screen wall."},
  {r:"ht-sub",h:1.7,c:"Music",cs:["Lounge"],n:"Subwoofer",k:[0,0,0,0],w:2,d:2,p:[120,500,20,0],est:1,cost:[400,3000]},
- {r:"ht-speaker",h:3.8,c:"Music",cs:["Lounge"],n:"Floor-standing speaker",k:[0,0,0,0],w:1.2,d:1.2,cost:[300,3000]},
+ {r:"ht-speaker",h:3.8,c:"Music",cs:["Lounge","Gym"],n:"Floor-standing speaker",k:[0,0,0,0],w:1.2,d:1.2,cost:[300,3000]},
  {r:"ht-rack",h:4,c:"Music",cs:["Lounge"],n:"AV equipment rack",w:2,d:2,cl:3,cf:1,p:[120,1000,20,1],est:1,cost:[500,3000]},
  {r:"mu-drums",h:4.5,c:"Music",n:"Drum kit (acoustic)",w:6,d:5,cl:2,cost:[700,5000],no:"Loud: put it on a rug or riser and away from the lounge if you can."},
  {r:"mu-edrums",h:4.5,c:"Music",n:"Electronic drum kit",w:5,d:4,cl:2,p:[120,100,20,0],cost:[500,4000]},
@@ -1192,7 +1192,7 @@ var CATALOG=[
  {r:"cr-sew",h:3,c:"Office",cs:["Workshop"],n:"Sewing table + machine",w:4,d:2,cl:3,cf:1,p:[120,200,20,0],cost:[300,2500]},
  {r:"cr-serger",h:3,c:"Office",cs:["Workshop"],n:"Serger / overlocker station",w:3,d:2,cl:3,cf:1,p:[120,150,20,0],cost:[300,1500]},
  {r:"cr-quilt",h:4,c:"Workshop",n:"Long-arm quilting frame",k:[2.5,2.5,1,1],w:12,d:4,p:[120,400,20,0],est:1,cost:[8000,25000],no:"You walk along both long sides while quilting."},
- {r:"cr-cut",h:3,c:"Workshop",n:"Craft cutting table (counter height)",w:6,d:3,cl:3,cost:[300,1500]},
+ {r:"cr-cut",cs:["Office"],h:3,c:"Workshop",n:"Craft cutting table (counter height)",w:6,d:3,cl:3,cost:[300,1500]},
  {r:"cr-wheel",h:2,c:"Workshop",n:"Pottery wheel",w:2,d:3,cl:2,cf:1,p:[120,400,20,0],a:["plumbing"],cost:[600,2000],no:"Messy: a utility sink with a clay trap nearby helps."},
  {r:"cr-kiln1",h:2.5,c:"Workshop",n:"Kiln — hobby (120V)",w:2,d:2,cl:2,p:[120,1800,20,1],a:["fumes"],cost:[800,2000],no:"Keep 1–1.5 ft from walls and vent the fumes."},
  {r:"cr-kiln2",h:4,c:"Workshop",n:"Kiln — studio (240V)",w:3,d:3,cl:2,p:[240,11500,60,1],est:1,a:["fumes"],cost:[2500,6000],no:"Usually a 48 A load on a 60 A circuit. Vent it."},
@@ -1296,7 +1296,7 @@ var CATALOG=[
  {r:"ac-cue",h:4.6,mt:"wall",y0:1.2,c:"Accessories",n:"Wall cue rack",w:2,d:0.4,cl:1,cf:1,p:null,cost:[60,250],no:"Holds 8 cues, the rack, chalk and a brush. Comes with a pool table; hang it on a wall you can reach without leaning over the table."},
  {r:"wl-fak",h:1.3,mt:"wall",y0:4,c:"Safety",cs:["Workshop","Gym","Kitchen"],n:"First-aid kit (wall cabinet)",w:1.3,d:0.4,cl:1,cf:1,p:null,cost:[60,250],no:"A stocked first-aid cabinet where everyone can see it, usually near the exit or the shop."},
  {r:"wl-aed",h:1.5,mt:"wall",y0:3.5,c:"Safety",n:"AED cabinet",w:1.3,d:0.6,cl:2,cf:1,p:null,cost:[1200,2500],no:"Defibrillator in an alarmed wall cabinet. Mount the handle no higher than 4 ft so anyone can reach it."},
- {r:"wl-tv",h:2.8,mt:"wall",y0:3.5,c:"Lounge",cs:["Game Room","Bedroom","Gym","Kitchen"],n:"Wall TV (75 in)",w:5.5,d:0.4,cl:0,p:[120,300,15,0],est:1,cost:[700,2500],no:"Flat-mounted TV. Eye level for a seated viewer is about 3.5 ft to the middle of the screen; higher over a bar or fireplace."},
+ {r:"wl-tv",h:2.8,mt:"wall",y0:3.5,c:"Lounge",cs:["Game Room","Bedroom","Gym","Kitchen","Office"],n:"Wall TV (75 in)",w:5.5,d:0.4,cl:0,p:[120,300,15,0],est:1,cost:[700,2500],no:"Flat-mounted TV. Eye level for a seated viewer is about 3.5 ft to the middle of the screen; higher over a bar or fireplace."},
  {r:"wl-sign",h:2,mt:"wall",y0:6,c:"Lounge",cs:["Game Room","Music"],n:"Neon / LED sign",w:3,d:0.2,cl:0,p:[120,60,15,0],cost:[150,900]},
  {r:"wl-split",h:1,mt:"wall",y0:7,c:"Storage & Utility",n:"Mini-split head (wall AC / heat)",w:3,d:0.8,cl:1,cf:1,p:[240,1500,20,1],cost:[1500,4500],no:"Indoor unit of a ductless heat pump. Needs about 6 in above it and a line set through the wall to the outdoor unit."},
  {r:"wl-peg",h:4,mt:"wall",y0:3.5,c:"Workshop",n:"Pegboard tool wall",w:8,d:0.3,cl:0,p:null,cost:[100,400],no:"Hangs above a bench so tools are in reach."},
@@ -1328,7 +1328,7 @@ var CATALOG=[
  {r:"f-hightop",h:3.5,c:"Lounge",cs:["Game Room"],n:"High-top table + stools",w:3,d:3,cl:2,cost:[400,1800]},
  {r:"f-game4",h:2.5,c:"Lounge",cs:["Game Room"],n:"Game table (cards & board games)",w:3.5,d:3.5,cl:3,cost:[400,2500]},
  {r:"f-chess",h:2.5,c:"Lounge",cs:["Game Room","Office"],n:"Chess table + chairs",w:2.5,d:2.5,cl:2.5,cost:[300,1500]},
- {r:"f-massage",h:3.8,c:"Lounge",n:"Massage chair",k:[1,1,0,0],w:3,d:5,p:[120,200,20,0],cost:[1500,8000],no:"Needs room behind to recline."},
+ {r:"f-massage",cs:["Gym"],h:3.8,c:"Lounge",n:"Massage chair",k:[1,1,0,0],w:3,d:5,p:[120,200,20,0],cost:[1500,8000],no:"Needs room behind to recline."},
  // Bedroom
  {r:"bd-king",h:4,c:"Bedroom",n:"King bed + headboard",k:[0,0,0,0],w:6.6,d:7.2,p:null,cost:[1200,6000],no:"A king mattress is 76 × 80 in; the frame and headboard add a few inches. Leave 24–36 in on both sides and at the foot so people can walk round it and make the bed."},
  {r:"bd-queen",h:4,c:"Bedroom",n:"Queen bed + headboard",k:[0,0,0,0],w:5.4,d:7.2,p:null,cost:[800,4000],no:"A queen mattress is 60 × 80 in. The most common guest-room bed; 24–36 in each side and at the foot."},
@@ -1362,7 +1362,7 @@ var CATALOG=[
  {r:"l-coffee",h:3,c:"Lounge",cs:["Kitchen","Office"],n:"Coffee bar (counter + espresso machine)",w:5,d:2,cl:3,cf:1,p:[120,1800,20,1],est:1,cost:[1500,6000],no:"Plumbed espresso machines also need a water line and drain."},
  {r:"l-glass",h:2.8,c:"Lounge",n:"Undercounter glass washer",w:2,d:2,cl:2.5,cf:1,p:[120,1800,20,1],a:["plumbing"],cost:[1500,5000],ov:1},
  {r:"l-popcorn",h:5,c:"Lounge",cs:["Game Room"],n:"Popcorn machine (cart)",w:2.5,d:2,cl:2,cf:1,p:[120,1400,20,0],cost:[300,1500]},
- {r:"l-pizza",h:4,c:"Lounge",n:"Electric pizza oven (on a stand)",w:3,d:3,cl:3,cf:1,p:[240,5000,30,1],est:1,cost:[1000,6000],no:"Indoor electric ovens avoid the hood that gas or wood would need."},
+ {r:"l-pizza",cs:["Kitchen"],h:4,c:"Lounge",n:"Electric pizza oven (on a stand)",w:3,d:3,cl:3,cf:1,p:[240,5000,30,1],est:1,cost:[1000,6000],no:"Indoor electric ovens avoid the hood that gas or wood would need."},
  {r:"l-jukebox",h:5.3,c:"Lounge",cs:["Game Room"],n:"Jukebox",w:3,d:2,cl:2,cf:1,p:[120,300,20,0],cost:[2000,9000]},
  {r:"l-tvwall",h:8,c:"Lounge",cs:["Game Room"],n:"Sports TV wall (multi-screen + console)",w:12,d:1.5,cl:0,p:[120,1200,20,1],est:1,cost:[3000,10000]},
  {r:"l-records",h:4,c:"Lounge",n:"Record console + shelf (vinyl corner)",w:5,d:1.5,cl:3,cf:1,p:[120,200,20,0],cost:[500,3000]},
@@ -5453,11 +5453,76 @@ var RDG={Workshop:[
  ['Work surfaces',[['Workbench','bench',['wl-foldb','w-bench'],{def:'w-bench'}],['Assembly table','bench',['w-assy']],['Electronics bench','chip',['m-bench']],['Computer desk','desk',['o-desk','o-stand']],['Packing & shipping','box',['s-pack']]]],
  ['Storage',[['Shelving','shelf',['s-shelf','s-bins','s-heavy']],['Lumber & sheet goods','shelf',['wl-lumber','w-lumber','s-sheet'],{def:'w-lumber'}],['Material storage','spool',['m-filament','s-cab']],['Tool wall','wall',['wl-peg','wl-cleat','w-wall']],['Tool cabinet','chest',['wl-toolcab','s-cab']]]]
 ]};
+// the other themes: tiles show the library's own top-down drawing of the usual pick (no line icon)
+Object.assign(RDG,{
+Lounge:[
+ ['Seating',[['Sofa',0,['f-sofa']],['Sectional sofa',0,['f-sectL','f-sectU']],['Lounge seating group',0,['l-seat']],['Armchairs',0,['f-chair','bd-reading']],['Massage chair',0,['f-massage']]]],
+ ['TV & theater',[['TV',0,['f-tv','wl-tv']],['Big screen / projector',0,['wl-pulls','l-tv','ht-screen']],['Theater seating',0,['ht-row3']],['Theater riser',0,['ht-riser']],['Surround sound',0,[],{set:[['ht-speaker'],['ht-sub']]}],['AV rack',0,['ht-rack']],['Sports TV wall',0,['l-tvwall']]]],
+ ['Bar & drinks',[['Bar',0,['l-barc','l-bar']],['Bar stools',0,['f-stool']],['Drink rail',0,['wl-ledge','l-rail']],['Kegerator',0,['l-keg']],['Drinks fridge',0,['s-mini','kr-bev','l-fridge']],['Ice maker',0,['l-ice','l-icec']],['Wine',0,['l-wine','l-winewall']],['Back-bar shelves',0,['wl-bottle']],['Coffee bar',0,['l-coffee']],['Glass washer',0,['l-glass']]]],
+ ['Tables & games',[['Coffee table',0,['f-coffee']],['Dining table',0,['f-round4','f-dine8']],['High-top table',0,['f-hightop']],['Game table',0,['f-game4','f-chess']],['Pool table',0,['g-pool']],['Darts',0,['g-dartb']]]],
+ ['Fun extras',[['Fireplace',0,['wl-fire','f-fireplace','f-fire']],['Jukebox',0,['l-jukebox']],['Record corner',0,['l-records']],['Popcorn machine',0,['l-popcorn']],['Pizza oven',0,['l-pizza']],['DJ booth',0,['mu-dj']],['Karaoke',0,['mu-karaoke']]]],
+ ['Walls & storage',[['Bookshelf',0,['o-books']],['Art & signs',0,['wl-art','wl-sign']],['Acoustic panels',0,['wl-acoustic']]]]],
+'Game Room':[
+ ['Table games',[['Pool table',0,['g-pool']],['Ping-pong',0,['c-pp']],['Air hockey',0,['g-airh']],['Foosball',0,['g-foos']],['Shuffleboard',0,['g-shuffle']],['Bubble hockey',0,['g-bubble']],['Poker table',0,['g-poker']],['Game table',0,['f-game4','f-chess']],['Beer pong',0,['g-beerpong']]]],
+ ['Arcade',[['Arcade cabinets',0,['g-cocktail','g-cab']],['Pinball',0,['g-pin']],['Light-gun shooter',0,['g-gun']],['Skee-Ball',0,['g-skee']],['Basketball arcade',0,['g-bball']],['Claw machine',0,['g-claw']]]],
+ ['Video games & sims',[['Gaming station',0,['g-console']],['Racing sim',0,['g-sim']],['Motion platform',0,['x-motion']],['VR space',0,['g-vr']],['Golf simulator',0,['c-golf1','c-golf2','c-golf3']]]],
+ ['Throwing & lanes',[['Darts',0,['g-dartb','g-darts']],['Cornhole',0,['g-cornhole']],['Axe throwing',0,['g-axe']],['Bowling lane',0,['c-bowlmini','c-bowl']],['Putting green',0,['g-putt']]]],
+ ['Seating & bar',[['Sofa',0,['f-sofa','f-sectL']],['Armchairs',0,['f-chair']],['High-top table',0,['f-hightop']],['Bar',0,['l-barc','l-bar']],['Bar stools',0,['f-stool']],['Drinks fridge',0,['s-mini','kr-bev','l-fridge']],['Kegerator',0,['l-keg']],['Popcorn machine',0,['l-popcorn']]]],
+ ['Screens & sound',[['TV',0,['wl-tv','f-tv']],['Sports TV wall',0,['l-tvwall']],['Jukebox',0,['l-jukebox']],['Karaoke',0,['mu-karaoke']],['Neon sign',0,['wl-sign']],['Memorabilia',0,['wl-jersey']]]]],
+Music:[
+ ['Instruments',[['Drum kit',0,['mu-edrums','mu-drums']],['Piano',0,['mu-upright','mu-grand']],['Keyboard / synth',0,['mu-keys']],['Guitar & bass rig',0,['mu-guitar']],['Guitar wall hangers',0,['ac-guitar']],['DJ booth',0,['mu-dj']]]],
+ ['Recording',[['Mixing desk',0,['mu-desk']],['Vocal booth',0,['mu-booth']],['Studio monitors',0,['wl-monshelf']],['Speakers',0,['ht-speaker']],['Subwoofer',0,['ht-sub']],['Equipment rack',0,['ht-rack']]]],
+ ['Performance',[['Stage',0,['b-stage']],['Karaoke',0,['mu-karaoke']],['Video backdrop',0,['wl-backdrop']],['Ring light',0,['wl-ring']]]],
+ ['Sound treatment',[['Acoustic panels',0,['wl-acoustic']],['Bass traps',0,['wl-bass']]]],
+ ['Seating & storage',[['Sofa',0,['f-sofa']],['Armchair',0,['f-chair']],['Desk',0,['o-desk']],['Shelving',0,['o-books','s-shelf']],['Art & signs',0,['wl-art','wl-sign']]]]],
+Kitchen:[
+ ['Cooking',[['Range',0,['kr-range','kr-gasrange']],['Cooktop',0,['kr-cooktop']],['Wall ovens',0,['kr-wallov']],['Range hood',0,['wl-hood']],['Microwave',0,['kr-micro','wl-otr']],['Pizza oven',0,['l-pizza','kc-pizza']]]],
+ ['Cold',[['Refrigerator',0,['kr-fridge']],['Freezer',0,['kr-chest','kr-freezer']],['Beverage fridge',0,['kr-bev','l-wine']],['Ice maker',0,['l-ice']]]],
+ ['Counters & sinks',[['Counter + sink run',0,['kr-counter']],['Prep counter',0,['kr-base2','kr-prep']],['Sink',0,['kr-sink']],['Dishwasher',0,['kr-dw']],['Island',0,['kr-island','kr-islsink']],['Coffee bar',0,['l-coffee']]]],
+ ['Storage',[['Pantry',0,['kr-tall','kr-pantry']],['Upper cabinets',0,['wl-upper']],['Open shelving',0,['wl-oshelf']],['Trash pull-out',0,['kr-trash']],['Spice & knife racks',0,['wl-spice','wl-knife']]]],
+ ['Seating',[['Bar stools',0,['f-stool']],['Dining table',0,['f-round4','f-dine8']],['TV',0,['wl-tv']]]],
+ ['Commercial',[['Commercial range + hood',0,[],{set:[['kc-range'],['kc-hood']]}],['Griddle',0,['kc-griddle']],['Fryer',0,['kc-fryer']],['Charbroiler',0,['kc-broiler']],['Convection oven',0,['kc-conv']],['Reach-in fridge',0,['kc-under','kc-prepfr','kc-fridge']],['Reach-in freezer',0,['kc-freezer']],['Walk-in cooler',0,['kc-walkin']],['3-compartment sink',0,['kc-3sink']],['Hand-wash sink',0,['kc-hand']],['Dish station',0,[],{set:[['kc-dw'],['kc-dish']]}],['Prep table',0,['kc-table']],['Floor mixer',0,['kc-mixer']],['Steam table',0,['kc-steam']],['Dry storage',0,['kc-shelf','kc-rack']],['Mop sink',0,['kc-mop']]]]],
+Bedroom:[
+ ['Beds',[['King bed',0,['bd-king']],['Queen bed',0,['bd-queen']],['Full bed',0,['bd-full']],['Twin bed',0,['bd-twin']],['Bunk bed',0,['bd-bunk']],['Murphy bed',0,['bd-murphy']],['Nightstands',0,['bd-night']]]],
+ ['Storage',[['Dresser',0,['bd-dresser']],['Tall chest',0,['bd-chest']],['Wardrobe',0,['bd-wardrobe']],['Bookshelf',0,['o-books']],['Bed bench',0,['bd-bench']]]],
+ ['Comfort',[['Reading chair',0,['bd-reading','f-chair']],['Makeup vanity',0,['bd-vanity']],['Desk',0,['o-desk']],['TV',0,['wl-tv','f-tv']],['Mini fridge',0,['s-mini']]]],
+ ['Walls',[['Mirror',0,['wl-mirror']],['Art',0,['wl-art']]]]],
+Bathroom:[
+ ['Toilets & sinks',[['Toilet',0,['ba-toilet','ba-smart']],['Urinal',0,['ba-urinal']],['Vanity',0,['ba-pedestal','ba-van1','ba-van2']]]],
+ ['Bathing',[['Shower',0,['ba-shower','ba-walkin']],['Bathtub',0,['ba-tub','ba-freetub']],['Sauna',0,['f-sauna']],['Cold plunge',0,['f-plunge']]]],
+ ['Storage & extras',[['Linen cabinet',0,['ba-linen']],['Medicine cabinet',0,['wl-medcab']],['Heated towel rail',0,['ba-towel']],['Grab bars',0,['wl-grab']],['Dispensers',0,['wl-disp']],['Hand dryer',0,['wl-dryer']],['Mirror',0,['wl-mirror']],['Art',0,['wl-art']],['Water heater',0,['ba-tankless']]]]],
+Gym:[
+ ['Strength',[['Power rack',0,['wl-foldrack','f-rack']],['Home gym machine',0,['f-gym']],['Cable trainer',0,['f-cable']],['Free weights area',0,['f-free']],['Dumbbell rack',0,['wl-dbrack']],['Pull-up bar',0,['wl-pullup']],['Band anchors',0,['wl-anchor']]]],
+ ['Cardio',[['Treadmill',0,['f-tread']],['Exercise bike',0,['f-bike']],['Rowing machine',0,['f-row']],['Elliptical',0,['f-ellip']],['Stair climber',0,['f-stair']],['Turf lane',0,['f-turf']]]],
+ ['Climbing & training',[['Bouldering wall',0,['c-climb']],['Ninja rig',0,['c-ninja']]]],
+ ['Recovery',[['Sauna',0,['f-sauna']],['Cold plunge',0,['f-plunge']],['Massage chair',0,['f-massage']]]],
+ ['Extras',[['Mirrors',0,['wl-gymmirror','wl-mirror']],['TV',0,['wl-tv','f-tv']],['Towel station',0,['wl-towel']],['Mini fridge',0,['s-mini']],['Wall clock',0,['wl-clock']],['Speakers',0,['ht-speaker']]]]],
+Sport:[
+ ['Courts & hoops',[['Half basketball court',0,['c-half']],['Pickleball court',0,['c-pickle']],['Basketball shooting area',0,['c-hoop']],['Ball-return machine',0,['x-return']]]],
+ ['Golf',[['Golf simulator',0,['c-golf1','c-golf2','c-golf3']],['Putting green',0,['g-putt']]]],
+ ['Batting & tennis',[['Batting cage',0,['x-batting']],['Tennis ball machine lane',0,['x-tennis']]]],
+ ['Table & lane games',[['Ping-pong',0,['c-pp']],['Ping-pong robot',0,['c-robot']],['Cornhole',0,['g-cornhole']],['Axe throwing',0,['g-axe']]]],
+ ['Training',[['Bouldering wall',0,['c-climb']],['Ninja rig',0,['c-ninja']],['Turf lane',0,['f-turf']]]],
+ ['Extras',[['Divider net',0,['c-net']],['Spectator seating',0,['f-sofa','ht-row3']],['Scoreboard',0,['ac-score']],['Ball rack',0,['ac-balls']],['Towel station',0,['wl-towel']],['Mini fridge',0,['s-mini']]]]],
+Office:[
+ ['Desks & tables',[['Desk',0,['o-desk']],['L-shaped desk',0,['o-ldesk']],['Standing desk',0,['o-stand']],['Conference table',0,['o-conf']]]],
+ ['Storage & printing',[['Filing cabinet',0,['o-file']],['Bookshelf',0,['o-books']],['Printer',0,['o-copier']],['Shelving',0,['s-shelf']],['Storage cabinet',0,['s-cab']]]],
+ ['Comfort',[['Reading chair',0,['bd-reading','f-chair']],['Sofa',0,['f-sofa']],['Coffee bar',0,['l-coffee']],['Mini fridge',0,['s-mini']],['Chess table',0,['f-chess']]]],
+ ['Crafts',[['Sewing',0,['cr-sew','cr-serger']],['Painting easel',0,['cr-easel']],['Craft table',0,['cr-cut']]]],
+ ['Walls',[['Acoustic panels',0,['wl-acoustic']],['Art',0,['wl-art']],['Wall clock',0,['wl-clock']],['Wall TV',0,['wl-tv']]]]],
+'Grow Room':[
+ ['Growing',[['Hydroponic racks',0,['h-rack']],['Microgreens shelves',0,['h-micro']],['Grow tent',0,['h-tent']],['Flood & drain tables',0,['h-flood']],['Grow towers',0,['h-tower']]]],
+ ['Seeds & sprouts',[['Germination chamber',0,['h-germ']],['Seed soak station',0,['h-soak']],['Sprout rinse rack',0,['h-sproutr']],['Sprouting drum',0,['h-drum']]]],
+ ['Water & air',[['Nutrient tank',0,['h-tank']],['RO water filter',0,['h-ro']],['Dehumidifier',0,['h-dehu']],['Humidifier',0,['h-humid']],['Utility sink',0,['h-sink']],['Hose reel',0,['wl-hosereel']],['Timer & controller',0,['wl-timer']]]],
+ ['Harvest & storage',[['Wash & pack station',0,['h-wash']],['Work table',0,['kc-table']],['Cold storage',0,['kc-under','kc-fridge','kc-walkin']],['Shelving',0,['s-shelf']]]]]
+});
+// fittings some rooms always get
+var RDX_ALWAYS={'Bathroom':['wl-exfan'],'Grow Room':['wl-exfan']};
 var RD_LOOKS=[['bright','Clean & bright',['#ffffff','#d9dcdf','#9aa6b2','#2f7de1'],'White walls, light grey epoxy, cool daylight'],['ind','Industrial',['#5b5f63','#2b2b2b','#a37a4c','#c9c3b8'],'Concrete grey, black steel, exposed look'],['wood','Warm wood',['#d8b98d','#a8784b','#f3ead9','#5a4636'],'Plywood walls, wood tones, warm light'],['bold','Bold colour',['#1f4e79','#f2b134','#ffffff','#2b2b2b'],'One strong accent wall and a coloured floor'],['claude','Let Claude choose',['#f3f1ec','#e4e2dc','#d9d1f6','#6b4fd8'],'Whatever suits the work best']];
 var RDX_BUD=[['basic','Basic','Good entry-level and used gear, simple finishes'],['mid','Mid','Solid prosumer gear, tidy finishes'],['splurge','Splurge','Pro gear, nicer floors, walls and lighting']];
 function rdxShort(n){return String(n||'').split(/ — | \(|, /)[0]}
 // the groups for a theme; themes without hand-made groups get one tile per library thing
-function rdgList(th){if(RDG[th]&&!RDG[th].norm)RDG[th]=RDG[th].map(function(s){return [s[0],s[1].map(function(g){var o=g[3]||{};return {n:g[0],ic:g[1],ids:o.set?[].concat.apply([],o.set):g[2],set:o.set||null,farm:!!o.farm,def:o.def||null}}).filter(function(g){return g.ids.some(function(r){return LIB[r]})})]}),RDG[th].norm=1;
+function rdgList(th){if(RDG[th]&&!RDG[th].norm)RDG[th]=RDG[th].map(function(s){return [s[0],s[1].map(function(g){var o=g[3]||{};var ids=o.set?[].concat.apply([],o.set):g[2];return {n:g[0],ic:g[1]||null,pic:g[1]?null:ids.filter(function(r){return LIB[r]})[0],ids:ids,set:o.set||null,farm:!!o.farm,def:o.def||null}}).filter(function(g){return g.ids.some(function(r){return LIB[r]})})]}),RDG[th].norm=1;
  if(RDG[th])return RDG[th];var main=[],wall=[];Object.keys(LIB).forEach(function(r){var c=LIB[r];if(!c||c.ceiling||!c.w||!c.d||!rdIn(c,th))return;(isWM(c)?wall:main).push({n:rdxShort(c.n),pic:r,ids:[r]})});
  var out=[];if(main.length)out.push(['Main pieces',main]);if(wall.length)out.push(['On the walls',wall]);return out}
 function rdgFind(th,n){var g=null;rdgList(th).forEach(function(s){s[1].forEach(function(x){if(x.n===n)g=x})});return g}
@@ -5510,6 +5575,7 @@ function rdEnsure(plan,t,cfg,must){plan=JSON.parse(JSON.stringify(plan||{}));var
  items=add.concat(items);
  RDX_SUP.forEach(function(s){var n=count(s.need);if(!n)return;var want=Math.min(s.max,n),have=count(function(c){return RDT(c,s.has)});if(have>=want)return;var r=s.add(n);if(!LIB[r])return;var ref=items.filter(function(q){return s.need(LIB[q.id])})[0];
   items.push({id:r,qty:want-have,place:s.wall?'wall':'near',ref:ref?ref.id:''})});
+ (RDX_ALWAYS[t.th]||[]).forEach(function(r){if(LIB[r]&&!count(function(c){return c.r===r}))items.push({id:r,qty:1,place:'wall'})});
  if(RDX_FAK[t.th]&&LIB['wl-fak']&&!count(function(c){return c.r==='wl-fak'}))items.push({id:'wl-fak',qty:1,place:'wall'});
  plan.items=items;return plan}
 // the area as it is now, to tell whether a draft was made for it
@@ -5580,7 +5646,7 @@ function rdxRender(){if(!RDX)return;var t=tBy(RDX.tid);if(!t){rdxClose();return}
  var nav=labs.map(function(l,i){var n=i+1;return n===st?'<span class="on">'+n+' · '+esc(l)+'</span>':n<st?'<span class="done">✓ '+n+' · '+esc(l)+'</span>':'<span>'+n+' · '+esc(l)+'</span>'}).join('');
  var h='<div class="rdx-top"><b class="rdx-t">Space Planner</b><span class="rdx-badge">Room Designer</span><span class="rdx-area">'+esc(t.th)+' · '+esc(tWhere(t))+' · '+Math.round(fArea(t)).toLocaleString()+' sq ft</span><span class="rdx-fill"></span><nav class="rdx-steps" aria-label="Steps">'+nav+'</nav><span class="rdx-fill"></span><button type="button" class="rdx-btn" data-a="leave">Leave Room Designer</button></div><div class="rdx-body">',bar='',plan='';
  if(st===1){var m=rdgMeter(t,RDX.picks,RDX.bud),np=Object.keys(RDX.picks).length;
-  h+='<section class="rdx-panel rdx-wide" aria-label="Must-haves"><div class="rdx-head">'+(RDX.restart?'<div class="rdx-warn"><b>Starting fresh for the area as it is now</b>Your last picks are filled in. Change anything you like.</div>':'')+'<h1>What has to be in it?</h1><p class="rdx-sub">Open a section and tap to add. Use − and + to set how many; tap a picked one again to take it out. Claude picks the models and adds what each machine needs, like dust collection, air, power and safety gear.</p>'+
+  h+='<section class="rdx-panel rdx-wide" aria-label="Must-haves"><div class="rdx-head">'+(RDX.restart?'<div class="rdx-warn"><b>Starting fresh for the area as it is now</b>Your last picks are filled in. Change anything you like.</div>':'')+'<h1>What has to be in it?</h1><p class="rdx-sub">Open a section and tap to add. Use − and + to set how many; tap a picked one again to take it out. '+(t.th==='Workshop'?'Claude picks the models and adds what each machine needs, like dust collection, air, power and safety gear.':'Claude picks the models and sizes to suit the budget, and adds what the room needs, like lighting, ventilation and safety items.')+'</p>'+
    '<div class="rdx-meter" style="border-color:'+m.bd+';background:'+m.bg+'"><div class="rdx-mrow"><b style="color:'+m.fg+'">'+m.title+'</b><span class="rdx-fill"></span><span>'+m.nums+'</span></div><div class="rdx-track"><i style="width:'+m.pct+'%;background:'+m.bar+'"></i></div>'+(m.wall?'<div class="rdx-mw">'+m.wall+'</div>':'')+'</div></div><div class="rdx-scroll rdx-s1">'+
    rdgList(t.th).map(function(s){var sn=s[0],gs=s[1],open=!!RDX.open[sn],pk=gs.filter(function(g){return RDX.picks[g.n]}).length;
     var o='<button type="button" class="rdx-sec'+(open?' open':'')+'" data-a="sec" data-k="'+esc(sn)+'" aria-expanded="'+open+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55524b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate('+(open?90:0)+'deg)"><path d="m9 6 6 6-6 6"/></svg><span class="nm">'+esc(sn)+'</span>'+(pk?'<span class="pk">'+pk+' picked</span>':'')+'<span class="ct">'+gs.length+' options</span></button>';

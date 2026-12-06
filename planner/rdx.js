@@ -22,11 +22,76 @@ var RDG={Workshop:[
  ['Work surfaces',[['Workbench','bench',['wl-foldb','w-bench'],{def:'w-bench'}],['Assembly table','bench',['w-assy']],['Electronics bench','chip',['m-bench']],['Computer desk','desk',['o-desk','o-stand']],['Packing & shipping','box',['s-pack']]]],
  ['Storage',[['Shelving','shelf',['s-shelf','s-bins','s-heavy']],['Lumber & sheet goods','shelf',['wl-lumber','w-lumber','s-sheet'],{def:'w-lumber'}],['Material storage','spool',['m-filament','s-cab']],['Tool wall','wall',['wl-peg','wl-cleat','w-wall']],['Tool cabinet','chest',['wl-toolcab','s-cab']]]]
 ]};
+// the other themes: tiles show the library's own top-down drawing of the usual pick (no line icon)
+Object.assign(RDG,{
+Lounge:[
+ ['Seating',[['Sofa',0,['f-sofa']],['Sectional sofa',0,['f-sectL','f-sectU']],['Lounge seating group',0,['l-seat']],['Armchairs',0,['f-chair','bd-reading']],['Massage chair',0,['f-massage']]]],
+ ['TV & theater',[['TV',0,['f-tv','wl-tv']],['Big screen / projector',0,['wl-pulls','l-tv','ht-screen']],['Theater seating',0,['ht-row3']],['Theater riser',0,['ht-riser']],['Surround sound',0,[],{set:[['ht-speaker'],['ht-sub']]}],['AV rack',0,['ht-rack']],['Sports TV wall',0,['l-tvwall']]]],
+ ['Bar & drinks',[['Bar',0,['l-barc','l-bar']],['Bar stools',0,['f-stool']],['Drink rail',0,['wl-ledge','l-rail']],['Kegerator',0,['l-keg']],['Drinks fridge',0,['s-mini','kr-bev','l-fridge']],['Ice maker',0,['l-ice','l-icec']],['Wine',0,['l-wine','l-winewall']],['Back-bar shelves',0,['wl-bottle']],['Coffee bar',0,['l-coffee']],['Glass washer',0,['l-glass']]]],
+ ['Tables & games',[['Coffee table',0,['f-coffee']],['Dining table',0,['f-round4','f-dine8']],['High-top table',0,['f-hightop']],['Game table',0,['f-game4','f-chess']],['Pool table',0,['g-pool']],['Darts',0,['g-dartb']]]],
+ ['Fun extras',[['Fireplace',0,['wl-fire','f-fireplace','f-fire']],['Jukebox',0,['l-jukebox']],['Record corner',0,['l-records']],['Popcorn machine',0,['l-popcorn']],['Pizza oven',0,['l-pizza']],['DJ booth',0,['mu-dj']],['Karaoke',0,['mu-karaoke']]]],
+ ['Walls & storage',[['Bookshelf',0,['o-books']],['Art & signs',0,['wl-art','wl-sign']],['Acoustic panels',0,['wl-acoustic']]]]],
+'Game Room':[
+ ['Table games',[['Pool table',0,['g-pool']],['Ping-pong',0,['c-pp']],['Air hockey',0,['g-airh']],['Foosball',0,['g-foos']],['Shuffleboard',0,['g-shuffle']],['Bubble hockey',0,['g-bubble']],['Poker table',0,['g-poker']],['Game table',0,['f-game4','f-chess']],['Beer pong',0,['g-beerpong']]]],
+ ['Arcade',[['Arcade cabinets',0,['g-cocktail','g-cab']],['Pinball',0,['g-pin']],['Light-gun shooter',0,['g-gun']],['Skee-Ball',0,['g-skee']],['Basketball arcade',0,['g-bball']],['Claw machine',0,['g-claw']]]],
+ ['Video games & sims',[['Gaming station',0,['g-console']],['Racing sim',0,['g-sim']],['Motion platform',0,['x-motion']],['VR space',0,['g-vr']],['Golf simulator',0,['c-golf1','c-golf2','c-golf3']]]],
+ ['Throwing & lanes',[['Darts',0,['g-dartb','g-darts']],['Cornhole',0,['g-cornhole']],['Axe throwing',0,['g-axe']],['Bowling lane',0,['c-bowlmini','c-bowl']],['Putting green',0,['g-putt']]]],
+ ['Seating & bar',[['Sofa',0,['f-sofa','f-sectL']],['Armchairs',0,['f-chair']],['High-top table',0,['f-hightop']],['Bar',0,['l-barc','l-bar']],['Bar stools',0,['f-stool']],['Drinks fridge',0,['s-mini','kr-bev','l-fridge']],['Kegerator',0,['l-keg']],['Popcorn machine',0,['l-popcorn']]]],
+ ['Screens & sound',[['TV',0,['wl-tv','f-tv']],['Sports TV wall',0,['l-tvwall']],['Jukebox',0,['l-jukebox']],['Karaoke',0,['mu-karaoke']],['Neon sign',0,['wl-sign']],['Memorabilia',0,['wl-jersey']]]]],
+Music:[
+ ['Instruments',[['Drum kit',0,['mu-edrums','mu-drums']],['Piano',0,['mu-upright','mu-grand']],['Keyboard / synth',0,['mu-keys']],['Guitar & bass rig',0,['mu-guitar']],['Guitar wall hangers',0,['ac-guitar']],['DJ booth',0,['mu-dj']]]],
+ ['Recording',[['Mixing desk',0,['mu-desk']],['Vocal booth',0,['mu-booth']],['Studio monitors',0,['wl-monshelf']],['Speakers',0,['ht-speaker']],['Subwoofer',0,['ht-sub']],['Equipment rack',0,['ht-rack']]]],
+ ['Performance',[['Stage',0,['b-stage']],['Karaoke',0,['mu-karaoke']],['Video backdrop',0,['wl-backdrop']],['Ring light',0,['wl-ring']]]],
+ ['Sound treatment',[['Acoustic panels',0,['wl-acoustic']],['Bass traps',0,['wl-bass']]]],
+ ['Seating & storage',[['Sofa',0,['f-sofa']],['Armchair',0,['f-chair']],['Desk',0,['o-desk']],['Shelving',0,['o-books','s-shelf']],['Art & signs',0,['wl-art','wl-sign']]]]],
+Kitchen:[
+ ['Cooking',[['Range',0,['kr-range','kr-gasrange']],['Cooktop',0,['kr-cooktop']],['Wall ovens',0,['kr-wallov']],['Range hood',0,['wl-hood']],['Microwave',0,['kr-micro','wl-otr']],['Pizza oven',0,['l-pizza','kc-pizza']]]],
+ ['Cold',[['Refrigerator',0,['kr-fridge']],['Freezer',0,['kr-chest','kr-freezer']],['Beverage fridge',0,['kr-bev','l-wine']],['Ice maker',0,['l-ice']]]],
+ ['Counters & sinks',[['Counter + sink run',0,['kr-counter']],['Prep counter',0,['kr-base2','kr-prep']],['Sink',0,['kr-sink']],['Dishwasher',0,['kr-dw']],['Island',0,['kr-island','kr-islsink']],['Coffee bar',0,['l-coffee']]]],
+ ['Storage',[['Pantry',0,['kr-tall','kr-pantry']],['Upper cabinets',0,['wl-upper']],['Open shelving',0,['wl-oshelf']],['Trash pull-out',0,['kr-trash']],['Spice & knife racks',0,['wl-spice','wl-knife']]]],
+ ['Seating',[['Bar stools',0,['f-stool']],['Dining table',0,['f-round4','f-dine8']],['TV',0,['wl-tv']]]],
+ ['Commercial',[['Commercial range + hood',0,[],{set:[['kc-range'],['kc-hood']]}],['Griddle',0,['kc-griddle']],['Fryer',0,['kc-fryer']],['Charbroiler',0,['kc-broiler']],['Convection oven',0,['kc-conv']],['Reach-in fridge',0,['kc-under','kc-prepfr','kc-fridge']],['Reach-in freezer',0,['kc-freezer']],['Walk-in cooler',0,['kc-walkin']],['3-compartment sink',0,['kc-3sink']],['Hand-wash sink',0,['kc-hand']],['Dish station',0,[],{set:[['kc-dw'],['kc-dish']]}],['Prep table',0,['kc-table']],['Floor mixer',0,['kc-mixer']],['Steam table',0,['kc-steam']],['Dry storage',0,['kc-shelf','kc-rack']],['Mop sink',0,['kc-mop']]]]],
+Bedroom:[
+ ['Beds',[['King bed',0,['bd-king']],['Queen bed',0,['bd-queen']],['Full bed',0,['bd-full']],['Twin bed',0,['bd-twin']],['Bunk bed',0,['bd-bunk']],['Murphy bed',0,['bd-murphy']],['Nightstands',0,['bd-night']]]],
+ ['Storage',[['Dresser',0,['bd-dresser']],['Tall chest',0,['bd-chest']],['Wardrobe',0,['bd-wardrobe']],['Bookshelf',0,['o-books']],['Bed bench',0,['bd-bench']]]],
+ ['Comfort',[['Reading chair',0,['bd-reading','f-chair']],['Makeup vanity',0,['bd-vanity']],['Desk',0,['o-desk']],['TV',0,['wl-tv','f-tv']],['Mini fridge',0,['s-mini']]]],
+ ['Walls',[['Mirror',0,['wl-mirror']],['Art',0,['wl-art']]]]],
+Bathroom:[
+ ['Toilets & sinks',[['Toilet',0,['ba-toilet','ba-smart']],['Urinal',0,['ba-urinal']],['Vanity',0,['ba-pedestal','ba-van1','ba-van2']]]],
+ ['Bathing',[['Shower',0,['ba-shower','ba-walkin']],['Bathtub',0,['ba-tub','ba-freetub']],['Sauna',0,['f-sauna']],['Cold plunge',0,['f-plunge']]]],
+ ['Storage & extras',[['Linen cabinet',0,['ba-linen']],['Medicine cabinet',0,['wl-medcab']],['Heated towel rail',0,['ba-towel']],['Grab bars',0,['wl-grab']],['Dispensers',0,['wl-disp']],['Hand dryer',0,['wl-dryer']],['Mirror',0,['wl-mirror']],['Art',0,['wl-art']],['Water heater',0,['ba-tankless']]]]],
+Gym:[
+ ['Strength',[['Power rack',0,['wl-foldrack','f-rack']],['Home gym machine',0,['f-gym']],['Cable trainer',0,['f-cable']],['Free weights area',0,['f-free']],['Dumbbell rack',0,['wl-dbrack']],['Pull-up bar',0,['wl-pullup']],['Band anchors',0,['wl-anchor']]]],
+ ['Cardio',[['Treadmill',0,['f-tread']],['Exercise bike',0,['f-bike']],['Rowing machine',0,['f-row']],['Elliptical',0,['f-ellip']],['Stair climber',0,['f-stair']],['Turf lane',0,['f-turf']]]],
+ ['Climbing & training',[['Bouldering wall',0,['c-climb']],['Ninja rig',0,['c-ninja']]]],
+ ['Recovery',[['Sauna',0,['f-sauna']],['Cold plunge',0,['f-plunge']],['Massage chair',0,['f-massage']]]],
+ ['Extras',[['Mirrors',0,['wl-gymmirror','wl-mirror']],['TV',0,['wl-tv','f-tv']],['Towel station',0,['wl-towel']],['Mini fridge',0,['s-mini']],['Wall clock',0,['wl-clock']],['Speakers',0,['ht-speaker']]]]],
+Sport:[
+ ['Courts & hoops',[['Half basketball court',0,['c-half']],['Pickleball court',0,['c-pickle']],['Basketball shooting area',0,['c-hoop']],['Ball-return machine',0,['x-return']]]],
+ ['Golf',[['Golf simulator',0,['c-golf1','c-golf2','c-golf3']],['Putting green',0,['g-putt']]]],
+ ['Batting & tennis',[['Batting cage',0,['x-batting']],['Tennis ball machine lane',0,['x-tennis']]]],
+ ['Table & lane games',[['Ping-pong',0,['c-pp']],['Ping-pong robot',0,['c-robot']],['Cornhole',0,['g-cornhole']],['Axe throwing',0,['g-axe']]]],
+ ['Training',[['Bouldering wall',0,['c-climb']],['Ninja rig',0,['c-ninja']],['Turf lane',0,['f-turf']]]],
+ ['Extras',[['Divider net',0,['c-net']],['Spectator seating',0,['f-sofa','ht-row3']],['Scoreboard',0,['ac-score']],['Ball rack',0,['ac-balls']],['Towel station',0,['wl-towel']],['Mini fridge',0,['s-mini']]]]],
+Office:[
+ ['Desks & tables',[['Desk',0,['o-desk']],['L-shaped desk',0,['o-ldesk']],['Standing desk',0,['o-stand']],['Conference table',0,['o-conf']]]],
+ ['Storage & printing',[['Filing cabinet',0,['o-file']],['Bookshelf',0,['o-books']],['Printer',0,['o-copier']],['Shelving',0,['s-shelf']],['Storage cabinet',0,['s-cab']]]],
+ ['Comfort',[['Reading chair',0,['bd-reading','f-chair']],['Sofa',0,['f-sofa']],['Coffee bar',0,['l-coffee']],['Mini fridge',0,['s-mini']],['Chess table',0,['f-chess']]]],
+ ['Crafts',[['Sewing',0,['cr-sew','cr-serger']],['Painting easel',0,['cr-easel']],['Craft table',0,['cr-cut']]]],
+ ['Walls',[['Acoustic panels',0,['wl-acoustic']],['Art',0,['wl-art']],['Wall clock',0,['wl-clock']],['Wall TV',0,['wl-tv']]]]],
+'Grow Room':[
+ ['Growing',[['Hydroponic racks',0,['h-rack']],['Microgreens shelves',0,['h-micro']],['Grow tent',0,['h-tent']],['Flood & drain tables',0,['h-flood']],['Grow towers',0,['h-tower']]]],
+ ['Seeds & sprouts',[['Germination chamber',0,['h-germ']],['Seed soak station',0,['h-soak']],['Sprout rinse rack',0,['h-sproutr']],['Sprouting drum',0,['h-drum']]]],
+ ['Water & air',[['Nutrient tank',0,['h-tank']],['RO water filter',0,['h-ro']],['Dehumidifier',0,['h-dehu']],['Humidifier',0,['h-humid']],['Utility sink',0,['h-sink']],['Hose reel',0,['wl-hosereel']],['Timer & controller',0,['wl-timer']]]],
+ ['Harvest & storage',[['Wash & pack station',0,['h-wash']],['Work table',0,['kc-table']],['Cold storage',0,['kc-under','kc-fridge','kc-walkin']],['Shelving',0,['s-shelf']]]]]
+});
+// fittings some rooms always get
+var RDX_ALWAYS={'Bathroom':['wl-exfan'],'Grow Room':['wl-exfan']};
 var RD_LOOKS=[['bright','Clean & bright',['#ffffff','#d9dcdf','#9aa6b2','#2f7de1'],'White walls, light grey epoxy, cool daylight'],['ind','Industrial',['#5b5f63','#2b2b2b','#a37a4c','#c9c3b8'],'Concrete grey, black steel, exposed look'],['wood','Warm wood',['#d8b98d','#a8784b','#f3ead9','#5a4636'],'Plywood walls, wood tones, warm light'],['bold','Bold colour',['#1f4e79','#f2b134','#ffffff','#2b2b2b'],'One strong accent wall and a coloured floor'],['claude','Let Claude choose',['#f3f1ec','#e4e2dc','#d9d1f6','#6b4fd8'],'Whatever suits the work best']];
 var RDX_BUD=[['basic','Basic','Good entry-level and used gear, simple finishes'],['mid','Mid','Solid prosumer gear, tidy finishes'],['splurge','Splurge','Pro gear, nicer floors, walls and lighting']];
 function rdxShort(n){return String(n||'').split(/ — | \(|, /)[0]}
 // the groups for a theme; themes without hand-made groups get one tile per library thing
-function rdgList(th){if(RDG[th]&&!RDG[th].norm)RDG[th]=RDG[th].map(function(s){return [s[0],s[1].map(function(g){var o=g[3]||{};return {n:g[0],ic:g[1],ids:o.set?[].concat.apply([],o.set):g[2],set:o.set||null,farm:!!o.farm,def:o.def||null}}).filter(function(g){return g.ids.some(function(r){return LIB[r]})})]}),RDG[th].norm=1;
+function rdgList(th){if(RDG[th]&&!RDG[th].norm)RDG[th]=RDG[th].map(function(s){return [s[0],s[1].map(function(g){var o=g[3]||{};var ids=o.set?[].concat.apply([],o.set):g[2];return {n:g[0],ic:g[1]||null,pic:g[1]?null:ids.filter(function(r){return LIB[r]})[0],ids:ids,set:o.set||null,farm:!!o.farm,def:o.def||null}}).filter(function(g){return g.ids.some(function(r){return LIB[r]})})]}),RDG[th].norm=1;
  if(RDG[th])return RDG[th];var main=[],wall=[];Object.keys(LIB).forEach(function(r){var c=LIB[r];if(!c||c.ceiling||!c.w||!c.d||!rdIn(c,th))return;(isWM(c)?wall:main).push({n:rdxShort(c.n),pic:r,ids:[r]})});
  var out=[];if(main.length)out.push(['Main pieces',main]);if(wall.length)out.push(['On the walls',wall]);return out}
 function rdgFind(th,n){var g=null;rdgList(th).forEach(function(s){s[1].forEach(function(x){if(x.n===n)g=x})});return g}
@@ -79,6 +144,7 @@ function rdEnsure(plan,t,cfg,must){plan=JSON.parse(JSON.stringify(plan||{}));var
  items=add.concat(items);
  RDX_SUP.forEach(function(s){var n=count(s.need);if(!n)return;var want=Math.min(s.max,n),have=count(function(c){return RDT(c,s.has)});if(have>=want)return;var r=s.add(n);if(!LIB[r])return;var ref=items.filter(function(q){return s.need(LIB[q.id])})[0];
   items.push({id:r,qty:want-have,place:s.wall?'wall':'near',ref:ref?ref.id:''})});
+ (RDX_ALWAYS[t.th]||[]).forEach(function(r){if(LIB[r]&&!count(function(c){return c.r===r}))items.push({id:r,qty:1,place:'wall'})});
  if(RDX_FAK[t.th]&&LIB['wl-fak']&&!count(function(c){return c.r==='wl-fak'}))items.push({id:'wl-fak',qty:1,place:'wall'});
  plan.items=items;return plan}
 // the area as it is now, to tell whether a draft was made for it
@@ -149,7 +215,7 @@ function rdxRender(){if(!RDX)return;var t=tBy(RDX.tid);if(!t){rdxClose();return}
  var nav=labs.map(function(l,i){var n=i+1;return n===st?'<span class="on">'+n+' · '+esc(l)+'</span>':n<st?'<span class="done">✓ '+n+' · '+esc(l)+'</span>':'<span>'+n+' · '+esc(l)+'</span>'}).join('');
  var h='<div class="rdx-top"><b class="rdx-t">Space Planner</b><span class="rdx-badge">Room Designer</span><span class="rdx-area">'+esc(t.th)+' · '+esc(tWhere(t))+' · '+Math.round(fArea(t)).toLocaleString()+' sq ft</span><span class="rdx-fill"></span><nav class="rdx-steps" aria-label="Steps">'+nav+'</nav><span class="rdx-fill"></span><button type="button" class="rdx-btn" data-a="leave">Leave Room Designer</button></div><div class="rdx-body">',bar='',plan='';
  if(st===1){var m=rdgMeter(t,RDX.picks,RDX.bud),np=Object.keys(RDX.picks).length;
-  h+='<section class="rdx-panel rdx-wide" aria-label="Must-haves"><div class="rdx-head">'+(RDX.restart?'<div class="rdx-warn"><b>Starting fresh for the area as it is now</b>Your last picks are filled in. Change anything you like.</div>':'')+'<h1>What has to be in it?</h1><p class="rdx-sub">Open a section and tap to add. Use − and + to set how many; tap a picked one again to take it out. Claude picks the models and adds what each machine needs, like dust collection, air, power and safety gear.</p>'+
+  h+='<section class="rdx-panel rdx-wide" aria-label="Must-haves"><div class="rdx-head">'+(RDX.restart?'<div class="rdx-warn"><b>Starting fresh for the area as it is now</b>Your last picks are filled in. Change anything you like.</div>':'')+'<h1>What has to be in it?</h1><p class="rdx-sub">Open a section and tap to add. Use − and + to set how many; tap a picked one again to take it out. '+(t.th==='Workshop'?'Claude picks the models and adds what each machine needs, like dust collection, air, power and safety gear.':'Claude picks the models and sizes to suit the budget, and adds what the room needs, like lighting, ventilation and safety items.')+'</p>'+
    '<div class="rdx-meter" style="border-color:'+m.bd+';background:'+m.bg+'"><div class="rdx-mrow"><b style="color:'+m.fg+'">'+m.title+'</b><span class="rdx-fill"></span><span>'+m.nums+'</span></div><div class="rdx-track"><i style="width:'+m.pct+'%;background:'+m.bar+'"></i></div>'+(m.wall?'<div class="rdx-mw">'+m.wall+'</div>':'')+'</div></div><div class="rdx-scroll rdx-s1">'+
    rdgList(t.th).map(function(s){var sn=s[0],gs=s[1],open=!!RDX.open[sn],pk=gs.filter(function(g){return RDX.picks[g.n]}).length;
     var o='<button type="button" class="rdx-sec'+(open?' open':'')+'" data-a="sec" data-k="'+esc(sn)+'" aria-expanded="'+open+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55524b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate('+(open?90:0)+'deg)"><path d="m9 6 6 6-6 6"/></svg><span class="nm">'+esc(sn)+'</span>'+(pk?'<span class="pk">'+pk+' picked</span>':'')+'<span class="ct">'+gs.length+' options</span></button>';
