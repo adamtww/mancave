@@ -86,7 +86,7 @@ function rdApply(t,plan){var out={fails:[],cost:[0,0],n:0},o=tOpt(t),W=P.room.w,
   if(isWM(c)?!o.do.wall:!o.do.furn)return;for(var n=0;n<Math.max(1,Math.min(12,Math.round(+q.qty)||1));n++)units.push({c:c,q:q,i:i})});
  if(o.do.wall&&LIB['sf-ext']&&typeof tagsOf==='function'&&!units.some(function(u){return RDT(u.c,'ext')})&&units.some(function(u){var tg=tagsOf(u.c);return ['spark','flame','heat','vapor','flam','dust'].some(function(x){return tg.indexOf(x)>=0})}))units.push({c:LIB['sf-ext'],q:{place:'wall'},i:999});
  // big floor pieces first (in Claude's order of importance within size bands), wall-mounted last
- units.sort(function(a,b){var wa=isWM(a.c)?1:0,wb=isWM(b.c)?1:0;if(wa!==wb)return wa-wb;var sa=a.c.w*a.c.d,sb=b.c.w*b.c.d;return (sb>=20?1:0)-(sa>=20?1:0)||a.i-b.i||sb-sa});
+ units.sort(function(a,b){var wa=isWM(a.c)?1:0,wb=isWM(b.c)?1:0;if(wa!==wb)return wa-wb;var xa=a.q&&a.q.place==='across'?0:1,xb=b.q&&b.q.place==='across'?0:1;if(xa!==xb)return xa-xb;var sa=a.c.w*a.c.d,sb=b.c.w*b.c.d;return (sb>=20?1:0)-(sa>=20?1:0)||a.i-b.i||sb-sa});
  var got={},OUT=rdEdges(t).some(function(e){return /OUTSIDE WALL/.test(e)}),DR=rdDoors(t),DRW=DR.filter(function(d){return d.len>=6}),DRM=DRW.length?DRW:DR;
  // runs: things that stand side by side along one wall, touching, in the order given (kitchen cabinets and appliances, a bar, benches)
  var addRec=function(c,b,rot){var ni={u:newU(),r:c.r,x:b.x,y:b.y,rot:rot,n:P.uid,placed:1,ta:tid};P.items.push(ni);if(!P.defs)P.defs={};if(!P.defs[c.r])P.defs[c.r]=JSON.parse(JSON.stringify(c));var rec={b:b,c:clr(c,b,rot),d:c,r:c.r,rot:rot,ta:1};placed.push(rec);got[c.r]=got[c.r]||rec;got[c.r+'#']={x:b.x+b.w/2,y:b.y+b.d/2};out.n++;if(c.cost){out.cost[0]+=c.cost[0];out.cost[1]+=c.cost[1]}return rec};
