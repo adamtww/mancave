@@ -1407,7 +1407,7 @@ function exBuild0(){var T=EX.T,W=P.room.w,D=P.room.d,H=P.room.h||10,S=new T.Scen
   S.add(sp);S.add(sp.target);if(g.room)bounce.push({cx:cx,cz:cz,y:y,ang:ang,col:col,I:I,hd:hd})});
  // bounce: light coming back off a room's floor and walls. Only the walls and ceiling block it (shadow layer 2), so furniture doesn't cast odd shadows, and it stays in the room
  bounce.forEach(function(q){if(nSh>=MAXSH||tu<1)return;tu--;var up=new T.PointLight(q.col,q.I*.4,q.hd*1.3,1);up.position.set(q.cx,q.y*.55,q.cz);
-  up.castShadow=true;up.shadow.camera.layers.set(2);up.shadow.mapSize.set(512,512);up.shadow.bias=-.002;up.shadow.normalBias=.05;up.shadow.radius=3;up.shadow.camera.near=.3;up.shadow.camera.far=60;nSh++;S.add(up)});
+  up.castShadow=true;up.userData.bounce=1;up.shadow.camera.layers.set(2);up.shadow.mapSize.set(512,512);up.shadow.bias=-.002;up.shadow.normalBias=.05;up.shadow.radius=3;up.shadow.camera.near=.3;up.shadow.camera.far=60;nSh++;S.add(up)});
  var maxL=Math.max(0,16-groups.length-bounce.length),lim=solo.length<=maxL?solo:Array.apply(null,Array(maxL)).map(function(_,i){return solo[Math.floor(i*solo.length/Math.max(1,maxL))]}),boost=solo.length/Math.max(1,lim.length),hasR=P.rooms&&P.rooms.length;
  var segD=function(px,pz,ax,az,bx,bz){var vx=bx-ax,vz=bz-az,t=Math.max(0,Math.min(1,((px-ax)*vx+(pz-az)*vz)/(vx*vx+vz*vz||1)));return Math.hypot(px-ax-t*vx,pz-az-t*vz)},
   wallD=function(L){var m=1e9;(P.rooms||[]).forEach(function(r){var x0=r.x,z0=r.y,x1=r.x+r.w,z1=r.y+r.d;m=Math.min(m,segD(L.x,L.z,x0,z0,x1,z0),segD(L.x,L.z,x1,z0,x1,z1),segD(L.x,L.z,x0,z1,x1,z1),segD(L.x,L.z,x0,z0,x0,z1))});return m};
@@ -1436,18 +1436,26 @@ function exClear(x,z){var m=4;EX.solid.forEach(function(s){var dx=Math.max(s.x-x
 function exHit(x,z){var W=P.room.w,D=P.room.d,out=(P.edoors||[]).some(function(d){return d.k==='door'});if(out){if(x<-120||z<-120||x>W+120||z>D+120)return true;var ws=EX.wallSolid||[];for(var j=0;j<ws.length;j++){var q=ws[j],ex=Math.max(q.x-x,0,x-(q.x+q.w)),ez=Math.max(q.z-z,0,z-(q.z+q.d));if(ex*ex+ez*ez<RAD*RAD)return true}}else if(x<RAD||z<RAD||x>W-RAD||z>D-RAD)return true;for(var i=0;i<EX.solid.length;i++){var s=EX.solid[i];if(s.door&&EX.doorsOff)continue;var dx=Math.max(s.x-x,0,x-(s.x+s.w)),dz=Math.max(s.z-z,0,z-(s.z+s.d));if(dx*dx+dz*dz<RAD*RAD)return true}return false}
 // a rebuilt scene needs its shadows worked out again: they're only rendered on entry (autoUpdate is off), so without this the new
 // lights use the old scene's shadow maps (leaving Summary for Explore fires a resize that rebuilds the scene right after entry)
-function exRebuild(){var old=EX.S;EX.S=exBuild();if(EX.r)EX.r.shadowMap.needsUpdate=true;if(old)old.traverse(function(o){if(o.isLight&&o.shadow&&o.shadow.map){o.shadow.map.dispose();o.shadow.map=null}})}
+// Shadows are worked out once (nothing moves), in two passes. The bounce light that brightens a room's walls must only be
+// blocked by walls (so it stays in its room), but the 3D library can't limit one light's shadows to some objects, so its
+// shadow is drawn first with everything else switched off, then frozen; the room lights' shadows are drawn after with everything on.
+function exBake(cam){var r=EX.r,S=EX.S;if(!r||!S)return;var T=EX.T,L2=new T.Layers();L2.set(2);var bl=[],ml=[],off=[];
+ S.traverse(function(o){if(o.isLight&&o.castShadow)(o.userData.bounce?bl:ml).push(o);else if((o.isMesh||o.isInstancedMesh)&&o.castShadow&&!o.layers.test(L2))off.push(o)});
+ [bl,ml].forEach(function(a){a.forEach(function(l){l.shadow.autoUpdate=false})});
+ if(bl.length){off.forEach(function(o){o.castShadow=false});bl.forEach(function(l){l.shadow.needsUpdate=true});ml.forEach(function(l){l.shadow.needsUpdate=false});r.shadowMap.needsUpdate=true;r.render(S,cam);off.forEach(function(o){o.castShadow=true})}
+ ml.forEach(function(l){l.shadow.needsUpdate=true});bl.forEach(function(l){l.shadow.needsUpdate=false});r.shadowMap.needsUpdate=true}
+function exRebuild(){var old=EX.S;EX.S=exBuild();EX.bake=1;if(old)old.traverse(function(o){if(o.isLight&&o.shadow&&o.shadow.map){o.shadow.map.dispose();o.shadow.map=null}})}
 // show or hide the door panels (doors, roll-up curtains); the openings stay. Hidden doors don't block walking
 EX.doorsOff=(function(){try{return localStorage.getItem('sp-exdoors')==='off'}catch(_){return false}})();
 function exDoors(off,quiet){if(!off&&EX.pos&&(EX.solid||[]).some(function(s){if(!s.door)return false;var dx=Math.max(s.x-EX.pos.x,0,EX.pos.x-(s.x+s.w)),dz=Math.max(s.z-EX.pos.z,0,EX.pos.z-(s.z+s.d));return dx*dx+dz*dz<RAD*RAD})){toast('Step out of the doorway first');return}
  EX.doorsOff=!!off;(EX.doorM||[]).forEach(function(m){m.visible=!EX.doorsOff});try{localStorage.setItem('sp-exdoors',EX.doorsOff?'off':'on')}catch(_){}
- var b=document.getElementById('exdoors');if(b){b.innerHTML=exDoorsLab();b.setAttribute('aria-pressed',String(EX.doorsOff))}if(!quiet)toast(EX.doorsOff?'Doors hidden: just the openings':'Doors shown');if(EX.r)EX.r.shadowMap.needsUpdate=true}
+ var b=document.getElementById('exdoors');if(b){b.innerHTML=exDoorsLab();b.setAttribute('aria-pressed',String(EX.doorsOff))}if(!quiet)toast(EX.doorsOff?'Doors hidden: just the openings':'Doors shown');EX.bake=1}
 function exDoorsLab(){return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 21V3h11v18"/>'+(EX.doorsOff?'':'<path d="M16 3l3 2v16l-3-2"/>')+'</svg>'+(EX.doorsOff?'Show doors':'Hide doors')+(TOUCH?'':' <kbd>H</kbd>')}
 function exStart(){var T=EX.T,host=$('#explore');host.innerHTML='<canvas id="excv"></canvas><button type="button" class="exdoors" id="exdoors" aria-pressed="'+EX.doorsOff+'">'+exDoorsLab()+'</button><div class="exhud">'+(TOUCH?'Left thumb: walk · drag anywhere else: look':'Drag to look · WASD / arrows to walk · Shift to run · Esc to leave')+'</div><div class="exjoy" id="exjoy"><i></i></div>'+(P.items.some(function(i){var c=defOf(i);return c&&c.ceiling&&/^cl-/.test(c.r)})||(P.zones&&P.zones.length)?'':'<div class="exnote">No ceiling lights yet, so the room has soft work light. Add a light zone in Lights view to see them here.</div>');
  var cv=$('#excv'),r=EX.r=new T.WebGLRenderer({canvas:cv,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio||1,TOUCH?1.5:2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.outputColorSpace=T.SRGBColorSpace;
  EX.S=exBuild();var dbt=document.getElementById('exdoors');if(dbt){dbt.addEventListener('pointerdown',function(e){e.stopPropagation()});dbt.onclick=function(e){e.stopPropagation();e.preventDefault();exDoors(!EX.doorsOff)}}
  // nothing in the scene moves while you walk around, so work the shadows out once on entry and reuse them every frame
- r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true;EX.cam=new T.PerspectiveCamera(70,1,.1,600);var sp=exSpawn(),es=eSpawn();if(es&&!exHit(es.x,es.y))sp=es;EX.pos={x:sp.x,z:sp.y};EX.yaw=sp.yaw||0;EX.pitch=-.05;exResume();exWallSpawn();
+ r.shadowMap.autoUpdate=false;EX.bake=1;EX.cam=new T.PerspectiveCamera(70,1,.1,600);var sp=exSpawn(),es=eSpawn();if(es&&!exHit(es.x,es.y))sp=es;EX.pos={x:sp.x,z:sp.y};EX.yaw=sp.yaw||0;EX.pitch=-.05;exResume();exWallSpawn();
  var size=function(){var b=host.getBoundingClientRect();r.setSize(b.width,b.height,false);EX.cam.aspect=b.width/Math.max(1,b.height);EX.cam.updateProjectionMatrix()};size();EX.size=size;
  // desktop: pointer lock look; touch: joystick + drag look
  cv.style.cursor='grab';cv.addEventListener('mousedown',function(e){if(e.button===0)cv.style.cursor='grabbing'});window.addEventListener('mouseup',function(){cv.style.cursor='grab'});
@@ -1464,7 +1472,7 @@ function exStart(){var T=EX.T,host=$('#explore');host.innerHTML='<canvas id="exc
 function exStep(dt){var k=EX.keys,f=(k.w||k.arrowup?1:0)-(k.s||k.arrowdown?1:0)-EX.joy.y,s=(k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)+EX.joy.x,L=Math.hypot(f,s);
  if(L>0){if(L>1){f/=L;s/=L}var sp=(k.shift?RUN:WALK)*dt,sy=Math.sin(EX.yaw),cy=Math.cos(EX.yaw),dx=(-sy*f+cy*s)*sp,dz=(-cy*f-sy*s)*sp,p=EX.pos;
   if(!exHit(p.x+dx,p.z))p.x+=dx;if(!exHit(p.x,p.z+dz))p.z+=dz}
- if(EX.spin)EX.spin.forEach(function(q){q.o.rotation.y+=q.v*dt});var c=EX.cam;c.position.set(EX.pos.x,EYE,EX.pos.z);c.rotation.order='YXZ';c.rotation.y=EX.yaw;c.rotation.x=EX.pitch;EX.r.render(EX.S,c)}
+ if(EX.spin)EX.spin.forEach(function(q){q.o.rotation.y+=q.v*dt});var c=EX.cam;c.position.set(EX.pos.x,EYE,EX.pos.z);c.rotation.order='YXZ';c.rotation.y=EX.yaw;c.rotation.x=EX.pitch;if(EX.bake){EX.bake=0;exBake(c)}EX.r.render(EX.S,c)}
 window.addEventListener('keydown',function(e){if(!EX.on||/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||''))return;var k=e.key.toLowerCase();if(k==='h'&&!e.repeat&&!e.metaKey&&!e.ctrlKey){e.preventDefault();exDoors(!EX.doorsOff);return}if(/^(w|a|s|d|arrowup|arrowdown|arrowleft|arrowright|shift)$/.test(k)){EX.keys[k]=true;e.preventDefault()}});
 window.addEventListener('keyup',function(e){EX.keys[e.key.toLowerCase()]=false});
 window.addEventListener('blur',function(){EX.keys={}});
