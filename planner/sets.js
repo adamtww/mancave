@@ -132,8 +132,8 @@ function geCardWire(){var g=function(){return gBy(GE.gid)};edWire({turn:function
    Drag a theme onto a room or open floor and Claude fills it in across every level. For now this is the interface only:
    the screen, the theme tiles and the list of themed areas. ---------------- */
 var RDM=false,RDPREV=null;
-function rdOpen(){if(RDM||BLD)return;RDPREV={lv:VW.lv,wt:VW.wt};RDM=true;VW.lv='g';VW.wt=undefined;sel=null;selG=null;selF=null;selZ=null;selO=null;libV=null;if(typeof WV!=='undefined')WV.win=null;document.body.classList.add('rdm');renderLib();render()}
-function rdClose(){if(!RDM)return;RDM=false;document.body.classList.remove('rdm');if(RDPREV){VW.lv=RDPREV.lv;VW.wt=RDPREV.wt}RDPREV=null;renderLib();render()}
+function rdOpen(){if(RDM||BLD)return;RDPREV={lv:VW.lv,wt:VW.wt};RDM=true;selT=null;VW.lv='g';VW.wt=undefined;sel=null;selG=null;selF=null;selZ=null;selO=null;libV=null;if(typeof WV!=='undefined')WV.win=null;document.body.classList.add('rdm');renderLib();render()}
+function rdClose(){if(!RDM)return;RDM=false;selT=null;document.body.classList.remove('rdm');if(RDPREV){VW.lv=RDPREV.lv;VW.wt=RDPREV.wt}RDPREV=null;renderLib();render()}
 var RD_SKIP=['Rooms & Zones','Storage & Utility','Accessories','Safety','My objects','My Objects'];
 var RD_HINT={'Lounge':'Sofas, TV wall, coffee tables','Game Room':'Pool, arcade, darts, foosball','Music':'Instruments, amps, recording desk','Kitchen':'Counters, appliances, island','Bedroom':'Bed, storage, reading chair','Bathroom':'Toilet, vanity, shower','Gym':'Rack, cardio, mats','Sport':'Golf sim, batting cage, hoops','Workshop':'Tools, benches, machines','Office':'Desk, shelves, meeting spot','Grow Room':'Racks, tents, tables, water'};
 var RD_ICO={'Lounge':'<rect x="3" y="14" width="24" height="9" rx="2"/><rect x="3" y="9" width="4" height="10" rx="1.5"/><rect x="23" y="9" width="4" height="10" rx="1.5"/>',
@@ -147,7 +147,7 @@ var RD_ICO={'Lounge':'<rect x="3" y="14" width="24" height="9" rx="2"/><rect x="
  'Workshop':'<path d="M8 22l9-9M17 13l3-3a3 3 0 0 0-4-4l-3 3 4 4z"/><path d="M6 24l3-3"/>',
  'Office':'<rect x="4" y="12" width="22" height="3" rx="1"/><path d="M7 15v9M23 15v9"/><rect x="11" y="5" width="9" height="6" rx="1"/>',
  'Grow Room':'<path d="M15 25V12"/><path d="M15 15c-5 0-7-3-7-7 5 0 7 3 7 7zM15 13c4 0 6-3 6-6-4 0-6 3-6 6z"/>'};
-function rdThemes(){return CATS.filter(function(c){return RD_SKIP.indexOf(c[0])<0&&CEILCATS.indexOf(c[0])<0&&RD_HINT[c[0]]})}
+function rdThemes(){return CATS.filter(function(c){return RD_SKIP.indexOf(c[0])<0&&CEILCATS.indexOf(c[0])<0&&RD_HINT[c[0]]}).slice().sort(function(a,b){return a[0].localeCompare(b[0])})}
 function rdIcon(n){return '<svg viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(RD_ICO[n]||'')+'</svg>'}
 function rdLib(){return '<div class="rdhow"><b>Let Claude design a space</b><ol><li>Drag a theme onto a room, or onto open floor.</li><li>On open floor, drag its edges to size it and move it where you want it.</li><li>Claude fills it in: furniture, wall items, flooring, wall finishes and lights. Pick the draft you like, then change anything you want.</li></ol></div>'+
  '<div class="lgrp2">Themes</div><div class="rdgrid">'+rdThemes().map(function(c){return '<div class="rdth" data-th="'+esc(c[0])+'" role="button" tabindex="0" style="--c:'+c[1]+'" title="Drag '+esc(c[0])+' onto a room or open floor"><div class="rdsw">'+rdIcon(c[0])+'</div><b>'+esc(c[0])+'</b><span>'+esc(RD_HINT[c[0]])+'</span></div>'}).join('')+'</div>'}
@@ -155,12 +155,73 @@ function rdLib(){return '<div class="rdhow"><b>Let Claude design a space</b><ol>
 function rdLibWire(){document.querySelectorAll('#lib .rdth').forEach(function(c){var n=c.dataset.th,col=c.style.getPropertyValue('--c'),d=null;
  c.onpointerdown=function(e){if(e.button>0)return;d={sx:e.clientX,sy:e.clientY,on:false};c.setPointerCapture&&c.setPointerCapture(e.pointerId)};
  c.onpointermove=function(e){if(!d)return;if(!d.on){if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<6)return;d.on=true;c.classList.add('lifted');document.body.classList.add('ldragging');var ch=document.createElement('div');ch.className='ldchip';ch.innerHTML='<div class="lart rdchip" style="background:'+col+'">'+rdIcon(n)+'</div><span>'+esc(n)+'</span>';document.body.appendChild(ch);d.chip=ch}
-  d.chip.style.transform='translate('+(e.clientX+14)+'px,'+(e.clientY+14)+'px)';var r=sv.getBoundingClientRect();d.over=e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom;d.chip.classList.toggle('over',d.over)};
+  d.chip.style.transform='translate('+(e.clientX+14)+'px,'+(e.clientY+14)+'px)';var r=sv.getBoundingClientRect();d.over=e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom;d.chip.classList.toggle('over',d.over);
+  if(!d.over){G.ghost.innerHTML='';d.p=null;return}d.p=toFt(e);var sh=tShape(n,d.p);G.ghost.innerHTML=sh?'<g pointer-events="none">'+tShapeSvg(sh,1/scale(),false)+'</g>':''};
  c.onpointerup=c.onpointercancel=function(e){var s=d;d=null;if(!s)return;c.classList.remove('lifted');document.body.classList.remove('ldragging');if(s.chip)s.chip.remove();
-  if(e.type==='pointerup'&&(s.over||!s.on))toast('Room Designer is coming soon: placing '+n+' isn\'t switched on yet')};
- c.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toast('Drag '+n+' onto a room or open floor (coming soon)')}}})}
+  G.ghost.innerHTML='';if(e.type==='pointerup'&&s.on&&s.over&&s.p)tAdd(n,s.p);else if(e.type==='pointerup'&&!s.on)toast('Drag '+n+' onto a room or onto open floor')};
+ c.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toast('Drag '+n+' onto a room or onto open floor')}}})}
 // side panel, nothing selected, Room Designer open: the themed areas on this plan
-function TH(){return P.themes||[]}
+function TH(){return THS().map(function(t){return {id:t.id,th:t.th,where:tWhere(t),sqft:fArea(t),done:t.done}})}
 function themesCard(){var ts=TH();return '<div class="card rdlist"><span class="lab">Themed areas on this plan <em>'+ts.length+'</em></span>'+
  (ts.length?ts.map(function(t){var c=(CATS.filter(function(q){return q[0]===t.th})[0]||[0,'#8a8fa8'])[1];return '<button type="button" class="rdarea" data-t="'+esc(t.id)+'" style="--c:'+c+'"><i></i><span><b>'+esc(t.th)+'</b><small>'+esc(t.where||'')+(t.sqft?' · '+Math.round(t.sqft)+' sq ft':'')+'</small></span><em class="'+(t.done?'done':'rdy')+'">'+(t.done?'Filled':'Ready to fill')+'</em></button>'}).join('')+'<p class="muted" style="margin:8px 2px 0">Tap one to select it on the plan.</p>'
   :'<div class="rdempty">No themed areas yet.<br>Drag a theme from the left onto a room or open floor.</div>')+'</div>'}
+
+/* ---- themed areas: where a theme has been dropped. Same shape rules as floors (half-foot cells, edges that can
+   grow round walls), stored as {id, th, x, y, w, d, ex}. Shown and edited only in Room Designer. ---- */
+var selT=null,td=null;
+function THS(){return P.themes||(P.themes=[])}
+function tBy(id){return THS().filter(function(t){return t.id===id})[0]||null}
+function thCol(th){return (CATS.filter(function(q){return q[0]===th})[0]||[0,'#8a8fa8'])[1]}
+// a typical starting size on open floor, in feet
+var TSIZE={'Bathroom':[8,8],'Bedroom':[14,12],'Game Room':[22,18],'Grow Room':[12,10],'Gym':[18,14],'Kitchen':[16,12],'Lounge':[18,14],'Music':[14,12],'Office':[12,10],'Sport':[24,18],'Workshop':[22,18]};
+function tWhere(t){var r=fRoom(t);return r?(r.n||'Room'):'Open floor'}
+function tCellFree(t,X,Y,rm){var px=X/2+.25,py=Y/2+.25;if(px<0||py<0||px>P.room.w||py>P.room.d)return false;if(roomAt(px,py)!==rm)return false;return !THS().some(function(o){return o!==t&&fIn(o,px,py)})}
+// what a drop at p would cover: the whole room (less any other themed area in it), or a starting-size area of open floor
+// centred on p, kept to the open-floor patch p is in
+function tShape(th,p){var W=P.room.w,D=P.room.d;if(p.x<0||p.y<0||p.x>W||p.y>D)return null;var rm=roomAt(p.x,p.y),set={},x0,y0,x1,y1;
+ if(rm){x0=rm.x;y0=rm.y;x1=rm.x+rm.w;y1=rm.y+rm.d}else{var s=TSIZE[th]||[14,12];x0=Math.round(Math.max(0,Math.min(W-s[0],p.x-s[0]/2)));y0=Math.round(Math.max(0,Math.min(D-s[1],p.y-s[1]/2)));x1=Math.min(W,x0+s[0]);y1=Math.min(D,y0+s[1])}
+ for(var Y=Math.round(y0*2);Y<Math.round(y1*2);Y++)for(var X=Math.round(x0*2);X<Math.round(x1*2);X++)if(tCellFree(null,X,Y,rm))set[X+','+Y]=1;
+ // keep only the piece joined to where it was dropped (or the biggest piece)
+ var keys=Object.keys(set);if(!keys.length)return null;var start=Math.floor(p.x*2)+','+Math.floor(p.y*2);if(!set[start])start=keys[0];var keep={},st=[start];keep[start]=1;
+ while(st.length){var a=st.pop().split(','),cx=+a[0],cy=+a[1];[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var k=(cx+d[0])+','+(cy+d[1]);if(set[k]&&!keep[k]){keep[k]=1;st.push(k)}})}
+ var t={th:th,x:0,y:0,w:0,d:0};if(!fSetCells(t,keep))return null;return t}
+function tAdd(th,p){var t=tShape(th,p);if(!t){toast(roomAt(p.x,p.y)?'That room already has a theme everywhere':'There\'s no open floor left there');return}
+ var before=snapP();P.tid=(P.tid||0)+1;t.id='t'+P.tid;THS().push(t);hist.push(before);fut=[];persist();selT=t.id;render()}
+function tDel(id){var before=snapP();P.themes=THS().filter(function(t){return t.id!==id});if(selT===id)selT=null;hist.push(before);fut=[];persist();render()}
+function tLayer(){var g=document.getElementById('g-th');if(!g){g=document.createElementNS(NS,'g');g.id='g-th';var h=document.createElementNS(NS,'g');h.id='g-thh';if(G.ghost&&G.ghost.parentNode===sv){sv.insertBefore(g,G.ghost);sv.insertBefore(h,G.ghost)}else{sv.appendChild(g);sv.appendChild(h)}}return g}
+function tShapeSvg(t,k,on){var c=thCol(t.th),ol=fOutline(t);return '<path d="'+fParts(t).map(function(p){return 'M'+p.x+' '+p.y+'h'+p.w+'v'+p.d+'h'+(-p.w)+'Z'}).join('')+'" fill="'+c+'" fill-opacity="'+(on?.22:.16)+'"/>'+
+ '<path d="'+ol+'" fill="none" stroke="'+(on?'#2f7de1':c)+'" stroke-width="'+((on?2.2:1.8)*k)+'" stroke-dasharray="'+(7*k)+' '+(4*k)+'"/>'}
+function tRedraw(){var g=tLayer(),h=document.getElementById('g-thh');if(!RDM){g.innerHTML='';h.innerHTML='';return}var k=1/scale(),lo='',hi='';
+ THS().forEach(function(t){var on=selT===t.id,b=fBox(t),big=fParts(t).sort(function(a,c){return c.w*c.d-a.w*a.d})[0],cx=big.x+big.w/2,cy=big.y+big.d/2;
+  lo+='<g class="tharea" data-t="'+t.id+'" style="cursor:pointer">'+tShapeSvg(t,k,on)+(on?'':'<text x="'+cx+'" y="'+cy+'" text-anchor="middle" font-size="'+(14*k)+'" font-weight="700" fill="#2b2a27" style="paint-order:stroke" stroke="#fff" stroke-width="'+(3*k)+'">'+esc(t.th)+'</text><text x="'+cx+'" y="'+(cy+15*k)+'" text-anchor="middle" font-size="'+(11*k)+'" fill="#6b6960" style="paint-order:stroke" stroke="#fff" stroke-width="'+(3*k)+'">'+(t.done?'Filled':'Ready to fill')+'</text>')+'</g>';
+  if(on){var tx=t.th+' · '+Math.round(fArea(t))+' sq ft',lw=(tx.length*6.4+34)*k;
+   hi+='<g class="tgrip" data-t="'+t.id+'" style="cursor:move"><title>Drag to move this area</title><rect x="'+(cx-lw/2)+'" y="'+(cy-9.5*k)+'" width="'+lw+'" height="'+(19*k)+'" rx="'+(9.5*k)+'" fill="#fff" stroke="#2f7de1" stroke-width="'+(1.2*k)+'"/>'+mvGlyph(cx-lw/2+11*k,cy,11*k,'#2f7de1')+'<text x="'+(cx+8*k)+'" y="'+(cy+4*k)+'" text-anchor="middle" font-size="'+(11*k)+'" font-weight="700" fill="#1d4f91">'+esc(tx)+'</text></g>';
+   var R=fRuns(t),r=7*k,hd=function(id,hx,hy,cur){hi+='<rect class="th-h" data-t="'+t.id+'" data-h="'+id+'" x="'+(hx-r)+'" y="'+(hy-r)+'" width="'+(2*r)+'" height="'+(2*r)+'" rx="'+(2*k)+'" fill="#fff" stroke="#2f7de1" stroke-width="'+(2*k)+'" style="cursor:'+cur+'-resize"/>'};
+   R.h.forEach(function(q,i){if((q[2]-q[1])/2<1.5&&t.ex)return;hd('h'+i,(q[1]+q[2])/4,q[0]/2,'ns')});R.v.forEach(function(q,i){if((q[2]-q[1])/2<1.5&&t.ex)return;hd('v'+i,q[0]/2,(q[1]+q[2])/4,'ew')})}});
+ g.innerHTML=lo;h.innerHTML=hi}
+// pointer: a handle drags one edge (growing round walls and other areas, inside the same room or the open floor), the label
+// moves the area, a tap selects it; a tap on empty plan clears the selection
+function tDown(e){if(!RDM||e.button>0)return;var hd=e.target.closest('.th-h'),gp=e.target.closest('.tgrip'),ar=e.target.closest('.tharea');
+ if(!hd&&!gp&&!ar){if(selT){selT=null;render()}return}var t=tBy((hd||gp||ar).dataset.t);if(!t)return;e.stopPropagation();e.preventDefault();
+ if(ar&&!gp&&!hd){if(selT!==t.id){selT=t.id;render()}td={id:t.id,mode:'move',p0:toFt(e),b0:{x:t.x,y:t.y},ex0:t.ex?JSON.parse(JSON.stringify(t.ex)):null,sx:e.clientX,sy:e.clientY,moved:false,before:snapP()}}
+ else{td={id:t.id,mode:hd?'edge':'move',h:hd&&hd.dataset.h,p0:toFt(e),b0:{x:t.x,y:t.y},ex0:t.ex?JSON.parse(JSON.stringify(t.ex)):null,sx:e.clientX,sy:e.clientY,moved:false,before:snapP()};
+  if(hd){td.run=fRuns(t)[td.h[0]][+td.h.slice(1)];td.c0=fCells(t);td.rm=fRoom(t)}}
+ window.addEventListener('pointermove',tMove);window.addEventListener('pointerup',tUp);window.addEventListener('pointercancel',tUp)}
+function tMove(e){if(!td)return;if(!td.moved&&Math.hypot(e.clientX-td.sx,e.clientY-td.sy)<4)return;td.moved=true;var t=tBy(td.id),p=toFt(e);if(!t)return;
+ if(td.mode==='edge'){var q=td.run,hor=td.h[0]==='h',pos=Math.round((hor?p.y:p.x)*2),L=q[0],out=-q[3],set=Object.assign({},td.c0);
+  if(pos!==L){var lo=Math.min(L,pos),hi2=Math.max(L,pos),grow=(pos-L)*out>0;for(var i=lo;i<hi2;i++)for(var j=q[1];j<q[2];j++){var X=hor?j:i,Y=hor?i:j,kk=X+','+Y;if(grow){if(!set[kk]&&tCellFree(t,X,Y,td.rm))set[kk]=1}else delete set[kk]}
+   if(!grow&&!Object.keys(set).length)return}fSetCells(t,set);tRedraw();return}
+ // move: the whole shape, whole half-feet, only where every cell is free and in one room (or all on open floor)
+ var dx=Math.round((p.x-td.p0.x)*2)/2,dy=Math.round((p.y-td.p0.y)*2)/2,c={id:t.id,x:td.b0.x+dx,y:td.b0.y+dy,w:t.w,d:t.d,ex:td.ex0},bx=fBox(c);
+ if(bx.x<0||bx.y<0||bx.x+bx.w>P.room.w||bx.y+bx.d>P.room.d)return;var cells=fCells(c),rm=null,first=true,ok=Object.keys(cells).every(function(k){var a=k.split(','),X=+a[0],Y=+a[1];if(first){rm=roomAt(X/2+.25,Y/2+.25);first=false}return tCellFree(t,X,Y,rm)});
+ if(ok){t.x=c.x;t.y=c.y;tRedraw()}}
+function tUp(){window.removeEventListener('pointermove',tMove);window.removeEventListener('pointerup',tUp);window.removeEventListener('pointercancel',tUp);var d=td;td=null;if(!d)return;
+ if(d.moved&&d.before!==snapP()){hist.push(d.before);if(hist.length>60)hist.shift();fut=[];persist()}render()}
+document.getElementById('sv').addEventListener('pointerdown',tDown,true);
+// Delete / Backspace removes the selected area while Room Designer is open
+window.addEventListener('keydown',function(e){if(!RDM)return;if(e.key==='Escape'){if(selT){selT=null;render()}else rdClose();e.preventDefault();return}
+ if(selT&&(e.key==='Delete'||e.key==='Backspace')&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){e.preventDefault();e.stopPropagation();tDel(selT)}},true);
+// the selected area's card (filling it in comes next)
+function themeCard(){var t=tBy(selT);if(!t)return '';var c=thCol(t.th);return '<div class="card rdsel"><span class="lab">Themed area</span><div class="rdarea" style="--c:'+c+';cursor:default"><i></i><span><b>'+esc(t.th)+'</b><small>'+esc(tWhere(t))+' · '+Math.round(fArea(t))+' sq ft</small></span><em class="'+(t.done?'done':'rdy')+'">'+(t.done?'Filled':'Ready to fill')+'</em></div>'+
+ '<p class="muted" style="margin:10px 2px">Drag its edges to resize it (it can wrap round walls), or drag the label to move it.</p><button type="button" class="rdfill" disabled title="Coming next">'+RDSP+'Fill it in with Claude</button><p class="muted" style="margin:6px 2px 12px;font-size:12px">Filling in comes next.</p>'+
+ '<div style="display:flex;gap:8px"><button type="button" class="btn" id="t-back">‹ All areas</button><button type="button" class="btn" id="t-del" style="color:#b42318">Delete area</button></div></div>'}
