@@ -1,5 +1,4 @@
-/* ---------------- object groups: the ready-made ones (kept as examples for Room Designer, no longer listed) and the
-   saved ones (listed under My saved groups at the bottom of the Objects tab) ----------------
+/* ---------------- ready-made object groups (Objects | Groups tab on the ground level) ----------------
    p: [object, x, y, turn] in feet from the set's top-left. Spacing is checked against every piece's clearance. */
 var SETS=[
  {id:'bed-primary',n:'Primary bedroom',col:'#7c5cd6',no:'King bed with nightstands either side, a dresser across from it and a reading chair in the corner.',p:[['bd-night',0,0,0],['bd-king',4,0,0],['bd-night',12.6,0,0],['bd-dresser',4.8,13,2],['bd-reading',11,11,2]]},
@@ -30,22 +29,19 @@ function setPow(S){var W=0,v={};S.p.forEach(function(q){var c=sdef(S,q[0]);if(c&
 function setPrev(S,h){var dm=setDims(S),s='';S.p.forEach(function(q){var c=sdef(S,q[0]);if(!c)return;var sw=q[3]%2,w=sw?c.d:c.w,d=sw?c.w:c.d;
   s+='<g transform="translate('+(q[1]+w/2)+' '+(q[2]+d/2)+') rotate('+(q[3]*90)+')">'+(ICONS[q[0]]?ICONS[q[0]](c.w,c.d):'<rect x="'+(-c.w/2)+'" y="'+(-c.d/2)+'" width="'+c.w+'" height="'+c.d+'" rx=".3" fill="'+S.col+'33" stroke="'+S.col+'" stroke-width=".15"/>')+'</g>'});
  return '<svg viewBox="-1 -1 '+(dm.W+2)+' '+(dm.D+2)+'" height="'+h+'" width="'+Math.min(230,h*(dm.W+2)/(dm.D+2))+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true" pointer-events="none">'+s+'</svg>'}
-// the Objects | Room Designer switch under "Add objects" (ground level only)
+// the Objects | Groups switch under "Add objects" (ground level only)
 function libTabs(){var hd=$('#libhd');if(!hd)return;var t=$('#libtabs'),show=VW.lv==='g'&&VW.md!=='p'&&!BLD&&!GE;
  if(!t){t=document.createElement('div');t.id='libtabs';t.className='ktabs';t.setAttribute('role','group');t.setAttribute('aria-label','Library');hd.insertBefore(t,$('#q'))}
- t.hidden=!show;t.innerHTML='<button type="button" data-t="o" class="'+(LIBT!=='s'?'on':'')+'">Objects</button><button type="button" data-t="s" class="'+(LIBT==='s'?'on':'')+'">Room Designer</button>';
- var nb=$('#b-newobj');if(nb){var rd=show&&LIBT==='s';nb.hidden=rd;nb.textContent='+ New object';nb.onclick=aiNew}
- var qq=$('#q');if(qq)qq.hidden=show&&LIBT==='s';
- t.querySelectorAll('button').forEach(function(b){b.onclick=function(){if(LIBT===b.dataset.t)return;LIBT=b.dataset.t;try{localStorage.setItem('sp-libt',LIBT)}catch(_){}renderLib();side()}});
- var so=show&&LIBT==='s';$('#q').placeholder='Search objects…';var lt=$('#libtip');if(lt){lt.hidden=so;lt.textContent=GE?(TOUCH?'Hold and drag':'Drag')+' objects onto the plan to add them to the group.':(TOUCH?'Tap an object to see its details. Drag it onto the plan to place it.':'Click an object to see its details. Drag it onto the plan to place it.')}}
+ t.hidden=!show;t.innerHTML='<button type="button" data-t="o" class="'+(LIBT!=='s'?'on':'')+'">Objects</button><button type="button" data-t="s" class="'+(LIBT==='s'?'on':'')+'">Groups <em>'+allSets().length+'</em></button>';
+ var nb=$('#b-newobj');if(nb){var cg=show&&LIBT==='s';nb.textContent=cg?'+ Create group':'+ New object';nb.onclick=cg?geNew:aiNew}
+ t.querySelectorAll('button').forEach(function(b){b.onclick=function(){if(LIBT===b.dataset.t)return;LIBT=b.dataset.t;try{localStorage.setItem('sp-libt',LIBT)}catch(_){}renderLib()}});
+ var so=show&&LIBT==='s';$('#q').placeholder=so?'Search groups…':'Search objects…';var lt=$('#libtip');if(lt)lt.textContent=so?(TOUCH?'Tap a group for details, or hold and drag it':'Click a group for details, or drag it')+' onto the plan.':GE?(TOUCH?'Hold and drag':'Drag')+' objects onto the plan to add them to the group.':(TOUCH?'Tap an object to see its details. Drag it onto the plan to place it.':'Click an object to see its details. Drag it onto the plan to place it.')}
 function setTile(S){var dm=setDims(S);return '<div class="kcard" data-s="'+S.id+'" role="button" tabindex="0" style="--c:'+S.col+'" title="'+esc(S.n)+(S.no?': '+esc(S.no):'')+'"><i class="kdot"></i>'+(S.mine?'<i class="kmine">Mine</i>':'')+
   '<div class="kpv">'+setPrev(S,56)+'</div><div class="kov"><b>'+esc(S.n)+'</b><span>'+(S.user&&S.by?esc(S.by)+' · ':'')+S.p.length+' pcs · '+Math.ceil(dm.W)+'×'+Math.ceil(dm.D)+' ft</span></div></div>'}
-// My saved groups: the bottom of the Objects list (search filters them too)
-function savedGroupsLib(s){var f=function(S){if(!s)return true;var t=(S.n+' '+S.no+' '+(S.by||'')+' '+S.p.map(function(q){return (sdef(S,q[0])||{}).n||''}).join(' ')).toLowerCase();return t.indexOf(s)>=0},us=USETS.filter(f);
- if(s&&!us.length)return '';
- return '<div class="lsaved"><div class="lgrp2">My saved groups'+(us.length?' <em>'+us.length+'</em>':'')+'</div>'+
-  (us.length?'<p class="muted lsub">Groups saved from plans. Drag one onto the plan to place it.</p><div class="ksets">'+us.map(setTile).join('')+'</div>':'<p class="muted lsub">'+(tok?'None yet. Select some objects, group them, then use <b>Save as custom group</b> on the group to keep it here.':'Sign in to see your saved groups and save new ones.')+'</p>')+
-  (tok&&!s?'<button type="button" class="btn" id="b-cgroup" style="margin-top:10px;padding:5px 10px;font-size:12.5px">+ Create group</button>':'')+'</div>'}
+function setsLib(s){var f=function(S){if(!s)return true;var t=(S.n+' '+S.no+' '+(S.by||'')+' '+S.p.map(function(q){return (sdef(S,q[0])||{}).n||''}).join(' ')).toLowerCase();return t.indexOf(s)>=0},us=USETS.filter(f),bs=SETS.filter(f);
+ if(!us.length&&!bs.length)return '<p class="muted">No groups match.</p>';
+ return (us.length?'<div class="lgrp2">Custom groups</div><div class="ksets">'+us.map(setTile).join('')+'</div><div style="height:12px"></div>':(!s&&!tok?'<p class="muted" style="margin:0 2px 12px">Sign in to see custom groups, and to save your own.</p>':''))+
+  (bs.length?'<div class="lgrp2">Ready-made groups</div><div class="ksets">'+bs.map(setTile).join('')+'</div>':'')}
 function setsLibWire(){document.querySelectorAll('#lib .kcard[data-s]').forEach(function(c){var S=setBy(c.dataset.s);if(!S)return;var dm=setDims(S);c.classList.toggle('pick',!!(libV&&libV.set===S.id));
  var tip=function(on,x,y){var t=document.getElementById('fltip');if(!on){if(t)t.remove();return}if(!t){t=document.createElement('div');t.id='fltip';t.className='fltip';document.body.appendChild(t)}t.textContent='Let go to place '+S.n;t.style.transform='translate('+(x-90)+'px,'+(y-58)+'px)'};
  c.onpointerdown=function(e){if(e.button>0)return;sl={sx:e.clientX,sy:e.clientY,on:false};c.setPointerCapture&&c.setPointerCapture(e.pointerId)};
@@ -132,8 +128,12 @@ function geCardWire(){var g=function(){return gBy(GE.gid)};edWire({turn:function
   note:function(v){GE.no=v.slice(0,400);GE.dirty=true},noteOpen:function(){GE.noteOpen=true;render()},x:function(u){push();P.items=P.items.filter(function(i){return i.u!==u});GE.dirty=true;relayout({nogrow:true});render()},pick:function(u){sel=u;render()}});
  var s2=$('#ge-s2');if(s2)s2.onclick=function(){geSave(true)}}
 
-/* ---------------- Room Designer (the second tab): drag a theme onto a room or open floor and Claude fills it in.
-   For now this is the interface only: the tiles, the how-to, and the list of themed areas in the side panel. ---------------- */
+/* ---------------- Room Designer: its own screen, opened from the button beside Ground / Walls / Ceiling (Design only).
+   Drag a theme onto a room or open floor and Claude fills it in across every level. For now this is the interface only:
+   the screen, the theme tiles and the list of themed areas. ---------------- */
+var RDM=false,RDPREV=null;
+function rdOpen(){if(RDM||BLD)return;RDPREV={lv:VW.lv,wt:VW.wt};RDM=true;VW.lv='g';VW.wt=undefined;sel=null;selG=null;selF=null;selZ=null;selO=null;libV=null;if(typeof WV!=='undefined')WV.win=null;document.body.classList.add('rdm');renderLib();render()}
+function rdClose(){if(!RDM)return;RDM=false;document.body.classList.remove('rdm');if(RDPREV){VW.lv=RDPREV.lv;VW.wt=RDPREV.wt}RDPREV=null;renderLib();render()}
 var RD_SKIP=['Rooms & Zones','Storage & Utility','Accessories','Safety','My objects','My Objects'];
 var RD_HINT={'Lounge':'Sofas, TV wall, coffee tables','Game Room':'Pool, arcade, darts, foosball','Music':'Instruments, amps, recording desk','Kitchen':'Counters, appliances, island','Bedroom':'Bed, storage, reading chair','Bathroom':'Toilet, vanity, shower','Gym':'Rack, cardio, mats','Sport':'Golf sim, batting cage, hoops','Workshop':'Tools, benches, machines','Office':'Desk, shelves, meeting spot','Grow Room':'Racks, tents, tables, water'};
 var RD_ICO={'Lounge':'<rect x="3" y="14" width="24" height="9" rx="2"/><rect x="3" y="9" width="4" height="10" rx="1.5"/><rect x="23" y="9" width="4" height="10" rx="1.5"/>',
@@ -161,7 +161,6 @@ function rdLibWire(){document.querySelectorAll('#lib .rdth').forEach(function(c)
  c.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toast('Drag '+n+' onto a room or open floor (coming soon)')}}})}
 // side panel, nothing selected, Room Designer open: the themed areas on this plan
 function TH(){return P.themes||[]}
-function rdOn(){return LIBT==='s'&&VW.lv==='g'&&VW.md!=='p'&&!BLD&&!GE}
 function themesCard(){var ts=TH();return '<div class="card rdlist"><span class="lab">Themed areas on this plan <em>'+ts.length+'</em></span>'+
  (ts.length?ts.map(function(t){var c=(CATS.filter(function(q){return q[0]===t.th})[0]||[0,'#8a8fa8'])[1];return '<button type="button" class="rdarea" data-t="'+esc(t.id)+'" style="--c:'+c+'"><i></i><span><b>'+esc(t.th)+'</b><small>'+esc(t.where||'')+(t.sqft?' · '+Math.round(t.sqft)+' sq ft':'')+'</small></span><em class="'+(t.done?'done':'rdy')+'">'+(t.done?'Filled':'Ready to fill')+'</em></button>'}).join('')+'<p class="muted" style="margin:8px 2px 0">Tap one to select it on the plan.</p>'
   :'<div class="rdempty">No themed areas yet.<br>Drag a theme from the left onto a room or open floor.</div>')+'</div>'}

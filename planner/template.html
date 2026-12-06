@@ -260,6 +260,17 @@ dialog.cfm{max-width:min(400px,92vw);padding:20px 20px 16px}.cfm h3{margin:0 0 6
 .rdarea:hover{border-color:#bcd3f3}.rdarea i{width:13px;height:13px;border-radius:3px;border:2px dashed var(--c);flex:none}.rdarea span{flex:1;min-width:0}.rdarea b{display:block;font-size:13.5px}.rdarea small{color:#77736b;font-size:11.5px}
 .rdarea em{font-style:normal;font-size:11.5px;font-weight:700;border-radius:20px;padding:2px 8px;white-space:nowrap}.rdarea em.rdy{background:#eef4fd;color:#1d4f91}.rdarea em.done{background:#e7f5ec;color:#256b40}
 .rdempty{border:1.5px dashed #d6d0c3;border-radius:12px;padding:14px;color:#77736b;font-size:12.5px;text-align:center;background:#faf9f6;margin-top:6px}
+/* Room Designer button and screen */
+.vrow{display:flex;align-items:center}.vrow .rdbtn{align-self:center}
+.vsep{width:1px;height:26px;background:#d9d4c8;margin:0 4px;align-self:center}
+.rdbtn{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #7c4dff;background:#f4efff;color:#6a3df0;border-radius:10px;padding:6px 12px;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 3px rgba(124,77,255,.15);align-self:flex-start}
+.rdbtn:hover{background:#7c4dff;color:#fff}
+.rdbar{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e7e3da;border-radius:12px;padding:6px 6px 6px 8px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.rdt{display:inline-flex;gap:7px;align-items:center;font-weight:800;color:#6a3df0;font-size:15px;background:#f4efff;border-radius:9px;padding:6px 11px;white-space:nowrap}
+.rds{color:#77736b;font-size:12.5px;max-width:300px}
+.rddone{border:0;background:#7c4dff;color:#fff;border-radius:9px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+body.rdm #sv #g-obj,body.rdm #sv #g-floor{opacity:.35;pointer-events:none}body.rdm #sv #g-floorh{display:none}
+@media (max-width:1250px){.stage .ur .lbl{display:none}}
 .ksets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .kcard{position:relative;border:1px solid #e2ddd2;border-radius:11px;background:#fff;overflow:hidden;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;transition:border-color .15s,box-shadow .15s,opacity .15s}
 .kcard:hover{border-color:#cdbf9f;box-shadow:0 2px 8px rgba(0,0,0,.06)}.kcard:focus-visible{outline:2px solid #2f7de1;outline-offset:2px}.kcard.lifted{opacity:.55;border-style:dashed;border-color:#2f7de1}.kcard.pick{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
