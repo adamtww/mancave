@@ -25,7 +25,13 @@ button{font:inherit;cursor:pointer}
 .btn{font-size:13.5px;padding:8px 12px;border-radius:8px;border:1px solid #d9d6ce;background:#fff;color:var(--ink);white-space:nowrap}
 .btn:hover{background:#f5f4f0}.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}.btn.pri:hover{background:#2569c4}
 .btn.red{color:#b42336;border-color:#e3b4bb}.btn:disabled{opacity:.5;cursor:default}
-.who{font-size:12.5px;color:var(--muted);white-space:nowrap}.who a{color:var(--accent)}
+.who{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.who .btn.sm{margin-left:4px}
+dialog.cpd{max-width:min(560px,96vw);padding:18px 20px}
+dialog.cpd h3{margin:0 0 6px}
+dialog.cpd p{margin:0 0 10px;color:var(--muted);font-size:13px}
+dialog.cpd textarea{width:100%;height:180px;font:11px/1.35 ui-monospace,Menlo,monospace;border:1px solid var(--line,#ddd);border-radius:8px;padding:8px;box-sizing:border-box}
+dialog.cpd .row{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.who a{color:var(--accent)}
 .main{display:grid;grid-template-columns:300px 1fr 320px;gap:12px;padding:12px;min-height:0}
 .pane{background:#fff;border:1px solid var(--line);border-radius:12px;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .pane .hd{padding:12px 12px 8px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #f0ede6}
@@ -5228,9 +5234,11 @@ function rdApply(t,plan){var out={fails:[],cost:[0,0],n:0},o=tOpt(t),W=P.room.w,
 function rdTry(t,plan){var keep=P,ss=snapP();P=JSON.parse(ss);var t2=(P.themes||[]).filter(function(q){return q.id===t.id})[0]||t,res;try{res=rdApply(t2,plan);t2.done=1;t2.draft=String(plan.name||'');res.P=snapP()}finally{P=keep}return res}
 
 /* ---- the flow ---- */
-function rdFill(t){if(!tok){toast('Sign in to use Room Designer');return}var o=tOpt(t);if(!RD_DO.some(function(d){return o.do[d[0]]})){toast('Tick at least one thing for Claude to do under More options');return}
+/* how Room Designer reaches Claude: the backend on the sites; the test copy (an artifact) swaps rdAsk for its own Claude access, so its designs go on Adam's Claude plan */
+var rdAsk=window.__rdAsk||function(b){return api('POST','/api/design',b)},rdCan=function(){return !!window.__rdAsk||!!tok};
+function rdFill(t){if(!rdCan()){toast('Sign in to use Room Designer');return}var o=tOpt(t);if(!RD_DO.some(function(d){return o.do[d[0]]})){toast('Tick at least one thing for Claude to do under More options');return}
  RDD={tid:t.id,state:'busy',drafts:[null,null],t0:Date.now()};render();var sys=rdSystem(t.th),tid=t.id;
- RD_STYLES.forEach(function(st,i){api('POST','/api/design',{system:sys,prompt:rdPrompt(t,st)}).then(function(j){if(!RDD||RDD.tid!==tid)return;var plan=rdParse(j.text),tt=tBy(tid);if(!tt)return;var res=rdTry(tt,plan);RDD.drafts[i]={plan:plan,res:res,cost:j.cost||0};rdDone()})
+ RD_STYLES.forEach(function(st,i){rdAsk({system:sys,prompt:rdPrompt(t,st)}).then(function(j){if(!RDD||RDD.tid!==tid)return;var plan=rdParse(j.text),tt=tBy(tid);if(!tt)return;var res=rdTry(tt,plan);RDD.drafts[i]={plan:plan,res:res,cost:j.cost||0,model:j.model||'',cut:!!j.truncated,raw:j.text};rdDone()})
   .catch(function(e){if(!RDD||RDD.tid!==tid)return;RDD.drafts[i]={err:(e&&e.message)||'Claude couldn\'t make this draft'};rdDone()})})}
 function rdDone(){if(RDD.drafts.every(Boolean)){RDD.state='drafts';RDD.secs=Math.round((Date.now()-RDD.t0)/1000);if(typeof aiUseLoad==='function')aiUseLoad()}render()}
 function rdUse(i){var d=RDD&&RDD.drafts[i];if(!d||!d.res)return;var before=snapP(),t=tBy(RDD.tid);if(!t)return;P=JSON.parse(d.res.P);hist.push(before);if(hist.length>60)hist.shift();fut=[];persist();RDD=null;selT=t.id;ghost&&G.ghost&&(G.ghost.innerHTML='');toast('Draft placed: '+(d.plan.name||'design')+'. Undo takes it back.');render()}
@@ -5264,7 +5272,7 @@ function themeCard(){var t=tBy(selT);if(!t)return '';var c=thCol(t.th),o=tOpt(t)
   dd.drafts.forEach(function(d,i){if(d.err){h+='<div class="rdd"><b>Draft '+(i+1)+'</b><p class="muted">'+esc(d.err)+'</p></div>';return}var r=d.res,p=d.plan;
    h+='<div class="rdd" data-d="'+i+'"><div class="rdpic">'+rdPic(d,t)+'</div><b>'+esc(p.name||('Draft '+(i+1)))+'</b><p>'+esc(p.idea||'')+'</p>'+(Array.isArray(p.why)&&p.why.length?'<ul>'+p.why.slice(0,4).map(function(w){return '<li>'+esc(w)+'</li>'}).join('')+'</ul>':'')+
     '<div class="rdmeta">'+r.n+' thing'+(r.n===1?'':'s')+(rdCost(r.cost)?' · about '+rdCost(r.cost):'')+(r.floor?'<br>Floor: '+esc(r.floor):'')+(r.walls?'<br>Walls: '+esc(r.walls):'')+(r.light?'<br>Lights: '+esc(r.light):'')+'</div>'+
-    (r.fails.length?'<div class="rdfails">Couldn\'t fit: '+esc(rdGroup(r.fails))+'</div>':'')+'<div class="rdbtns"><button type="button" class="btn" data-look="'+i+'">Look in 3D</button><button type="button" class="btn pri" data-use="'+i+'">Use this one</button></div></div>'});
+    (r.fails.length?'<div class="rdfails">Couldn\'t fit: '+esc(rdGroup(r.fails))+'</div>':'')+(d.cut?'<div class="rdfails">Claude\'s answer was cut off, so this draft may be missing things.</div>':'')+(d.model&&d.model!=='claude-opus-5-5'?'<div class="rdfails">Made by '+esc(d.model)+', not Opus 5.5.</div>':'')+'<div class="rdbtns"><button type="button" class="btn" data-look="'+i+'">Look in 3D</button><button type="button" class="btn pri" data-use="'+i+'">Use this one</button></div></div>'});
   h+='<div class="rdbtns"><button type="button" class="btn" id="rd-again">Make 2 new drafts</button><button type="button" class="btn" id="rd-cancel">Cancel</button></div>'+(dd.secs?'<p class="muted" style="font-size:11.5px;margin:6px 2px 0">Took '+dd.secs+' s.</p>':'')+'</div>';return h}
  if(dd&&dd.state==='confirm')h+='<div class="rdwarn"><b>Replace what\'s here?</b><br>'+(inA?'The '+inA+' thing'+(inA===1?'':'s')+' already in this area '+(inA===1?'is':'are')+' removed and replaced by Claude\'s design. The floor, lights and wall finishes in the area are replaced too.':'')+'<div class="rdbtns"><button type="button" class="btn" id="rd-cancel">Cancel</button><button type="button" class="btn pri" id="rd-go">Yes, fill it in</button></div></div>';
  else{h+='<div class="rdnote">⚠ Anything already in this area is removed and replaced by Claude\'s design'+(inA?' ('+inA+' thing'+(inA===1?'':'s')+' now)':'')+'.</div>'+
@@ -6512,12 +6520,12 @@ function wfExplore(T,S){if(!WF().length)return;var F=wvFaces();F.forEach(functio
    everything else fitted around them. Bodies never sit in anyone's clearance; clearances may share space.
    Dynamic Expansion grows the room (never shrinks it) when something won't fit. */
 var $=function(s){return document.querySelector(s)};
-var TEST=/^test\./.test(location.hostname),LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+var ART=!!window.__ART,TEST=!ART&&/^test\./.test(location.hostname),LOCAL=!ART&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 var API=LOCAL?'http://127.0.0.1:8799':TEST?'https://mancave-api-test.adamtww.workers.dev':'https://mancave-api.adamtww.workers.dev';
-if(!TEST&&!LOCAL)$('#tag').style.display='none';
+if(ART)$('#tag').textContent='Test copy';else if(!TEST&&!LOCAL)$('#tag').style.display='none';
 var tok=null;try{tok=localStorage.getItem('cave-token')}catch(_){}
 var me=null;
-function api(m,p,b){return fetch(API+p,{method:m,headers:Object.assign({'content-type':'application/json'},tok?{authorization:'Bearer '+tok}:{}),body:b?JSON.stringify(b):undefined}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok){var e=new Error(j.error||('Error '+r.status));e.status=r.status;throw e}return j})})}
+function api(m,p,b){if(ART)return Promise.reject({status:0,message:'Not available in the test copy'});return fetch(API+p,{method:m,headers:Object.assign({'content-type':'application/json'},tok?{authorization:'Bearer '+tok}:{}),body:b?JSON.stringify(b):undefined}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok){var e=new Error(j.error||('Error '+r.status));e.status=r.status;throw e}return j})})}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fmt(n){return (Math.round(n*10)/10).toLocaleString('en-US')}
 // short form for tight spots: "1.5 ft around, back 0" / "3 ft front"
@@ -7487,8 +7495,14 @@ $('#b-save').onclick=function(){if(!tok){toast('Sign in to the test app first to
 $('#b-new').onclick=function(){push();P=blank();V={z:1,cx:null,cy:null};sel=null;selO=null;lastFail=null;persist();render()};
 $('#b-open').onclick=function(){if(!tok){toast('Sign in to the test app first to open saved rooms');return}api('GET','/api/spaces').then(function(j){var d=$('#d-open');
  d.innerHTML='<form method="dialog" class="dlg"><h2>Open a room</h2>'+(j.spaces.length?'<div class="spl">'+j.spaces.map(function(s){return '<button value="'+s.id+'"><span>'+esc(s.name)+'</span><small>'+esc(s.updated_at.slice(0,16))+'</small></button>'}).join('')+'</div>':'<p class="muted">No saved rooms yet.</p>')+'<div class="row" style="justify-content:flex-end"><button class="btn" value="">Close</button></div></form>';
- d.onclose=function(){var id=d.returnValue;if(!id)return;api('GET','/api/spaces/'+id).then(function(r){push();var x=migrate(r.space.data);P=Object.assign(blank(),{id:r.space.id,name:r.space.name,room:x.room,dyn:x.dyn!==false,uid:x.uid||1,items:x.items||[],defs:x.defs||{},pw:x.pw||null,pwMan:x.pwMan||null,pwo:x.pwo||{gp:true},zones:x.zones||[],zid:x.zid||0,rooms:x.rooms||[],rid:x.rid||0,floors:x.floors||[],fid:x.fid||0,edoors:x.edoors||[],ewins:x.ewins||[],wfin:x.wfin||[],wfid:x.wfid||0,themes:x.themes||[],tid:x.tid||0,groups:x.groups||[],gid:x.gid||0,ag:x.ag||null});selG=null;gAdd=null;wallNudge();sel=null;selO=null;selZ=null;selR=null;selD=null;lastFail=null;var sl=safetyLift();persist();render();syncDefs(true);toast('Opened “'+P.name+'”'+(sl?' · '+sl+' object'+(sl>1?'s':'')+' got more clearance to meet safety minimums':''))}).catch(function(e){toast(e.message)})};modal(d)}).catch(function(e){toast(e.message)})};
-function showWho(){$('#who').innerHTML=me?'Signed in as <b>'+esc(me.username)+'</b>'+(me.admin?' · library owner':''):'Not signed in · <a href="index.html">sign in to the test app</a> to save'}
+ d.onclose=function(){var id=d.returnValue;if(!id)return;api('GET','/api/spaces/'+id).then(function(r){loadPlan(r.space.data,r.space.id,r.space.name)}).catch(function(e){toast(e.message)})};modal(d)}).catch(function(e){toast(e.message)})};
+function loadPlan(raw,id,name){push();var x=migrate(raw);P=Object.assign(blank(),{id:id,name:name,room:x.room,dyn:x.dyn!==false,uid:x.uid||1,items:x.items||[],defs:x.defs||{},pw:x.pw||null,pwMan:x.pwMan||null,pwo:x.pwo||{gp:true},zones:x.zones||[],zid:x.zid||0,rooms:x.rooms||[],rid:x.rid||0,floors:x.floors||[],fid:x.fid||0,edoors:x.edoors||[],ewins:x.ewins||[],wfin:x.wfin||[],wfid:x.wfid||0,themes:x.themes||[],tid:x.tid||0,groups:x.groups||[],gid:x.gid||0,ag:x.ag||null});selG=null;gAdd=null;wallNudge();sel=null;selO=null;selZ=null;selR=null;selD=null;lastFail=null;var sl=safetyLift();persist();render();syncDefs(true);toast('Opened “'+P.name+'”'+(sl?' · '+sl+' object'+(sl>1?'s':'')+' got more clearance to meet safety minimums':''))}
+function showWho(){var cp=(TEST||ART||LOCAL)?' <button class="btn sm" id="b-cpy" title="Copy this plan so it can be pasted into the test copy or the test site">Copy plan</button> <button class="btn sm" id="b-pst" title="Paste a plan copied from the test site or the test copy">Paste plan</button>':'';if(ART){$('#who').innerHTML='Designs use your Claude plan · saves in this browser'+cp;cpWire();return}$('#who').innerHTML=(me?'Signed in as <b>'+esc(me.username)+'</b>'+(me.admin?' · library owner':''):'Not signed in · <a href="index.html">sign in to the test app</a> to save')+cp;cpWire()}
+if(ART){$('#b-open').hidden=true;$('#b-save').hidden=true}
+function cpWire(){var c=document.getElementById('b-cpy'),p=document.getElementById('b-pst');if(c)c.onclick=cpCopy;if(p)p.onclick=cpPaste}
+function cpBox(title,note,val,go,goLab){var d=document.createElement('dialog');d.className='cpd';d.innerHTML='<h3>'+esc(title)+'</h3><p>'+esc(note)+'</p><textarea spellcheck="false"></textarea><div class="row"><button class="btn" value="x">Close</button>'+(go?'<button class="btn pri" id="cp-go">'+esc(goLab)+'</button>':'')+'</div>';var ta=d.querySelector('textarea');ta.value=val||'';document.body.appendChild(d);d.querySelector('[value=x]').onclick=function(){d.close()};d.onclose=function(){d.remove()};if(go)d.querySelector('#cp-go').onclick=function(){if(go(ta.value)!==false)d.close()};d.showModal();if(val){ta.focus();ta.select()}else ta.focus();return d}
+function cpCopy(){var s=JSON.stringify({cavePlan:1,name:P.name||'Untitled',data:JSON.parse(snapP())});var done=function(){toast('Plan copied. Use Paste plan on the other site.')};try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(done,function(){cpBox('Copy plan','Your browser blocked copying. Press Ctrl+C (or Cmd+C) to copy the selected text.',s)});return}}catch(_){}cpBox('Copy plan','Press Ctrl+C (or Cmd+C) to copy the selected text.',s)}
+function cpPaste(){cpBox('Paste plan','Paste a plan copied with “Copy plan”. It replaces what’s on screen; Undo brings it back.','',function(v){var j;try{j=JSON.parse(v.trim())}catch(_){toast('That doesn’t look like a copied plan');return false}var x=j&&j.cavePlan?j.data:j;if(!x||!x.room||!x.items){toast('That doesn’t look like a copied plan');return false}loadPlan(x,null,(j.name||x.name||'Pasted plan'));toast('Pasted “'+P.name+'”.'+(ART?'':' Save it to keep it here.'))},'Paste')}
 showWho();
 if(tok)api('GET','/api/me').then(function(j){me=j.user;showWho();return Promise.all([loadLib(),loadSets(),aiUseLoad()])}).then(function(){renderLib();render();syncDefs(true)}).catch(function(){tok=null;me=null;showWho()});
 if(wallNudge())persist();safetyLift(true);renderLib();render();
