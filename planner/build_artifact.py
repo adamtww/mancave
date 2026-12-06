@@ -24,4 +24,10 @@ i=s.index('<script>');s=s[:i]+hook+s[i:]
 s=s.replace('<title>','<title>Room Designer test copy · ',1) if '<title>' in s else s
 os.makedirs(out,exist_ok=True)
 open(os.path.join(out,'index.html'),'w',encoding='utf-8').write(s)
-print('built',os.path.join(out,'index.html'))
+import shutil
+os.makedirs(os.path.join(out,'vendor'),exist_ok=True)
+for d in ('vendor','geo'):
+  os.makedirs(os.path.join(out,d),exist_ok=True)
+  for f in os.listdir(os.path.join(root,d)):
+    if not f.endswith('.md'):shutil.copy(os.path.join(root,d,f),os.path.join(out,d,f))
+print('built',os.path.join(out,'index.html'),'+ vendor/ and geo/ (publish them all)')
