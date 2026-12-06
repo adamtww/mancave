@@ -13,7 +13,8 @@ function tOpt(t){var o=t.opt||{};return {full:o.full||'comfy',bud:o.bud||'mid',m
 function rdInArea(t){return P.items.filter(function(it){if(typeof isAutoS==='function'&&isAutoS(it))return false;var c=defOf(it);if(!c)return false;var b=ibox(it);return fIn(t,b.x+b.w/2,b.y+b.d/2)})}
 
 /* ---- what Claude is told ---- */
-function rdLibFor(th){var cats=[th,'Accessories','Storage & Utility'];return Object.keys(LIB).map(function(r){return LIB[r]}).filter(function(c){return c&&!c.ceiling&&cats.indexOf(c.c)>=0&&c.w&&c.d})}
+var RD_EXTRA={'Workshop':['wl-exfan','sf-fume'],'Kitchen':['wl-exfan'],'Bathroom':['wl-exfan'],'Gym':['wl-exfan'],'Music':['wl-exfan']};
+function rdLibFor(th){var cats=[th,'Accessories','Storage & Utility'],ex=RD_EXTRA[th]||[];return Object.keys(LIB).map(function(r){return LIB[r]}).filter(function(c){return c&&!c.ceiling&&(cats.indexOf(c.c)>=0||ex.indexOf(c.r)>=0)&&c.w&&c.d})}
 function rdLine(c){var k=kOf(c),cl=k[0]||k[1]||k[2]||k[3]?' clear F'+k[0]+'/B'+k[1]+'/L'+k[2]+'/R'+k[3]:'';return c.r+' | '+c.n+' | '+c.w+'×'+c.d+' ft'+(c.h?', '+c.h+' ft tall':'')+(isWM(c)?' | WALL-MOUNTED at '+(+c.y0||0)+' ft':'')+cl+(c.cost?' | $'+c.cost[0]+'–'+c.cost[1]:'')+(c.c!==LIB_TH?' | '+c.c:'')}
 var LIB_TH='';
 function rdSystem(th){LIB_TH=th;var lib=rdLibFor(th),fx=Object.keys(LIB).map(function(r){return LIB[r]}).filter(function(c){return c&&c.c==='Lighting – General'});
@@ -24,13 +25,13 @@ function rdSystem(th){LIB_TH=th;var lib=rdLibFor(th),fx=Object.keys(LIB).map(fun
  'WALL FINISHES: '+WMAT.map(function(m){return m[0]+' ('+m[1]+')'}).join(', ')+'. Colours for paintable ones (hex): '+WCOLS.map(function(c){return c[0]+' '+c[1]}).join(', ')+'\n'+
  'LIGHT FIXTURES (general ceiling lighting; the app hangs as many as the brightness needs, evenly spaced): '+fx.map(function(c){return c.r+' ('+c.n+')'}).join(', ')+'. Pendants, chandeliers and starbursts (cl-drum, cl-chand, cl-sputnik, cl-linear, cl-semi) are statement pieces that give little light each: only pick one when one or two of them can light the whole area; otherwise use recessed cans (cl-down), flat panels (cl-panel), flush domes (cl-flush), or high-bays / shop lights for shops and gyms. Brightness target fc: storage 10, lounge/bedroom 20-30, garage/shop 30-50, office 50, fabrication 75, fine detail 100. Colour temperature k: 2700 warm, 3000, 4000, 5000, 6500 daylight.\n\n'+
  (ex?'GOOD ARRANGEMENTS TO LEARN FROM (positions in feet from the group\'s top-left; turn 0 faces down/south, 1 faces left/west, 2 up/north, 3 right/east):\n'+ex+'\n\n':'')+
- 'HOW TO ANSWER\n- Pick things that suit the theme, the space and the owner\'s wishes. Every id must come from the library above. Respect the how-full and budget choices. Leave walkways: the area\'s clear floor should stay easy to move through, and doors must stay clear.\n- Size matters: the total footprint of everything, including each item\'s clearance, has to fit the area comfortably. Choose fewer, better things rather than cramming.\n- For each item give "place": "wall" (back against a wall; add "wall": north/east/south/west if it matters), "centre", "corner", "near" / "beside" / "facing" (with "ref": the id of another item in your list, e.g. a sofa facing a TV, two sim rigs beside each other), "flank" (with "ref": one on each side of that item, e.g. two nightstands either side of the bed, two speakers either side of a TV; give qty 2), "divider" (along an open edge of the area, as a soft divider), or "any". Wall-mounted items always go on a wall. Order the list most important first.\n- Shop sense (the app enforces these too, so plan for them): a machine\'s listed front/back clearance is its feed path for long boards, so never put another machine in it; store lumber and sheet goods by the widest door into the area, since that is how material comes in; keep saws and other blade machines at least 5 ft from doorways; hang a fire extinguisher right beside an exit; keep flammables at least 6 ft from electrical panels, heaters, welders, grinders and compressors.\n- Light levels: workshops and fine detail work 75–100 fc; kitchens, offices and gyms 50+; garages 50; lounges, theaters and bars 10–30; bedrooms 10–20.\n- flooring: one type, colour and direction that suit the use. walls: one finish (and colour if it can be painted) for the walls this area touches, or null to leave them. light: fixture, fc and k.\n- name: 2-4 words. idea: one plain sentence. why: up to 4 short plain reasons.\n\n'+
+ 'HOW TO ANSWER\n- Pick things that suit the theme, the space and the owner\'s wishes. Every id must come from the library above. Respect the how-full and budget choices. Leave walkways: the area\'s clear floor should stay easy to move through, and doors must stay clear.\n- Size matters: the total footprint of everything, including each item\'s clearance, has to fit the area comfortably. Choose fewer, better things rather than cramming.\n- For each item give "place": "wall" (back against a wall; add "wall": north/east/south/west if it matters), "centre", "corner", "near" / "beside" / "facing" (with "ref": the id of another item in your list, e.g. a sofa facing a TV, two sim rigs beside each other), "flank" (with "ref": one on each side of that item, e.g. two nightstands either side of the bed, two speakers either side of a TV; give qty 2), "divider" (along an open edge of the area, as a soft divider), or "any". Wall-mounted items always go on a wall. Order the list most important first.\n- Shop sense (the app enforces these too, so plan for them): a machine\'s listed front/back clearance is its feed path for long boards, so never put another machine in it; store lumber and sheet goods by the widest door into the area, since that is how material comes in; keep saws and other blade machines at least 5 ft from doorways; hang a fire extinguisher right beside an exit; keep flammables at least 6 ft from electrical panels, heaters, welders, grinders and compressors; anything that makes fumes (lasers, resin printers, soldering, heat presses, welding, finishing) goes on or near an OUTSIDE WALL, and add an exhaust fan (wl-exfan) on that outside wall beside them; keep 3D printers and resin out of the air of AC heads, fans and heaters; put support gear (compressors, extractors, chillers) right beside the machine it serves; tall storage stands with its back to a wall; leave headroom between wall shelves and the machines below them.\n- Light levels: workshops and fine detail work 75–100 fc; kitchens, offices and gyms 50+; garages 50; lounges, theaters and bars 10–30; bedrooms 10–20.\n- flooring: one type, colour and direction that suit the use. walls: one finish (and colour if it can be painted) for the walls this area touches, or null to leave them. light: fixture, fc and k.\n- name: 2-4 words. idea: one plain sentence. why: up to 4 short plain reasons.\n\n'+
  'JSON SHAPE: {"name":"","idea":"","items":[{"id":"","qty":1,"place":"wall","wall":"north","ref":""}],"floor":{"m":"","v":"","r":0},"walls":{"m":"","c":"#hex or empty"} or null,"light":{"f":"","fc":30,"k":3000},"why":[""]}'}
 // the area itself, in plain terms
 function rdEdges(t){var c=fCells(t),R=fRuns(t),o=[],nm={'-1':'',1:''};
  var kindAt=function(px,py){if(px<0||py<0||px>P.room.w||py>P.room.d)return 'outside wall';var r0=fRoom(t),r=roomAt(px,py);return r!==r0?'wall':(fIn(t,px,py)?'inside':'open floor')};
- R.h.forEach(function(q){var y=q[0]/2,x0=q[1]/2,x1=q[2]/2,out=q[3]<0?1:-1,pk=kindAt((x0+x1)/2,y+out*.25);o.push((out<0?'north':'south')+' edge y='+y+' from x='+x0+' to '+x1+': '+(pk==='outside wall'||pk==='wall'?'WALL':'open (no wall)'))});
- R.v.forEach(function(q){var x=q[0]/2,y0=q[1]/2,y1=q[2]/2,out=q[3]<0?1:-1,pk=kindAt(x+out*.25,(y0+y1)/2);o.push((out<0?'west':'east')+' edge x='+x+' from y='+y0+' to '+y1+': '+(pk==='outside wall'||pk==='wall'?'WALL':'open (no wall)'))});return o}
+ R.h.forEach(function(q){var y=q[0]/2,x0=q[1]/2,x1=q[2]/2,out=q[3]<0?1:-1,pk=kindAt((x0+x1)/2,y+out*.25);o.push((out<0?'north':'south')+' edge y='+y+' from x='+x0+' to '+x1+': '+(pk==='outside wall'?'OUTSIDE WALL':pk==='wall'?'WALL':'open (no wall)'))});
+ R.v.forEach(function(q){var x=q[0]/2,y0=q[1]/2,y1=q[2]/2,out=q[3]<0?1:-1,pk=kindAt(x+out*.25,(y0+y1)/2);o.push((out<0?'west':'east')+' edge x='+x+' from y='+y0+' to '+y1+': '+(pk==='outside wall'?'OUTSIDE WALL':pk==='wall'?'WALL':'open (no wall)'))});return o}
 
 /* ---- doors, and the shop-sense rules the placer enforces ---- */
 // every door opening on the edge of the area: room doors (either side of a shared wall) and outside doors
@@ -43,7 +44,10 @@ function rdDoorText(d){var W={n:'north',s:'south',e:'east',w:'west'}[d.side];ret
 function rdDist(b,s){var x1=s.x1!=null?s.x1:s.x+s.w,y1=s.y1!=null?s.y1:s.y+s.d,x0=s.x0!=null?s.x0:s.x,y0=s.y0!=null?s.y0:s.y;return Math.hypot(Math.max(0,x0-(b.x+b.w),b.x-x1),Math.max(0,y0-(b.y+b.d),b.y-y1))}
 var RD_BLADE=/\b(saw|bandsaw|jointer|planer|router table|lathe|sander|grinder|drill press|shaper)\b/i,  // keep these 5 ft from doorways
  RD_TODOOR=/extinguisher|lumber|sheet goods|plywood|first aid/i, RD_MAT=/lumber|sheet goods|plywood/i,  // these belong by the way in
- RD_FLAM=/flammab|propane|fuel|gas can|solvent|paint locker/i, RD_IGN=/electrical panel|breaker|water heater|furnace|heater|welder|grinder|forge|kiln|compressor/i; // keep 6 ft apart
+ RD_FLAM=/flammab|propane|fuel|gas can|solvent|paint locker/i, RD_IGN=/electrical panel|breaker|water heater|furnace|heater|welder|grinder|forge|kiln|compressor/i,
+ RD_FUME=/laser|resin|solder|heat press|weld|spray|finishing|forge|kiln/i,  // fume makers: on or near an outside wall
+ // pairs kept apart (either order), in ft: flammables vs sparks and heat; 3D printing vs moving air
+ RD_APART=[[RD_FLAM,RD_IGN,6],[/mini-split|air handler|ceiling fan|space heater|portable ac/i,/3d print|print farm|resin|filament/i,5]];
 // minimum light by theme, in foot-candles
 var RD_LUX={'Workshop':75,'Kitchen':50,'Office':50,'Gym':50,'Grow Room':50};
 function rdPrompt(t,style){var o=tOpt(t),b=fBox(t),H=P.room.h||10,rm=fRoom(t),parts=fParts(t),keep=P.items.filter(function(it){var c=defOf(it);if(!c||c.ceiling)return false;var bb=ibox(it);return !fIn(t,bb.x+bb.w/2,bb.y+bb.d/2)&&bb.x<b.x+b.w+4&&bb.x+bb.w>b.x-4&&bb.y<b.y+b.d+4&&bb.y+bb.d>b.y-4});
@@ -72,9 +76,10 @@ function rdApply(t,plan){var out={fails:[],cost:[0,0],n:0},o=tOpt(t),W=P.room.w,
  var placed=P.items.filter(function(it){return !isC(it)}).map(function(it){var m=dims(it,it.rot),b={x:it.x,y:it.y,w:m.w,d:m.d};return {b:b,c:clr(defOf(it),b,it.rot),d:defOf(it),r:it.r}});
  var units=[];(Array.isArray(plan.items)?plan.items:[]).forEach(function(q,i){var c=q&&LIB[q.id];if(!c||c.ceiling)return;
   if(isWM(c)?!o.do.wall:!o.do.furn)return;for(var n=0;n<Math.max(1,Math.min(12,Math.round(+q.qty)||1));n++)units.push({c:c,q:q,i:i})});
+ if(o.do.wall&&LIB['sf-ext']&&typeof tagsOf==='function'&&!units.some(function(u){return /extinguisher/i.test(u.c.n)})&&units.some(function(u){var tg=tagsOf(u.c);return ['spark','flame','heat','vapor','flam','dust'].some(function(x){return tg.indexOf(x)>=0})}))units.push({c:LIB['sf-ext'],q:{place:'wall'},i:999});
  // big floor pieces first (in Claude's order of importance within size bands), wall-mounted last
  units.sort(function(a,b){var wa=isWM(a.c)?1:0,wb=isWM(b.c)?1:0;if(wa!==wb)return wa-wb;var sa=a.c.w*a.c.d,sb=b.c.w*b.c.d;return (sb>=20?1:0)-(sa>=20?1:0)||a.i-b.i||sb-sa});
- var got={},DR=rdDoors(t),DRW=DR.filter(function(d){return d.len>=6}),DRM=DRW.length?DRW:DR;
+ var got={},OUT=rdEdges(t).some(function(e){return /OUTSIDE WALL/.test(e)}),DR=rdDoors(t),DRW=DR.filter(function(d){return d.len>=6}),DRM=DRW.length?DRW:DR;
  units.forEach(function(u){var c=u.c,q=u.q,it={u:'tmp',r:c.r,x:0,y:0,rot:0},k=kind(c),pl=String(q.place||'any').toLowerCase(),side=WSIDE.indexOf(String(q.wall||'').toLowerCase()),ref=q.ref&&got[q.ref]?got[q.ref]:null;
   // nightstands always go either side of a bed, whatever the plan said
   if(/night ?stand|bedside/i.test(c.n)){var bed=placed.filter(function(p){return p.d&&/\bbed\b|futon|daybed|bunk/i.test(p.d.n)&&p.ta})[0];if(bed){ref=bed;pl='flank'}}
@@ -91,7 +96,7 @@ function rdApply(t,plan){var out={fails:[],cost:[0,0],n:0},o=tOpt(t),W=P.room.w,
    else if(pl==='corner'){var cs=[[bx.x,bx.y],[bx.x+bx.w,bx.y],[bx.x,bx.y+bx.d],[bx.x+bx.w,bx.y+bx.d]];sc=Math.min.apply(null,cs.map(function(p){return Math.hypot(ce.x-p[0],ce.y-p[1])}))+(onWall?0:5)}
    else if((pl==='near'||pl==='beside'||pl==='facing')&&ref){var rc={x:ref.b.x+ref.b.w/2,y:ref.b.y+ref.b.d/2},dist=Math.hypot(ce.x-rc.x,ce.y-rc.y);
     if(pl==='facing'){var f=FRONT[s.rot],vx=(rc.x-ce.x)/(dist||1),vy=(rc.y-ce.y)/(dist||1);sc=Math.abs(dist-Math.max(6,Math.min(12,dist)))+(1-(f[0]*vx+f[1]*vy))*12+Math.abs(dist-9)*.6}
-    else sc=dist+(pl==='beside'&&s.rot!==ref.rot?3:0)}
+    else sc=rdDist(bb,ref.b)*1.5+dist*.1+(pl==='beside'&&s.rot!==ref.rot?3:0)}
    else if(pl==='flank'&&fl){var rb=fl.ref.b,rr=fl.ref.rot,ax=rr%2===0;sc=1e9;
     fl.sides.forEach(function(z){var tx,ty;if(ax){tx=z<0?rb.x-bb.w:rb.x+rb.w;ty=rr===0?rb.y:rb.y+rb.d-bb.d}else{ty=z<0?rb.y-bb.d:rb.y+rb.d;tx=rr===1?rb.x+rb.w-bb.w:rb.x}
      var dd=Math.hypot(bb.x-tx,bb.y-ty)+(s.rot!==rr?4:0);if(dd<sc){sc=dd;s.z=z}})}
@@ -99,7 +104,14 @@ function rdApply(t,plan){var out={fails:[],cost:[0,0],n:0},o=tOpt(t),W=P.room.w,
    else sc=(k==='wall'?(onWall?0:15):k==='center'?dA:dA*.3)+(onWall&&k==='center'?4:0);
    // shop sense: blades away from doorways, flammables away from sparks and heat, extinguishers and lumber by the way in
    var pen=0;if(DR.length&&RD_BLADE.test(c.n)&&DR.some(function(d){return rdDist(bb,d)<5}))pen+=300;
-   var fz=RD_FLAM.test(c.n),ig=RD_IGN.test(c.n);if(fz||ig)placed.forEach(function(p){if(p.d&&((fz&&RD_IGN.test(p.d.n))||(ig&&RD_FLAM.test(p.d.n)))&&rdDist(bb,p.b)<6)pen+=300});
+   RD_APART.forEach(function(q){var a=q[0].test(c.n),b2=q[1].test(c.n);if(a||b2)placed.forEach(function(p){if(p.d&&((a&&q[1].test(p.d.n))||(b2&&q[0].test(p.d.n)))&&rdDist(bb,p.b)<q[2])pen+=300})});
+   // wall items need headroom over whatever stands below them
+   if(isWM(c)){var y0=+c.y0||0;placed.forEach(function(p){if(p.d&&!isWM(p.d)&&!p.d.ceiling&&bb.x<p.b.x+p.b.w-1e-6&&p.b.x<bb.x+bb.w-1e-6&&bb.y<p.b.y+p.b.d-1e-6&&p.b.y<bb.y+bb.d-1e-6&&(+p.d.h||0)>y0-.5)pen+=300})}
+   // tall storage and other back-to-the-wall things keep their back to a wall
+   if(!isWM(c)&&k==='wall'&&!onWall&&pl!=='centre'&&pl!=='center'&&pl!=='divider')pen+=30;
+   // fumes go out: fume makers and exhaust fans by an outside wall (fans near the fume makers)
+   if(OUT){var od=Math.min(bb.x,W-bb.x-bb.w,bb.y,D-bb.y-bb.d);if(RD_FUME.test(c.n))pen+=Math.max(0,od)*.6;
+    if(/exhaust fan/i.test(c.n)){pen+=od>.6?60:0;var fm=placed.filter(function(p){return p.ta&&p.d&&RD_FUME.test(p.d.n)});if(fm.length)pen+=Math.min.apply(null,fm.map(function(p){return rdDist(bb,p.b)}))*.4}}
    if(DR.length&&RD_TODOOR.test(c.n)){var dl=RD_MAT.test(c.n)?DRM:DR;sc=Math.min.apply(null,dl.map(function(d){return rdDist(bb,d)}))*2+(isWM(c)||onWall?0:15)}
    sc+=pen;
    // keep twins together
