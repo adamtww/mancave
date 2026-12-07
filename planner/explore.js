@@ -96,11 +96,26 @@ function exArcade(T,c,w,d,h,M,k,g){var r=c.r;if(!/^(g-|x-motion$)/.test(r))retur
   k.box(0,2.85,0,w-.2,2.7,d-.2,glass);for(var i=0;i<14;i++)sph(-w*.32+((i*.618)%1)*w*.64,3.05+(i%3)*.18,-d*.32+((i*.371)%1)*d*.5,.16,mc(T,[0xff6b8a,0x6bc0ff,0xffd24f,0x8aff6b,0xd28cff][i%5],{r:.8}));
   k.box(0,5.25,0,.2,.08,d-.3,chrome);k.cyl(0,4.4,0,.015,.015,.85,chrome);k.cyl(0,4.25,0,.12,.08,.18,chrome);[0,1,2].forEach(function(i){var a=i*2.09;k.box(Math.cos(a)*.1,4.05,Math.sin(a)*.1,.04,.25,.04,chrome)});
   k.box(0,5.6,0,w,h-5.6,d,art);k.box(0,5.65,d/2+.01,w-.2,h-5.75,.04,scrMat(T,'marquee2',1.4));return true}
- case 'g-skee':{var rz=-d/2;k.box(-w/2+.08,0,0,.16,2.7,d,art);k.box(w/2-.08,0,0,.16,2.7,d,art);k.box(0,0,d/2-1.2,w-.3,2.4,2.4,art2);
-  tilt(0,2.45,d/2-3.4,w-.3,.08,4.6,mc(T,0xc9a06a,{r:.5}),-.14);k.box(0,2.4,d/2-1.25,w-.4,.12,.9,mc(T,0x333333,{r:.7}));for(var b=0;b<5;b++)sph(-w*.3+b*.15*w,2.65,d/2-1.25,.15,mc(T,0x8a4a2a,{r:.4}));
-  var tz=rz+1.3;k.box(0,0,rz+1,w-.3,3.4,2,blk);[[0,3.1,.75],[0,3.4,.5],[0,3.75,.3]].forEach(function(t){tor(0,t[1],tz,t[2],.05,chrome,Math.PI/2-.5)});
-  k.box(0,3.4,rz+.3,w,h-3.4,.6,art);k.box(0,h-1.6,rz+.62,w-.3,.9,.04,scrMat(T,'score',1.4));k.box(0,h-.6,rz+.62,w-.3,.4,.04,scrMat(T,'marquee',1.4));
-  [-1,1].forEach(function(s){k.box(s*(w/2-.08),2.7,0,.16,.3,d-2.5,glass)});return true}
+ case 'g-skee':{// player at the front (+z), target at the back (-z)
+  var rz=-d/2,fz=d/2,lw=w-.36,wood=mc(T,0xc9a06a,{r:.5}),dk=mc(T,0x2a2a2e,{r:.7});
+  k.box(0,0,fz-.55,w,2.25,1.1,art2);                                   // front panel under the ball tray
+  k.box(0,2.25,fz-.5,lw,.1,.9,dk);for(var b=0;b<5;b++)sph(-lw*.36+b*lw*.18,2.5,fz-.5,.15,mc(T,0x8a4a2a,{r:.4}));   // ball tray at the player's end
+  k.box(0,2.25,fz-.04,lw,.35,.08,art);                                 // tray lip
+  [-1,1].forEach(function(s){k.box(s*(w/2-.09),0,(rz+fz-1)/2,.18,3.05,d-1,art)});   // side walls
+  k.box(0,0,(rz+fz-1)/2,lw,2.1,d-1,art2);                              // body under the lane
+  var l0=fz-1,l1=rz+2.9,ll=l0-l1,ya=2.3,yb=2.85,ang=Math.atan2(yb-ya,ll);
+  tilt(0,(ya+yb)/2,(l0+l1)/2,lw,.08,ll/Math.cos(ang),wood,ang);       // the lane rises toward the target
+  tilt(0,yb+.18,l1-.25,lw,.08,.75,wood,.55);                           // the jump ramp at its end
+  var a=-.72,bc=[0,4.05,rz+1.55],bh=2.7;                               // the target board, leaning back, facing the player
+  tilt(bc[0],bc[1],bc[2],lw,bh,.1,dk,a);
+  var on=function(lx,ly,dz){return [lx,bc[1]+ly*Math.cos(a)-dz*Math.sin(a),bc[2]+ly*Math.sin(a)+dz*Math.cos(a)]};
+  [[0,-.35,.78],[0,-.35,.55],[0,-.35,.33],[-lw*.34,.85,.2],[lw*.34,.85,.2]].forEach(function(t){var q=on(t[0],t[1],.07);tor(q[0],q[1],q[2],t[2],.05,chrome,a)});
+  var q0=on(0,-.35,.06);k.box(q0[0]-.15,q0[1]-.15,q0[2],.3,.3,.02,blk);
+  k.box(0,0,rz+.7,lw,3.2,1.4,dk);                                      // catch box behind and under the target
+  k.box(0,3.1,rz+.3,w,h-3.1,.6,art);                                   // back cabinet
+  k.box(0,h-2.1,rz+.61,w-.3,1.1,.04,scrMat(T,'score',1.4));k.box(0,h-.75,rz+.61,w-.3,.5,.04,scrMat(T,'marquee',1.4));
+  [-1,1].forEach(function(s){k.box(s*(w/2-.06),3.05,rz+2.1,.08,2.1,3.4,glass)});   // guard panels each side of the target
+  return true}
  case 'g-bball':{var fz=d/2;k.box(0,0,fz-1.2,w,3,2.4,art);k.box(0,1,fz+.01,.8,.8,.04,blk);tilt(0,2.6,0,w-.3,.08,d-2.8,mc(T,0x2f6a3a,{r:.8}),-.18);
   [-1,1].forEach(function(s){k.box(s*(w/2-.05),0,-.5,.1,h-1,d-2.4,glass)});k.box(0,0,-d/2+.5,w,h-.2,1,art2);
   k.box(0,5.4,-d/2+1.02,w*.6,1.6,.06,mc(T,0xf4f4f4,{op:.85,r:.2}));k.box(0,5.4,-d/2+1.05,w*.25,.6,.02,mc(T,0xff5a1f));tor(0,5.6,-d/2+1.55,.38,.035,mc(T,0xff5a1f,{m:.4}));
