@@ -5,7 +5,7 @@ async def main():
         b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
         for vp,nm in [({"width":1500,"height":900},"pc"),({"width":744,"height":1133},"ipad")]:
             pg=await b.new_page(viewport=vp);errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
-            await pg.goto("file:///home/claude/mancave/index.html");await pg.wait_for_timeout(400)
+            await pg.goto("file:///home/claude/mancave/room-planner.html");await pg.wait_for_timeout(400)
             P=lambda x,y: pg.evaluate(f"(()=>{{var s=document.querySelector('#svg'),p=s.createSVGPoint();p.x={x};p.y={y};var q=p.matrixTransform(s.getScreenCTM());return [q.x,q.y]}})()")
             await pg.evaluate("(function(){cave.load({lot:{w:100,d:60},items:[]});var a=cave.room('Shop',70,30,25,18);cave.update(a,{lk:true});var c=cave.room('Bar',10,10,20,15);cave.update(c,{lk:true});cave.select(a)})()");await pg.wait_for_timeout(300)
             await pg.click("#rm-add");await pg.wait_for_timeout(500)

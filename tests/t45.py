@@ -1,6 +1,6 @@
 import asyncio, json
 from playwright.async_api import async_playwright
-U="file:///home/claude/mancave/index.html"
+U="file:///home/claude/mancave/room-planner.html"
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox","--allow-file-access-from-files"])

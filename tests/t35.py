@@ -5,7 +5,7 @@ async def main():
         b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
         for vp,nm in [({"width":1500,"height":900},"pc"),({"width":744,"height":1133},"ipad")]:
             pg=await b.new_page(viewport=vp);errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
-            await pg.goto("file:///home/claude/mancave/index.html");await pg.wait_for_timeout(400)
+            await pg.goto("file:///home/claude/mancave/room-planner.html");await pg.wait_for_timeout(400)
             await pg.evaluate("(function(){cave.load({lot:{w:100,d:100},items:[]});var a=cave.room('Kitchen',10,5,30,24);cave.update(a,{lk:true});var c=cave.room('Other',50,50,20,20);cave.update(c,{lk:true});cave.select(a)})()");await pg.wait_for_timeout(300)
             await pg.click("#rm-add");await pg.wait_for_timeout(600)
             print(nm,"in panel:",await pg.evaluate("[!!document.querySelector('#fpanel #q'),!!document.querySelector('#fpanel #cats'),document.querySelectorAll('#fpanel .cat').length]"))
