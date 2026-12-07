@@ -1801,10 +1801,10 @@ function cloudUI(){var n=$('#ly-name');if(!n)return;
 function setCur(l,dataKey){cur={id:l.id,name:l.name,owner_id:l.owner_id,owner:l.owner,mine:!!me&&l.owner_id===me.id,based_on:l.based_on||null};savedJSON=dataKey;cloudUI();renderInfo()}
 /* ---- sign in / out ---- */
 function showLogin(msg){$('#login').classList.add('show');$('#li-err').textContent=msg||'';setTimeout(function(){($('#li-u').value?$('#li-p'):$('#li-u')).focus()},50)}
-function signedOut(msg){tok=null;me=null;cur=null;savedJSON=null;try{localStorage.removeItem('cave-token');localStorage.removeItem('cave-cur');localStorage.removeItem('cave-build');localStorage.setItem('cave-migrated','1')}catch(_){}S={lot:{w:100,d:100},items:[]};undoS=[];redoS=[];sel=null;render();closeModal();cloudUI();showLogin(msg)}
+function signedOut(msg){tok=null;me=null;cur=null;savedJSON=null;try{document.cookie='cave_tok=; Path=/; Max-Age=0; Secure; SameSite=Lax'}catch(_){}try{localStorage.removeItem('cave-token');localStorage.removeItem('cave-cur');localStorage.removeItem('cave-build');localStorage.setItem('cave-migrated','1')}catch(_){}S={lot:{w:100,d:100},items:[]};undoS=[];redoS=[];sel=null;render();closeModal();cloudUI();showLogin(msg)}
 $('#login-f').onsubmit=function(e){e.preventDefault();var u=$('#li-u').value.trim(),p=$('#li-p').value,b=$('#li-go');if(!u||!p){$('#li-err').textContent='Enter your username and password';return}
  b.disabled=true;b.textContent='Signing in…';$('#li-err').textContent='';
- if(TEST_SITE&&!liveTok)liveLogin(u,p).catch(function(){});api('POST','/api/login',{username:u,password:p}).then(function(j){tok=j.token;me=j.user;try{localStorage.setItem('cave-token',tok)}catch(_){}$('#li-p').value='';$('#login').classList.remove('show');cloudUI();return openInitial()})
+ if(TEST_SITE&&!liveTok)liveLogin(u,p).catch(function(){});api('POST','/api/login',{username:u,password:p}).then(function(j){tok=j.token;me=j.user;try{localStorage.setItem('cave-token',tok)}catch(_){}try{document.cookie='cave_tok='+encodeURIComponent(tok)+'; Path=/; Max-Age=7776000; Secure; SameSite=Lax'}catch(_){}$('#li-p').value='';$('#login').classList.remove('show');cloudUI();return openInitial()})
   .catch(function(err){$('#li-err').textContent=err.message}).then(function(){b.disabled=false;b.textContent='Sign in'})};
 var bootRetry=null,bootErr='';
 function cloudBoot(){if(!tok){showLogin();return}clearTimeout(bootRetry);
