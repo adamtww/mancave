@@ -705,6 +705,9 @@ dialog.usr-d{padding:0;border:0;border-radius:16px;background:#fbfaf7;box-shadow
 .usr-btns{display:flex;gap:6px}.usr-btns .btn,.usr-act .btn{height:40px;padding:0 14px}
 .usr-act{flex:1 1 100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.usr-act input{flex:1 1 200px;height:40px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:15px}
 @media (max-width:560px){.usr-fields{grid-template-columns:1fr}}
+.agouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.agt{height:92px;border-radius:12px;border:1px solid #dedbd3;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.agt svg{color:var(--accent)}.agt:hover{border-color:#c9c6bd;background:#fbfaf7}
+.agt.busy{opacity:.6;cursor:progress}.agt.pri{background:var(--accent);border-color:var(--accent);color:#fff}.agt.pri svg{color:#fff}.agt.pri:hover{filter:brightness(1.06);background:var(--accent)}
 </style>
 <style id="agcss">
 /* Report for agent: picture cards (scales) */
