@@ -61,7 +61,7 @@ function aiI(k,s){return '<svg width="'+(s||16)+'" height="'+(s||16)+'" viewBox=
 function aiDlg(){var d=$('#d-ai');if(!d){d=document.createElement('dialog');d.id='d-ai';d.className='wide aid';document.body.appendChild(d);d.addEventListener('cancel',function(e){e.preventDefault();aiClose()})}return d}
 function aiClose(force){if(AI&&AI.busy&&!force&&!confirm('Stop Claude and throw this object away?'))return;if(AI&&AI.ctl)try{AI.ctl.abort()}catch(_){}if(AI&&AI.sendU)AI.sendU();aiStop3();AI=null;var d=$('#d-ai');if(d&&d.open)d.close()}
 
-function aiNew(){if(!tok){toast('Sign in to the test app to make new objects');return}
+function aiNew(){if(!tok){toast('Sign in to make new objects');return}
  AI={view:'ask',txt:'',links:['','',''],img:null,ceil:cv()};aiShow();modal(aiDlg());setTimeout(function(){var t=$('#ai-txt');if(t&&!TOUCH)t.focus()},50)}
 function aiShow(){var d=aiDlg(),v=AI.view,h='';
  if(v==='ask')h='<form class="dlg aif" onsubmit="return false"><div class="aihd"><span class="aisp">'+aiI('spark',20)+'</span><div><h2>New object</h2><p>Describe it and Claude will research it, size it, tag it for safety and draw it in 2D and 3D. It goes into the shared library for everyone.</p></div></div>'+

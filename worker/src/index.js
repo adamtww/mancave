@@ -393,7 +393,7 @@ function pub(u) { return { id: u.id, username: u.username, admin: u.admin }; }
 
 // ---------- floor plan reading (test site only) ----------
 // The floor plan builder sends a drawing and a prompt; this asks Claude and returns the text.
-// It only works where an ANTHROPIC_API_KEY secret exists, and the deploy workflow only sets that on the test backend.
+// It only works where an ANTHROPIC_API_KEY secret exists, and the deploy workflow sets that on the test and live backends.
 const PLAN_MODELS = ['claude-haiku-5-5', 'claude-opus-5-5'];
 const MAX_PLAN_BYTES = 16_000_000;
 async function readPlan(req, env) {

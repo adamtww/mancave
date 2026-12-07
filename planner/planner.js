@@ -886,7 +886,7 @@ function libCard(){var v=libV;if(v.set){var S0=setBy(v.set);return S0?setCard(S0
   (cnt?row('','On your plan',cnt):'')+'</div>'+(c.no?'<p class="muted">'+esc(c.no)+'</p>':'')+aiLibNote(c)+'</div>'}
 
 /* ---------------- objects: make your own, or save your own version of a library object ---------------- */
-function editObj(r,opt){var c=opt&&opt.draft?opt.draft:r?LIB[r]:null,mine=!!(r&&MINE[r]),ov=r?EDITED[r]:null;if(!tok){toast('Sign in to the test app to make your own objects');return}
+function editObj(r,opt){var c=opt&&opt.draft?opt.draft:r?LIB[r]:null,mine=!!(r&&MINE[r]),ov=r?EDITED[r]:null;if(!tok){toast('Sign in to make your own objects');return}
  // Editing never changes the shared library: a library object is saved as your own version of it, which you can revert.
  var lib=!!(c&&!mine&&!(opt&&opt.draft)),d=$('#d-obj'),cs=CATS.filter(function(x){return x[0]!=='Rooms & Zones'}).map(function(x){return x[0]});
  var n=c?needs(c):{},p=c&&c.p?c.p:[0,0,20,0],is3=!!(c&&c.p&&pspec(c).ph===3),title=opt&&opt.draft?'Edit details':!c?'New object':mine?'Edit my object':'Edit object';
@@ -993,10 +993,10 @@ $('#b-undo').onclick=function(){undo()};$('#b-redo').onclick=function(){redo()};
 function pack(){var defs={};P.items.forEach(function(i){var c=defOf0(i);if(c)defs[i.r]=c});var cl=function(v){return v==null?v:JSON.parse(JSON.stringify(v))};
  return {room:P.room,dyn:P.dyn,uid:P.uid,pw:P.pw,pwMan:P.pwMan||null,pwo:P.pwo,items:cl(P.items),defs:defs,zones:cl(P.zones||[]),zid:P.zid||0,rooms:cl(P.rooms||[]),rid:P.rid||0,floors:cl(P.floors||[]),fid:P.fid||0,edoors:cl(P.edoors||[]),ewins:cl(P.ewins||[]),wfin:cl(P.wfin||[]),wfid:P.wfid||0,themes:cl(P.themes||[]),tid:P.tid||0,groups:cl(P.groups||[]),gid:P.gid||0,ag:cl(P.ag||null)}}
 $('#rname').onchange=function(){P.name=this.value.trim()||'Untitled room';persist()};
-$('#b-save').onclick=function(){if(!tok){toast('Sign in to the test app first to save rooms to your account');return}P.name=$('#rname').value.trim()||'Untitled room';var b={name:P.name,data:pack()};
+$('#b-save').onclick=function(){if(!tok){toast('Sign in first to save rooms to your account');return}P.name=$('#rname').value.trim()||'Untitled room';var b={name:P.name,data:pack()};
  (P.id?api('PUT','/api/spaces/'+P.id,b):api('POST','/api/spaces',b).then(function(j){P.id=j.id})).then(function(){persist();toast('Saved “'+P.name+'”')}).catch(function(e){toast(e.message)})};
 $('#b-new').onclick=function(){push();P=blank();V={z:1,cx:null,cy:null};sel=null;selO=null;lastFail=null;persist();render()};
-$('#b-open').onclick=function(){if(!tok){toast('Sign in to the test app first to open saved rooms');return}api('GET','/api/spaces').then(function(j){var d=$('#d-open');
+$('#b-open').onclick=function(){if(!tok){toast('Sign in first to open saved rooms');return}api('GET','/api/spaces').then(function(j){var d=$('#d-open');
  d.innerHTML='<form method="dialog" class="dlg"><h2>Open a room</h2>'+(j.spaces.length?'<div class="spl">'+j.spaces.map(function(s){return '<button value="'+s.id+'"><span>'+esc(s.name)+'</span><small>'+esc(s.updated_at.slice(0,16))+'</small></button>'}).join('')+'</div>':'<p class="muted">No saved rooms yet.</p>')+'<div class="row" style="justify-content:flex-end"><button class="btn" value="">Close</button></div></form>';
  d.onclose=function(){var id=d.returnValue;if(!id)return;api('GET','/api/spaces/'+id).then(function(r){loadPlan(r.space.data,r.space.id,r.space.name)}).catch(function(e){toast(e.message)})};modal(d)}).catch(function(e){toast(e.message)})};
 function loadPlan(raw,id,name){push();var x=migrate(raw);P=Object.assign(blank(),{id:id,name:name,room:x.room,dyn:x.dyn!==false,uid:x.uid||1,items:x.items||[],defs:x.defs||{},pw:x.pw||null,pwMan:x.pwMan||null,pwo:x.pwo||{gp:true},zones:x.zones||[],zid:x.zid||0,rooms:x.rooms||[],rid:x.rid||0,floors:x.floors||[],fid:x.fid||0,edoors:x.edoors||[],ewins:x.ewins||[],wfin:x.wfin||[],wfid:x.wfid||0,themes:x.themes||[],tid:x.tid||0,groups:x.groups||[],gid:x.gid||0,ag:x.ag||null});selG=null;gAdd=null;wallNudge();sel=null;selO=null;selZ=null;selR=null;selD=null;lastFail=null;var sl=safetyLift();persist();render();syncDefs(true);toast('Opened “'+P.name+'”'+(sl?' · '+sl+' object'+(sl>1?'s':'')+' got more clearance to meet safety minimums':''))}
