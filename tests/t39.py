@@ -4,7 +4,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
         pg=await b.new_page(viewport={"width":1280,"height":720});errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
-        await pg.goto("file:///home/claude/mancave/index.html");await pg.wait_for_timeout(400)
+        await pg.goto("file:///home/claude/mancave/room-planner.html");await pg.wait_for_timeout(400)
         chk="(sel=>{var m=document.querySelector(sel).getBoundingClientRect(),c=document.querySelector('#svg').getBoundingClientRect();return [m.width>0, m.left>=c.left&&m.right<=c.right&&m.top>=c.top&&m.bottom<=c.bottom, Math.round(m.right), Math.round(c.right)]})"
         cases=[("right edge",80,30,18,15),("wide room",2,30,96,15),("bottom",40,85,15,14),("top-left",0,0,15,10)]
         for nm,x,y,w,d in cases:
@@ -26,7 +26,7 @@ async def em():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
         pg=await b.new_page(viewport={"width":1280,"height":720});errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
-        await pg.goto("file:///home/claude/mancave/index.html");await pg.wait_for_timeout(400)
+        await pg.goto("file:///home/claude/mancave/room-planner.html");await pg.wait_for_timeout(400)
         await pg.evaluate("cave.load({lot:{w:100,d:100},items:[]})");await pg.wait_for_timeout(200)
         for x,y in [(98,75),(98,98),(50,98),(2,2)]:
             P=await pg.evaluate(f"(()=>{{var s=document.querySelector('#svg'),p=s.createSVGPoint();p.x={x};p.y={y};var q=p.matrixTransform(s.getScreenCTM());return [q.x,q.y]}})()")

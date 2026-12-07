@@ -4,7 +4,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
         pg=await b.new_page(viewport={"width":1500,"height":900});errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
-        await pg.goto("file:///home/claude/mancave/index.html");await pg.wait_for_timeout(400)
+        await pg.goto("file:///home/claude/mancave/room-planner.html");await pg.wait_for_timeout(400)
         P=lambda x,y: pg.evaluate(f"(()=>{{var s=document.querySelector('#svg'),p=s.createSVGPoint();p.x={x};p.y={y};var q=p.matrixTransform(s.getScreenCTM());return [q.x,q.y]}})()")
         await pg.evaluate("(function(){cave.load({lot:{w:100,d:100},items:[]});var a=cave.room('A',10,10,15,15);cave.update(a,{lk:true});var b=cave.room('B',40,12,10,10);cave.update(b,{lk:true});cave.select(b)})()");await pg.wait_for_timeout(300)
         await pg.click("#rm-edit");await pg.wait_for_timeout(300);print("hd:",await pg.evaluate("[...document.querySelectorAll('.hd')].map(e=>e.dataset.h).join()"),await pg.evaluate("document.querySelector('#rmenu').className"))

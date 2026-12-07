@@ -5,7 +5,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
         pg=await b.new_page(viewport={"width":1500,"height":900});errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
-        await pg.goto("file:///home/claude/mancave/index.html");await pg.wait_for_timeout(500)
+        await pg.goto("file:///home/claude/mancave/room-planner.html");await pg.wait_for_timeout(500)
         print("fit:",await pg.evaluate(VB))
         await pg.mouse.move(1000,500)
         for _ in range(5): await pg.mouse.wheel(0,200)

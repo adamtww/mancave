@@ -4,7 +4,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
         pg=await b.new_page(viewport={"width":1500,"height":900},device_scale_factor=2);errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
-        await pg.goto("file:///home/claude/mancave/index.html");await pg.wait_for_timeout(400)
+        await pg.goto("file:///home/claude/mancave/room-planner.html");await pg.wait_for_timeout(400)
         P=lambda x,y: pg.evaluate(f"(()=>{{var s=document.querySelector('#svg'),p=s.createSVGPoint();p.x={x};p.y={y};var q=p.matrixTransform(s.getScreenCTM());return [q.x,q.y]}})()")
         R=lambda: pg.evaluate("(r=>[r.name,r.x,r.y,r.w,r.d,!!r.lk,!!r.sz,r.col||''])(cave.find('Shop')[0]||cave.get().items[0])")
         await pg.evaluate("(function(){var u=cave.room('Shop',10,10,20,15);cave.update(u,{lk:true});cave.select(u)})()");await pg.wait_for_timeout(300)
