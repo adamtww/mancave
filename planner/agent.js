@@ -132,7 +132,7 @@ function agDoc(){var pl=agPlan(),F=agForm(pl),T=agTodo(F);
    return '<section class="agsec" data-s="'+s.id+'"><h3><i style="background:'+s.col+'"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+AGI[s.id]+'</svg></i>'+s.t+(s.id==='qs'?'<em class="agsn agqn">'+qn+' included</em>':'<em class="agsn"'+(need?'':' hidden')+'>'+need+' to answer</em>')+(s.id==='qs'?'<button type="button" class="lnk agqt" data-qopen="'+(AG().qopen?0:1)+'">'+(AG().qopen?'Hide':'Show')+'</button>':'')+'</h3>'+(s.id==='where'?agWhere(s):s.id==='use'?agUseBlock(s):s.id==='qs'?'<div class="agqwrap">'+agQsField()+'</div>':s.id==='note'?'<div class="agnb">'+s.f.map(function(f){return agField(f,1)}).join('')+'</div>':agGrid(s))+'</section>'}),F)+'</div>'+
   '<aside class="agrail">'+
   '<div class="card"><span class="lab" id="ag-tl">'+(T.t.length?'To finish · '+T.t.length+' left':'Ready to send')+'</span><ul class="agtodo" id="ag-todo">'+agTodoH(T)+'</ul></div>'+
-  '<button type="button" class="btn pri" id="ag-copy">Copy for email</button><button type="button" class="btn" id="ag-pdf">Download PDF</button></aside></div></div>'}
+  '<button type="button" class="btn pri" id="ag-copy">Copy for email</button><div class="agouts"><button type="button" class="btn" id="ag-print">Print</button><button type="button" class="btn" id="ag-pdf">Download PDF</button></div></aside></div></div>'}
 function agTodoH(T){return T.t.length?T.t.map(function(x){return '<li class="'+x.c+'"><button type="button" data-go="'+x.k+'"><i></i>'+esc(x.lab)+'</button></li>'}).join(''):'<li class="ok"><i></i>Everything is answered</li>'}
 // light refresh while typing: the brief, the progress and the list, without redrawing the form
 function agLive(){var pl=agPlan(),F=agForm(pl),T=agTodo(F),g=function(id){return document.getElementById(id)};if(!g('ag-pn'))return;
@@ -155,7 +155,7 @@ function agWire(){var A=AG();
  document.querySelectorAll('#agdoc [data-use]').forEach(function(c){c.onchange=function(){A.use[c.dataset.use]=c.checked;persist();agLive()}});
  agTodoWire();agLocWire();agQsWire();agPicWire();var tb=$('#ag-tobuild');if(tb)tb.onclick=function(){var b=$('#m-build');if(b)b.click()};
  var c=$('#ag-copy');if(c)c.onclick=function(){var t=agText();(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Copied. Paste it into an email to the agent.')}).catch(function(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copied. Paste it into an email to the agent.')}catch(_){toast('Couldn\'t copy on this device')}ta.remove()})};
- var p=$('#ag-pdf');if(p)p.onclick=agPdf}
+ var p=$('#ag-pdf');if(p)p.onclick=agPdf;var pr=$('#ag-print');if(pr)pr.onclick=agPdf}   // printing and the PDF use the same page; the browser's print window offers both
 
 // ---- the report itself (email text and PDF): only fields with a value, with their Must / Nice ----
 function agRows(){var pl=agPlan(),F=agForm(pl),out=[];F.forEach(function(s){if(s.id==='use'||s.id==='note')return;var r=[];s.f.forEach(function(f){var v=agVal(f);if(!v||v==='None in the plan')return;r.push({lab:f.lab,val:v})});if(r.length)out.push({t:s.t,r:r})});
