@@ -1,0 +1,116 @@
+# One-off, manual: make LIVE's saved data a copy of TEST's, keeping LIVE's accounts.
+#
+# What it does, in order:
+#   1. Backs up the whole live database (mancave-db) as a downloadable artifact of this run (kept 90 days).
+#   2. Reads every saved row from the test database (mancave-db-test):
+#      layouts, versions, objects, spaces, sets, ai_jobs, ai_usage.
+#   3. Empties those tables in live and writes the test rows in, owned by one live user (OWNER, default adam).
+#      Row ids are kept, so version history still points at its layout.
+#   Live users, sessions and login_fails are never touched.
+#
+# Run it only AFTER test has been merged to main and "Deploy API" has finished on main
+# (that creates the new tables in live). Run with apply=false first: it only reports what it would do.
+#
+# To undo: download the "live-backup" artifact from the run and restore it with
+#   wrangler d1 execute mancave-db --remote --file live-backup.sql   (after emptying the same tables).
+name: Replace live data with test data
+
+on:
+  workflow_dispatch:
+    inputs:
+      owner:
+        description: "Live username to own everything copied"
+        required: true
+        default: adam
+      apply:
+        description: "Actually replace live data (false = dry run)"
+        type: boolean
+        default: false
+
+concurrency: replace-live-data
+
+jobs:
+  replace:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      OWNER: ${{ inputs.owner }}
+      APPLY: ${{ inputs.apply }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g wrangler@4
+
+      - name: Back up the live database
+        run: wrangler d1 export mancave-db --remote --output live-backup.sql && ls -l live-backup.sql
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-backup
+          path: live-backup.sql
+          retention-days: 90
+
+      - name: Copy test data into live
+        run: |
+          cat > replace.mjs <<'EOF'
+          import { execFileSync } from 'node:child_process';
+          import { writeFileSync } from 'node:fs';
+          const q = (db, sql) => JSON.parse(execFileSync('wrangler', ['d1', 'execute', db, '--remote', '--json', '--command', sql], { maxBuffer: 1 << 30 }).toString())[0].results;
+          const lit = (v) => v === null || v === undefined ? 'NULL' : typeof v === 'number' ? String(v) : "'" + String(v).replace(/'/g, "''") + "'";
+          const LIVE = 'mancave-db', TEST = 'mancave-db-test';
+
+          const live = q(LIVE, `SELECT id FROM users WHERE username = ${lit(process.env.OWNER)}`);
+          if (!live.length) { console.log('Live users:', q(LIVE, 'SELECT username FROM users').map((u) => u.username).join(', ')); throw new Error('No live user ' + process.env.OWNER); }
+          const me = live[0].id;
+          const liveTables = q(LIVE, "SELECT name FROM sqlite_master WHERE type='table'").map((t) => t.name);
+
+          // table: [columns, owner columns to point at the live owner]
+          const T = {
+            layouts:  [['id','owner_id','name','data','based_on','created_at','updated_at'], ['owner_id']],
+            versions: [['id','layout_id','user_id','name','data','created_at'], ['user_id']],
+            objects:  [['r','owner_id','data','deleted','updated_at'], ['owner_id']],   // shared objects keep owner NULL
+            spaces:   [['id','owner_id','name','data','created_at','updated_at'], ['owner_id']],
+            sets:     [['id','owner_id','name','data','based_on','created_at','updated_at'], ['owner_id']],
+            ai_jobs:  [['id','user_id','obj_r','created_at'], ['user_id']],
+            ai_usage: [['id','job_id','user_id','in_tok','out_tok','cw_tok','cr_tok','searches','fetches','cost','created_at'], ['user_id']],
+          };
+          const missing = Object.keys(T).filter((t) => !liveTables.includes(t));
+          if (missing.length) throw new Error('Live is missing tables ' + missing.join(', ') + ': merge test to main and let "Deploy API" finish first.');
+
+          // children first when emptying, parents first when filling
+          const order = ['layouts', 'versions', 'objects', 'spaces', 'sets', 'ai_jobs', 'ai_usage'];
+          let sql = '';
+          for (const t of [...order].reverse()) sql += `DELETE FROM ${t};\n`;
+          const report = [];
+          for (const t of order) {
+            const [cols, own] = T[t];
+            const before = q(LIVE, `SELECT COUNT(*) AS n FROM ${t}`)[0].n;
+            const rows = q(TEST, `SELECT ${cols.join(',')} FROM ${t}`);
+            const key = cols[0];   // id, or r for objects
+            for (const r of rows) {
+              for (const c of own) if (r[c] !== null) r[c] = me;
+              // D1 refuses statements over 100 KB: big text goes in afterwards, in pieces
+              const big = {};
+              for (const c of cols) if (typeof r[c] === 'string' && r[c].length > 30000) { big[c] = r[c]; r[c] = ''; }
+              sql += `INSERT INTO ${t} (${cols.join(',')}) VALUES (${cols.map((c) => lit(r[c])).join(',')});\n`;
+              for (const c in big) for (let i = 0; i < big[c].length; i += 30000)
+                sql += `UPDATE ${t} SET ${c} = ${c} || ${lit(big[c].slice(i, i + 30000))} WHERE ${key} = ${lit(r[key])};\n`;
+            }
+            report.push(`${t}: live has ${before}, will have ${rows.length}`);
+          }
+          // keep AUTOINCREMENT counters past the copied ids
+          sql += "DELETE FROM sqlite_sequence WHERE name IN ('layouts','versions','spaces','sets','ai_jobs','ai_usage');\n";
+          for (const t of ['layouts','versions','spaces','sets','ai_jobs','ai_usage']) sql += `INSERT INTO sqlite_sequence (name, seq) SELECT '${t}', COALESCE(MAX(id), 0) FROM ${t};\n`;
+          writeFileSync('replace.sql', sql);
+          console.log(report.join('\n'));
+          console.log(`Everything copied will be owned by live user ${process.env.OWNER} (#${me}). SQL size: ${(sql.length / 1e6).toFixed(1)} MB`);
+          console.log('Test layouts:', q(TEST, 'SELECT id, name, updated_at FROM layouts').map((r) => `#${r.id} "${r.name}" (${r.updated_at})`).join('; '));
+          console.log('Test spaces:', q(TEST, 'SELECT id, name, updated_at FROM spaces').map((r) => `#${r.id} "${r.name}" (${r.updated_at})`).join('; '));
+          if (process.env.APPLY !== 'true') { console.log('DRY RUN: live was not changed.'); process.exit(0); }
+          execFileSync('wrangler', ['d1', 'execute', LIVE, '--remote', '--yes', '--file', 'replace.sql'], { stdio: 'inherit' });
+          for (const t of order) console.log(t, q(LIVE, `SELECT COUNT(*) AS n FROM ${t}`)[0].n);
+          console.log('Live users (unchanged):', q(LIVE, 'SELECT username FROM users').map((u) => u.username).join(', '));
+          EOF
+          node replace.mjs
