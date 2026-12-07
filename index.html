@@ -5917,7 +5917,7 @@ function rd3Wire(cv){var pts={},last=null,pinch=0;
    item and answers with save_object: the definition plus a plan drawing (pv) and a 3D model (m3) made of plain
    shapes. The app draws those shapes itself; nothing Claude writes runs as code. Saved objects go into the
    shared library under their category. */
-var AIFIN={matte:{r:.8},gloss:{r:.28},metal:{m:.8,r:.32},chrome:{m:.95,r:.14},wood:{r:.7},fabric:{r:.95},rubber:{r:.9},glass:{r:.08,op:.35},glow:{r:.3,ei:2},screen:{r:.25,ei:1.1}};
+var AIFIN={matte:{r:.8},gloss:{r:.28},metal:{m:.8,r:.32},chrome:{m:.95,r:.14},wood:{r:.7},fabric:{r:.95},rubber:{r:.9},glass:{r:.08,op:.35},glow:{r:.3,ei:2},screen:{r:.25,ei:1.1},net:{r:.9}};
 var AI=null;
 function aiHex(v){return typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v)?v.toLowerCase():null}
 function aiN(v,lo,hi){v=+v;return isFinite(v)?Math.max(lo,Math.min(hi,v)):null}
@@ -5935,9 +5935,23 @@ function pvSvg(c,W,D){var L=Array.isArray(c.pv)?c.pv:[],dz=c.pvd||[c.w,c.d],sx=W
 function pvReg(c){if(c&&c.r&&Array.isArray(c.pv)&&c.pv.length)ICONS[c.r]=function(W,D){return pvSvg(c,W,D)}}
 
 // 3D model: parts in feet, origin at the footprint centre on the floor (ceiling items: y measured down from the ceiling), front = +z
+// a cord between two points (thin cylinder), and nets made of them
+function aiCord(T,g,a,b,r,mat){var A=new T.Vector3(a[0],a[1],a[2]),B=new T.Vector3(b[0],b[1],b[2]),m=new T.Mesh(new T.CylinderGeometry(r,r,A.distanceTo(B),4),mat);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),B.clone().sub(A).normalize());g.add(m)}
+// a diamond-mesh tube (top radius rt, bottom radius rb, height ht), centred on its middle like a cylinder
+function aiNet(T,rt,rb,ht,mat){var g=new T.Group(),N=12,L=Math.max(3,Math.round(ht/.3)),cr=Math.max(.006,Math.min(.02,(rt+rb)*.008)),P=function(i,j){var t=j/L,r=rt+(rb-rt)*t+.04*(rt+rb)*Math.sin(Math.PI*t),an=(i+(j%2)*.5)*2*Math.PI/N;return [Math.cos(an)*r,ht/2-t*ht,Math.sin(an)*r]};
+ for(var j=0;j<L;j++)for(var i=0;i<N;i++){var lo=P(i,j+1);aiCord(T,g,P(i,j),lo,cr,mat);aiCord(T,g,P(j%2?i-1:i+1,j),lo,cr,mat)}return g}
+// a flat grid net filling a box's largest face
+function aiGrid(T,w,h,d,mat){var g=new T.Group(),thin=d<=w&&d<=h?'z':w<=h?'x':'y',U=thin==='x'?d:w,V=thin==='y'?d:h,sp=.35,cr=.012,pt=function(u,v){return thin==='z'?[u,v,0]:thin==='x'?[0,v,u]:[u,0,v]};
+ for(var u=-U/2;u<=U/2+1e-6;u+=Math.max(sp,U/Math.ceil(U/sp)))aiCord(T,g,pt(u,-V/2),pt(u,V/2),cr,mat);for(var v=-V/2;v<=V/2+1e-6;v+=Math.max(sp,V/Math.ceil(V/sp)))aiCord(T,g,pt(-U/2,v),pt(U/2,v),cr,mat);return g}
 function exM3(T,c,w,d,h,ceil){var g=new T.Group(),dz=c.m3d||[c.w,c.d,c.h||1],sx=w/(dz[0]||w),sz=d/(dz[1]||d),sy=ceil?1:(h&&dz[2]?h/dz[2]:1),glow=null;
  (c.m3||[]).forEach(function(q){if(!q||!Array.isArray(q.sz))return;var F=AIFIN[q.fin]||AIFIN.matte,col=parseInt((aiHex(q.c)||'#9a958b').slice(1),16),o={r:F.r,m:F.m,op:F.op};
   if(q.fin==='glow'||q.fin==='screen'){o.e=col;o.ei=F.ei;if(q.fin==='glow')glow=glow||col}
+  // nets: drawn as cords, for the net finish, or for an older model's net (a light, tapered tube hanging high up, like a hoop's)
+  var lum=((col>>16&255)*.3+(col>>8&255)*.59+(col&255)*.11)/255;
+  if(q.s==='cyl'&&(q.fin==='net'||(q.fin!=='glass'&&q.fin!=='glow'&&q.sz[1]>0&&q.sz[0]>=q.sz[1]*1.1&&q.sz[2]<=3&&(+q.y||0)>=6&&lum>.65))){var nm=mc(T,'#'+col.toString(16).padStart(6,'0'),{r:.9}),ng=aiNet(T,Math.max(0,q.sz[0])*Math.min(sx,sz),Math.max(0,q.sz[1])*Math.min(sx,sz),Math.max(.01,q.sz[2]*sy),nm),ny=(+q.y||0)*sy+q.sz[2]*sy/2;
+   ng.position.set((+q.x||0)*sx,ceil?-ny:ny,(+q.z||0)*sz);if(Array.isArray(q.rot))ng.rotation.set((+q.rot[0]||0)*Math.PI/180,(+q.rot[1]||0)*Math.PI/180,(+q.rot[2]||0)*Math.PI/180);g.add(ng);return}
+  if(q.s==='box'&&q.fin==='net'){var bm=mc(T,'#'+col.toString(16).padStart(6,'0'),{r:.9}),bg=aiGrid(T,Math.max(.01,q.sz[0]*sx),Math.max(.01,q.sz[1]*sy),Math.max(.01,q.sz[2]*sz),bm),by=(+q.y||0)*sy+q.sz[1]*sy/2;
+   bg.position.set((+q.x||0)*sx,ceil?-by:by,(+q.z||0)*sz);if(Array.isArray(q.rot))bg.rotation.set((+q.rot[0]||0)*Math.PI/180,(+q.rot[1]||0)*Math.PI/180,(+q.rot[2]||0)*Math.PI/180);g.add(bg);return}
   var mat=mc(T,'#'+col.toString(16).padStart(6,'0'),o),geo,hh;
   if(q.s==='box'){geo=new T.BoxGeometry(Math.max(.01,q.sz[0]*sx),Math.max(.01,q.sz[1]*sy),Math.max(.01,q.sz[2]*sz));hh=q.sz[1]*sy}
   else if(q.s==='cyl'){geo=new T.CylinderGeometry(Math.max(0,q.sz[0])*Math.min(sx,sz),Math.max(0,q.sz[1])*Math.min(sx,sz),Math.max(.01,q.sz[2]*sy),24);hh=q.sz[2]*sy}
