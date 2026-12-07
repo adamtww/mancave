@@ -749,6 +749,22 @@ dialog.opn-d::backdrop{background:rgba(38,37,31,.45)}
 dialog.sid{padding:0;border:0;border-radius:14px;width:min(380px,calc(100vw - 32px));box-shadow:0 24px 60px rgba(0,0,0,.25)}dialog.sid::backdrop{background:rgba(38,37,31,.45)}
 .sil{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#3d3b35}.sil input{height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:16px;font-weight:400}
 .sie{margin:0;min-height:18px;color:#b8362f;font-size:13px}.sid .row .btn{height:44px;padding:0 18px}
+/* Users (library owner) */
+dialog.usr-d{padding:0;border:0;border-radius:16px;background:#fbfaf7;box-shadow:0 24px 60px rgba(0,0,0,.25);width:min(720px,calc(100vw - 32px));max-width:none;max-height:calc(100vh - 40px);overflow:hidden}dialog.usr-d::backdrop{background:rgba(38,37,31,.45)}
+.usr{display:flex;flex-direction:column;max-height:calc(100vh - 40px);overflow:auto;padding:20px 24px 24px;box-sizing:border-box;gap:14px}
+.usr-hd{display:flex;align-items:center;justify-content:space-between}.usr-hd h2{margin:0;font-size:22px}
+.usr-new{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}.usr-new h3{margin:0;font-size:15px}
+.usr-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.usr-fr{display:flex;align-items:center;gap:10px}.usr-sp{flex:1}.usr-chk{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px;cursor:pointer}.usr-chk input{width:18px;height:18px}
+.usr-fr .btn{height:44px;padding:0 18px;display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.usr-err:empty{display:none}
+.usr-list{display:flex;flex-direction:column;gap:8px}
+.usr-row{display:flex;align-items:center;flex-wrap:wrap;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}.usr-row.on{border-color:#bcd5f5;background:#f7faff}
+.usr-av{width:40px;height:40px;border-radius:50%;background:#eef4fd;color:#1f5fae;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.usr-tx{display:flex;flex-direction:column;gap:2px;flex:1 1 200px;min-width:0}.usr-tx b{font-size:15px}.usr-tx em{font-style:normal;font-size:11.5px;font-weight:600;color:#1f5fae;background:#e6f0fc;border-radius:999px;padding:2px 8px;margin-left:6px}.usr-tx small{font-size:12.5px;color:#6b675f}
+.usr-btns{display:flex;gap:6px}.usr-btns .btn,.usr-act .btn{height:40px;padding:0 14px}
+.usr-act{flex:1 1 100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.usr-act input{flex:1 1 200px;height:40px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:15px}
+@media (max-width:560px){.usr-fields{grid-template-columns:1fr}}
 </style>
 <style id="agcss">
 /* Report for agent: picture cards (scales) */
@@ -7197,6 +7213,34 @@ function opnRename(v){var c=opnCur(),nm=String(v||'').trim();if(!c||!nm){OPN.mod
  api('PUT','/api/spaces/'+c.id,{name:nm}).then(function(){OPN.busy=0;c.name=nm;if(P.id===c.id){P.name=nm;var r=$('#rname');if(r)r.value=nm}OPN.mode='';opnGroup();OPN.groups.forEach(function(g,i){g.saves.forEach(function(s,k){if(s.id===c.id){OPN.gi=i;OPN.si=k}})});opnDraw(1);toast('Renamed')}).catch(function(e){OPN.busy=0;toast(e.message)})}
 function opnOpen(){var c=opnCur(),d=$('#d-open');if(!c)return;OPN.busy=1;api('GET','/api/spaces/'+c.id).then(function(r){d.close();loadPlan(r.space.data,r.space.id,r.space.name)}).catch(function(e){if(OPN)OPN.busy=0;toast(e.message)})}
 
+/* ---------------- Manage users (the library owner only) ---------------- */
+var USR=null;   // {list, mode:{k:'pw'|'rm', id}, err, busy}
+function openUsers(){var d=$('#d-open');d.className='usr-d';USR={list:null,mode:null,err:''};usrDraw();d.onclose=function(){USR=null;d.innerHTML=''};modal(d);usrLoad()}
+function usrLoad(){api('GET','/api/users').then(function(j){if(!USR)return;USR.list=j.users||[];usrDraw()}).catch(function(e){if(!USR)return;USR.list=[];USR.err=e.message;usrDraw()})}
+function usrPlural(n,w){return n+' '+w+(n===1?'':'s')}
+function usrDraw(){var d=$('#d-open');if(!USR)return;
+ var rows=USR.list===null?'<p class="opn-none">Loading…</p>':USR.list.map(function(u){var mine=me&&u.id===me.id,m=USR.mode&&USR.mode.id===u.id?USR.mode.k:'';
+  var act=m==='pw'?'<form class="usr-act" data-f="pw" data-id="'+u.id+'"><label class="opn-lab" for="usr-pw">New password for '+esc(u.username)+'</label><input id="usr-pw" type="text" autocomplete="off" minlength="6" placeholder="At least 6 characters"><button type="button" class="btn" data-a="cancel">Cancel</button><button class="btn pri">Set password</button></form>'
+   :m==='rm'?'<div class="usr-act opn-warn"><span>Remove <b>'+esc(u.username)+'</b>? Their '+usrPlural(u.spaces||0,'plan')+', room-planner layouts, groups and own objects are deleted too. This can’t be undone.</span><button class="btn" data-a="cancel">Keep</button><button class="btn opn-red" data-a="rm2" data-id="'+u.id+'">Remove</button></div>'
+   :'<div class="usr-btns"><button class="btn" data-a="pw" data-id="'+u.id+'">Reset password</button>'+(mine?'':'<button class="btn opn-dl" data-a="rm" data-id="'+u.id+'">Remove</button>')+'</div>';
+  return '<div class="usr-row'+(m?' on':'')+'"><div class="usr-av" aria-hidden="true">'+esc(u.username.slice(0,1).toUpperCase())+'</div><div class="usr-tx"><b>'+esc(u.username)+(u.is_admin?' <em>can manage users</em>':'')+(mine?' <em>you</em>':'')+'</b><small>'+usrPlural(u.spaces||0,'plan')+' · '+usrPlural(u.layouts||0,'room-planner layout')+' · added '+esc(opnWhen(u.created_at).split(',')[0])+'</small></div>'+act+'</div>'}).join('');
+ d.innerHTML='<div class="usr"><div class="usr-hd"><h2>Users</h2><button class="opn-x" data-a="close" aria-label="Close" style="position:static">'+opnIc('x')+'</button></div>'+
+  '<form class="usr-new" id="usr-new"><h3>Add a person</h3><div class="usr-fields"><label class="sil">Username<input id="nu-u" autocapitalize="off" spellcheck="false" placeholder="e.g. dad" required></label><label class="sil">Password<input id="nu-p" type="text" autocomplete="off" placeholder="At least 6 characters" required></label></div>'+
+  '<div class="usr-fr"><label class="usr-chk"><input type="checkbox" id="nu-a"> Can manage users</label><span class="usr-sp"></span><button class="btn pri">'+opnIc('plus')+' Add</button></div></form>'+
+  '<p class="sie usr-err" role="alert">'+esc(USR.err||'')+'</p><div class="usr-list">'+rows+'</div></div>';
+ usrWire()}
+function usrWire(){var d=$('#d-open');
+ d.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(e){e.preventDefault();usrAct(b.dataset.a,+b.dataset.id)}});
+ var f=d.querySelector('#usr-new');f.onsubmit=function(e){e.preventDefault();if(USR.busy)return;var u=d.querySelector('#nu-u').value.trim(),p=d.querySelector('#nu-p').value,a=d.querySelector('#nu-a').checked;USR.busy=1;USR.err='';
+  api('POST','/api/users',{username:u,password:p,admin:a}).then(function(){USR.busy=0;USR.mode=null;toast('Added '+u+' — give them the username and password');usrLoad()}).catch(function(x){USR.busy=0;USR.err=x.message;var el=d.querySelector('.usr-err');if(el)el.textContent=x.message})};
+ var pf=d.querySelector('form[data-f="pw"]');if(pf){var pi=pf.querySelector('#usr-pw');pi.focus();pf.onsubmit=function(e){e.preventDefault();if(USR.busy)return;var id=+pf.dataset.id,u=(USR.list.filter(function(x){return x.id===id})[0]||{}).username;USR.busy=1;
+  api('PUT','/api/users/'+id,{password:pi.value}).then(function(){USR.busy=0;USR.mode=null;toast('New password set for '+u+' — they’ll need to sign in again');if(me&&id===me.id){location.reload();return}usrDraw()}).catch(function(x){USR.busy=0;USR.err=x.message;usrDraw()})}}}
+function usrAct(a,id){var d=$('#d-open');if(USR.busy)return;USR.err='';
+ if(a==='close'){d.close();return}
+ if(a==='cancel'){USR.mode=null;usrDraw();return}
+ if(a==='pw'||a==='rm'){USR.mode={k:a,id:id};usrDraw();return}
+ if(a==='rm2'){var u=(USR.list.filter(function(x){return x.id===id})[0]||{}).username;USR.busy=1;api('DELETE','/api/users/'+id).then(function(){USR.busy=0;USR.mode=null;toast('Removed '+u);usrLoad()}).catch(function(x){USR.busy=0;USR.err=x.message;usrDraw()})}}
+
 
 /* ================= Space Planner =================
    Rooms start at 7 x 7 ft. Objects are added from the library and the room lays itself out:
@@ -8194,9 +8238,9 @@ $('#b-save').onclick=function(){if(!tok){toast('Sign in first to save rooms to y
 $('#b-new').onclick=function(){push();P=blank();V={z:1,cx:null,cy:null};sel=null;selO=null;lastFail=null;persist();render()};
 $('#b-open').onclick=function(){openPlans()};
 function loadPlan(raw,id,name){push();var x=migrate(raw);P=Object.assign(blank(),{id:id,name:name,room:x.room,dyn:x.dyn!==false,uid:x.uid||1,items:x.items||[],defs:x.defs||{},pw:x.pw||null,pwMan:x.pwMan||null,pwo:x.pwo||{gp:true},zones:x.zones||[],zid:x.zid||0,rooms:x.rooms||[],rid:x.rid||0,floors:x.floors||[],fid:x.fid||0,edoors:x.edoors||[],ewins:x.ewins||[],wfin:x.wfin||[],wfid:x.wfid||0,themes:x.themes||[],tid:x.tid||0,groups:x.groups||[],gid:x.gid||0,ag:x.ag||null});selG=null;gAdd=null;wallNudge();sel=null;selO=null;selZ=null;selR=null;selD=null;lastFail=null;var sl=safetyLift();persist();render();syncDefs(true);if(!sl)svMark();toast('Loaded “'+P.name+'”'+(sl?' · '+sl+' object'+(sl>1?'s':'')+' got more clearance to meet safety minimums':''))}
-function showWho(){var cp=(TEST||ART||LOCAL)?' <button class="btn sm" id="b-cpy" title="Copy this plan so it can be pasted into the test copy or the test site">Copy<span class="cp-l"> plan</span></button> <button class="btn sm" id="b-pst" title="Paste a plan copied from the test site or the test copy">Paste<span class="cp-l"> plan</span></button>':'';if(ART){$('#who').innerHTML='Designs use your Claude plan · saves in this browser'+cp;cpWire();return}$('#who').innerHTML=(me?'<span class="who-l">Signed in as </span><b>'+esc(me.username)+'</b>'+(me.admin?'<span class="who-l"> · library owner</span>':'')+' <button class="who-out" id="b-out">Sign out</button>':'Not signed in · <button class="who-out" id="b-in">Sign in</button>')+cp;cpWire()}
+function showWho(){var cp=(TEST||ART||LOCAL)?' <button class="btn sm" id="b-cpy" title="Copy this plan so it can be pasted into the test copy or the test site">Copy<span class="cp-l"> plan</span></button> <button class="btn sm" id="b-pst" title="Paste a plan copied from the test site or the test copy">Paste<span class="cp-l"> plan</span></button>':'';if(ART){$('#who').innerHTML='Designs use your Claude plan · saves in this browser'+cp;cpWire();return}$('#who').innerHTML=(me?'<span class="who-l">Signed in as </span><b>'+esc(me.username)+'</b>'+(me.admin?'<span class="who-l"> · library owner</span> <button class="who-out" id="b-users">Users</button>':'')+' <button class="who-out" id="b-out">Sign out</button>':'Not signed in · <button class="who-out" id="b-in">Sign in</button>')+cp;cpWire()}
 if(ART){$('#b-open').hidden=true;$('#b-save').hidden=true}
-function cpWire(){var c=document.getElementById('b-cpy'),p=document.getElementById('b-pst'),o=document.getElementById('b-out');if(c)c.onclick=cpCopy;if(p)p.onclick=cpPaste;if(o)o.onclick=signOut;var si=document.getElementById('b-in');if(si)si.onclick=signIn}
+function cpWire(){var c=document.getElementById('b-cpy'),p=document.getElementById('b-pst'),o=document.getElementById('b-out');if(c)c.onclick=cpCopy;if(p)p.onclick=cpPaste;if(o)o.onclick=signOut;var si=document.getElementById('b-in');if(si)si.onclick=signIn;var bu=document.getElementById('b-users');if(bu)bu.onclick=openUsers}
 // sign in right here (the same account and sign-in as the room planner)
 function signIn(){var d=document.createElement('dialog');d.className='sid';d.innerHTML='<form class="dlg"><h2>Sign in</h2><label class="sil">Username<input id="si-u" autocomplete="username" autocapitalize="off" spellcheck="false" required></label><label class="sil">Password<input id="si-p" type="password" autocomplete="current-password" required></label><p class="sie" id="si-e" role="alert"></p><div class="row" style="justify-content:flex-end;gap:8px"><button type="button" class="btn" id="si-x">Cancel</button><button class="btn pri" id="si-go">Sign in</button></div></form>';
  document.body.appendChild(d);d.onclose=function(){d.remove()};d.querySelector('#si-x').onclick=function(){d.close()};
