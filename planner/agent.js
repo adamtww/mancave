@@ -132,7 +132,7 @@ function agDoc(){var pl=agPlan(),F=agForm(pl),T=agTodo(F);
    return '<section class="agsec" data-s="'+s.id+'"><h3><i style="background:'+s.col+'"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+AGI[s.id]+'</svg></i>'+s.t+(s.id==='qs'?'<em class="agsn agqn">'+qn+' included</em>':'<em class="agsn"'+(need?'':' hidden')+'>'+need+' to answer</em>')+(s.id==='qs'?'<button type="button" class="lnk agqt" data-qopen="'+(AG().qopen?0:1)+'">'+(AG().qopen?'Hide':'Show')+'</button>':'')+'</h3>'+(s.id==='where'?agWhere(s):s.id==='use'?agUseBlock(s):s.id==='qs'?'<div class="agqwrap">'+agQsField()+'</div>':s.id==='note'?'<div class="agnb">'+s.f.map(function(f){return agField(f,1)}).join('')+'</div>':agGrid(s))+'</section>'}),F)+'</div>'+
   '<aside class="agrail">'+
   '<div class="card"><span class="lab" id="ag-tl">'+(T.t.length?'To finish · '+T.t.length+' left':'Ready to send')+'</span><ul class="agtodo" id="ag-todo">'+agTodoH(T)+'</ul></div>'+
-  '<div class="agouts"><button type="button" class="agt" id="ag-copy" title="Copy the report to paste into an email"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email</button><button type="button" class="agt" id="ag-print" title="Print the one-page report"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>Print</button><button type="button" class="agt" id="ag-pdf" title="Save the one-page report as a PDF (choose Save as PDF)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5L12 17l2.5-2.5"/></svg>PDF</button></div></aside></div></div>'}
+  '<div class="agouts"><button type="button" class="agt" id="ag-copy" title="Copy the report to paste into an email"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email</button><button type="button" class="agt" id="ag-print" title="Print the one-page report"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>Print</button><button type="button" class="agt" id="ag-pdf" title="Download the one-page report as a PDF file"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5L12 17l2.5-2.5"/></svg>PDF</button></div></aside></div></div>'}
 function agTodoH(T){return T.t.length?T.t.map(function(x){return '<li class="'+x.c+'"><button type="button" data-go="'+x.k+'"><i></i>'+esc(x.lab)+'</button></li>'}).join(''):'<li class="ok"><i></i>Everything is answered</li>'}
 // light refresh while typing: the brief, the progress and the list, without redrawing the form
 function agLive(){var pl=agPlan(),F=agForm(pl),T=agTodo(F),g=function(id){return document.getElementById(id)};if(!g('ag-pn'))return;
@@ -155,7 +155,7 @@ function agWire(){var A=AG();
  document.querySelectorAll('#agdoc [data-use]').forEach(function(c){c.onchange=function(){A.use[c.dataset.use]=c.checked;persist();agLive()}});
  agTodoWire();agLocWire();agQsWire();agPicWire();var tb=$('#ag-tobuild');if(tb)tb.onclick=function(){var b=$('#m-build');if(b)b.click()};
  var c=$('#ag-copy');if(c)c.onclick=function(){var t=agText();(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Copied. Paste it into an email to the agent.')}).catch(function(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copied. Paste it into an email to the agent.')}catch(_){toast('Couldn\'t copy on this device')}ta.remove()})};
- var p=$('#ag-pdf');if(p)p.onclick=agPdf;var pr=$('#ag-print');if(pr)pr.onclick=agPdf}   // printing and the PDF use the same page; the browser's print window offers both
+ var p=$('#ag-pdf');if(p)p.onclick=agPdfFile;var pr=$('#ag-print');if(pr)pr.onclick=agPrint}   // printing and the PDF use the same page; the browser's print window offers both
 
 // ---- the report itself (email text and PDF): only fields with a value, with their Must / Nice ----
 function agRows(){var pl=agPlan(),F=agForm(pl),out=[];F.forEach(function(s){if(s.id==='use'||s.id==='note')return;var r=[];s.f.forEach(function(f){var v=agVal(f);if(!v||v==='None in the plan')return;r.push({lab:f.lab,val:v})});if(r.length)out.push({t:s.t,r:r})});
@@ -168,7 +168,15 @@ function agText(){var R=agRows(),A=AG(),o=['SPACE REQUIREMENTS — '+(P.name||'p
  var Q=agQs();if(Q.length){o.push('');o.push('QUESTIONS FOR YOU');Q.forEach(function(q,i){o.push((i+1)+'. '+q)})}
  if(A.notes){o.push('');o.push('OTHER NOTES');o.push(A.notes)}return o.join('\n').trim()}
 function agZoom(r){return r<=3?13:r<=7?12:r<=15?11:r<=30?10:r<=60?9:8}
-function agPdf(){var R=agRows(),A=AG(),fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);
+// the one-page report: printed (mode 'print') or saved straight to a PDF file (mode 'file'); both draw the same page
+function agPrint(){agPdf('print')}
+function agPdfFile(){agPdf('file')}
+var AGPDFLIB=null;
+function agPdfLibs(){if(AGPDFLIB)return AGPDFLIB;var load=function(src){return new Promise(function(ok,no){var sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=function(){no(new Error('Couldn\u2019t load the PDF maker'))};document.head.appendChild(sc)})};
+ AGPDFLIB=Promise.all([window.html2canvas?0:load('vendor/html2canvas-1.4.1.min.js'),window.jspdf?0:load('vendor/jspdf-2.5.2.umd.min.js')]).catch(function(e){AGPDFLIB=null;throw e});return AGPDFLIB}
+function agPdf(mode){var file=mode==='file',R=agRows(),A=AG(),fr=document.createElement('iframe');
+ // a letter page is 8.5 in wide; the PDF is drawn from a page-width copy, kept out of sight
+ fr.style.cssText=file?'position:fixed;left:-10000px;top:0;width:'+AGPW+'px;height:20px;border:0':'position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);
  var COL={where:'#8a867c',space:'#2f7de1',power:'#d69e00',util:'#3d93bb',access:'#e5533d',floor:'#7a5af5'},sid={},g=function(lab){for(var i=0;i<R.S.length;i++)for(var j=0;j<R.S[i].r.length;j++)if(R.S[i].r[j].lab===lab)return R.S[i].r[j].val;return ''};
  R.F.forEach(function(s){sid[s.t]=s.id});
  var named=P.name&&!/^untitled/i.test(P.name),title=named?P.name:'Flex / light industrial space',today=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}),
@@ -195,7 +203,19 @@ function agPdf(){var R=agRows(),A=AG(),fr=document.createElement('iframe');fr.st
   'ul{margin:0;padding-left:14px}li{margin:2px 0}.qh{font-size:12px;font-weight:600;margin:6px 0 6px;padding-top:8px;border-top:2px solid #26251f;display:flex;justify-content:space-between;align-items:baseline;break-after:avoid}.qh span{font-size:9px;color:#8a867c;font-weight:500}'+
   '.qcols{columns:2;column-gap:22px}.qg{break-inside:avoid;margin-bottom:6px}.qg h4{font-size:8.5px;text-transform:uppercase;letter-spacing:.1em;color:#2f7de1;margin:0 0 2px}.qg ol{margin:0;padding-left:18px;font-size:9.5px;line-height:1.35}.qg li{margin:1px 0}';
  var dc=fr.contentDocument;dc.open();dc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(title+' — space requirements')+'</title><style>'+css+'</style></head><body>'+html+'</body></html>');dc.close();
- setTimeout(function(){try{fr.contentWindow.focus();fr.contentWindow.print()}catch(_){toast('Printing isn\'t available here')}setTimeout(function(){fr.remove()},60000)},250)}
+ if(!file){setTimeout(function(){try{fr.contentWindow.focus();fr.contentWindow.print()}catch(_){toast('Printing isn\'t available here')}setTimeout(function(){fr.remove()},60000)},250);return}
+ var btn=$('#ag-pdf');if(btn){btn.disabled=true;btn.classList.add('busy')}toast('Making the PDF…');
+ var done=function(){fr.remove();if(btn){btn.disabled=false;btn.classList.remove('busy')}};
+ agPdfLibs().then(function(){return (dc.fonts&&dc.fonts.ready?dc.fonts.ready:Promise.resolve()).then(function(){return new Promise(function(r){setTimeout(r,150)})})}).then(function(){
+  dc.documentElement.style.background=dc.body.style.background='#fff';var bh=Math.ceil(dc.body.getBoundingClientRect().height);
+  return window.html2canvas(dc.body,{scale:2.5,backgroundColor:'#ffffff',windowWidth:AGPW,width:AGPW,height:bh,windowHeight:bh,logging:false,useCORS:true})}).then(function(cv){
+  // same page as the print: Letter, margins 11 mm top and bottom, 12 mm each side; taller reports go on to more pages
+  var J=new window.jspdf.jsPDF({unit:'pt',format:'letter',orientation:'portrait',compress:true}),PW=612,PH=792,mx=12/25.4*72,my=11/25.4*72,cw=PW-2*mx,ch=PH-2*my,k=cv.width/cw,sl=Math.floor(ch*k),y=0,pg=0;
+  while(y<cv.height-2){var h=Math.min(sl,cv.height-y),c2=document.createElement('canvas');c2.width=cv.width;c2.height=h;var x=c2.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c2.width,h);x.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
+   if(pg)J.addPage();J.addImage(c2.toDataURL('image/jpeg',.92),'JPEG',mx,my,cw,h/k);y+=h;pg++}
+  J.setProperties({title:title+' — space requirements'});J.save(title.replace(/[\\/:*?"<>|]+/g,'-')+' — space requirements.pdf');done();toast('PDF saved')}).catch(function(e){done();toast(e&&e.message||'Couldn\u2019t make the PDF')})}
+// the page's content width in CSS px: 8.5 in minus 12 mm each side, at 96 px per inch
+var AGPW=Math.round((8.5-2*12/25.4)*96);
 // ---- the search area: ZIP or city, a radius in miles, and a map, all from files shipped with the app ----
 var GEO={ready:false,loading:null,zips:null,places:null,lines:null};
 function geoLoad(){if(GEO.ready)return Promise.resolve();if(GEO.loading)return GEO.loading;
