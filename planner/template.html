@@ -689,6 +689,22 @@ dialog.opn-d::backdrop{background:rgba(38,37,31,.45)}
 dialog.sid{padding:0;border:0;border-radius:14px;width:min(380px,calc(100vw - 32px));box-shadow:0 24px 60px rgba(0,0,0,.25)}dialog.sid::backdrop{background:rgba(38,37,31,.45)}
 .sil{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#3d3b35}.sil input{height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:16px;font-weight:400}
 .sie{margin:0;min-height:18px;color:#b8362f;font-size:13px}.sid .row .btn{height:44px;padding:0 18px}
+/* Users (library owner) */
+dialog.usr-d{padding:0;border:0;border-radius:16px;background:#fbfaf7;box-shadow:0 24px 60px rgba(0,0,0,.25);width:min(720px,calc(100vw - 32px));max-width:none;max-height:calc(100vh - 40px);overflow:hidden}dialog.usr-d::backdrop{background:rgba(38,37,31,.45)}
+.usr{display:flex;flex-direction:column;max-height:calc(100vh - 40px);overflow:auto;padding:20px 24px 24px;box-sizing:border-box;gap:14px}
+.usr-hd{display:flex;align-items:center;justify-content:space-between}.usr-hd h2{margin:0;font-size:22px}
+.usr-new{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}.usr-new h3{margin:0;font-size:15px}
+.usr-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.usr-fr{display:flex;align-items:center;gap:10px}.usr-sp{flex:1}.usr-chk{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px;cursor:pointer}.usr-chk input{width:18px;height:18px}
+.usr-fr .btn{height:44px;padding:0 18px;display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.usr-err:empty{display:none}
+.usr-list{display:flex;flex-direction:column;gap:8px}
+.usr-row{display:flex;align-items:center;flex-wrap:wrap;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}.usr-row.on{border-color:#bcd5f5;background:#f7faff}
+.usr-av{width:40px;height:40px;border-radius:50%;background:#eef4fd;color:#1f5fae;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.usr-tx{display:flex;flex-direction:column;gap:2px;flex:1 1 200px;min-width:0}.usr-tx b{font-size:15px}.usr-tx em{font-style:normal;font-size:11.5px;font-weight:600;color:#1f5fae;background:#e6f0fc;border-radius:999px;padding:2px 8px;margin-left:6px}.usr-tx small{font-size:12.5px;color:#6b675f}
+.usr-btns{display:flex;gap:6px}.usr-btns .btn,.usr-act .btn{height:40px;padding:0 14px}
+.usr-act{flex:1 1 100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.usr-act input{flex:1 1 200px;height:40px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:15px}
+@media (max-width:560px){.usr-fields{grid-template-columns:1fr}}
 </style>
 <style id="agcss">
 /* Report for agent: picture cards (scales) */

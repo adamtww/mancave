@@ -314,7 +314,8 @@ async function route(req, env) {
   if (p === '/api/users' && M === 'GET') {
     needAdmin(me);
     const { results } = await env.DB.prepare(
-      `SELECT u.id, u.username, u.is_admin, u.created_at, (SELECT COUNT(*) FROM layouts l WHERE l.owner_id = u.id) AS layouts
+      `SELECT u.id, u.username, u.is_admin, u.created_at, (SELECT COUNT(*) FROM layouts l WHERE l.owner_id = u.id) AS layouts,
+              (SELECT COUNT(*) FROM spaces s WHERE s.owner_id = u.id) AS spaces
          FROM users u ORDER BY u.username`).all();
     return json({ users: results.map((u) => ({ ...u, is_admin: !!u.is_admin })) });
   }

@@ -55,3 +55,31 @@ function opnAct(a){var c=opnCur(),d=$('#d-open');if(OPN.busy)return;
 function opnRename(v){var c=opnCur(),nm=String(v||'').trim();if(!c||!nm){OPN.mode='';opnDraw(1);return}OPN.busy=1;
  api('PUT','/api/spaces/'+c.id,{name:nm}).then(function(){OPN.busy=0;c.name=nm;if(P.id===c.id){P.name=nm;var r=$('#rname');if(r)r.value=nm}OPN.mode='';opnGroup();OPN.groups.forEach(function(g,i){g.saves.forEach(function(s,k){if(s.id===c.id){OPN.gi=i;OPN.si=k}})});opnDraw(1);toast('Renamed')}).catch(function(e){OPN.busy=0;toast(e.message)})}
 function opnOpen(){var c=opnCur(),d=$('#d-open');if(!c)return;OPN.busy=1;api('GET','/api/spaces/'+c.id).then(function(r){d.close();loadPlan(r.space.data,r.space.id,r.space.name)}).catch(function(e){if(OPN)OPN.busy=0;toast(e.message)})}
+
+/* ---------------- Manage users (the library owner only) ---------------- */
+var USR=null;   // {list, mode:{k:'pw'|'rm', id}, err, busy}
+function openUsers(){var d=$('#d-open');d.className='usr-d';USR={list:null,mode:null,err:''};usrDraw();d.onclose=function(){USR=null;d.innerHTML=''};modal(d);usrLoad()}
+function usrLoad(){api('GET','/api/users').then(function(j){if(!USR)return;USR.list=j.users||[];usrDraw()}).catch(function(e){if(!USR)return;USR.list=[];USR.err=e.message;usrDraw()})}
+function usrPlural(n,w){return n+' '+w+(n===1?'':'s')}
+function usrDraw(){var d=$('#d-open');if(!USR)return;
+ var rows=USR.list===null?'<p class="opn-none">Loading…</p>':USR.list.map(function(u){var mine=me&&u.id===me.id,m=USR.mode&&USR.mode.id===u.id?USR.mode.k:'';
+  var act=m==='pw'?'<form class="usr-act" data-f="pw" data-id="'+u.id+'"><label class="opn-lab" for="usr-pw">New password for '+esc(u.username)+'</label><input id="usr-pw" type="text" autocomplete="off" minlength="6" placeholder="At least 6 characters"><button type="button" class="btn" data-a="cancel">Cancel</button><button class="btn pri">Set password</button></form>'
+   :m==='rm'?'<div class="usr-act opn-warn"><span>Remove <b>'+esc(u.username)+'</b>? Their '+usrPlural(u.spaces||0,'plan')+', room-planner layouts, groups and own objects are deleted too. This can’t be undone.</span><button class="btn" data-a="cancel">Keep</button><button class="btn opn-red" data-a="rm2" data-id="'+u.id+'">Remove</button></div>'
+   :'<div class="usr-btns"><button class="btn" data-a="pw" data-id="'+u.id+'">Reset password</button>'+(mine?'':'<button class="btn opn-dl" data-a="rm" data-id="'+u.id+'">Remove</button>')+'</div>';
+  return '<div class="usr-row'+(m?' on':'')+'"><div class="usr-av" aria-hidden="true">'+esc(u.username.slice(0,1).toUpperCase())+'</div><div class="usr-tx"><b>'+esc(u.username)+(u.is_admin?' <em>can manage users</em>':'')+(mine?' <em>you</em>':'')+'</b><small>'+usrPlural(u.spaces||0,'plan')+' · '+usrPlural(u.layouts||0,'room-planner layout')+' · added '+esc(opnWhen(u.created_at).split(',')[0])+'</small></div>'+act+'</div>'}).join('');
+ d.innerHTML='<div class="usr"><div class="usr-hd"><h2>Users</h2><button class="opn-x" data-a="close" aria-label="Close" style="position:static">'+opnIc('x')+'</button></div>'+
+  '<form class="usr-new" id="usr-new"><h3>Add a person</h3><div class="usr-fields"><label class="sil">Username<input id="nu-u" autocapitalize="off" spellcheck="false" placeholder="e.g. dad" required></label><label class="sil">Password<input id="nu-p" type="text" autocomplete="off" placeholder="At least 6 characters" required></label></div>'+
+  '<div class="usr-fr"><label class="usr-chk"><input type="checkbox" id="nu-a"> Can manage users</label><span class="usr-sp"></span><button class="btn pri">'+opnIc('plus')+' Add</button></div></form>'+
+  '<p class="sie usr-err" role="alert">'+esc(USR.err||'')+'</p><div class="usr-list">'+rows+'</div></div>';
+ usrWire()}
+function usrWire(){var d=$('#d-open');
+ d.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(e){e.preventDefault();usrAct(b.dataset.a,+b.dataset.id)}});
+ var f=d.querySelector('#usr-new');f.onsubmit=function(e){e.preventDefault();if(USR.busy)return;var u=d.querySelector('#nu-u').value.trim(),p=d.querySelector('#nu-p').value,a=d.querySelector('#nu-a').checked;USR.busy=1;USR.err='';
+  api('POST','/api/users',{username:u,password:p,admin:a}).then(function(){USR.busy=0;USR.mode=null;toast('Added '+u+' — give them the username and password');usrLoad()}).catch(function(x){USR.busy=0;USR.err=x.message;var el=d.querySelector('.usr-err');if(el)el.textContent=x.message})};
+ var pf=d.querySelector('form[data-f="pw"]');if(pf){var pi=pf.querySelector('#usr-pw');pi.focus();pf.onsubmit=function(e){e.preventDefault();if(USR.busy)return;var id=+pf.dataset.id,u=(USR.list.filter(function(x){return x.id===id})[0]||{}).username;USR.busy=1;
+  api('PUT','/api/users/'+id,{password:pi.value}).then(function(){USR.busy=0;USR.mode=null;toast('New password set for '+u+' — they’ll need to sign in again');if(me&&id===me.id){location.reload();return}usrDraw()}).catch(function(x){USR.busy=0;USR.err=x.message;usrDraw()})}}}
+function usrAct(a,id){var d=$('#d-open');if(USR.busy)return;USR.err='';
+ if(a==='close'){d.close();return}
+ if(a==='cancel'){USR.mode=null;usrDraw();return}
+ if(a==='pw'||a==='rm'){USR.mode={k:a,id:id};usrDraw();return}
+ if(a==='rm2'){var u=(USR.list.filter(function(x){return x.id===id})[0]||{}).username;USR.busy=1;api('DELETE','/api/users/'+id).then(function(){USR.busy=0;USR.mode=null;toast('Removed '+u);usrLoad()}).catch(function(x){USR.busy=0;USR.err=x.message;usrDraw()})}}
