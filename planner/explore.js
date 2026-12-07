@@ -116,7 +116,8 @@ function exArcade(T,c,w,d,h,M,k,g){var r=c.r;if(!/^(g-|x-motion$)/.test(r))retur
   k.box(0,h-2.1,rz+.61,w-.3,1.1,.04,scrMat(T,'score',1.4));k.box(0,h-.75,rz+.61,w-.3,.5,.04,scrMat(T,'marquee',1.4));
   [-1,1].forEach(function(s){k.box(s*(w/2-.06),3.05,rz+2.1,.08,2.1,3.4,glass)});   // guard panels each side of the target
   return true}
- case 'g-bball':{var fz=d/2;k.box(0,0,fz-1.2,w,3,2.4,art);k.box(0,1,fz+.01,.8,.8,.04,blk);tilt(0,2.6,0,w-.3,.08,d-2.8,mc(T,0x2f6a3a,{r:.8}),-.18);
+ case 'g-bball':{var fz=d/2,art=mc(T,0x1e1e24,{r:.55}),art2=mc(T,0x141416,{r:.6});   // black cabinet, maple floor
+ k.box(0,0,fz-1.2,w,3,2.4,art);k.box(0,1,fz+.01,.8,.8,.04,blk);tilt(0,2.6,0,w-.3,.08,d-2.8,mc(T,0xc9a06a,{r:.6}),-.18);
   [-1,1].forEach(function(s){k.box(s*(w/2-.05),0,-.5,.1,h-1,d-2.4,glass)});k.box(0,0,-d/2+.5,w,h-.2,1,art2);
   k.box(0,5.4,-d/2+1.02,w*.6,1.6,.06,mc(T,0xf4f4f4,{op:.85,r:.2}));k.box(0,5.4,-d/2+1.05,w*.25,.6,.02,mc(T,0xff5a1f));tor(0,5.6,-d/2+1.55,.38,.035,mc(T,0xff5a1f,{m:.4}));
   k.cyl(0,4.95,-d/2+1.55,.36,.26,.65,mc(T,0xffffff,{op:.45,r:1}),12);k.box(0,h-.9,-d/2+1.02,w-.3,.6,.05,scrMat(T,'score',1.4));sph(.4,3,0,.42,mc(T,0xe0701f,{r:.7}));return true}
