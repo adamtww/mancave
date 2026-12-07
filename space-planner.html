@@ -5323,7 +5323,7 @@ function rdApply(t,plan){var out={fails:[],cost:[0,0],n:0},o=tOpt(t),W=P.room.w,
   // first keep the run's start near the end it was given (the whole run, then the longest stretch that fits there); only then let it slide along the wall
   var best=null,n=all.length;for(;n>0&&!best;n--)best=tryRun(all.slice(0,n),4.5);if(best)n++;else{best=tryRun(all,0);n=best?all.length:0}
   var last=null;(best||[]).forEach(function(tr){last=addRec(tr.d,tr.b,rot);last.run=1;var ui=-1;units.some(function(u,i){if(u.c.r===tr.r){ui=i;return true}});if(ui>=0)units.splice(ui,1)});
-  all.slice(n).forEach(function(c){units.push({c:c,q:last?{place:'wall',ref:last.r}:{place:'wall',wall:WSIDE[side]},i:500})})});
+  all.slice(n).forEach(function(c){var at=units.findIndex(function(u){return isWM(u.c)});units.splice(at<0?units.length:at,0,{c:c,q:last?{place:'wall',ref:last.r}:{place:'wall',wall:WSIDE[side]},i:500})})});
 
  units.forEach(function(u){var c=u.c,q=u.q,it={u:'tmp',r:c.r,x:0,y:0,rot:0},k=kind(c),pl=String(q.place||'any').toLowerCase(),side=WSIDE.indexOf(String(q.wall||'').toLowerCase()),ref=q.ref&&got[q.ref]?got[q.ref]:null;
   // nightstands always go either side of a bed, whatever the plan said
