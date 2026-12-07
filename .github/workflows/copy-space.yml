@@ -1,0 +1,75 @@
+# Manual: give another user a copy of one saved Space Planner plan.
+# Copies the newest save named NAME owned by FROM_USER (in the SOURCE database) into the LIVE database,
+# owned by TO_USER. Only adds one new saved plan; never changes or deletes anything.
+# Run with apply=false first: it lists what it found and what it would do.
+name: Copy a saved plan to another user
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: "Plan name to copy (the newest save with this name is used)"
+        required: true
+      from_user:
+        description: "Username that owns it"
+        required: true
+        default: adam
+      to_user:
+        description: "Live username to get the copy"
+        required: true
+      source:
+        description: "Where to copy from"
+        type: choice
+        options: [live, test]
+        default: live
+      apply:
+        description: "Actually add the copy in live (false = dry run)"
+        type: boolean
+        default: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NAME: ${{ inputs.name }}
+      FROM_USER: ${{ inputs.from_user }}
+      TO_USER: ${{ inputs.to_user }}
+      SOURCE: ${{ inputs.source }}
+      APPLY: ${{ inputs.apply }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g wrangler@4
+      - name: Copy
+        run: |
+          cat > copy.mjs <<'EOF'
+          import { execFileSync } from 'node:child_process';
+          import { writeFileSync } from 'node:fs';
+          const q = (db, sql) => JSON.parse(execFileSync('wrangler', ['d1', 'execute', db, '--remote', '--json', '--command', sql], { maxBuffer: 1 << 30 }).toString())[0].results;
+          const lit = (v) => v === null || v === undefined ? 'NULL' : "'" + String(v).replace(/'/g, "''") + "'";
+          const LIVE = 'mancave-db', SRC = process.env.SOURCE === 'test' ? 'mancave-db-test' : LIVE;
+          for (const db of [LIVE, 'mancave-db-test']) {
+            const rows = q(db, `SELECT s.id, s.name, s.updated_at, length(s.data) AS bytes, u.username FROM spaces s JOIN users u ON u.id = s.owner_id WHERE s.name = ${lit(process.env.NAME)} ORDER BY s.updated_at DESC`);
+            console.log(`${db === LIVE ? 'LIVE' : 'TEST'} saves named "${process.env.NAME}":`, rows.map((r) => `#${r.id} by ${r.username}, saved ${r.updated_at} UTC, ${r.bytes} bytes`).join('; ') || 'none');
+          }
+          const src = q(SRC, `SELECT s.id, s.name, s.data, s.updated_at FROM spaces s JOIN users u ON u.id = s.owner_id WHERE u.username = ${lit(process.env.FROM_USER)} AND s.name = ${lit(process.env.NAME)} ORDER BY s.updated_at DESC LIMIT 1`);
+          if (!src.length) throw new Error(`No plan "${process.env.NAME}" by ${process.env.FROM_USER} in ${SRC}`);
+          const to = q(LIVE, `SELECT id FROM users WHERE username = ${lit(process.env.TO_USER)}`);
+          if (!to.length) { console.log('Live users:', q(LIVE, 'SELECT username FROM users').map((u) => u.username).join(', ')); throw new Error('No live user ' + process.env.TO_USER); }
+          const s = src[0], d = s.data, id = to[0].id;
+          console.log(`Will copy ${SRC === LIVE ? 'LIVE' : 'TEST'} #${s.id} "${s.name}" (saved ${s.updated_at} UTC, ${d.length} bytes) to live user ${process.env.TO_USER} (#${id}).`);
+          // D1 refuses statements over 100 KB: insert with an empty plan, then add it in pieces
+          let sql = `INSERT INTO spaces (owner_id, name, data) VALUES (${id}, ${lit(s.name)}, '');\n`;
+          const newest = `(SELECT MAX(id) FROM spaces WHERE owner_id = ${id})`;   // the row just added
+          for (let i = 0; i < d.length; i += 30000) sql += `UPDATE spaces SET data = data || ${lit(d.slice(i, i + 30000))} WHERE id = ${newest};\n`;
+          writeFileSync('copy.sql', sql);
+          if (process.env.APPLY !== 'true') { console.log('DRY RUN: live was not changed.'); process.exit(0); }
+          execFileSync('wrangler', ['d1', 'execute', LIVE, '--remote', '--yes', '--file', 'copy.sql'], { stdio: 'inherit' });
+          const got = q(LIVE, `SELECT id, name, updated_at, length(data) AS bytes FROM spaces WHERE owner_id = ${id} ORDER BY id DESC LIMIT 1`)[0];
+          console.log(`Done: live user ${process.env.TO_USER} now has #${got.id} "${got.name}" (${got.bytes} bytes; source was ${d.length}).`);
+          if (got.bytes !== d.length) throw new Error('Size does not match the source');
+          EOF
+          node copy.mjs
