@@ -157,6 +157,8 @@ function rdEnsure(plan,t,cfg,must){plan=JSON.parse(JSON.stringify(plan||{}));var
  if(RDX_FAK[t.th]&&LIB['wl-fak']&&!count(function(c){return c.r==='wl-fak'}))items.push({id:'wl-fak',qty:1,place:'wall'});
  var findId=function(re){var q=items.concat(runIds).filter(function(x){return re.test(x.id)})[0];return q?q.id:''},VAN=findId(/^(ba-van1|ba-van2|ba-pedestal|kr-sink)$/),WET=findId(/^(ba-shower|ba-walkin)$/)||findId(/^(ba-tub|ba-freetub)$/),WC=findId(/^(ba-toilet|ba-smart)$/);
  if(/^ba-van[12]$/.test(VAN))items=items.filter(function(q){return !/^(wl-mirror|wl-medcab)$/.test(q.id)});
+ // a medicine cabinet is the mirror over a pedestal sink: never both, and a mirror pick becomes one
+ else if(VAN&&t.th==='Bathroom'){var hasMC=items.some(function(q){return q.id==='wl-medcab'});items=items.filter(function(q){return !(q.id==='wl-mirror'&&(hasMC||q.ref===VAN||!q.ref))||false});if(!hasMC&&plan.items&&plan.items.some(function(q){return q&&q.id==='wl-mirror'})&&LIB['wl-medcab'])items.push({id:'wl-medcab',qty:1,place:'wall',ref:VAN})}
  items.forEach(function(q){if(/^(wl-mirror|wl-medcab)$/.test(q.id)&&VAN&&t.th==='Bathroom'){q.place='wall';q.ref=VAN;delete q.wall}else if(q.id==='ba-towel'&&WET){q.place='wall';q.ref=WET;delete q.wall}else if(/^(wl-disp|wl-grab)$/.test(q.id)&&WC){q.place='wall';q.ref=WC;delete q.wall}});
  plan.items=items;return plan}
 // the area as it is now, to tell whether a draft was made for it
