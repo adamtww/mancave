@@ -2118,7 +2118,7 @@ function exArcade(T,c,w,d,h,M,k,g){var r=c.r;if(!/^(g-|x-motion$)/.test(r))retur
  var btn=function(x,y,z,hex){k.cyl(x,y,z,.07,.07,.05,mc(T,hex,{r:.3,e:hex,ei:.35}))};
  var stick=function(x,y,z){k.cyl(x,y,z,.025,.025,.28,chrome);sph(x,y+.32,z,.09,mc(T,0xd92b2b,{r:.3}))};
  var legs=function(lw,ld,lh,t,mat){k.legs(lw,ld,lh,t,mat)};
- var hue=[0x6d2bd9,0xd92b6d,0x2b8fd9,0xd9902b,0x2bd98a][(c.n.length+r.length)%5];var art=mc(T,hue,{r:.55}),art2=mc(T,shade('#'+('00000'+hue.toString(16)).slice(-6),.45),{r:.6});
+ var hue=[0x1e1e24,0xd92b6d,0x2b8fd9,0xd9902b,0x2bd98a][(c.n.length+r.length)%5];var art=mc(T,hue,{r:.55}),art2=mc(T,shade('#'+('00000'+hue.toString(16)).slice(-6),.45),{r:.6});
  switch(r){
  case 'g-cab':{var cw=w*.92,cd=d*.8,z0=-d/2+cd/2;
   k.box(0,0,z0,cw,2.7,cd,blk);k.box(-cw/2+.04,0,z0,.1,h-.2,cd+.02,art);k.box(cw/2-.04,0,z0,.1,h-.2,cd+.02,art);// side art, standing a hair proud of the body so the two faces don't flicker
@@ -3159,7 +3159,7 @@ function exShape0(T,c,w,d,h,M){if(c.m3&&c.m3.length)return exM3(T,c,w,d,h,false)
   if(r==='h-tank'||r==='h-drum'){k.cyl(0,0,0,Math.min(w,d)*.45,Math.min(w,d)*.45,h,exMat(T,r==='h-tank'?0x3a6a8a:0xd6dadd,{m:r==='h-drum'?.5:0,r:.4}),24);return g}
   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(s3){k.box(s3[0]*(w/2-.06),0,s3[1]*(d/2-.06),.12,h,.12,frame)});var ns=Math.max(3,Math.round(h/1.6));
   for(var i3=0;i3<ns;i3++){var y3=.4+i3*(h-.8)/(ns-1);k.box(0,y3,0,w,.06,d,frame);k.box(0,y3+.06,0,w-.3,.15,d-.3,tray);k.box(0,y3+.21,0,w-.4,.05,d-.4,leaf);if(i3<ns-1)k.box(0,y3+(h-.8)/(ns-1)-.08,0,w-.5,.04,.25,led)}return g}
- if(/^g-(cab|pin|gun|claw|bball|skee)$/.test(r)){var hc=[0x6d2bd9,0xd92b6d,0x2b8fd9,0xd9902b][r.length%4];
+ if(/^g-(cab|pin|gun|claw|bball|skee)$/.test(r)){var hc=[0x1e1e24,0xd92b6d,0x2b8fd9,0xd9902b][r.length%4];
   if(r==='g-skee'||r==='g-bball'){k.box(0,0,0,w,3,d,exMat(T,hc,{r:.5}));k.box(0,3,-d/2+.6,w,h-3,1.2,exMat(T,shade('#'+hc.toString(16).padStart(6,'0'),.6)));scr(0,h-2.4,-d/2+1.22,w*.8,1.4,0xffcc33);if(r==='g-bball'){k.cyl(0,h-3.6,-d/2+2,0.8,.8,.08,exMat(T,0xff6a2a,{m:.5}))}return g}
   if(r==='g-pin'){k.legs(w,d,2.6,.25,dark);k.box(0,2.6,0,w,.9,d,exMat(T,hc,{r:.5}));k.box(0,3.5,-d/2+.3,w,h-3.5,.6,exMat(T,hc,{r:.5}));scr(0,4.2,-d/2+.62,w*.8,1.6,0x66ccff);scr(0,3.52,0,w*.8,.04,0x332266);return g}
   if(r==='g-claw'){k.box(0,0,0,w,3,d,exMat(T,hc));var gl=new T.Mesh(new T.BoxGeometry(w-.2,2.6,d-.2),exMat(T,0xdff2ff,{op:.25,r:.1}));gl.position.set(0,4.3,0);g.add(gl);k.box(0,5.6,0,w,h-5.6,d,exMat(T,hc));scr(0,5.8,d/2+.01,w*.8,.4,0xffee66);return g}
