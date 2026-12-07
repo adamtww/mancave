@@ -520,3 +520,4 @@ function wvGoWin(h,i){var w=wList(h)[i];if(!w)return;if(EX.on)setExplore(false);
  var best=null;wvFaces().forEach(function(f){var r=wvStuff(f).rects.filter(function(x){return x.k==='win'&&x.h===h&&x.i===i})[0];if(r&&(!best||f.sp===h))best={f:f,r:r}});renderLib();
  if(!best){render();return}WV.off[best.f.id]=Math.max(0,best.r.p+best.r.len/2-WVVIEW()/2);wvOpen(best.f.id);WV.win={h:h,i:i};sel=null;render()}
 /*WFIN*/
+/*OPEN*/

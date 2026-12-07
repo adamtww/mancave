@@ -183,8 +183,17 @@ async function route(req, env) {
   // Space Planner: saved rooms (each user's own)
   if (p === '/api/spaces' && M === 'GET') {
     const { results } = await env.DB.prepare(
-      'SELECT id, name, created_at, updated_at, length(data) AS bytes FROM spaces WHERE owner_id = ? ORDER BY updated_at DESC').bind(me.id).all();
-    return json({ spaces: results });
+      `SELECT id, name, created_at, updated_at, length(data) AS bytes,
+         json_extract(data, '$.room.w') AS w, json_extract(data, '$.room.d') AS d,
+         json_array_length(data, '$.items') AS objs,
+         (SELECT json_group_array(json_object('x', json_extract(value, '$.x'), 'y', json_extract(value, '$.y'), 'w', json_extract(value, '$.w'), 'd', json_extract(value, '$.d'), 'n', json_extract(value, '$.n')))
+            FROM json_each(data, '$.rooms')) AS rooms,
+         (SELECT json_group_array(json_object('x', json_extract(value, '$.x'), 'y', json_extract(value, '$.y'), 'w', json_extract(value, '$.w'), 'd', json_extract(value, '$.d'), 'th', json_extract(value, '$.th')))
+            FROM json_each(data, '$.themes')) AS themes
+       FROM spaces WHERE owner_id = ? ORDER BY updated_at DESC`).bind(me.id).all();
+    // a little summary of each plan so the Open screen can draw previews without loading them all
+    const arr = (v) => { try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
+    return json({ spaces: results.map((r) => Object.assign(r, { rooms: arr(r.rooms), themes: arr(r.themes) })) });
   }
   if (p === '/api/spaces' && M === 'POST') {
     const b = await body(req), data = checkSpace(b.data);
