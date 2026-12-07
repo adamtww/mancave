@@ -155,7 +155,8 @@ async function route(req, env) {
           ON CONFLICT(r) DO UPDATE SET data = excluded.data, deleted = 0, updated_at = datetime('now')`).bind(r, JSON.stringify(d)).run();
       } else {
         if (row && row.owner_id !== me.id) throw new HttpError(403, 'That object belongs to someone else');
-        if (!mineKey) bad('Your own objects need an id starting with u' + me.id + '-');
+        // an existing row is yours by owner_id (copied objects may carry another site's user number in their id)
+        if (!row && !mineKey) bad('Your own objects need an id starting with u' + me.id + '-');
         await env.DB.prepare(`INSERT INTO objects (r, owner_id, data, updated_at) VALUES (?, ?, ?, datetime('now'))
           ON CONFLICT(r) DO UPDATE SET data = excluded.data, updated_at = datetime('now')`).bind(r, me.id, JSON.stringify(d)).run();
       }
